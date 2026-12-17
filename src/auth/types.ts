@@ -12,6 +12,8 @@ export interface Membership {
   /** E3: organisation of the centre; via_org = owner rights through the organisation head role */
   organisation_id?: string | null;
   via_org?: string | null;
+  /** plan features of the centre (books, ai_teacher, payroll, stats, network, import) */
+  features?: string[] | null;
 }
 
 export interface OrganisationRef {

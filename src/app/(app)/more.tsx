@@ -4,7 +4,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, List } from 'react-native-paper';
 
-import { useAuth } from '@/auth/AuthProvider';
+import { useAuth, useFeature } from '@/auth/AuthProvider';
 import { Screen, SectionTitle } from '@/components/ui';
 import { APP_NAME } from '@/config';
 import { LanguagePicker } from '@/features/common/LanguagePicker';
@@ -13,6 +13,8 @@ import { RoleSwitcher } from '@/features/common/RoleSwitcher';
 export default function MoreTab() {
   const { t } = useTranslation();
   const { profile, active, signOut } = useAuth();
+  const hasStats = useFeature('stats');
+  const hasPayroll = useFeature('payroll');
   return (
     <Screen testID="more-screen">
       <List.Item
@@ -51,8 +53,9 @@ export default function MoreTab() {
       {active?.role === 'owner' ? (
         <>
           <List.Item testID="more-staff" title={t('staff.title')} left={(p) => <List.Icon {...p} icon="account-tie-outline" />} onPress={() => router.push('/staff')} />
-          <List.Item testID="more-stats" title={t('stats.title')} left={(p) => <List.Icon {...p} icon="chart-bar" />} onPress={() => router.push('/stats')} />
-          <List.Item testID="more-payroll" title={t('payroll.title')} left={(p) => <List.Icon {...p} icon="cash-multiple" />} onPress={() => router.push('/payroll')} />
+          {hasStats ? <List.Item testID="more-stats" title={t('stats.title')} left={(p) => <List.Icon {...p} icon="chart-bar" />} onPress={() => router.push('/stats')} /> : null}
+          {hasPayroll ? <List.Item testID="more-payroll" title={t('payroll.title')} left={(p) => <List.Icon {...p} icon="cash-multiple" />} onPress={() => router.push('/payroll')} /> : null}
+          <List.Item testID="more-plan" title={t('plan.title')} left={(p) => <List.Icon {...p} icon="tag-outline" />} onPress={() => router.push('/plan')} />
           <List.Item testID="more-audit" title={t('audit.title')} left={(p) => <List.Icon {...p} icon="history" />} onPress={() => router.push('/audit')} />
         </>
       ) : null}

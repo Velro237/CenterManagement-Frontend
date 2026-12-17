@@ -6,10 +6,9 @@ export interface CommissionSettings {
   app_pass_price: number;
   centre_share: number;
 }
-export interface CentreLimits {
-  max_students?: number;
-  max_staff?: number;
-}
+export const CENTRE_LIMIT_KEYS = ['max_students', 'max_staff', 'max_teachers', 'max_classes'] as const;
+export type CentreLimitKey = (typeof CENTRE_LIMIT_KEYS)[number];
+export type CentreLimits = Partial<Record<CentreLimitKey, number>>;
 export interface OwnerRef {
   membership_id: string;
   profile_id: string;
@@ -204,10 +203,10 @@ export function commissionError(price: string, share: string): string | null {
 }
 
 /** Limits form → server patch (empty = no limit). Returns null if a value is invalid. */
-export function limitsPatch(maxStudents: string, maxStaff: string): CentreLimits | null {
+export function limitsPatch(input: Partial<Record<CentreLimitKey, string>>): CentreLimits | null {
   const out: CentreLimits = {};
-  for (const [k, v] of [['max_students', maxStudents], ['max_staff', maxStaff]] as const) {
-    const trimmed = v.trim();
+  for (const k of CENTRE_LIMIT_KEYS) {
+    const trimmed = (input[k] ?? '').trim();
     if (!trimmed) continue;
     if (!/^\d+$/.test(trimmed)) return null;
     out[k] = Number(trimmed);
@@ -225,6 +224,9 @@ const ERROR_KEYS: [RegExp, string][] = [
   [/invalid email/, 'platform.errors.email'],
   [/limit reached/, 'platform.errors.limit'],
   [/query too short/, 'platform.errors.query'],
+  [/plan in use/, 'plan.errors.in_use'],
+  [/default plan/, 'plan.errors.default'],
+  [/plan code exists/, 'plan.errors.code'],
 ];
 export function adminErrorKey(message: string): string | null {
   return ERROR_KEYS.find(([re]) => re.test(message))?.[1] ?? null;
