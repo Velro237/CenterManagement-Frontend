@@ -24,6 +24,7 @@ import {
   type StudentFee,
 } from "@/api/fees";
 import { FeeStatusChip } from "@/components/finance";
+import { useModule } from "@/auth/AuthProvider";
 import { Row, SectionTitle, StatusChip } from "@/components/ui";
 import { Picker } from "@/features/common/Picker";
 import { formatDate, formatXAF } from "@/lib/format";
@@ -54,6 +55,7 @@ export function FeesSection({
   onChanged?: () => void;
 }) {
   const { t } = useTranslation();
+  const deskPay = useModule("front_desk_payments");
   const fees = useAsync(
     () => getStudentFees(studentId, centreId),
     [studentId, centreId],
@@ -112,7 +114,7 @@ export function FeesSection({
     <>
       <SectionTitle
         right={
-          d && d.balance > 0 ? (
+          d && d.balance > 0 && deskPay ? (
             <Button
               compact
               mode="contained"
@@ -185,7 +187,7 @@ export function FeesSection({
               <FeeStatusChip status={f.status} overdue={f.overdue} />
               {f.balance > 0 ? (
                 <>
-                  <Button
+                  {deskPay ? <Button
                     testID={`pay-fee-${f.fee_id}`}
                     mode="contained-tonal"
                     compact
@@ -194,7 +196,7 @@ export function FeesSection({
                     }
                   >
                     {t("payment.record")}
-                  </Button>
+                  </Button> : null}
                   <IconButton
                     icon="pencil"
                     size={18}

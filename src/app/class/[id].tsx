@@ -1,22 +1,25 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Card, List, SegmentedButtons, Text } from 'react-native-paper';
+import { Button, Card, HelperText, List, SegmentedButtons, Text } from 'react-native-paper';
 
 import { setEnrolmentResult } from '@/api/certificates';
 import { formatSchedule, getClass, listClassStudents } from '@/api/classes';
 import { assignmentStats } from '@/api/assignments';
 import { generateSessions, listSessions } from '@/api/teacher';
-import { useActive } from '@/auth/AuthProvider';
+import { allocatePasses } from '@/api/centreConfig';
+import { useActive, useModule } from '@/auth/AuthProvider';
 import { AsyncView, EmptyState, Row, Screen } from '@/components/ui';
-import { formatDate, formatDateTime, formatTime, isoDate } from '@/lib/format';
+import { formatDate, formatDateTime, formatTime, formatXAF, isoDate } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
 import { levelLabel } from '@/lib/levels';
 
 export default function ClassDetailScreen() {
   const { t } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { role } = useActive();
+  const { role, membership } = useActive();
+  const homework = useModule('homework');
+  const canAllocate = useModule('materials_pack') && membership?.materials_model === 'centre_wholesale';
   const isStaff = role === 'owner' || role === 'front_desk';
   const canTeach = role === 'teacher' || role === 'owner';
   const [view, setView] = useState<'sessions' | 'students' | 'assignments'>(role === 'front_desk' ? 'students' : 'sessions');
@@ -25,6 +28,8 @@ export default function ClassDetailScreen() {
   const sessions = useAsync(() => listSessions(id), [id], !!id && view === 'sessions');
   const assignments = useAsync(() => assignmentStats(id), [id], !!id && view === 'assignments');
   const [info, setInfo] = useState<string | null>(null);
+  const [allocMsg, setAllocMsg] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
   const today = isoDate();
 
   return (
@@ -40,10 +45,32 @@ export default function ClassDetailScreen() {
               </Text>
             </Card.Content>
             <Card.Actions>
+              {isStaff && canAllocate ? (
+                <Button
+                  icon="ticket-confirmation-outline"
+                  testID="allocate-passes"
+                  disabled={busy}
+                  onPress={async () => {
+                    setBusy(true);
+                    setAllocMsg(null);
+                    try {
+                      const r = await allocatePasses(c.level_id, c.id);
+                      setAllocMsg(t('materials.allocated', { count: r.allocated, skipped: r.skipped, amount: formatXAF(r.amount) }));
+                    } catch (e) {
+                      setAllocMsg((e as Error).message);
+                    } finally {
+                      setBusy(false);
+                    }
+                  }}
+                >
+                  {t('materials.allocate')}
+                </Button>
+              ) : null}
               <Button icon="table" testID="open-gradebook" onPress={() => router.push(`/gradebook/${c.id}`)}>
                 {t('gradebook.title')}
               </Button>
             </Card.Actions>
+            {allocMsg ? <HelperText type="info" testID="allocate-result">{allocMsg}</HelperText> : null}
           </Card>
         )}
       </AsyncView>
@@ -53,7 +80,7 @@ export default function ClassDetailScreen() {
         buttons={[
           { value: 'sessions', label: t('sessions.title'), testID: 'class-tab-sessions' },
           { value: 'students', label: t('classes.students'), testID: 'class-tab-students' },
-          { value: 'assignments', label: t('assignments.title'), testID: 'class-tab-assignments' },
+          ...(homework ? [{ value: 'assignments', label: t('assignments.title'), testID: 'class-tab-assignments' }] : []),
         ]}
       />
       {view === 'sessions' ? (
@@ -134,7 +161,7 @@ export default function ClassDetailScreen() {
           )}
         </AsyncView>
       ) : null}
-      {view === 'assignments' ? (
+      {view === 'assignments' && homework ? (
         <AsyncView state={assignments}>
           {(rows) => (
             <>

@@ -20,7 +20,7 @@ import {
 } from '@/api/assignments';
 import { bookAssignmentTitle, bundleBookExercises } from '@/api/books';
 import { createAssignment } from '@/api/teacher';
-import { useFeature } from '@/auth/AuthProvider';
+import { useFeature, useModule } from '@/auth/AuthProvider';
 import { AsyncView, Row, Screen, SectionTitle, StatusChip } from '@/components/ui';
 import { BookExercisePicker, type BookSelection } from '@/features/books/BookExercisePicker';
 import { QuestionEditor } from '@/features/teacher/QuestionEditor';
@@ -44,7 +44,9 @@ export default function NewAssignmentScreen() {
     title?: string;
     instructions?: string;
   }>();
-  const hasAi = useFeature('ai_teacher');
+  const aiInPlan = useFeature('ai_teacher');
+  const teacherTools = useModule('teacher_tools');
+  const hasAi = aiInPlan && teacherTools;
   const hasBooks = useFeature('books');
   const [mode, setMode] = useState<Mode>(contentItemId ? 'exercise' : 'task');
   const [source, setSource] = useState<Source>(contentItemId ? 'catalogue' : 'own');

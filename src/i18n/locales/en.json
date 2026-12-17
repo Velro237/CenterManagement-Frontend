@@ -142,7 +142,9 @@
     "upload_file": "File",
     "document_title": "Document title",
     "document_type": "Type",
-    "due": "Due"
+    "due": "Due",
+    "no_smartphone": "No smartphone",
+    "no_smartphone_hint": "Staff enter attendance and results; printouts instead of the app."
   },
   "fee": {
     "course": "Course",
@@ -536,7 +538,8 @@
     "success": "Pass activated!",
     "failed": "Payment failed",
     "failed_hint": "Nothing was charged. Please try again.",
-    "start_learning": "Start learning"
+    "start_learning": "Start learning",
+    "by_centre": "Your centre allocates the pass."
   },
   "learn": {
     "locked": "Content locked",
@@ -1541,5 +1544,265 @@
       "reason": "A reason is required.",
       "key_reuse": "This payment was already sent with other data."
     }
+  },
+  "settings": {
+    "title": "Centre settings",
+    "value_none": "—",
+    "default_is": "Default: {{value}}",
+    "changed": "changed",
+    "invalid": "Invalid value: {{key}}",
+    "saved": "Saved.",
+    "preview": "Preview changes ({{count}})",
+    "preview_title": "These changes will be applied",
+    "forward_only": "Changes apply from now on. Past attendance, grades, receipts and balances stay as they are. The change is logged.",
+    "apply": "Apply",
+    "group": {
+      "courses": "Courses & schedule",
+      "curriculum": "Curriculum & book",
+      "assessment": "Assessment",
+      "fees": "Fees & payments",
+      "attendance": "Attendance",
+      "communication": "Parents & communication",
+      "services": "Services"
+    },
+    "key": {
+      "schedule_type": "Class organisation",
+      "rhythm": "Rhythm",
+      "intake": "Intake",
+      "late_entry_fee": "Late entry fee",
+      "course_formats": "Course formats",
+      "use_rooms": "Rooms",
+      "curriculum_unit": "Curriculum unit",
+      "units_per_level": "Units per level",
+      "textbook": "Textbook",
+      "book_mode": "Book and price",
+      "assessment_template": "Assessment plan",
+      "pass_mark": "Pass mark (%)",
+      "fee_scheme": "Fee scheme",
+      "record_payments": "Record payments",
+      "registration_fee": "Registration fee",
+      "attendance_by": "Attendance taken by",
+      "absence_alert_count": "Alert after X absences",
+      "absence_alert_days": "Alert period (days)",
+      "parents": "Parents",
+      "adult_guardians_default": "Guardian for adults",
+      "channels": "Channels",
+      "use_tutors": "Tutors",
+      "use_class_reps": "Class representatives",
+      "director_abroad": "Director abroad",
+      "exam_registration": "Exam registration",
+      "extra_services": "Extra services",
+      "students_without_phone": "Students without smartphone"
+    },
+    "effect": {
+      "schedule_type": "One class per level, or several parallel batches.",
+      "rhythm": "Course frequency suggested when creating a class.",
+      "intake": "Fixed start, or joining a running class at any time.",
+      "late_entry_fee": "Full price, or pro rata for the remaining weeks.",
+      "course_formats": "Formats offered when creating a class.",
+      "use_rooms": "Show and plan rooms.",
+      "curriculum_unit": "How the curriculum is divided.",
+      "units_per_level": "Number of units to finish a level.",
+      "textbook": "Textbook used (empty = none).",
+      "book_mode": "The book is included, sold separately, or replaced by the digital pack.",
+      "assessment_template": "Test template suggested for each class.",
+      "pass_mark": "Percentage needed to pass a test.",
+      "fee_scheme": "Scheme suggested for new fee plans.",
+      "record_payments": "The centre records payments in the app.",
+      "registration_fee": "Offer a registration fee in plans.",
+      "attendance_by": "Who takes the register.",
+      "absence_alert_count": "Empty = no alert.",
+      "absence_alert_days": "Absences are counted over this period.",
+      "parents": "Who gets parent access.",
+      "adult_guardians_default": "Offer a guardian even for adult students.",
+      "channels": "Channels used for notifications.",
+      "use_tutors": "Tutors support the classes.",
+      "use_class_reps": "Each class can have a representative.",
+      "director_abroad": "The owner follows the centre remotely.",
+      "exam_registration": "Students register themselves, or the centre registers its candidates.",
+      "extra_services": "Services offered in addition to courses.",
+      "students_without_phone": "Staff enter for them; printouts instead of the app."
+    },
+    "opt": {
+      "schedule_type": {
+        "single_class": "One class per level",
+        "batches": "Parallel batches"
+      },
+      "rhythm": {
+        "daily": "Daily",
+        "part_time": "Part-time",
+        "weekend": "Weekend"
+      },
+      "intake": {
+        "fixed": "Fixed start",
+        "rolling": "Rolling entry"
+      },
+      "late_entry_fee": {
+        "full": "Full price",
+        "pro_rata": "Pro rata"
+      },
+      "course_formats": {
+        "parallel": "Parallel classes",
+        "mixed_level": "Mixed level",
+        "small_group": "Small group",
+        "one_to_one": "One-to-one",
+        "online": "Online",
+        "hybrid": "Hybrid"
+      },
+      "curriculum_unit": {
+        "lesson": "Lesson",
+        "chapter": "Chapter",
+        "week": "Week",
+        "hour": "Hour"
+      },
+      "book_mode": {
+        "none": "No book",
+        "included": "Included",
+        "separate": "Sold separately",
+        "materials_pack": "Digital pack"
+      },
+      "assessment_template": {
+        "none": "No tests",
+        "final_only": "Final exam only",
+        "mid_final": "Mid-term + final",
+        "weekly_mid_final": "Weekly + mid + final",
+        "exam_prep": "Exam prep (mocks)"
+      },
+      "fee_scheme": {
+        "none": "No fees",
+        "single": "Single payment",
+        "per_level": "Per level",
+        "monthly": "Monthly",
+        "instalments": "Instalments",
+        "hourly": "Hourly"
+      },
+      "attendance_by": {
+        "teacher": "Teacher",
+        "class_rep": "Class rep",
+        "front_desk": "Front desk",
+        "none": "Nobody"
+      },
+      "parents": {
+        "none": "None",
+        "minors": "Minors only",
+        "all": "All"
+      },
+      "channels": {
+        "inapp": "In-app",
+        "whatsapp": "WhatsApp",
+        "sms": "SMS",
+        "email": "Email",
+        "push": "Push"
+      },
+      "exam_registration": {
+        "student": "By the student",
+        "centre": "By the centre"
+      },
+      "extra_services": {
+        "contracts": "Contracts",
+        "visa": "Visa",
+        "accommodation": "Accommodation",
+        "translations": "Translations"
+      }
+    }
+  },
+  "modules": {
+    "title": "Modules",
+    "platform_only": "Modules are switched by the platform. Contact us to change them.",
+    "platform_hint": "A switched-off module disappears from the UI and the server refuses it.",
+    "reason": "Reason (log)",
+    "on": "On",
+    "off": "Off",
+    "key": {
+      "front_desk_payments": "Front desk payments",
+      "teacher_tools": "Teacher tools (AI)",
+      "homework": "Homework",
+      "student_app": "Student app",
+      "materials_pack": "Materials pack",
+      "assessment_plan": "Assessment plan",
+      "parents": "Parents",
+      "reports": "Reports",
+      "contracts": "Contracts"
+    },
+    "disabled_error": {
+      "front_desk_payments": "Module switched off: Front desk payments",
+      "teacher_tools": "Module switched off: Teacher tools (AI)",
+      "homework": "Module switched off: Homework",
+      "student_app": "Module switched off: Student app",
+      "materials_pack": "Module switched off: Materials pack",
+      "assessment_plan": "Module switched off: Assessment plan",
+      "parents": "Module switched off: Parents",
+      "reports": "Module switched off: Reports",
+      "contracts": "Module switched off: Contracts"
+    }
+  },
+  "materials": {
+    "title": "Materials pack",
+    "model": {
+      "student_pays": "The student buys the pass (2,500 XAF, 500 to the centre).",
+      "centre_wholesale": "The centre allocates passes; the platform bills the centre monthly."
+    },
+    "model_short": {
+      "student_pays": "Student pays",
+      "centre_wholesale": "Centre buys"
+    },
+    "wholesale_price": "Price per pass (XAF)",
+    "allocate": "Allocate passes",
+    "allocated": "{{count}} passes allocated ({{skipped}} already active) · {{amount}}",
+    "statement": "Materials statement {{month}}",
+    "statement_line": "{{passes}} passes · due {{due}} · paid {{paid}} · balance {{balance}}",
+    "record_payment": "Record centre payment"
+  },
+  "setup": {
+    "title": "Setup wizard",
+    "open": "Setup wizard",
+    "intro": "Answer a few questions. We suggest settings; everything stays editable.",
+    "q": {
+      "students": "Number of students",
+      "sites": "Number of sites",
+      "staff": "Who teaches?",
+      "payment": "How do students pay?",
+      "tests": "Which tests do you run?",
+      "book": "Textbook used",
+      "tutors": "Do you work with tutors?",
+      "exam_prep": "Mainly exam preparation?",
+      "parents": "Should parents follow along?",
+      "owner_abroad": "Is the owner abroad?"
+    },
+    "a": {
+      "staff": {
+        "owner_only": "Only me",
+        "few": "A few teachers",
+        "many": "A team"
+      },
+      "payment": {
+        "full": "All at once",
+        "level": "Per level",
+        "monthly": "Monthly",
+        "instalments": "In instalments",
+        "none": "Not tracked here"
+      },
+      "tests": {
+        "none": "None",
+        "final": "Final exam",
+        "mid_final": "Mid + final",
+        "weekly": "Weekly"
+      }
+    },
+    "book_placeholder": "e.g. Schritte, Menschen (empty = none)",
+    "suggest": "Suggest settings",
+    "result": "Suggested profile: {{profile}}",
+    "result_hint": "You can adjust everything afterwards in the settings.",
+    "profile": {
+      "A": "Large centre",
+      "B": "Small school",
+      "C": "Mid-sized centre",
+      "D": "Exam preparation",
+      "E": "Multi-site network"
+    },
+    "apply": "Apply",
+    "done": "Settings applied.",
+    "modules_applied": "Modules were switched on.",
+    "modules_proposed": "The suggested modules will be switched on by the platform."
   }
 }

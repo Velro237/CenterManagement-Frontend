@@ -14,6 +14,11 @@ export interface Membership {
   via_org?: string | null;
   /** plan features of the centre (books, ai_teacher, payroll, stats, network, import) */
   features?: string[] | null;
+  /** P2-2: switched-on modules (platform-controlled), effective settings, materials pack model */
+  modules?: string[] | null;
+  config?: Record<string, string | number | boolean | string[] | null> | null;
+  materials_model?: 'student_pays' | 'centre_wholesale' | null;
+  no_smartphone?: boolean | null;
 }
 
 export interface OrganisationRef {

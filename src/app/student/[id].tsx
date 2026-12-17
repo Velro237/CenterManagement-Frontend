@@ -24,6 +24,7 @@ import {
 } from "@/components/ui";
 import { Picker } from "@/features/common/Picker";
 import { FeesSection } from "@/features/finance/FeesSection";
+import { NoSmartphoneToggle } from "@/features/settings/NoSmartphoneToggle";
 import { DocumentsSection } from "@/features/students/DocumentsSection";
 import { formatDate, formatXAF, isoDate } from "@/lib/format";
 import { openUrl } from "@/lib/open";
@@ -138,6 +139,7 @@ export default function StudentDetailScreen() {
               />
             ))}
 
+            {isStaff ? <NoSmartphoneToggle studentId={d.profile.id} centreId={centreId!} /> : null}
             {isStaff ? (
               <>
                 <FeesSection

@@ -17,9 +17,14 @@ export const TABS_BY_ROLE: Record<Role, TabKey[]> = {
   parent: ['home', 'more'],
 };
 
-export function tabsForRole(role: Role | null | undefined): TabKey[] {
+/** Tabs that need a module (a switched-off module leaves no trace). */
+export const TAB_MODULE: Partial<Record<TabKey, string>> = { learn: 'student_app' };
+
+export function tabsForRole(role: Role | null | undefined, modules?: string[] | null): TabKey[] {
   if (!role) return [];
-  return TABS_BY_ROLE[role] ?? ['home', 'more'];
+  const tabs = TABS_BY_ROLE[role] ?? ['home', 'more'];
+  if (modules == null) return tabs;
+  return tabs.filter((tab) => !TAB_MODULE[tab] || modules.includes(TAB_MODULE[tab]!));
 }
 
 export function canSeeTab(role: Role | null | undefined, tab: TabKey): boolean {

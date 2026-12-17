@@ -142,7 +142,9 @@
     "upload_file": "Datei",
     "document_title": "Titel",
     "document_type": "Typ",
-    "due": "Fällig"
+    "due": "Fällig",
+    "no_smartphone": "Ohne Smartphone",
+    "no_smartphone_hint": "Das Personal erfasst Anwesenheit und Ergebnisse; Ausdrucke statt App."
   },
   "fee": {
     "course": "Kurs",
@@ -536,7 +538,8 @@
     "success": "Pass aktiviert!",
     "failed": "Zahlung fehlgeschlagen",
     "failed_hint": "Es wurde nichts abgebucht. Bitte erneut versuchen.",
-    "start_learning": "Jetzt lernen"
+    "start_learning": "Jetzt lernen",
+    "by_centre": "Ihr Zentrum teilt Ihnen den Pass zu."
   },
   "learn": {
     "locked": "Inhalte gesperrt",
@@ -1541,5 +1544,265 @@
       "reason": "Ein Grund ist Pflicht.",
       "key_reuse": "Diese Zahlung wurde schon mit anderen Daten gesendet."
     }
+  },
+  "settings": {
+    "title": "Einstellungen des Zentrums",
+    "value_none": "—",
+    "default_is": "Standard: {{value}}",
+    "changed": "geändert",
+    "invalid": "Ungültiger Wert: {{key}}",
+    "saved": "Gespeichert.",
+    "preview": "Änderungen ansehen ({{count}})",
+    "preview_title": "Diese Änderungen werden übernommen",
+    "forward_only": "Änderungen gelten ab jetzt. Vergangene Anwesenheiten, Noten, Quittungen und Salden bleiben unverändert. Die Änderung wird protokolliert.",
+    "apply": "Übernehmen",
+    "group": {
+      "courses": "Kurse & Stundenplan",
+      "curriculum": "Lehrplan & Buch",
+      "assessment": "Prüfungen & Tests",
+      "fees": "Gebühren & Zahlungen",
+      "attendance": "Anwesenheit",
+      "communication": "Eltern & Kommunikation",
+      "services": "Dienste"
+    },
+    "key": {
+      "schedule_type": "Klassenorganisation",
+      "rhythm": "Rhythmus",
+      "intake": "Einstieg",
+      "late_entry_fee": "Gebühr bei spätem Einstieg",
+      "course_formats": "Kursformate",
+      "use_rooms": "Räume",
+      "curriculum_unit": "Lehrplan-Einheit",
+      "units_per_level": "Einheiten pro Niveau",
+      "textbook": "Lehrbuch",
+      "book_mode": "Buch und Preis",
+      "assessment_template": "Prüfungsplan",
+      "pass_mark": "Bestehensgrenze (%)",
+      "fee_scheme": "Zahlungsmodell",
+      "record_payments": "Zahlungen erfassen",
+      "registration_fee": "Anmeldegebühr",
+      "attendance_by": "Anwesenheit erfasst durch",
+      "absence_alert_count": "Warnung nach X Fehlzeiten",
+      "absence_alert_days": "Zeitraum der Warnung (Tage)",
+      "parents": "Eltern",
+      "adult_guardians_default": "Betreuer für Erwachsene",
+      "channels": "Kanäle",
+      "use_tutors": "Tutoren",
+      "use_class_reps": "Klassensprecher",
+      "director_abroad": "Leitung im Ausland",
+      "exam_registration": "Prüfungsanmeldung",
+      "extra_services": "Zusatzdienste",
+      "students_without_phone": "Lernende ohne Smartphone"
+    },
+    "effect": {
+      "schedule_type": "Eine Klasse pro Niveau oder mehrere parallele Gruppen.",
+      "rhythm": "Vorgeschlagene Häufigkeit beim Anlegen einer Klasse.",
+      "intake": "Fester Start oder jederzeitiger Einstieg in laufende Kurse.",
+      "late_entry_fee": "Voller Preis oder anteilig für die verbleibenden Wochen.",
+      "course_formats": "Formate beim Anlegen einer Klasse.",
+      "use_rooms": "Räume anzeigen und planen.",
+      "curriculum_unit": "Wie der Lehrplan gegliedert ist.",
+      "units_per_level": "Anzahl Einheiten bis zum Abschluss eines Niveaus.",
+      "textbook": "Verwendetes Lehrbuch (leer = keines).",
+      "book_mode": "Das Buch ist inklusive, wird separat verkauft oder durch das digitale Paket ersetzt.",
+      "assessment_template": "Vorgeschlagene Testvorlage für jede Klasse.",
+      "pass_mark": "Prozent zum Bestehen eines Tests.",
+      "fee_scheme": "Vorgeschlagenes Modell für neue Tarifpläne.",
+      "record_payments": "Das Zentrum erfasst Zahlungen in der App.",
+      "registration_fee": "Anmeldegebühr in Plänen anbieten.",
+      "attendance_by": "Wer die Anwesenheit erfasst.",
+      "absence_alert_count": "Leer = keine Warnung.",
+      "absence_alert_days": "Fehlzeiten werden über diesen Zeitraum gezählt.",
+      "parents": "Wer einen Elternzugang erhält.",
+      "adult_guardians_default": "Auch für volljährige Lernende einen Betreuer vorschlagen.",
+      "channels": "Kanäle für Benachrichtigungen.",
+      "use_tutors": "Tutoren begleiten die Klassen.",
+      "use_class_reps": "Jede Klasse kann einen Sprecher haben.",
+      "director_abroad": "Der Inhaber verfolgt das Zentrum aus der Ferne.",
+      "exam_registration": "Lernende melden sich selbst an, oder das Zentrum meldet seine Kandidaten an.",
+      "extra_services": "Dienste zusätzlich zu den Kursen.",
+      "students_without_phone": "Das Personal erfasst für sie; Ausdrucke statt App."
+    },
+    "opt": {
+      "schedule_type": {
+        "single_class": "Eine Klasse pro Niveau",
+        "batches": "Parallele Gruppen"
+      },
+      "rhythm": {
+        "daily": "Täglich",
+        "part_time": "Teilzeit",
+        "weekend": "Wochenende"
+      },
+      "intake": {
+        "fixed": "Fester Start",
+        "rolling": "Laufender Einstieg"
+      },
+      "late_entry_fee": {
+        "full": "Voller Preis",
+        "pro_rata": "Anteilig"
+      },
+      "course_formats": {
+        "parallel": "Parallelklassen",
+        "mixed_level": "Gemischte Niveaus",
+        "small_group": "Kleingruppe",
+        "one_to_one": "Einzelunterricht",
+        "online": "Online",
+        "hybrid": "Hybrid"
+      },
+      "curriculum_unit": {
+        "lesson": "Lektion",
+        "chapter": "Kapitel",
+        "week": "Woche",
+        "hour": "Stunde"
+      },
+      "book_mode": {
+        "none": "Kein Buch",
+        "included": "Inklusive",
+        "separate": "Separat",
+        "materials_pack": "Digitales Paket"
+      },
+      "assessment_template": {
+        "none": "Keine Tests",
+        "final_only": "Nur Abschlussprüfung",
+        "mid_final": "Zwischen- und Abschlussprüfung",
+        "weekly_mid_final": "Wöchentlich, Zwischen- und Abschlussprüfung",
+        "exam_prep": "Prüfungsvorbereitung (Probeprüfungen)"
+      },
+      "fee_scheme": {
+        "none": "Keine Gebühren",
+        "single": "Einmalzahlung",
+        "per_level": "Pro Niveau",
+        "monthly": "Monatlich",
+        "instalments": "Raten",
+        "hourly": "Pro Stunde"
+      },
+      "attendance_by": {
+        "teacher": "Lehrkraft",
+        "class_rep": "Klassensprecher",
+        "front_desk": "Empfang",
+        "none": "Niemand"
+      },
+      "parents": {
+        "none": "Keine",
+        "minors": "Nur Minderjährige",
+        "all": "Alle"
+      },
+      "channels": {
+        "inapp": "In der App",
+        "whatsapp": "WhatsApp",
+        "sms": "SMS",
+        "email": "E-Mail",
+        "push": "Push"
+      },
+      "exam_registration": {
+        "student": "Durch Lernende",
+        "centre": "Durch das Zentrum"
+      },
+      "extra_services": {
+        "contracts": "Verträge",
+        "visa": "Visum",
+        "accommodation": "Unterkunft",
+        "translations": "Übersetzungen"
+      }
+    }
+  },
+  "modules": {
+    "title": "Module",
+    "platform_only": "Module schaltet die Plattform. Für Änderungen bitte melden.",
+    "platform_hint": "Ein ausgeschaltetes Modul verschwindet aus der Oberfläche und der Server lehnt es ab.",
+    "reason": "Grund (Protokoll)",
+    "on": "An",
+    "off": "Aus",
+    "key": {
+      "front_desk_payments": "Zahlungen am Empfang",
+      "teacher_tools": "Lehrer-Werkzeuge (KI)",
+      "homework": "Hausaufgaben",
+      "student_app": "Schüler-App",
+      "materials_pack": "Lernmaterial-Paket",
+      "assessment_plan": "Prüfungsplan",
+      "parents": "Eltern",
+      "reports": "Berichte",
+      "contracts": "Verträge"
+    },
+    "disabled_error": {
+      "front_desk_payments": "Modul ausgeschaltet: Zahlungen am Empfang",
+      "teacher_tools": "Modul ausgeschaltet: Lehrer-Werkzeuge (KI)",
+      "homework": "Modul ausgeschaltet: Hausaufgaben",
+      "student_app": "Modul ausgeschaltet: Schüler-App",
+      "materials_pack": "Modul ausgeschaltet: Lernmaterial-Paket",
+      "assessment_plan": "Modul ausgeschaltet: Prüfungsplan",
+      "parents": "Modul ausgeschaltet: Eltern",
+      "reports": "Modul ausgeschaltet: Berichte",
+      "contracts": "Modul ausgeschaltet: Verträge"
+    }
+  },
+  "materials": {
+    "title": "Lernmaterial-Paket",
+    "model": {
+      "student_pays": "Lernende kaufen den Pass selbst (2.500 FCFA, davon 500 für das Zentrum).",
+      "centre_wholesale": "Das Zentrum teilt die Pässe zu; die Plattform rechnet monatlich mit dem Zentrum ab."
+    },
+    "model_short": {
+      "student_pays": "Lernende zahlen",
+      "centre_wholesale": "Zentrum kauft"
+    },
+    "wholesale_price": "Preis pro Pass (FCFA)",
+    "allocate": "Pässe zuteilen",
+    "allocated": "{{count}} Pässe zugeteilt ({{skipped}} schon aktiv) · {{amount}}",
+    "statement": "Abrechnung Lernmaterial {{month}}",
+    "statement_line": "{{passes}} Pässe · fällig {{due}} · bezahlt {{paid}} · offen {{balance}}",
+    "record_payment": "Zahlung des Zentrums erfassen"
+  },
+  "setup": {
+    "title": "Einrichtungsassistent",
+    "open": "Einrichtungsassistent",
+    "intro": "Beantworten Sie ein paar Fragen. Wir schlagen Einstellungen vor; alles bleibt änderbar.",
+    "q": {
+      "students": "Anzahl Lernende",
+      "sites": "Anzahl Standorte",
+      "staff": "Wer unterrichtet?",
+      "payment": "Wie zahlen die Lernenden?",
+      "tests": "Welche Tests machen Sie?",
+      "book": "Verwendetes Lehrbuch",
+      "tutors": "Arbeiten Sie mit Tutoren?",
+      "exam_prep": "Hauptsächlich Prüfungsvorbereitung?",
+      "parents": "Sollen Eltern mitverfolgen?",
+      "owner_abroad": "Ist der Inhaber im Ausland?"
+    },
+    "a": {
+      "staff": {
+        "owner_only": "Nur ich",
+        "few": "Einige Lehrkräfte",
+        "many": "Ein Team"
+      },
+      "payment": {
+        "full": "Auf einmal",
+        "level": "Pro Niveau",
+        "monthly": "Monatlich",
+        "instalments": "In Raten",
+        "none": "Nicht hier erfasst"
+      },
+      "tests": {
+        "none": "Keine",
+        "final": "Abschlussprüfung",
+        "mid_final": "Zwischen- und Abschlussprüfung",
+        "weekly": "Wöchentlich"
+      }
+    },
+    "book_placeholder": "z. B. Schritte, Menschen (leer = keines)",
+    "suggest": "Einstellungen vorschlagen",
+    "result": "Vorgeschlagenes Profil: {{profile}}",
+    "result_hint": "Alles lässt sich danach in den Einstellungen anpassen.",
+    "profile": {
+      "A": "Großes Zentrum",
+      "B": "Kleine Schule",
+      "C": "Mittleres Zentrum",
+      "D": "Prüfungsvorbereitung",
+      "E": "Netz mit mehreren Standorten"
+    },
+    "apply": "Übernehmen",
+    "done": "Einstellungen übernommen.",
+    "modules_applied": "Die Module wurden eingeschaltet.",
+    "modules_proposed": "Die vorgeschlagenen Module schaltet die Plattform frei."
   }
 }

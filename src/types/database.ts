@@ -373,14 +373,14 @@ isOneToOne: false
                   ]
                 },"centres": {
                   Row: {
-                    "city": string,"commission_settings": NonNullable<Json>,"contact": NonNullable<Json>,"created_at": string,"created_by": string | null,"deleted_at": string | null,"feature_overrides": NonNullable<Json>,"id": string,"limits": NonNullable<Json>,"logo_path": string | null,"name": string,"organisation_id": string | null,"payment_policy": NonNullable<Json>,"plan_id": string | null,"plan_until": string | null,"settings": NonNullable<Json>,"status": string,"status_reason": string | null,"updated_at": string
+                    "city": string,"commission_settings": NonNullable<Json>,"config": NonNullable<Json>,"contact": NonNullable<Json>,"created_at": string,"created_by": string | null,"deleted_at": string | null,"feature_overrides": NonNullable<Json>,"id": string,"limits": NonNullable<Json>,"logo_path": string | null,"materials_model": string,"modules": NonNullable<Json>,"name": string,"organisation_id": string | null,"payment_policy": NonNullable<Json>,"plan_id": string | null,"plan_until": string | null,"settings": NonNullable<Json>,"status": string,"status_reason": string | null,"updated_at": string,"wholesale_price": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "city": string,"commission_settings"?: NonNullable<Json>,"contact"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"feature_overrides"?: NonNullable<Json>,"id"?: string,"limits"?: NonNullable<Json>,"logo_path"?: string | null,"name": string,"organisation_id"?: string | null,"payment_policy"?: NonNullable<Json>,"plan_id"?: string | null,"plan_until"?: string | null,"settings"?: NonNullable<Json>,"status"?: string,"status_reason"?: string | null,"updated_at"?: string
+                    "city": string,"commission_settings"?: NonNullable<Json>,"config"?: NonNullable<Json>,"contact"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"feature_overrides"?: NonNullable<Json>,"id"?: string,"limits"?: NonNullable<Json>,"logo_path"?: string | null,"materials_model"?: string,"modules"?: NonNullable<Json>,"name": string,"organisation_id"?: string | null,"payment_policy"?: NonNullable<Json>,"plan_id"?: string | null,"plan_until"?: string | null,"settings"?: NonNullable<Json>,"status"?: string,"status_reason"?: string | null,"updated_at"?: string,"wholesale_price"?: number
                   }
                   Update: {
-                    "city"?: string,"commission_settings"?: NonNullable<Json>,"contact"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"feature_overrides"?: NonNullable<Json>,"id"?: string,"limits"?: NonNullable<Json>,"logo_path"?: string | null,"name"?: string,"organisation_id"?: string | null,"payment_policy"?: NonNullable<Json>,"plan_id"?: string | null,"plan_until"?: string | null,"settings"?: NonNullable<Json>,"status"?: string,"status_reason"?: string | null,"updated_at"?: string
+                    "city"?: string,"commission_settings"?: NonNullable<Json>,"config"?: NonNullable<Json>,"contact"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"feature_overrides"?: NonNullable<Json>,"id"?: string,"limits"?: NonNullable<Json>,"logo_path"?: string | null,"materials_model"?: string,"modules"?: NonNullable<Json>,"name"?: string,"organisation_id"?: string | null,"payment_policy"?: NonNullable<Json>,"plan_id"?: string | null,"plan_until"?: string | null,"settings"?: NonNullable<Json>,"status"?: string,"status_reason"?: string | null,"updated_at"?: string,"wholesale_price"?: number
                   }
                   Relationships: [
                     {
@@ -1117,16 +1117,36 @@ isOneToOne: false
       referencedColumns: ["code"]
     }
                   ]
-                },"memberships": {
+                },"materials_payments": {
                   Row: {
-                    "centre_id": string | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"profile_id": string,"role": Database["public"]['Enums']["app_role"],"status": Database["public"]['Enums']["membership_status"],"student_number": string | null,"updated_at": string
+                    "amount": number,"centre_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"method": string,"month": string,"note": string | null,"reference": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "centre_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"profile_id": string,"role": Database["public"]['Enums']["app_role"],"status"?: Database["public"]['Enums']["membership_status"],"student_number"?: string | null,"updated_at"?: string
+                    "amount": number,"centre_id": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"method"?: string,"month": string,"note"?: string | null,"reference"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "centre_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"profile_id"?: string,"role"?: Database["public"]['Enums']["app_role"],"status"?: Database["public"]['Enums']["membership_status"],"student_number"?: string | null,"updated_at"?: string
+                    "amount"?: number,"centre_id"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"method"?: string,"month"?: string,"note"?: string | null,"reference"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "materials_payments_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"memberships": {
+                  Row: {
+                    "centre_id": string | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"no_smartphone": boolean,"profile_id": string,"role": Database["public"]['Enums']["app_role"],"status": Database["public"]['Enums']["membership_status"],"student_number": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "centre_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"no_smartphone"?: boolean,"profile_id": string,"role": Database["public"]['Enums']["app_role"],"status"?: Database["public"]['Enums']["membership_status"],"student_number"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "centre_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"no_smartphone"?: boolean,"profile_id"?: string,"role"?: Database["public"]['Enums']["app_role"],"status"?: Database["public"]['Enums']["membership_status"],"student_number"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -1386,6 +1406,56 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"pass_allocations": {
+                  Row: {
+                    "centre_id": string,"class_id": string | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"level_id": string,"month": string,"pass_id": string,"price": number,"student_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "centre_id": string,"class_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"level_id": string,"month": string,"pass_id": string,"price": number,"student_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "centre_id"?: string,"class_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"level_id"?: string,"month"?: string,"pass_id"?: string,"price"?: number,"student_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "pass_allocations_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "pass_allocations_class_id_fkey"
+      columns: ["class_id"]
+isOneToOne: false
+      referencedRelation: "classes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "pass_allocations_level_id_fkey"
+      columns: ["level_id"]
+isOneToOne: false
+      referencedRelation: "levels"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "pass_allocations_pass_id_fkey"
+      columns: ["pass_id"]
+isOneToOne: false
+      referencedRelation: "app_passes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "pass_allocations_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "centre_students"
+      referencedColumns: ["student_id"]
+    },{
+      foreignKeyName: "pass_allocations_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"payment_batches": {
                   Row: {
@@ -2195,6 +2265,9 @@ isOneToOne: false
 "admin_platform_overview":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"admin_record_materials_payment":
+{ Args: { "p_amount": number,"p_centre": string,"p_method"?: string,"p_month": string,"p_note"?: string,"p_reference"?: string }; Returns: string
+                           },
 "admin_record_subscription":
 { Args: { "p_amount": number,"p_centre": string,"p_method"?: string,"p_months": number,"p_note"?: string,"p_plan": string,"p_reference"?: string }; Returns: Json
                            },
@@ -2219,6 +2292,9 @@ isOneToOne: false
 "admin_search_users":
 { Args: { "p_limit"?: number,"p_query": string }; Returns: Json
                            },
+"admin_set_centre_modules":
+{ Args: { "p_centre": string,"p_materials_model"?: string,"p_modules": Json,"p_reason"?: string,"p_wholesale_price"?: number }; Returns: Json
+                           },
 "admin_set_centre_organisation":
 { Args: { "p_centre": string,"p_org": string }; Returns: undefined
                            },
@@ -2236,6 +2312,12 @@ isOneToOne: false
                            },
 "admin_update_centre":
 { Args: { "p_centre": string,"p_patch": Json }; Returns: undefined
+                           },
+"allocate_passes":
+{ Args: { "p_class"?: string,"p_level": string,"p_students"?: (string)[] }; Returns: Json
+                           },
+"apply_centre_preset":
+{ Args: { "p_centre": string,"p_config"?: Json,"p_modules"?: Json,"p_preset": string }; Returns: Json
                            },
 "apply_fee_plan":
 { Args: { "p_enrolment": string,"p_overrides"?: Json,"p_plan": string,"p_reason"?: string }; Returns: Json
@@ -2270,7 +2352,13 @@ isOneToOne: false
 "bundle_book_exercises":
 { Args: { "p_class": string,"p_items": (string)[],"p_title": string }; Returns: string
                            },
+"centre_config":
+{ Args: { "p_centre": string }; Returns: Json
+                           },
 "centre_has_feature":
+{ Args: { "p_centre": string,"p_key": string }; Returns: boolean
+                           },
+"centre_has_module":
 { Args: { "p_centre": string,"p_key": string }; Returns: boolean
                            },
 "centre_trends":
@@ -2369,6 +2457,9 @@ isOneToOne: false
                            },
 "log_login":
 { Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"materials_statement":
+{ Args: { "p_centre"?: string,"p_month"?: string }; Returns: Json
                            },
 "my_books":
 { Args: { "p_centre": string }; Returns: Json[]
@@ -2477,6 +2568,9 @@ isOneToOne: false
 "save_attendance":
 { Args: { "p_rows": Json,"p_session": string }; Returns: number
                            },
+"save_centre_config":
+{ Args: { "p_centre": string,"p_patch": Json,"p_preview"?: boolean }; Returns: Json
+                           },
 "save_content_item":
 { Args: { "p_answers"?: Json,"p_item": Json }; Returns: string
                            },
@@ -2492,6 +2586,9 @@ isOneToOne: false
 "set_mock_ai_module":
 { Args: { "p_attempt": string,"p_details": Json,"p_max": number,"p_module": string,"p_profile": string,"p_score": number }; Returns: Json
                            },
+"set_no_smartphone":
+{ Args: { "p_centre": string,"p_student": string,"p_value": boolean }; Returns: undefined
+                           },
 "set_payment_block":
 { Args: { "p_blocked": boolean,"p_centre": string,"p_exempt_until"?: string,"p_reason": string,"p_scopes"?: (string)[],"p_student": string }; Returns: Json
                            },
@@ -2503,6 +2600,9 @@ isOneToOne: false
                            },
 "set_target_exam":
 { Args: { "p_date"?: string,"p_level"?: Database["public"]['Enums']["level_code"],"p_session"?: string }; Returns: Json
+                           },
+"settings_catalogue":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "soft_delete":
 { Args: { "p_id": string,"p_table": string }; Returns: undefined
@@ -2545,6 +2645,9 @@ isOneToOne: false
                            },
 "submit_mock_module":
 { Args: { "p_answers": Json,"p_attempt": string,"p_module": string }; Returns: Json
+                           },
+"suggest_preset":
+{ Args: { "p_answers": Json }; Returns: Json
                            },
 "system_health":
 { Args: Record<PropertyKey, never>; Returns: Json

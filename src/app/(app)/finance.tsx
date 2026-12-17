@@ -5,7 +5,7 @@ import { Button, Card, List, SegmentedButtons, Text } from "react-native-paper";
 
 import { type CollectPayment, getFinanceMonth } from "@/api/fees";
 import { getOverdueList, getOwnerDashboard, listPayments } from "@/api/finance";
-import { useActive } from "@/auth/AuthProvider";
+import { useActive, useModule } from "@/auth/AuthProvider";
 import { BarList } from "@/components/finance";
 import {
   AsyncView,
@@ -25,6 +25,7 @@ import { useAsync } from "@/lib/useAsync";
 export default function FinanceTab() {
   const { t } = useTranslation();
   const { centreId, role } = useActive();
+  const deskPay = useModule("front_desk_payments");
   const isOwner = role === "owner";
   const [view, setView] = useState<"overdue" | "payments" | "summary">(
     "overdue",
@@ -87,14 +88,16 @@ export default function FinanceTab() {
   return (
     <Screen testID="finance-screen">
       <Row style={{ flexWrap: "wrap", gap: 4 }}>
-        <Button
-          compact
-          icon="cash-register"
-          testID="open-till"
-          onPress={() => router.push("/till")}
-        >
-          {t("fees.till")}
-        </Button>
+        {deskPay ? (
+          <Button
+            compact
+            icon="cash-register"
+            testID="open-till"
+            onPress={() => router.push("/till")}
+          >
+            {t("fees.till")}
+          </Button>
+        ) : null}
         {isOwner ? (
           <>
             <Button

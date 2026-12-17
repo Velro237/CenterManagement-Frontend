@@ -18,7 +18,7 @@ import { useAsync, useReloadOnFocus } from '@/lib/useAsync';
 /** Learning area: global + centre content for a level; locked items lead to the level pass. */
 export default function LearnTab() {
   const { t } = useTranslation();
-  const { centreId, role } = useActive();
+  const { centreId, role, membership } = useActive();
   const isStudent = role === 'student';
   const home = useAsync(() => getStudentHome(centreId!), [centreId], !!centreId && isStudent);
   const [picked, setPicked] = useState<string | null>(null);
@@ -118,7 +118,7 @@ export default function LearnTab() {
                       onPress={() => {
                         if (i.locked && i.skill !== 'sprechen') {
                           const lv = enrInLang.find((e) => e.level === i.level)?.level_id;
-                          if (lv) router.push(`/pass/${lv}`);
+                          if (lv && membership?.materials_model !== 'centre_wholesale') router.push(`/pass/${lv}`);
                           return;
                         }
                         router.push(i.kind === 'mock_exam' ? `/mock/${i.id}` : `/learn/${i.id}`);
