@@ -7,14 +7,15 @@ import { Image, StyleSheet } from 'react-native';
 import { Button, Card, HelperText, IconButton, Text, TextInput } from 'react-native-paper';
 
 import { signedUrl } from '@/api/finance';
-import { getMySubmission, saveSubmission, type MySubmission } from '@/api/student';
+import { getMySubmission, type MySubmission } from '@/api/student';
 import { getAssignment } from '@/api/teacher';
 import { useActive } from '@/auth/AuthProvider';
 import { AsyncView, Row, Screen, SectionTitle, StatusChip } from '@/components/ui';
 import { AiFeedbackCard } from '@/features/teacher/GradingPanel';
 import { formatDate } from '@/lib/format';
+import { offlineQueue, type SubmissionJob } from '@/lib/offline';
 import { openUrl } from '@/lib/open';
-import { uploadFile, type PickedFile } from '@/lib/upload';
+import { type PickedFile } from '@/lib/upload';
 import { useAsync } from '@/lib/useAsync';
 
 import { AudioRecorder } from './AudioRecorder';
@@ -55,6 +56,7 @@ export function StudentAssignment({ id }: { id: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
+  const [queued, setQueued] = useState(false);
 
   const existing = sub.data ?? null;
   const locked = !!existing && !['draft', 'submitted', 'ai_graded'].includes(existing.status);
@@ -85,17 +87,19 @@ export function StudentAssignment({ id }: { id: string }) {
     setBusy(true);
     setError(null);
     try {
-      const folder = `${centreId}/${profileId}`;
-      const files = draft.photos.length ? await Promise.all(draft.photos.map((p) => uploadFile('submissions', folder, p))) : (existing?.files ?? []);
-      const audio = draft.audio ? await uploadFile('submissions', folder, draft.audio) : (existing?.audio_path ?? null);
-      await saveSubmission({
+      // uploads + save go through the offline queue: on a dropped connection the submission is sent later
+      const r = await offlineQueue.runOrQueue<SubmissionJob>('submission', {
         id: existing?.id,
         assignment_id: id,
         student_id: profileId,
+        folder: `${centreId}/${profileId}`,
         text: draft.text.trim() || (draft.photos.length || draft.audio ? null : (existing?.text ?? null)),
-        files,
-        audio_path: audio,
+        photos: draft.photos,
+        audio: draft.audio,
+        files: existing?.files ?? [],
+        audio_path: existing?.audio_path ?? null,
       });
+      setQueued(r.queued);
       setDone(true);
       setEditing(false);
       setDraft({ text: '', photos: [], audio: null });
@@ -124,7 +128,10 @@ export function StudentAssignment({ id }: { id: string }) {
       </AsyncView>
       {done ? (
         <Card mode="contained" testID="submission-success">
-          <Card.Title title={t('student.submitted_ok')} left={(p) => <IconButton {...p} icon="check-circle" iconColor="#0F9D58" />} />
+          <Card.Title
+            title={queued ? t('offline.submission_later') : t('student.submitted_ok')}
+            left={(p) => <IconButton {...p} icon={queued ? 'cloud-upload-outline' : 'check-circle'} iconColor={queued ? '#F9A825' : '#0F9D58'} />}
+          />
         </Card>
       ) : null}
       <AsyncView state={sub}>

@@ -11,7 +11,9 @@ import { AsyncView, EmptyState, Screen, SectionTitle, StatCard, StatGrid, Status
 import { formatDate, formatTime, formatXAF } from '@/lib/format';
 import { useAsync, useReloadOnFocus } from '@/lib/useAsync';
 import { TargetExamCard } from '@/features/exams/TargetExamCard';
+import { getGamification } from '@/api/polish';
 import { getReadiness } from '@/api/practice';
+import { GamificationCard } from '@/features/polish/GamificationCard';
 import { ReadinessCard } from '@/features/practice/ReadinessCard';
 
 export function PassCard({ data }: { data: StudentHomeData }) {
@@ -44,6 +46,8 @@ export function StudentHome() {
   const level = home.data?.target_exam?.level ?? home.data?.enrolments[0]?.level ?? null;
   const readiness = useAsync(() => getReadiness(level!), [level], !!level);
   useReloadOnFocus(readiness.reload, useFocusEffect);
+  const gami = useAsync(() => getGamification(), []);
+  useReloadOnFocus(gami.reload, useFocusEffect);
 
   return (
     <Screen testID="student-home" refreshing={home.loading} onRefresh={home.reload}>
@@ -77,6 +81,7 @@ export function StudentHome() {
                 </Card>
               ))
             )}
+            {gami.data ? <GamificationCard g={gami.data} classId={d.enrolments[0]?.class_id ?? null} /> : null}
             <PassCard data={d} />
             {readiness.data ? <ReadinessCard r={readiness.data} /> : null}
             {d.target_exam ? (

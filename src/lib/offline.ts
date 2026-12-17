@@ -1,0 +1,72 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import NetInfo from '@react-native-community/netinfo';
+import { useEffect, useState } from 'react';
+
+import { saveSubmission } from '@/api/student';
+import { saveAttendance } from '@/api/teacher';
+import { createQueue, type Job } from '@/lib/offlineQueue';
+import { uploadFile, type PickedFile } from '@/lib/upload';
+
+export interface AttendanceJob {
+  sessionId: string;
+  rows: Parameters<typeof saveAttendance>[1];
+}
+export interface SubmissionJob {
+  id?: string;
+  assignment_id: string;
+  student_id: string;
+  folder: string;
+  text: string | null;
+  photos: PickedFile[];
+  audio: PickedFile | null;
+  files: string[];
+  audio_path: string | null;
+}
+
+/** Upload files first (paths are kept on the job only once uploaded), then save the submission row. */
+export async function sendSubmission(j: SubmissionJob) {
+  const files = j.photos.length ? await Promise.all(j.photos.map((p) => uploadFile('submissions', j.folder, p))) : j.files;
+  const audio = j.audio ? await uploadFile('submissions', j.folder, j.audio) : j.audio_path;
+  return saveSubmission({ id: j.id, assignment_id: j.assignment_id, student_id: j.student_id, text: j.text, files, audio_path: audio });
+}
+
+export const offlineQueue = createQueue({
+  storage: AsyncStorage,
+  handlers: {
+    attendance: (j: AttendanceJob) => saveAttendance(j.sessionId, j.rows),
+    submission: (j: SubmissionJob) => sendSubmission(j),
+  },
+});
+
+// No third-party reachability pings (privacy, and they fail behind captive portals): connection state + our own retries are enough.
+NetInfo.configure({ reachabilityShouldRun: () => false });
+
+export const RETRY_MS = 30_000;
+
+/** Mounted once: replays the queue when the connection comes back (and every 30 s while jobs wait). */
+export function useOfflineSync(): Job[] {
+  const [jobs, setJobs] = useState<Job[]>([]);
+  useEffect(() => {
+    const unsub = offlineQueue.subscribe(setJobs);
+    const unnet = NetInfo.addEventListener((s) => {
+      if (s.isConnected) void offlineQueue.flush();
+    });
+    // On web, NetInfo does not always report the return of the connection;
+    // the browser's own `online` event does.
+    const onOnline = () => void offlineQueue.flush();
+    const win = typeof window !== 'undefined' && typeof window.addEventListener === 'function' ? window : null;
+    win?.addEventListener('online', onOnline);
+    void offlineQueue.flush();
+    return () => {
+      unsub();
+      unnet();
+      win?.removeEventListener('online', onOnline);
+    };
+  }, []);
+  useEffect(() => {
+    if (!jobs.length) return;
+    const id = setInterval(() => void offlineQueue.flush(), RETRY_MS);
+    return () => clearInterval(id);
+  }, [jobs.length]);
+  return jobs;
+}

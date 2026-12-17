@@ -3,10 +3,11 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text } from 'react-native-paper';
 
-import { getSessionRoster, saveAttendance } from '@/api/teacher';
+import { getSessionRoster } from '@/api/teacher';
 import { AsyncView, Screen } from '@/components/ui';
 import { AttendanceSheet } from '@/features/teacher/AttendanceSheet';
 import { formatDate, formatTime } from '@/lib/format';
+import { offlineQueue } from '@/lib/offline';
 import { useAsync } from '@/lib/useAsync';
 
 export default function AttendanceScreen() {
@@ -25,9 +26,7 @@ export default function AttendanceScreen() {
             <AttendanceSheet
               key={session.id}
               roster={roster}
-              onSave={async (rows) => {
-                await saveAttendance(session.id, rows);
-              }}
+              onSave={(rows) => offlineQueue.runOrQueue('attendance', { sessionId: session.id, rows })}
             />
           </>
         )}

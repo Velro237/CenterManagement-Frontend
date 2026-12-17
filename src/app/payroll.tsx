@@ -1,0 +1,149 @@
+import { Stack } from 'expo-router';
+import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Button, Card, HelperText, SegmentedButtons, Text, TextInput } from 'react-native-paper';
+
+import { createPayroll, finalizePayroll, getPayrollPreview, listPayrollEntries, type PayrollLine, payslipPdf, setTeacherRate } from '@/api/polish';
+import { useActive } from '@/auth/AuthProvider';
+import { AsyncView, Row, Screen, SectionTitle, StatusChip } from '@/components/ui';
+import { formatDate, formatXAF, monthRange } from '@/lib/format';
+import { openUrl } from '@/lib/open';
+import { useAsync } from '@/lib/useAsync';
+
+/** Deductions typed per teacher → server format; empty/zero amounts are dropped. */
+export function buildDeductions(amounts: Record<string, string>, label: string): Record<string, { label: string; amount: number }[]> {
+  const out: Record<string, { label: string; amount: number }[]> = {};
+  for (const [id, v] of Object.entries(amounts)) {
+    const n = Number(v.replace(/\s/g, ''));
+    if (Number.isInteger(n) && n > 0) out[id] = [{ label, amount: n }];
+  }
+  return out;
+}
+
+function TeacherLine({ l, from, centreId, deduction, onDeduction, onRateSaved }: { l: PayrollLine; from: string; centreId: string; deduction: string; onDeduction: (v: string) => void; onRateSaved: () => void }) {
+  const { t } = useTranslation();
+  const [rate, setRate] = useState(l.rate != null ? String(l.rate) : '');
+  const [busy, setBusy] = useState(false);
+  const rateNum = Number(rate);
+  return (
+    <Card mode="outlined" testID={`payroll-line-${l.teacher_id}`}>
+      <Card.Title title={l.name} subtitle={t('payroll.line', { sessions: l.sessions, hours: l.hours })} right={() => <Text style={{ marginRight: 12, fontWeight: '700' }}>{formatXAF(l.gross)}</Text>} />
+      <Card.Content style={{ gap: 6 }}>
+        {l.missing_rate ? <HelperText type="error">{t('payroll.missing_rate')}</HelperText> : null}
+        <Row>
+          <TextInput dense mode="outlined" style={{ flex: 1 }} keyboardType="number-pad" label={t('payroll.rate')} value={rate} onChangeText={(v) => setRate(v.replace(/\D/g, ''))} testID="payroll-rate" />
+          <Button
+            compact
+            disabled={busy || !rate || rateNum === l.rate}
+            onPress={async () => {
+              setBusy(true);
+              try {
+                await setTeacherRate(centreId, l.teacher_id, rateNum, from);
+                onRateSaved();
+              } finally {
+                setBusy(false);
+              }
+            }}
+            testID="payroll-rate-save"
+          >
+            {t('payroll.save_rate')}
+          </Button>
+        </Row>
+        <TextInput dense mode="outlined" keyboardType="number-pad" label={t('payroll.deduction')} value={deduction} onChangeText={(v) => onDeduction(v.replace(/\D/g, ''))} testID="payroll-deduction" />
+      </Card.Content>
+    </Card>
+  );
+}
+
+/** Owner payroll: hours × rate from held sessions, deductions, draft → final, payslip PDFs. We calculate; the centre pays. */
+export default function PayrollScreen() {
+  const { t } = useTranslation();
+  const { centreId } = useActive();
+  const [offset, setOffset] = useState(-1);
+  const [from, to] = monthRange(offset);
+  const preview = useAsync(() => getPayrollPreview(centreId!, from, to), [centreId, from, to], !!centreId);
+  const entries = useAsync(() => listPayrollEntries(centreId!, from, to), [centreId, from, to], !!centreId);
+  const [ded, setDed] = useState<Record<string, string>>({});
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const isFinal = (entries.data ?? []).some((e) => e.status === 'final');
+
+  const run = async (fn: () => Promise<string>) => {
+    setBusy(true);
+    setMsg(null);
+    try {
+      setMsg({ ok: true, text: await fn() });
+      await entries.reload();
+    } catch (e) {
+      setMsg({ ok: false, text: (e as Error).message });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Screen testID="payroll-screen" refreshing={preview.loading} onRefresh={preview.reload}>
+      <Stack.Screen options={{ headerShown: true, title: t('payroll.title') }} />
+      <Text variant="bodySmall">{t('payroll.hint')}</Text>
+      <SegmentedButtons
+        value={String(offset)}
+        onValueChange={(v) => {
+          setOffset(Number(v));
+          setDed({});
+          setMsg(null);
+        }}
+        buttons={[
+          { value: '-1', label: t('payroll.last_month'), testID: 'payroll-last-month' },
+          { value: '0', label: t('payroll.this_month'), testID: 'payroll-this-month' },
+        ]}
+      />
+      <Text variant="labelLarge">
+        {formatDate(from)} → {formatDate(to)}
+      </Text>
+      <AsyncView state={preview}>
+        {(lines) => (
+          <>
+            {lines.map((l) => (
+              <TeacherLine key={`${l.teacher_id}-${from}`} l={l} from={from} centreId={centreId!} deduction={ded[l.teacher_id] ?? ''} onDeduction={(v) => setDed((d) => ({ ...d, [l.teacher_id]: v }))} onRateSaved={preview.reload} />
+            ))}
+            <Text variant="titleMedium" testID="payroll-total">
+              {t('payroll.total', { amount: formatXAF(lines.reduce((s, l) => s + l.gross, 0)) })}
+            </Text>
+          </>
+        )}
+      </AsyncView>
+      <Row style={{ flexWrap: 'wrap' }}>
+        <Button mode="contained" icon="calculator" disabled={busy || isFinal} onPress={() => run(async () => t('payroll.created', { count: (await createPayroll(centreId!, from, to, buildDeductions(ded, t('payroll.deduction_label')))).length }))} testID="payroll-create">
+          {t('payroll.create')}
+        </Button>
+        <Button mode="outlined" icon="lock-check" disabled={busy || isFinal || !(entries.data ?? []).length} onPress={() => run(async () => t('payroll.finalized', { count: await finalizePayroll(centreId!, from, to) }))} testID="payroll-finalize">
+          {t('payroll.finalize')}
+        </Button>
+      </Row>
+      {msg ? <HelperText type={msg.ok ? 'info' : 'error'} testID="payroll-msg">{msg.text}</HelperText> : null}
+      <SectionTitle>{t('payroll.entries')}</SectionTitle>
+      <AsyncView state={entries}>
+        {(rows) => (
+          <>
+            {rows.length === 0 ? <Text variant="bodySmall">{t('payroll.no_entries')}</Text> : null}
+            {rows.map((e) => (
+              <Card key={e.id} mode="outlined" testID="payroll-entry">
+                <Card.Title
+                  title={e.teacher?.full_name ?? ''}
+                  subtitle={`${e.hours} h × ${formatXAF(e.rate)} = ${formatXAF(e.gross)}${e.deductions.length ? ` − ${formatXAF(e.gross - e.net)}` : ''} → ${formatXAF(e.net)}`}
+                  right={() => <StatusChip label={t(`payroll.status.${e.status}`)} color={e.status === 'final' ? '#0F9D58' : '#F9A825'} />}
+                  rightStyle={{ marginRight: 12 }}
+                />
+                <Card.Actions>
+                  <Button icon="file-pdf-box" onPress={async () => openUrl((await payslipPdf(e.id)).url)} testID="payroll-payslip">
+                    {t('payroll.payslip')}
+                  </Button>
+                </Card.Actions>
+              </Card>
+            ))}
+          </>
+        )}
+      </AsyncView>
+    </Screen>
+  );
+}

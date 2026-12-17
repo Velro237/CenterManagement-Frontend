@@ -14,19 +14,21 @@ export function AttendanceSheet({
   onSave,
 }: {
   roster: RosterEntry[];
-  onSave: (rows: { student_id: string; status: AttendanceStatus }[]) => Promise<void>;
+  onSave: (rows: { student_id: string; status: AttendanceStatus }[]) => Promise<void | { queued: boolean }>;
 }) {
   const { t } = useTranslation();
   const [marks, setMarks] = useState<Record<string, AttendanceStatus | null>>(() => Object.fromEntries(roster.map((r) => [r.student_id, r.status])));
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState<number | null>(null);
+  const [queued, setQueued] = useState(false);
   const unmarked = roster.filter((r) => !marks[r.student_id]).length;
 
   const save = async () => {
     setBusy(true);
     try {
       const rows = roster.filter((r) => marks[r.student_id]).map((r) => ({ student_id: r.student_id, status: marks[r.student_id] as AttendanceStatus }));
-      await onSave(rows);
+      const r = await onSave(rows);
+      setQueued(!!(r && r.queued));
       setSaved(rows.length);
     } finally {
       setBusy(false);
@@ -70,7 +72,7 @@ export function AttendanceSheet({
       </Button>
       {saved !== null ? (
         <Text testID="attendance-saved" style={styles.saved}>
-          ✅ {t('attendance.saved', { count: saved })}
+          {queued ? `⏳ ${t('offline.saved_later', { count: saved })}` : `✅ ${t('attendance.saved', { count: saved })}`}
         </Text>
       ) : null}
     </View>

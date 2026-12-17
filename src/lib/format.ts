@@ -66,3 +66,18 @@ export function isoDateFromToday(days: number): string {
   d.setDate(d.getDate() + days);
   return isoDate(d);
 }
+
+/** First and last day (ISO) of the month `offset` months from the current one (0 = this month, -1 = last month). */
+export function monthRange(offset = 0): [string, string] {
+  const now = new Date();
+  const first = new Date(now.getFullYear(), now.getMonth() + offset, 1);
+  const last = new Date(now.getFullYear(), now.getMonth() + offset + 1, 0);
+  return [isoDate(first), isoDate(last)];
+}
+
+/** dd/mm/yyyy hh:mm in local time */
+export function formatDateTime(d: string | Date | null | undefined): string {
+  if (!d) return '';
+  const x = toDate(d);
+  return `${formatDate(x)} ${String(x.getHours()).padStart(2, '0')}:${String(x.getMinutes()).padStart(2, '0')}`;
+}

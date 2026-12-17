@@ -23,7 +23,39 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "ai_usage": {
+            "activity_log": {
+                  Row: {
+                    "centre_id": string | null,"created_at": string,"day": string,"id": number,"kind": string,"points": number,"profile_id": string,"ref": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "centre_id"?: string | null,"created_at"?: string,"day"?: string,"id"?: never,"kind": string,"points": number,"profile_id": string,"ref"?: string | null
+                  }
+                  Update: {
+                    "centre_id"?: string | null,"created_at"?: string,"day"?: string,"id"?: never,"kind"?: string,"points"?: number,"profile_id"?: string,"ref"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "activity_log_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "activity_log_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: false
+      referencedRelation: "centre_students"
+      referencedColumns: ["student_id"]
+    },{
+      foreignKeyName: "activity_log_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ai_usage": {
                   Row: {
                     "centre_id": string | null,"completion_tokens": number,"cost_usd": number,"created_at": string,"feature": string,"id": number,"model": string | null,"prompt_tokens": number,"user_id": string | null
                   }
@@ -1597,6 +1629,12 @@ isOneToOne: false
 "approve_certificates":
 { Args: { "p_ids": (string)[] }; Returns: Json
                            },
+"audit_log_page":
+{ Args: { "p_action"?: string,"p_actor"?: string,"p_centre": string,"p_from"?: string,"p_limit"?: number,"p_offset"?: number,"p_reason"?: string,"p_table"?: string,"p_to"?: string }; Returns: Json
+                           },
+"centre_trends":
+{ Args: { "p_centre": string,"p_months"?: number }; Returns: Json
+                           },
 "certificate_print_data":
 { Args: { "p_id": string }; Returns: Json
                            },
@@ -1608,17 +1646,26 @@ isOneToOne: false
               "attendance_rate": number,"full_name": string,"grade_avg_pct": number,"grades": Json,"low_modules": (string)[],"reasons": (string)[],"sessions_counted": number,"struggling": boolean,"student_id": string,"submissions_done": number,"submissions_total": number
             }[]
                            },
+"class_leaderboard":
+{ Args: { "p_class": string,"p_period"?: string }; Returns: Json
+                           },
 "class_readiness":
 { Args: { "p_class": string }; Returns: Json
                            },
 "confirm_app_pass_payment":
 { Args: { "p_provider": string,"p_provider_ref": string,"p_status": Database["public"]['Enums']["provider_status"] }; Returns: Json
                            },
+"create_payroll":
+{ Args: { "p_centre": string,"p_deductions"?: Json,"p_from": string,"p_to": string }; Returns: Json
+                           },
 "create_student":
 { Args: { "p_centre": string,"p_class_id"?: string,"p_create_fees"?: boolean,"p_date_of_birth"?: string,"p_email"?: string,"p_full_name": string,"p_gender"?: string,"p_phone"?: string,"p_place_of_birth"?: string }; Returns: string
                            },
 "enrol_student":
 { Args: { "p_class": string,"p_create_fees"?: boolean,"p_student": string }; Returns: string
+                           },
+"finalize_payroll":
+{ Args: { "p_centre": string,"p_from": string,"p_to": string }; Returns: number
                            },
 "finish_mock_exam":
 { Args: { "p_attempt": string }; Returns: Json
@@ -1646,6 +1693,9 @@ isOneToOne: false
               "data": Json,"deleted_at": string,"id": string
             }[]
                            },
+"log_centre_export":
+{ Args: { "p_actor": string,"p_centre": string,"p_counts": Json,"p_format": string }; Returns: undefined
+                           },
 "log_document_view":
 { Args: { "p_actor": string,"p_centre": string,"p_kind": string,"p_record": string }; Returns: undefined
                            },
@@ -1653,6 +1703,9 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
 "my_context":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"my_gamification":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
 "my_target_exam":
@@ -1669,6 +1722,12 @@ isOneToOne: false
 "owner_dashboard":
 { Args: { "p_centre": string }; Returns: Json
                            },
+"payroll_preview":
+{ Args: { "p_centre": string,"p_from": string,"p_to": string }; Returns: Json
+                           },
+"payslip_data":
+{ Args: { "p_id": string }; Returns: Json
+                           },
 "prepare_class_certificates":
 { Args: { "p_class": string }; Returns: Json
                            },
@@ -1680,6 +1739,9 @@ isOneToOne: false
                            },
 "reissue_certificate":
 { Args: { "p_changes"?: Json,"p_id": string,"p_reason"?: string }; Returns: Json
+                           },
+"resolve_system_event":
+{ Args: { "p_id": number }; Returns: undefined
                            },
 "restore_record":
 { Args: { "p_id": string,"p_table": string }; Returns: undefined
@@ -1752,6 +1814,9 @@ isOneToOne: false
                            },
 "submit_mock_module":
 { Args: { "p_answers": Json,"p_attempt": string,"p_module": string }; Returns: Json
+                           },
+"system_health":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "teacher_overview":
 { Args: Record<PropertyKey, never>; Returns: Json
