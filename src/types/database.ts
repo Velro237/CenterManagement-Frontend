@@ -2077,6 +2077,9 @@ isOneToOne: false
 "grade_submission":
 { Args: { "p_audio_path"?: string,"p_feedback"?: string,"p_score": number,"p_submission": string }; Returns: undefined
                            },
+"import_rows":
+{ Args: { "p_centre": string,"p_dry_run"?: boolean,"p_kind": string,"p_rows": Json }; Returns: Json
+                           },
 "ingest_exam_fetch":
 { Args: { "p_error"?: string,"p_sessions": Json,"p_source": string }; Returns: Json
                            },

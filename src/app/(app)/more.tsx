@@ -45,6 +45,9 @@ export default function MoreTab() {
           onPress={() => router.push('/certificates')}
         />
       ) : null}
+      {active?.role === 'owner' || active?.role === 'front_desk' ? (
+        <List.Item testID="more-data" title={t('data.title')} left={(p) => <List.Icon {...p} icon="database-sync-outline" />} onPress={() => router.push('/data')} />
+      ) : null}
       {active?.role === 'owner' ? (
         <>
           <List.Item testID="more-staff" title={t('staff.title')} left={(p) => <List.Icon {...p} icon="account-tie-outline" />} onPress={() => router.push('/staff')} />

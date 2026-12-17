@@ -1,41 +1,23 @@
-import { Stack } from 'expo-router';
+import { router, Stack } from 'expo-router';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView } from 'react-native';
-import { Button, Card, DataTable, HelperText, SegmentedButtons } from 'react-native-paper';
+import { Button, Card, DataTable, SegmentedButtons } from 'react-native-paper';
 
-import { exportCentre, getTrends } from '@/api/polish';
+import { getTrends } from '@/api/polish';
 import { useActive } from '@/auth/AuthProvider';
-import { AsyncView, Row, Screen, SectionTitle } from '@/components/ui';
+import { AsyncView, Screen, SectionTitle } from '@/components/ui';
 import { BarChart, compactXAF, monthLabel } from '@/features/polish/BarChart';
-import { openUrl } from '@/lib/open';
 import { useAsync } from '@/lib/useAsync';
 
 const pct = (n: number) => `${Math.round(n)}%`;
 
-/** Owner statistics & trends + data export (logged). */
+/** Owner statistics & trends (export and import live in /data). */
 export default function StatsScreen() {
   const { t, i18n } = useTranslation();
   const { centreId } = useActive();
   const [months, setMonths] = useState(6);
   const trends = useAsync(() => getTrends(centreId!, months), [centreId, months], !!centreId);
-  const [exportMsg, setExportMsg] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-
-  const doExport = async (format: 'json' | 'csv', dataset?: string) => {
-    setBusy(true);
-    setExportMsg(null);
-    try {
-      const r = await exportCentre(centreId!, format, dataset);
-      setExportMsg(t('stats.exported', { rows: Object.values(r.counts).reduce((a, b) => a + b, 0) }));
-      await openUrl(r.url);
-    } catch (e) {
-      setExportMsg((e as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  };
-
   return (
     <Screen testID="stats-screen" refreshing={trends.loading} onRefresh={trends.reload}>
       <Stack.Screen options={{ headerShown: true, title: t('stats.title') }} />
@@ -92,20 +74,9 @@ export default function StatsScreen() {
           );
         }}
       </AsyncView>
-      <SectionTitle>{t('stats.export')}</SectionTitle>
-      <Row style={{ flexWrap: 'wrap' }}>
-        <Button icon="code-json" mode="outlined" disabled={busy} onPress={() => doExport('json')} testID="export-json">
-          {t('stats.export_all')}
-        </Button>
-        {['students', 'payments', 'fees', 'attendance', 'grades'].map((ds) => (
-          <Button key={ds} icon="file-delimited-outline" compact disabled={busy} onPress={() => doExport('csv', ds)} testID={`export-csv-${ds}`}>
-            {t(`stats.dataset.${ds}`)}
-          </Button>
-        ))}
-      </Row>
-      <HelperText type="info" testID="export-msg">
-        {exportMsg ?? t('stats.export_hint')}
-      </HelperText>
+      <Button icon="database-export-outline" mode="outlined" onPress={() => router.push('/data')} testID="stats-open-data">
+        {t('data.title')}
+      </Button>
     </Screen>
   );
 }
