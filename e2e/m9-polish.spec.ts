@@ -28,6 +28,8 @@ test('owner filters the audit log, sees trends and exports data', async ({ page 
   await page.goto('/stats');
   await expect(page.getByTestId('chart-income')).toBeVisible();
   await expect(page.getByTestId('stats-teachers')).toContainText('Prof. Kamga');
+  await page.getByTestId('stats-open-data').click();
+  await expect(page.getByTestId('data-screen')).toBeVisible();
   const exported = page.waitForResponse((r) => r.url().includes('/export-centre'));
   await page.getByTestId('export-json').click();
   const body = await (await exported).json();

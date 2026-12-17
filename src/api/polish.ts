@@ -108,7 +108,8 @@ export async function setTeacherRate(centreId: string, teacherId: string, rate: 
 export function payslipPdf(entryId: string) {
   return callFunction<{ url: string }>('generate-payslip', { entry_id: entryId });
 }
-export function exportCentre(centreId: string, format: 'json' | 'csv', dataset?: string) {
+export const EXPORT_DATASETS = ['students', 'staff', 'classes', 'enrolments', 'fees', 'payments', 'attendance', 'grades'] as const;
+export function exportCentre(centreId: string, format: 'json' | 'csv' | 'xlsx', dataset?: string) {
   return callFunction<{ url: string; counts: Record<string, number> }>('export-centre', { centre_id: centreId, format, dataset });
 }
 
