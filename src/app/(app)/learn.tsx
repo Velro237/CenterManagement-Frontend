@@ -76,9 +76,12 @@ export default function LearnTab() {
           <Button icon="cards-outline" mode="text" onPress={() => router.push('/review')} testID="open-review">
             {t('review.title')}
           </Button>
-          <Button icon="gamepad-variant-outline" mode="text" onPress={() => router.push({ pathname: '/games', params: { level } })} testID="open-games">
-            {t('games.title')}
-          </Button>
+          {/* the games (der/die/das, conjugation, …) are German-only for now */}
+          {language === 'de' ? (
+            <Button icon="gamepad-variant-outline" mode="text" onPress={() => router.push({ pathname: '/games', params: { level } })} testID="open-games">
+              {t('games.title')}
+            </Button>
+          ) : null}
         </ScrollView>
       ) : null}
       <AsyncView state={cat}>

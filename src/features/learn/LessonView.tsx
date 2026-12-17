@@ -2,13 +2,14 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Card, IconButton, List, Text } from 'react-native-paper';
 
-import type { ContentItem } from '@/api/learning';
+import { type ContentItem, phraseText, phraseTranslation } from '@/api/learning';
 import { SectionTitle } from '@/components/ui';
-import { speakGerman } from '@/lib/speech';
+import { speak } from '@/lib/speech';
 
 export function LessonView({ item }: { item: ContentItem }) {
   const { t, i18n } = useTranslation();
-  const tr = (x: { fr: string; en: string }) => (i18n.language === 'en' ? x.en : x.fr);
+  const lang = item.language ?? 'de';
+  const say = (text: string) => speak(text, lang);
   return (
     <>
       {(item.body.sections ?? []).map((s, i) => (
@@ -19,11 +20,11 @@ export function LessonView({ item }: { item: ContentItem }) {
             {(s.examples ?? []).map((e, j) => (
               <List.Item
                 key={j}
-                title={e.de}
-                description={i18n.language === 'de' ? undefined : tr(e)}
+                title={phraseText(e)}
+                description={phraseTranslation(e, i18n.language, lang)}
                 titleNumberOfLines={3}
-                right={() => <IconButton icon="volume-high" accessibilityLabel={t('learn.listen')} onPress={() => speakGerman(e.de)} />}
-                onPress={() => speakGerman(e.de)}
+                right={() => <IconButton icon="volume-high" accessibilityLabel={t('learn.listen')} onPress={() => say(phraseText(e))} />}
+                onPress={() => say(phraseText(e))}
               />
             ))}
           </Card.Content>
@@ -33,7 +34,7 @@ export function LessonView({ item }: { item: ContentItem }) {
         <>
           <SectionTitle>{t('learn.vocab')}</SectionTitle>
           {item.body.vocab.map((v, i) => (
-            <List.Item key={i} title={v.de} description={tr(v)} left={(p) => <List.Icon {...p} icon="translate" />} onPress={() => speakGerman(v.de)} />
+            <List.Item key={i} title={phraseText(v)} description={phraseTranslation(v, i18n.language, lang)} left={(p) => <List.Icon {...p} icon="translate" />} onPress={() => say(phraseText(v))} />
           ))}
         </>
       ) : null}

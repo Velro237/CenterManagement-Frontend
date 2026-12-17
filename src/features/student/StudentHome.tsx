@@ -46,7 +46,9 @@ export function StudentHome() {
   const home = useAsync(() => getStudentHome(centreId!), [centreId], !!centreId);
   useReloadOnFocus(home.reload, useFocusEffect);
   const level = home.data?.target_exam?.level ?? home.data?.enrolments[0]?.level ?? null;
-  const readiness = useAsync(() => getReadiness(level!), [level], !!level);
+  // exam sessions are German (Goethe/ÖSD); otherwise the first class's language
+  const language = home.data?.target_exam?.level ? 'de' : (home.data?.enrolments[0]?.language ?? 'de');
+  const readiness = useAsync(() => getReadiness(level!, undefined, language), [level, language], !!level);
   useReloadOnFocus(readiness.reload, useFocusEffect);
   const gami = useAsync(() => getGamification(), []);
   useReloadOnFocus(gami.reload, useFocusEffect);

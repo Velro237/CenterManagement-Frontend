@@ -6,7 +6,7 @@ import { Button, Card, HelperText, IconButton, List, Text, TextInput } from 'rea
 import { speaking as api, type ContentItem, type SpeakingCorrection, type SpeakingSummary } from '@/api/learning';
 import { SectionTitle } from '@/components/ui';
 import { ApiError } from '@/lib/functions';
-import { speakGerman, stopSpeaking, useSpeechToText } from '@/lib/speech';
+import { speak, stopSpeaking, useSpeechToText } from '@/lib/speech';
 
 interface Bubble {
   role: 'ai' | 'student';
@@ -14,7 +14,8 @@ interface Bubble {
   correction?: SpeakingCorrection | null;
 }
 
-export function SpeakingPractice({ item, centreId, client = api, tts = speakGerman }: { item: ContentItem; centreId: string | null; client?: typeof api; tts?: (t: string) => void }) {
+export function SpeakingPractice({ item, centreId, client = api, tts: ttsProp }: { item: ContentItem; centreId: string | null; client?: typeof api; tts?: (t: string) => void }) {
+  const tts = React.useMemo(() => ttsProp ?? ((text: string) => speak(text, item.language)), [ttsProp, item.language]);
   const { t, i18n } = useTranslation();
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [bubbles, setBubbles] = useState<Bubble[]>([]);
@@ -47,7 +48,7 @@ export function SpeakingPractice({ item, centreId, client = api, tts = speakGerm
     },
     [sessionId, client, i18n.language, tts],
   );
-  const stt = useSpeechToText(send);
+  const stt = useSpeechToText(send, item.language);
 
   const start = async () => {
     setBusy(true);
