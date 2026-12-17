@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { adminErrorKey } from '@/api/admin';
+import { planErrorText } from '@/lib/planError';
 
 /** busy/error state for a button action; known server errors are translated. */
 export function useAction() {
@@ -16,7 +17,7 @@ export function useAction() {
     } catch (e) {
       const msg = (e as Error).message ?? String(e);
       const key = adminErrorKey(msg);
-      setError(key ? t(key) : msg);
+      setError(key ? t(key) : (planErrorText(t, msg) ?? msg));
       return undefined;
     } finally {
       setBusy(false);

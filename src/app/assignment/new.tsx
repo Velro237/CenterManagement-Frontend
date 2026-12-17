@@ -21,6 +21,7 @@ import {
 import { bookAssignmentTitle, bundleBookExercises } from '@/api/books';
 import { getClass } from '@/api/classes';
 import { createAssignment } from '@/api/teacher';
+import { useFeature } from '@/auth/AuthProvider';
 import { AsyncView, Row, Screen, SectionTitle, StatusChip } from '@/components/ui';
 import { BookExercisePicker, type BookSelection } from '@/features/books/BookExercisePicker';
 import { QuestionEditor } from '@/features/teacher/QuestionEditor';
@@ -45,6 +46,8 @@ export default function NewAssignmentScreen() {
     instructions?: string;
   }>();
   const cls = useAsync(() => getClass(classId), [classId], !!classId);
+  const hasAi = useFeature('ai_teacher');
+  const hasBooks = useFeature('books');
   const language = (cls.data?.level as { language?: string } | null)?.language ?? 'de';
   const [mode, setMode] = useState<Mode>(contentItemId ? 'exercise' : 'task');
   const [source, setSource] = useState<Source>(contentItemId ? 'catalogue' : 'own');
@@ -163,7 +166,7 @@ export default function NewAssignmentScreen() {
       />
       <Text variant="bodySmall">{mode === 'exercise' ? t('assignments.mode_exercise_hint') : t('assignments.mode_task_hint')}</Text>
 
-      {mode === 'task' || source === 'own' ? (
+      {hasAi && (mode === 'task' || source === 'own') ? (
         <Card mode="outlined">
           <List.Accordion
             title={t('assignments.ai_title')}
@@ -251,7 +254,7 @@ export default function NewAssignmentScreen() {
           onValueChange={(v) => setF((x) => ({ ...x, type: v }))}
           buttons={[
             { value: 'text', label: t('assignments.type_text') },
-            ...(language === 'de'
+            ...(language === 'de' && hasAi
               ? [
                   {
                     value: 'writing_ai',
@@ -282,11 +285,15 @@ export default function NewAssignmentScreen() {
                 label: t('assignments.source_own'),
                 testID: 'source-own',
               },
-              {
-                value: 'book',
-                label: t('assignments.source_book'),
-                testID: 'source-book',
-              },
+              ...(hasBooks
+                ? [
+                    {
+                      value: 'book',
+                      label: t('assignments.source_book'),
+                      testID: 'source-book',
+                    },
+                  ]
+                : []),
               {
                 value: 'catalogue',
                 label: t('assignments.source_catalogue'),

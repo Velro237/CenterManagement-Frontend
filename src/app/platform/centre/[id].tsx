@@ -1,4 +1,4 @@
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Card, Checkbox, HelperText, List, Text, TextInput } from 'react-native-paper';
@@ -260,6 +260,9 @@ export default function CentreAdminScreen() {
               <StatusCard key={`s:${c.status}`} c={c} onSaved={() => void list.reload()} />
               <MasterData key={`m:${JSON.stringify([c.name, c.city, c.contact])}`} c={c} onSaved={() => void list.reload()} />
               <CommissionAndLimits key={`c:${JSON.stringify([c.commission_settings, c.limits])}`} c={c} onSaved={() => void list.reload()} />
+              <Button mode="outlined" icon="tag-outline" onPress={() => router.push(`/platform/plans?centre=${c.id}`)} testID="centre-plan-open">
+                {t('plan.manage_centre')}
+              </Button>
               <OwnersCard key={`o:${c.owners.map((o) => o.membership_id).join()}`} c={c} onSaved={() => void list.reload()} />
               <SupportView centreId={c.id} />
             </>

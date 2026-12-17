@@ -8,8 +8,8 @@ import { Button, Card, Chip, DataTable, HelperText, SegmentedButtons, Text } fro
 import { formatSchedule } from '@/api/classes';
 import { autoMap, buildRows, FIELDS, type ImportKind, importErrorKey, type ImportResult, importRows, templateCsv } from '@/api/importData';
 import { EXPORT_DATASETS, exportCentre } from '@/api/polish';
-import { useActive } from '@/auth/AuthProvider';
-import { Row, Screen, SectionTitle } from '@/components/ui';
+import { useActive, useFeature } from '@/auth/AuthProvider';
+import { EmptyState, Row, Screen, SectionTitle } from '@/components/ui';
 import { Picker } from '@/features/common/Picker';
 import { downloadText, openUrl } from '@/lib/open';
 import { readTable, type Table } from '@/lib/sheet';
@@ -225,6 +225,7 @@ function ImportCard({ centreId, kinds }: { centreId: string; kinds: ImportKind[]
 export default function DataScreen() {
   const { t } = useTranslation();
   const { centreId, role } = useActive();
+  const canImport = useFeature('import');
   if (!centreId) return null;
   const owner = role === 'owner';
   return (
@@ -232,7 +233,11 @@ export default function DataScreen() {
       <Stack.Screen options={{ headerShown: true, title: t('data.title') }} />
       {owner ? <ExportCard centreId={centreId} /> : null}
       <SectionTitle>{t('data.import')}</SectionTitle>
-      <ImportCard centreId={centreId} kinds={owner ? ['classes', 'staff', 'students'] : ['students']} />
+      {canImport ? (
+        <ImportCard centreId={centreId} kinds={owner ? ['classes', 'staff', 'students'] : ['students']} />
+      ) : (
+        <EmptyState icon="lock-outline" title={t('plan.locked', { feature: t('plan.feature.import') })} hint={t('plan.upgrade_hint')} />
+      )}
     </Screen>
   );
 }

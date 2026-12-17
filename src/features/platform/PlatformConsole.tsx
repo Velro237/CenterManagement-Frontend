@@ -71,6 +71,9 @@ export function PlatformConsole() {
         <Button mode="outlined" icon="bookshelf" onPress={() => router.push('/platform/books')} testID="platform-books-open">
           {t('books.platform_title')}
         </Button>
+        <Button mode="outlined" icon="tag-multiple-outline" onPress={() => router.push('/platform/plans')} testID="platform-plans-open">
+          {t('plan.platform_title')}
+        </Button>
       </Row>
       <SectionTitle>{t('platform.centres')}</SectionTitle>
       <Searchbar value={q} onChangeText={setQ} placeholder={t('platform.search_centres')} testID="centre-search" />

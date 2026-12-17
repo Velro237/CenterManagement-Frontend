@@ -373,14 +373,14 @@ isOneToOne: false
                   ]
                 },"centres": {
                   Row: {
-                    "city": string,"commission_settings": NonNullable<Json>,"contact": NonNullable<Json>,"created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"limits": NonNullable<Json>,"logo_path": string | null,"name": string,"organisation_id": string | null,"settings": NonNullable<Json>,"status": string,"status_reason": string | null,"updated_at": string
+                    "city": string,"commission_settings": NonNullable<Json>,"contact": NonNullable<Json>,"created_at": string,"created_by": string | null,"deleted_at": string | null,"feature_overrides": NonNullable<Json>,"id": string,"limits": NonNullable<Json>,"logo_path": string | null,"name": string,"organisation_id": string | null,"plan_id": string | null,"plan_until": string | null,"settings": NonNullable<Json>,"status": string,"status_reason": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "city": string,"commission_settings"?: NonNullable<Json>,"contact"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"limits"?: NonNullable<Json>,"logo_path"?: string | null,"name": string,"organisation_id"?: string | null,"settings"?: NonNullable<Json>,"status"?: string,"status_reason"?: string | null,"updated_at"?: string
+                    "city": string,"commission_settings"?: NonNullable<Json>,"contact"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"feature_overrides"?: NonNullable<Json>,"id"?: string,"limits"?: NonNullable<Json>,"logo_path"?: string | null,"name": string,"organisation_id"?: string | null,"plan_id"?: string | null,"plan_until"?: string | null,"settings"?: NonNullable<Json>,"status"?: string,"status_reason"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "city"?: string,"commission_settings"?: NonNullable<Json>,"contact"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"limits"?: NonNullable<Json>,"logo_path"?: string | null,"name"?: string,"organisation_id"?: string | null,"settings"?: NonNullable<Json>,"status"?: string,"status_reason"?: string | null,"updated_at"?: string
+                    "city"?: string,"commission_settings"?: NonNullable<Json>,"contact"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"feature_overrides"?: NonNullable<Json>,"id"?: string,"limits"?: NonNullable<Json>,"logo_path"?: string | null,"name"?: string,"organisation_id"?: string | null,"plan_id"?: string | null,"plan_until"?: string | null,"settings"?: NonNullable<Json>,"status"?: string,"status_reason"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -388,6 +388,12 @@ isOneToOne: false
       columns: ["organisation_id"]
 isOneToOne: false
       referencedRelation: "organisations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "centres_plan_id_fkey"
+      columns: ["plan_id"]
+isOneToOne: false
+      referencedRelation: "plans"
       referencedColumns: ["id"]
     }
                   ]
@@ -1425,6 +1431,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"plans": {
+                  Row: {
+                    "active": boolean,"code": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"description": string | null,"features": NonNullable<Json>,"id": string,"is_default": boolean,"limits": NonNullable<Json>,"name": string,"price_month": number,"sort": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"code": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"description"?: string | null,"features"?: NonNullable<Json>,"id"?: string,"is_default"?: boolean,"limits"?: NonNullable<Json>,"name": string,"price_month"?: number,"sort"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "active"?: boolean,"code"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"description"?: string | null,"features"?: NonNullable<Json>,"id"?: string,"is_default"?: boolean,"limits"?: NonNullable<Json>,"name"?: string,"price_month"?: number,"sort"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"profiles": {
                   Row: {
                     "avatar_path": string | null,"created_at": string,"created_by": string | null,"date_of_birth": string | null,"deleted_at": string | null,"email": string | null,"full_name": string,"gender": string | null,"id": string,"language": string,"phone": string | null,"place_of_birth": string | null,"updated_at": string,"user_id": string | null
@@ -1634,6 +1654,32 @@ isOneToOne: false
       columns: ["student_id"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"subscription_payments": {
+                  Row: {
+                    "amount": number,"centre_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"method": string,"months": number,"note": string | null,"period_end": string,"period_start": string,"plan_id": string,"reference": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"centre_id": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"method"?: string,"months": number,"note"?: string | null,"period_end": string,"period_start": string,"plan_id": string,"reference"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "amount"?: number,"centre_id"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"method"?: string,"months"?: number,"note"?: string | null,"period_end"?: string,"period_start"?: string,"plan_id"?: string,"reference"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "subscription_payments_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "subscription_payments_plan_id_fkey"
+      columns: ["plan_id"]
+isOneToOne: false
+      referencedRelation: "plans"
       referencedColumns: ["id"]
     }
                   ]
@@ -1955,8 +2001,14 @@ isOneToOne: false
 "admin_organisations":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"admin_plans":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "admin_platform_overview":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"admin_record_subscription":
+{ Args: { "p_amount": number,"p_centre": string,"p_method"?: string,"p_months": number,"p_note"?: string,"p_plan": string,"p_reference"?: string }; Returns: Json
                            },
 "admin_remove_org_head":
 { Args: { "p_member": string }; Returns: undefined
@@ -1973,17 +2025,26 @@ isOneToOne: false
 "admin_save_organisation":
 { Args: { "p": Json }; Returns: string
                            },
+"admin_save_plan":
+{ Args: { "p": Json }; Returns: string
+                           },
 "admin_search_users":
 { Args: { "p_limit"?: number,"p_query": string }; Returns: Json
                            },
 "admin_set_centre_organisation":
 { Args: { "p_centre": string,"p_org": string }; Returns: undefined
                            },
+"admin_set_centre_plan":
+{ Args: { "p_centre": string,"p_overrides"?: Json,"p_plan": string,"p_until"?: string }; Returns: undefined
+                           },
 "admin_set_centre_status":
 { Args: { "p_centre": string,"p_reason"?: string,"p_status": string }; Returns: undefined
                            },
 "admin_set_membership_status":
 { Args: { "p_membership": string,"p_reason"?: string,"p_status": string }; Returns: undefined
+                           },
+"admin_subscriptions":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "admin_update_centre":
 { Args: { "p_centre": string,"p_patch": Json }; Returns: undefined
@@ -2017,6 +2078,9 @@ isOneToOne: false
                            },
 "bundle_book_exercises":
 { Args: { "p_class": string,"p_items": (string)[],"p_title": string }; Returns: string
+                           },
+"centre_has_feature":
+{ Args: { "p_centre": string,"p_key": string }; Returns: boolean
                            },
 "centre_trends":
 { Args: { "p_centre": string,"p_months"?: number }; Returns: Json
@@ -2115,6 +2179,9 @@ isOneToOne: false
 "my_gamification":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"my_plan":
+{ Args: { "p_centre": string }; Returns: Json
+                           },
 "my_target_exam":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
@@ -2184,6 +2251,9 @@ isOneToOne: false
 { Args: { "p_now"?: string }; Returns: Json
                            },
 "run_exam_reminders":
+{ Args: { "p_today"?: string }; Returns: Json
+                           },
+"run_plan_reminders":
 { Args: { "p_today"?: string }; Returns: Json
                            },
 "save_assignment_exercise":

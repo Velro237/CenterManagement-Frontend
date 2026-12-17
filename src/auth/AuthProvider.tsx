@@ -103,3 +103,12 @@ export function useActive() {
 }
 
 export { AuthCtx };
+
+export type FeatureKey = 'books' | 'ai_teacher' | 'payroll' | 'stats' | 'network' | 'import';
+
+/** Is a plan feature available in the active centre? (unknown = allowed; the server enforces it anyway) */
+export function useFeature(key: FeatureKey): boolean {
+  const { active } = useAuth();
+  const f = active?.features;
+  return f == null ? true : f.includes(key);
+}
