@@ -647,7 +647,14 @@
     "branch_manager": "You now manage the branch {{centre_name}}.",
     "plan_renewed": "Your {{plan}} plan was renewed until {{until}}",
     "plan_expiring": "The {{plan}} plan of {{centre_name}} ends on {{until}} ({{days}} day(s) left)",
-    "plan_expired": "The {{plan}} plan of {{centre_name}} has expired ({{until}}). The basic plan now applies."
+    "plan_expired": "The {{plan}} plan of {{centre_name}} has expired ({{until}}). The basic plan now applies.",
+    "payment_due_soon": "Payment due soon: {{label}} {{amount}} on {{due_date}}",
+    "payment_due_today": "Payment due today: {{label}} {{amount}}",
+    "payment_overdue": "Payment overdue: {{label}} {{amount}} (since {{due_date}})",
+    "payment_blocked": "Access blocked for non-payment. Please come to the front desk.",
+    "receipt_issued": "Receipt no. {{number}}: {{amount}}",
+    "class_message": "{{class_name}} – {{title}}: {{body}}",
+    "pass_allocated": "Your centre allocated the {{level}} pass to you."
   },
   "writing": {
     "overall": "AI score: {{score}}/20",
@@ -1592,7 +1599,10 @@
       "director_abroad": "Director abroad",
       "exam_registration": "Exam registration",
       "extra_services": "Extra services",
-      "students_without_phone": "Students without smartphone"
+      "students_without_phone": "Students without smartphone",
+      "sender_name": "Sender name",
+      "quiet_hours_start": "Send from (hour)",
+      "quiet_hours_end": "Send until (hour)"
     },
     "effect": {
       "schedule_type": "One class per level, or several parallel batches.",
@@ -1621,7 +1631,10 @@
       "director_abroad": "The owner follows the centre remotely.",
       "exam_registration": "Students register themselves, or the centre registers its candidates.",
       "extra_services": "Services offered in addition to courses.",
-      "students_without_phone": "Staff enter for them; printouts instead of the app."
+      "students_without_phone": "Staff enter for them; printouts instead of the app.",
+      "sender_name": "Name shown in SMS, WhatsApp and email (empty = centre name).",
+      "quiet_hours_start": "No messages before this hour (Douala time).",
+      "quiet_hours_end": "No messages after this hour; they go out the next morning."
     },
     "opt": {
       "schedule_type": {
@@ -1804,5 +1817,62 @@
     "done": "Settings applied.",
     "modules_applied": "Modules were switched on.",
     "modules_proposed": "The suggested modules will be switched on by the platform."
+  },
+  "notify": {
+    "settings_title": "Notification channels",
+    "settings_hint": "Choose how you are told. Messages in the app always stay visible.",
+    "per_kind": "Per message type",
+    "channel": {
+      "whatsapp": "WhatsApp",
+      "sms": "SMS",
+      "email": "Email",
+      "push": "Push notifications"
+    },
+    "missing": {
+      "whatsapp": "No phone number on file",
+      "sms": "No phone number on file",
+      "email": "No email address",
+      "push": "Allow notifications in the Android or iOS app"
+    },
+    "kind": {
+      "payment_reminder": "Payment reminder",
+      "overdue": "Overdue payment",
+      "receipt": "Receipt",
+      "absence_alert": "Absence alert",
+      "grade_result": "Grades and results",
+      "report_available": "Report available",
+      "new_assignment": "New assignment",
+      "deadline_reminder": "Deadline reminder",
+      "exam_reminder": "Exam reminder",
+      "invitation": "Invitation",
+      "class_message": "Message to the class"
+    },
+    "status": {
+      "queued": "Queued",
+      "sending": "Sending",
+      "sent": "Sent",
+      "delivered": "Delivered",
+      "failed": "Failed",
+      "skipped": "Opted out"
+    },
+    "templates_title": "Message templates",
+    "templates_hint": "Text sent by WhatsApp, SMS, email and push. Without your own template the standard text is used.",
+    "custom": "Custom",
+    "use_default": "Use standard",
+    "preview": "Preview",
+    "unknown_vars": "Unknown variables: {{vars}}",
+    "vars_hint": "Variables in double braces, e.g. {{vars}}",
+    "log_title": "Delivery log",
+    "log_empty": "Nothing sent yet",
+    "error": "Error",
+    "retry": "Retry",
+    "more": "More",
+    "class_message": "Message to the class",
+    "msg_title": "Title",
+    "msg_body": "Message",
+    "send": "Send",
+    "class_message_sent": "Sent to {{count}} student(s).",
+    "whatsapp_group_text": "Text for the class WhatsApp group:",
+    "copy": "Copy"
   }
 }

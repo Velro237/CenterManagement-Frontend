@@ -33,6 +33,23 @@ export default function MoreTab() {
         left={(p) => <List.Icon {...p} icon="bell-outline" />}
         onPress={() => router.push('/notifications')}
       />
+      <List.Item
+        testID="more-notify-settings"
+        title={t('notify.settings_title')}
+        left={(p) => <List.Icon {...p} icon="bell-cog-outline" />}
+        onPress={() => router.push('/notification-settings')}
+      />
+      {active?.role === 'owner' || active?.role === 'front_desk' ? (
+        <>
+          <List.Item testID="more-notify-log" title={t('notify.log_title')} left={(p) => <List.Icon {...p} icon="send-check-outline" />} onPress={() => router.push('/notification-log')} />
+          <List.Item
+            testID="more-notify-templates"
+            title={t('notify.templates_title')}
+            left={(p) => <List.Icon {...p} icon="text-box-edit-outline" />}
+            onPress={() => router.push('/notification-templates')}
+          />
+        </>
+      ) : null}
       {active?.role === 'owner' || active?.role === 'teacher' ? (
         <List.Item testID="more-content" title={t('content.title_centre')} left={(p) => <List.Icon {...p} icon="bookshelf" />} onPress={() => router.push('/content')} />
       ) : null}

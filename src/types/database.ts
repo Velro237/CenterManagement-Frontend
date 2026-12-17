@@ -1257,6 +1257,90 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"notification_deliveries": {
+                  Row: {
+                    "attempts": number,"body": string,"centre_id": string | null,"channel": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"delivered_at": string | null,"id": string,"kind": string,"last_error": string | null,"next_attempt_at": string,"notification_id": string,"profile_id": string,"provider": string | null,"provider_ref": string | null,"sent_at": string | null,"status": string,"to_address": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attempts"?: number,"body": string,"centre_id"?: string | null,"channel": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"delivered_at"?: string | null,"id"?: string,"kind": string,"last_error"?: string | null,"next_attempt_at"?: string,"notification_id": string,"profile_id": string,"provider"?: string | null,"provider_ref"?: string | null,"sent_at"?: string | null,"status"?: string,"to_address"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "attempts"?: number,"body"?: string,"centre_id"?: string | null,"channel"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"delivered_at"?: string | null,"id"?: string,"kind"?: string,"last_error"?: string | null,"next_attempt_at"?: string,"notification_id"?: string,"profile_id"?: string,"provider"?: string | null,"provider_ref"?: string | null,"sent_at"?: string | null,"status"?: string,"to_address"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "notification_deliveries_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "notification_deliveries_notification_id_fkey"
+      columns: ["notification_id"]
+isOneToOne: false
+      referencedRelation: "notifications"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "notification_deliveries_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: false
+      referencedRelation: "centre_students"
+      referencedColumns: ["student_id"]
+    },{
+      foreignKeyName: "notification_deliveries_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"notification_prefs": {
+                  Row: {
+                    "channel": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"enabled": boolean,"id": string,"kind": string,"profile_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "channel": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"enabled": boolean,"id"?: string,"kind"?: string,"profile_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "channel"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"enabled"?: boolean,"id"?: string,"kind"?: string,"profile_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "notification_prefs_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: false
+      referencedRelation: "centre_students"
+      referencedColumns: ["student_id"]
+    },{
+      foreignKeyName: "notification_prefs_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"notification_templates": {
+                  Row: {
+                    "body": string,"centre_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"kind": string,"lang": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"centre_id": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"kind": string,"lang": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "body"?: string,"centre_id"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"kind"?: string,"lang"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "notification_templates_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"notifications": {
                   Row: {
                     "centre_id": string | null,"channel": string,"created_at": string,"created_by": string | null,"dedupe_key": string | null,"id": string,"payload": NonNullable<Json>,"profile_id": string,"read_at": string | null,"status": string,"type": string,"updated_at": string
@@ -1666,6 +1750,32 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"push_tokens": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"deleted_at": string | null,"device": string | null,"id": string,"last_seen_at": string,"platform": string,"profile_id": string,"token": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"device"?: string | null,"id"?: string,"last_seen_at"?: string,"platform": string,"profile_id": string,"token": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"device"?: string | null,"id"?: string,"last_seen_at"?: string,"platform"?: string,"profile_id"?: string,"token"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "push_tokens_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: false
+      referencedRelation: "centre_students"
+      referencedColumns: ["student_id"]
+    },{
+      foreignKeyName: "push_tokens_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"receipt_counters": {
                   Row: {
@@ -2373,6 +2483,11 @@ isOneToOne: false
 "change_staff_role":
 { Args: { "p_membership": string,"p_role": string }; Returns: undefined
                            },
+"claim_notification_deliveries":
+{ Args: { "p_limit"?: number }; Returns: {
+              "attempts": number,"body": string,"centre_id": string,"channel": string,"id": string,"profile_id": string,"push_tokens": (string)[],"sender": string,"to_address": string
+            }[]
+                           },
 "class_books":
 { Args: { "p_class": string }; Returns: Json[]
                            },
@@ -2389,6 +2504,9 @@ isOneToOne: false
                            },
 "close_till":
 { Args: { "p_centre": string,"p_counted_cash": number,"p_day"?: string,"p_note"?: string }; Returns: Json
+                           },
+"complete_notification_delivery":
+{ Args: { "p_error"?: string,"p_id": string,"p_ok": boolean,"p_provider": string,"p_provider_ref"?: string }; Returns: string
                            },
 "confirm_app_pass_payment":
 { Args: { "p_provider": string,"p_provider_ref": string,"p_status": Database["public"]['Enums']["provider_status"] }; Returns: Json
@@ -2449,6 +2567,9 @@ isOneToOne: false
 "list_fee_plans":
 { Args: { "p_centre": string }; Returns: Json
                            },
+"list_notification_templates":
+{ Args: { "p_centre": string }; Returns: Json
+                           },
 "log_centre_export":
 { Args: { "p_actor": string,"p_centre": string,"p_counts": Json,"p_format": string }; Returns: undefined
                            },
@@ -2461,6 +2582,9 @@ isOneToOne: false
 "materials_statement":
 { Args: { "p_centre"?: string,"p_month"?: string }; Returns: Json
                            },
+"message_class":
+{ Args: { "p_body": string,"p_class": string,"p_include_parents"?: boolean,"p_title": string }; Returns: Json
+                           },
 "my_books":
 { Args: { "p_centre": string }; Returns: Json[]
                            },
@@ -2468,6 +2592,9 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
 "my_gamification":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"my_notification_prefs":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
 "my_plan":
@@ -2478,6 +2605,12 @@ isOneToOne: false
                            },
 "next_receipt_number_admin":
 { Args: { "p_centre": string }; Returns: string
+                           },
+"notification_delivery_status":
+{ Args: { "p_error"?: string,"p_provider": string,"p_provider_ref": string,"p_status": string }; Returns: number
+                           },
+"notification_log":
+{ Args: { "p_centre": string,"p_limit"?: number,"p_offset"?: number,"p_status"?: string }; Returns: Json
                            },
 "org_overview":
 { Args: { "p_org": string }; Returns: Json
@@ -2511,6 +2644,9 @@ isOneToOne: false
 "prepare_class_certificates":
 { Args: { "p_class": string }; Returns: Json
                            },
+"preview_notification_template":
+{ Args: { "p_body"?: string,"p_centre": string,"p_kind": string,"p_lang": string }; Returns: string
+                           },
 "readiness":
 { Args: { "p_language"?: string,"p_level": Database["public"]['Enums']["level_code"],"p_profile"?: string }; Returns: Json
                            },
@@ -2523,6 +2659,9 @@ isOneToOne: false
 "record_student_payment":
 { Args: { "p_amount": number,"p_captured_at"?: string,"p_centre": string,"p_client_key"?: string,"p_fee_ids"?: (string)[],"p_method": Database["public"]['Enums']["payment_method"],"p_note"?: string,"p_reference"?: string,"p_student": string }; Returns: Json
                            },
+"register_push_token":
+{ Args: { "p_device"?: string,"p_platform": string,"p_token": string }; Returns: undefined
+                           },
 "reissue_certificate":
 { Args: { "p_changes"?: Json,"p_id": string,"p_reason"?: string }; Returns: Json
                            },
@@ -2534,6 +2673,9 @@ isOneToOne: false
                            },
 "restore_record":
 { Args: { "p_id": string,"p_table": string }; Returns: undefined
+                           },
+"retry_notification_delivery":
+{ Args: { "p_id": string }; Returns: undefined
                            },
 "review_all_exam_changes":
 { Args: { "p_approve": boolean,"p_source"?: string }; Returns: number
@@ -2580,14 +2722,23 @@ isOneToOne: false
 "save_fee_plan":
 { Args: { "p_centre": string,"p_id"?: string,"p_plan": Json }; Returns: string
                            },
+"save_notification_template":
+{ Args: { "p_body": string,"p_centre": string,"p_kind": string,"p_lang": string }; Returns: undefined
+                           },
 "set_enrolment_result":
 { Args: { "p_enrolment": string,"p_status": string }; Returns: Json
+                           },
+"set_member_notification_pref":
+{ Args: { "p_centre": string,"p_channel": string,"p_enabled": boolean,"p_kind": string,"p_profile": string,"p_reason": string }; Returns: undefined
                            },
 "set_mock_ai_module":
 { Args: { "p_attempt": string,"p_details": Json,"p_max": number,"p_module": string,"p_profile": string,"p_score": number }; Returns: Json
                            },
 "set_no_smartphone":
 { Args: { "p_centre": string,"p_student": string,"p_value": boolean }; Returns: undefined
+                           },
+"set_notification_pref":
+{ Args: { "p_channel": string,"p_enabled": boolean,"p_kind": string }; Returns: undefined
                            },
 "set_payment_block":
 { Args: { "p_blocked": boolean,"p_centre": string,"p_exempt_until"?: string,"p_reason": string,"p_scopes"?: (string)[],"p_student": string }; Returns: Json
@@ -2657,6 +2808,9 @@ isOneToOne: false
                            },
 "till_report":
 { Args: { "p_centre": string,"p_day"?: string }; Returns: Json
+                           },
+"unregister_push_token":
+{ Args: { "p_token": string }; Returns: undefined
                            },
 "update_my_profile":
 { Args: { "p_full_name"?: string,"p_language"?: string }; Returns: undefined

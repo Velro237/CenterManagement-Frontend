@@ -647,7 +647,14 @@
     "branch_manager": "Vous dirigez maintenant la filiale {{centre_name}}.",
     "plan_renewed": "Votre formule {{plan}} est prolongée jusqu’au {{until}}",
     "plan_expiring": "La formule {{plan}} de {{centre_name}} expire le {{until}} (encore {{days}} jour(s))",
-    "plan_expired": "La formule {{plan}} de {{centre_name}} a expiré ({{until}}). La formule de base s’applique."
+    "plan_expired": "La formule {{plan}} de {{centre_name}} a expiré ({{until}}). La formule de base s’applique.",
+    "payment_due_soon": "Paiement bientôt dû : {{label}} {{amount}} le {{due_date}}",
+    "payment_due_today": "Paiement dû aujourd'hui : {{label}} {{amount}}",
+    "payment_overdue": "Paiement en retard : {{label}} {{amount}} (depuis le {{due_date}})",
+    "payment_blocked": "Accès bloqué pour impayé. Merci de passer à l'accueil.",
+    "receipt_issued": "Reçu N° {{number}} : {{amount}}",
+    "class_message": "{{class_name}} – {{title}} : {{body}}",
+    "pass_allocated": "Votre centre vous a attribué le pass {{level}}."
   },
   "writing": {
     "overall": "Note IA : {{score}}/20",
@@ -1592,7 +1599,10 @@
       "director_abroad": "Directeur à distance",
       "exam_registration": "Inscription aux examens",
       "extra_services": "Services en plus",
-      "students_without_phone": "Élèves sans smartphone"
+      "students_without_phone": "Élèves sans smartphone",
+      "sender_name": "Nom d'expéditeur",
+      "quiet_hours_start": "Envois à partir de (heure)",
+      "quiet_hours_end": "Envois jusqu'à (heure)"
     },
     "effect": {
       "schedule_type": "Une classe par niveau, ou plusieurs groupes (batches) en parallèle.",
@@ -1621,7 +1631,10 @@
       "director_abroad": "Le propriétaire suit le centre à distance.",
       "exam_registration": "L'élève s'inscrit lui-même, ou le centre inscrit ses candidats.",
       "extra_services": "Services proposés en plus des cours.",
-      "students_without_phone": "Le personnel saisit pour eux ; impressions au lieu de l'application."
+      "students_without_phone": "Le personnel saisit pour eux ; impressions au lieu de l'application.",
+      "sender_name": "Nom affiché dans les SMS, WhatsApp et e-mails (vide = nom du centre).",
+      "quiet_hours_start": "Aucun message avant cette heure (heure de Douala).",
+      "quiet_hours_end": "Aucun message après cette heure ; ils partent le lendemain matin."
     },
     "opt": {
       "schedule_type": {
@@ -1804,5 +1817,62 @@
     "done": "Paramètres appliqués.",
     "modules_applied": "Les modules ont été activés.",
     "modules_proposed": "Les modules proposés seront activés par la plateforme."
+  },
+  "notify": {
+    "settings_title": "Notifications : canaux",
+    "settings_hint": "Choisissez comment vous êtes prévenu. Les messages dans l'application restent toujours visibles.",
+    "per_kind": "Par type de message",
+    "channel": {
+      "whatsapp": "WhatsApp",
+      "sms": "SMS",
+      "email": "E-mail",
+      "push": "Notifications push"
+    },
+    "missing": {
+      "whatsapp": "Aucun numéro enregistré",
+      "sms": "Aucun numéro enregistré",
+      "email": "Aucune adresse e-mail",
+      "push": "Activez les notifications dans l'application Android ou iOS"
+    },
+    "kind": {
+      "payment_reminder": "Rappel de paiement",
+      "overdue": "Retard de paiement",
+      "receipt": "Reçu",
+      "absence_alert": "Alerte absences",
+      "grade_result": "Notes et résultats",
+      "report_available": "Bulletin disponible",
+      "new_assignment": "Nouveau devoir",
+      "deadline_reminder": "Rappel d'échéance",
+      "exam_reminder": "Rappel d'examen",
+      "invitation": "Invitation",
+      "class_message": "Message à la classe"
+    },
+    "status": {
+      "queued": "En attente",
+      "sending": "Envoi",
+      "sent": "Envoyé",
+      "delivered": "Reçu",
+      "failed": "Échec",
+      "skipped": "Désabonné"
+    },
+    "templates_title": "Modèles de messages",
+    "templates_hint": "Texte envoyé par WhatsApp, SMS, e-mail et push. Sans modèle propre, le texte standard est utilisé.",
+    "custom": "Personnalisé",
+    "use_default": "Texte standard",
+    "preview": "Aperçu",
+    "unknown_vars": "Variables inconnues : {{vars}}",
+    "vars_hint": "Variables entre doubles accolades, par ex. {{vars}}",
+    "log_title": "Journal d'envoi",
+    "log_empty": "Aucun envoi",
+    "error": "Erreur",
+    "retry": "Réessayer",
+    "more": "Plus",
+    "class_message": "Message à la classe",
+    "msg_title": "Titre",
+    "msg_body": "Message",
+    "send": "Envoyer",
+    "class_message_sent": "Envoyé à {{count}} élève(s).",
+    "whatsapp_group_text": "Texte pour le groupe WhatsApp de la classe :",
+    "copy": "Copier"
   }
 }
