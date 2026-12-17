@@ -5,7 +5,7 @@ import { unwrap } from '@/lib/useAsync';
 
 export const FEATURE_KEYS = ['books', 'ai_teacher', 'payroll', 'stats', 'network', 'import'] as const;
 export type PlanFeature = (typeof FEATURE_KEYS)[number];
-export const LIMIT_KEYS = ['max_students', 'max_staff'] as const;
+export const LIMIT_KEYS = ['max_students', 'max_staff', 'max_teachers', 'max_classes'] as const;
 export type PlanLimit = (typeof LIMIT_KEYS)[number];
 export const SUBSCRIPTION_METHODS = ['cash', 'momo', 'orange', 'bank', 'other'] as const;
 
@@ -38,8 +38,8 @@ export interface MyPlan {
   expired: boolean;
   days_left: number | null;
   features: FeatureMap;
-  limits: { max_students: number | null; max_staff: number | null };
-  usage: { students: number; staff: number };
+  limits: Record<PlanLimit, number | null>;
+  usage: { students: number; staff: number; teachers: number; classes: number };
   plans: PlanSummary[];
   payments: SubscriptionPayment[];
 }
@@ -49,6 +49,7 @@ export interface AdminPlan extends PlanSummary {
   sort: number;
   active: boolean;
   centres: number;
+  updated_at: string;
 }
 export interface SubscriptionCentre {
   centre_id: string;
@@ -75,6 +76,7 @@ export interface PlanInput {
   features: FeatureMap;
   limits: LimitMap;
   active?: boolean;
+  is_default?: boolean;
   sort?: number;
 }
 
@@ -99,6 +101,7 @@ export const adminRecordSubscription = (
     p_reference: p.reference?.trim() || null,
     p_note: p.note?.trim() || null,
   });
+export const adminDeletePlan = (planId: string, moveTo: string | null) => rpc<number>('admin_delete_plan', { p_plan: planId, p_move_to: moveTo });
 export const adminSubscriptions = () => rpc<Subscriptions>('admin_subscriptions');
 
 /** Features switched on in a plan's map, in the fixed display order. */
@@ -124,6 +127,9 @@ export function parseLimits(input: Partial<Record<PlanLimit, string>>): LimitMap
   }
   return out;
 }
+
+/** Usage count that belongs to a limit key. */
+export const LIMIT_USAGE: Record<PlanLimit, keyof MyPlan['usage']> = { max_students: 'students', max_staff: 'staff', max_teachers: 'teachers', max_classes: 'classes' };
 
 /** Usage ratio 0..1 for a progress bar; null when unlimited. */
 export function usageRatio(used: number, limit: number | null | undefined): number | null {

@@ -49,6 +49,33 @@ test('super admin blocks a feature for one centre and records a payment', async 
   expect(c.plan_until > inDays(70)).toBe(true);
 });
 
+test('super admin creates a plan with all limits, renames it and deletes it', async ({ page }) => {
+  const code = `e2e_${String(Date.now()).slice(-6)}`;
+  await loginEmail(page, 'admin@demo.cm');
+  await page.goto('/platform/plans');
+  await page.getByTestId('plans-tab-plans').click();
+  await page.getByTestId('plan-new-code').fill(code);
+  await page.getByTestId('plan-new-name').fill('E2E Tarif');
+  await page.getByTestId('plan-new-price').fill('5000');
+  await page.getByTestId('plan-new-f-books').click();
+  await page.getByTestId('plan-new-max_students').fill('40');
+  await page.getByTestId('plan-new-max_staff').fill('4');
+  await page.getByTestId('plan-new-max_teachers').fill('3');
+  await page.getByTestId('plan-new-max_classes').fill('6');
+  await page.getByTestId('plan-new-save').click();
+  await expect(page.getByTestId(`plan-${code}`)).toBeVisible();
+  const [row] = await adminRest(`plans?code=eq.${code}&select=limits,features`);
+  expect(row.limits).toEqual({ max_students: 40, max_staff: 4, max_teachers: 3, max_classes: 6 });
+  expect(row.features).toEqual({ books: true });
+
+  await page.getByTestId(`plan-${code}-name`).fill('E2E Tarif neu');
+  await page.getByTestId(`plan-${code}-save`).click();
+  await expect(page.getByTestId(`plan-${code}`)).toContainText('E2E Tarif neu');
+  await page.getByTestId(`plan-${code}-delete`).click();
+  await page.getByTestId(`plan-${code}-delete-confirm`).click();
+  await expect(page.getByTestId(`plan-${code}`)).toHaveCount(0);
+});
+
 test('the blocked feature disappears for the owner', async ({ page }) => {
   await loginEmail(page, 'owner3@demo.cm');
   await page.goto('/data');

@@ -1394,8 +1394,6 @@
     "code": "Code",
     "price_month": "Preis/Monat (FCFA)",
     "description": "Beschreibung",
-    "limit_students": "Max. Schüler",
-    "limit_staff": "Max. Personal",
     "active": "Aktiv",
     "create": "Anlegen",
     "assign": "Tarif zuordnen",
@@ -1418,6 +1416,24 @@
     "expired_count_one": "{{count}} abgelaufen",
     "expired_count_other": "{{count}} abgelaufen",
     "tab_centres": "Zentren",
-    "tab_plans": "Tarife"
+    "tab_plans": "Tarife",
+    "limit": {
+      "max_students": "Max. Schüler",
+      "max_staff": "Max. Personal (Empfang + Lehrkräfte)",
+      "max_teachers": "Max. Lehrkräfte",
+      "max_classes": "Max. laufende Klassen"
+    },
+    "limits_hint": "Limits: leer = unbegrenzt. Personal zählt Empfang und Lehrkräfte zusammen.",
+    "centre_limits_hint": "Limits nur für dieses Zentrum. Sie gehen vor den Limits des Tarifs; leer = Tarif gilt.",
+    "delete": "Löschen",
+    "delete_confirm": "Tarif wirklich löschen?",
+    "delete_move_one": "{{count}} Zentrum nutzt diesen Tarif. Wohin soll es wechseln?",
+    "delete_move_other": "{{count}} Zentren nutzen diesen Tarif. Wohin sollen sie wechseln?",
+    "move_to": "Neuer Tarif",
+    "errors": {
+      "in_use": "Der Tarif wird noch genutzt. Bitte einen neuen Tarif für die Zentren wählen.",
+      "default": "Der Standard-Tarif kann nicht gelöscht oder deaktiviert werden.",
+      "code": "Dieser Code ist schon vergeben."
+    }
   }
 }

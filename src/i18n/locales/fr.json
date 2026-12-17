@@ -1394,8 +1394,6 @@
     "code": "Code",
     "price_month": "Prix/mois (FCFA)",
     "description": "Description",
-    "limit_students": "Élèves max.",
-    "limit_staff": "Personnel max.",
     "active": "Active",
     "create": "Créer",
     "assign": "Attribuer une formule",
@@ -1418,6 +1416,24 @@
     "expired_count_one": "{{count}} expiré",
     "expired_count_other": "{{count}} expirés",
     "tab_centres": "Centres",
-    "tab_plans": "Formules"
+    "tab_plans": "Formules",
+    "limit": {
+      "max_students": "Élèves max.",
+      "max_staff": "Personnel max. (accueil + enseignants)",
+      "max_teachers": "Enseignants max.",
+      "max_classes": "Classes en cours max."
+    },
+    "limits_hint": "Limites : vide = illimité. Le personnel compte l’accueil et les enseignants ensemble.",
+    "centre_limits_hint": "Limites propres à ce centre. Elles priment sur celles de la formule ; vide = formule.",
+    "delete": "Supprimer",
+    "delete_confirm": "Supprimer vraiment cette formule ?",
+    "delete_move_one": "{{count}} centre utilise cette formule. Vers quelle formule le passer ?",
+    "delete_move_other": "{{count}} centres utilisent cette formule. Vers quelle formule les passer ?",
+    "move_to": "Nouvelle formule",
+    "errors": {
+      "in_use": "Formule encore utilisée. Choisissez une nouvelle formule pour les centres.",
+      "default": "La formule par défaut ne peut pas être supprimée ni désactivée.",
+      "code": "Ce code existe déjà."
+    }
   }
 }

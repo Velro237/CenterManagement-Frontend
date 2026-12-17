@@ -6,7 +6,9 @@ import { Button, Card, Checkbox, HelperText, List, Text, TextInput } from 'react
 import {
   addOwner,
   type AdminCentre,
+  CENTRE_LIMIT_KEYS,
   type CentreDetail,
+  type CentreLimitKey,
   commissionError,
   getCentreDetail,
   limitsPatch,
@@ -60,11 +62,12 @@ function CommissionAndLimits({ c, onSaved }: { c: AdminCentre; onSaved: () => vo
   const { t } = useTranslation();
   const [price, setPrice] = useState(String(c.commission_settings.app_pass_price ?? ''));
   const [share, setShare] = useState(String(c.commission_settings.centre_share ?? ''));
-  const [maxStudents, setMaxStudents] = useState(c.limits.max_students != null ? String(c.limits.max_students) : '');
-  const [maxStaff, setMaxStaff] = useState(c.limits.max_staff != null ? String(c.limits.max_staff) : '');
+  const [lim, setLim] = useState<Record<CentreLimitKey, string>>(
+    () => Object.fromEntries(CENTRE_LIMIT_KEYS.map((k) => [k, c.limits[k] != null ? String(c.limits[k]) : ''])) as Record<CentreLimitKey, string>,
+  );
   const a = useAction();
   const cErr = commissionError(price, share);
-  const limits = limitsPatch(maxStudents, maxStaff);
+  const limits = limitsPatch(lim);
   const platformShare = Number(price) - Number(share);
   return (
     <Card mode="outlined">
@@ -75,9 +78,21 @@ function CommissionAndLimits({ c, onSaved }: { c: AdminCentre; onSaved: () => vo
           <TextInput testID="centre-share" style={{ flex: 1 }} mode="outlined" label={t('platform.centre_share')} value={share} onChangeText={setShare} keyboardType="number-pad" />
         </Row>
         {cErr ? <HelperText type="error">{t(cErr)}</HelperText> : <HelperText type="info">{t('platform.platform_share', { amount: formatXAF(platformShare) })}</HelperText>}
+        <HelperText type="info">{t('plan.centre_limits_hint')}</HelperText>
         <Row>
-          <TextInput testID="max-students" style={{ flex: 1 }} mode="outlined" label={t('platform.max_students')} value={maxStudents} onChangeText={setMaxStudents} keyboardType="number-pad" placeholder="∞" />
-          <TextInput style={{ flex: 1 }} mode="outlined" label={t('platform.max_staff')} value={maxStaff} onChangeText={setMaxStaff} keyboardType="number-pad" placeholder="∞" />
+          {CENTRE_LIMIT_KEYS.map((k) => (
+            <TextInput
+              key={k}
+              testID={k === 'max_students' ? 'max-students' : `limit-${k}`}
+              style={{ flex: 1, minWidth: 120 }}
+              mode="outlined"
+              label={t(`plan.limit.${k}`)}
+              value={lim[k]}
+              onChangeText={(v) => setLim((x) => ({ ...x, [k]: v }))}
+              keyboardType="number-pad"
+              placeholder="∞"
+            />
+          ))}
         </Row>
         {!limits ? <HelperText type="error">{t('platform.errors.limits')}</HelperText> : null}
         {a.error ? <HelperText type="error">{a.error}</HelperText> : null}

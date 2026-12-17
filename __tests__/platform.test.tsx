@@ -59,9 +59,9 @@ describe('platform helpers', () => {
   });
 
   it('builds the limits patch (empty = unlimited)', () => {
-    expect(limitsPatch('', '')).toEqual({});
-    expect(limitsPatch('300', ' 12 ')).toEqual({ max_students: 300, max_staff: 12 });
-    expect(limitsPatch('abc', '')).toBeNull();
+    expect(limitsPatch({ max_students: '', max_staff: '' })).toEqual({});
+    expect(limitsPatch({ max_students: '300', max_staff: ' 12 ', max_classes: '8' })).toEqual({ max_students: 300, max_staff: 12, max_classes: 8 });
+    expect(limitsPatch({ max_students: 'abc' })).toBeNull();
   });
 
   it('maps server errors to translation keys', () => {

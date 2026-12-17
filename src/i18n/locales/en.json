@@ -1394,8 +1394,6 @@
     "code": "Code",
     "price_month": "Price/month (FCFA)",
     "description": "Description",
-    "limit_students": "Max students",
-    "limit_staff": "Max staff",
     "active": "Active",
     "create": "Create",
     "assign": "Assign plan",
@@ -1418,6 +1416,24 @@
     "expired_count_one": "{{count}} expired",
     "expired_count_other": "{{count}} expired",
     "tab_centres": "Centres",
-    "tab_plans": "Plans"
+    "tab_plans": "Plans",
+    "limit": {
+      "max_students": "Max students",
+      "max_staff": "Max staff (front desk + teachers)",
+      "max_teachers": "Max teachers",
+      "max_classes": "Max running classes"
+    },
+    "limits_hint": "Limits: empty = unlimited. Staff counts front desk and teachers together.",
+    "centre_limits_hint": "Limits for this centre only. They win over the plan limits; empty = plan applies.",
+    "delete": "Delete",
+    "delete_confirm": "Really delete this plan?",
+    "delete_move_one": "{{count}} centre uses this plan. Which plan should it move to?",
+    "delete_move_other": "{{count}} centres use this plan. Which plan should they move to?",
+    "move_to": "New plan",
+    "errors": {
+      "in_use": "The plan is still in use. Pick a new plan for its centres.",
+      "default": "The default plan cannot be deleted or deactivated.",
+      "code": "This code is already taken."
+    }
   }
 }

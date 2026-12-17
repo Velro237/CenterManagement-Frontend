@@ -1995,6 +1995,9 @@ isOneToOne: false
 "admin_delete_book_item":
 { Args: { "p_id": string,"p_kind": string }; Returns: undefined
                            },
+"admin_delete_plan":
+{ Args: { "p_move_to"?: string,"p_plan": string }; Returns: number
+                           },
 "admin_import_book":
 { Args: { "p_book": string,"p_data": Json }; Returns: Json
                            },

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { Card, DataTable, HelperText, Icon, List, ProgressBar, Text } from 'react-native-paper';
 
-import { enabledFeatures, FEATURE_KEYS, type MyPlan, myPlan, TERM_COLORS, termState, usageRatio } from '@/api/plans';
+import { enabledFeatures, FEATURE_KEYS, LIMIT_KEYS, LIMIT_USAGE, type MyPlan, myPlan, TERM_COLORS, termState, usageRatio } from '@/api/plans';
 import { useActive } from '@/auth/AuthProvider';
 import { AsyncView, Screen, SectionTitle, StatusChip } from '@/components/ui';
 import { formatDate, formatXAF } from '@/lib/format';
@@ -50,8 +50,9 @@ function PlanView({ d }: { d: MyPlan }) {
             </HelperText>
           ) : null}
           {term === 'soon' ? <HelperText type="info" testID="plan-soon">{t('plan.renew_hint')}</HelperText> : null}
-          <UsageRow label={t('plan.students')} used={d.usage.students} limit={d.limits.max_students} testID="plan-usage-students" />
-          <UsageRow label={t('plan.staff')} used={d.usage.staff} limit={d.limits.max_staff} testID="plan-usage-staff" />
+          {LIMIT_KEYS.map((k) => (
+            <UsageRow key={k} label={t(`plan.limit.${k}`)} used={d.usage[LIMIT_USAGE[k]] ?? 0} limit={d.limits[k] ?? null} testID={`plan-usage-${LIMIT_USAGE[k]}`} />
+          ))}
         </Card.Content>
       </Card>
 
@@ -90,9 +91,9 @@ function PlanView({ d }: { d: MyPlan }) {
               </DataTable.Cell>
             ))}
           </DataTable.Row>
-          {(['max_students', 'max_staff'] as const).map((k) => (
+          {LIMIT_KEYS.map((k) => (
             <DataTable.Row key={k}>
-              <DataTable.Cell>{t(k === 'max_students' ? 'plan.students' : 'plan.staff')}</DataTable.Cell>
+              <DataTable.Cell>{t(`plan.limit.${k}`)}</DataTable.Cell>
               {d.plans.map((p) => (
                 <DataTable.Cell key={p.code} numeric>
                   {p.limits[k] ?? '∞'}

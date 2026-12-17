@@ -6,6 +6,7 @@ import { Button, Card, Chip, HelperText, List, Switch, Text, TextInput } from 'r
 
 import {
   type AdminPlan,
+  adminDeletePlan,
   adminPlans,
   adminRecordSubscription,
   adminSavePlan,
@@ -15,7 +16,9 @@ import {
   FEATURE_KEYS,
   type FeatureMap,
   LIMIT_KEYS,
+  type LimitMap,
   type PlanFeature,
+  type PlanLimit,
   parseLimits,
   SUBSCRIPTION_METHODS,
   type SubscriptionCentre,
@@ -43,27 +46,23 @@ function FeatureChips({ value, onToggle, prefix }: { value: FeatureMap; onToggle
   );
 }
 
+type LimitForm = Record<PlanLimit, string>;
+const limitForm = (l: LimitMap | null | undefined): LimitForm => Object.fromEntries(LIMIT_KEYS.map((k) => [k, l?.[k] != null ? String(l[k]) : ''])) as LimitForm;
+
 /** Edit an existing plan, or create one when `p` is null. */
-function PlanCard({ p, onSaved }: { p: AdminPlan | null; onSaved: () => void }) {
+function PlanCard({ p, others, onSaved }: { p: AdminPlan | null; others: AdminPlan[]; onSaved: () => void }) {
   const { t } = useTranslation();
   const a = useAction();
   const key = p?.code ?? 'new';
-  const blank = { code: '', name: '', description: '', price: '0', features: {} as FeatureMap, max_students: '', max_staff: '', active: true };
+  const blank = { code: '', name: '', description: '', price: '0', features: {} as FeatureMap, limits: limitForm(null), active: true, is_default: false };
   const init = p
-    ? {
-        code: p.code,
-        name: p.name,
-        description: p.description ?? '',
-        price: String(p.price_month),
-        features: { ...p.features },
-        max_students: p.limits.max_students != null ? String(p.limits.max_students) : '',
-        max_staff: p.limits.max_staff != null ? String(p.limits.max_staff) : '',
-        active: p.active,
-      }
+    ? { code: p.code, name: p.name, description: p.description ?? '', price: String(p.price_month), features: { ...p.features }, limits: limitForm(p.limits), active: p.active, is_default: p.is_default }
     : blank;
   const [f, setF] = useState(init);
   const [saved, setSaved] = useState(false);
-  const valid = f.name.trim().length >= 2 && /^\d+$/.test(f.price.trim()) && (p != null || /^[a-z0-9_]{2,30}$/.test(f.code.trim()));
+  const [del, setDel] = useState<{ open: boolean; moveTo: string | null }>({ open: false, moveTo: null });
+  const limitsOk = LIMIT_KEYS.every((k) => f.limits[k].trim() === '' || /^\d+$/.test(f.limits[k].trim()));
+  const valid = f.name.trim().length >= 2 && /^\d+$/.test(f.price.trim()) && limitsOk && (p != null || /^[a-z0-9_]{2,30}$/.test(f.code.trim()));
   const save = () =>
     void a
       .run(() =>
@@ -74,8 +73,9 @@ function PlanCard({ p, onSaved }: { p: AdminPlan | null; onSaved: () => void }) 
           description: f.description.trim() || null,
           price_month: Number(f.price.trim()),
           features: Object.fromEntries(enabledFeatures(f.features).map((k) => [k, true])),
-          limits: parseLimits({ max_students: f.max_students, max_staff: f.max_staff }),
+          limits: parseLimits(f.limits),
           active: f.active,
+          is_default: f.is_default && !p?.is_default ? true : undefined,
         }),
       )
       .then((id) => {
@@ -84,6 +84,13 @@ function PlanCard({ p, onSaved }: { p: AdminPlan | null; onSaved: () => void }) 
         if (!p) setF(blank);
         onSaved();
       });
+  const remove = () =>
+    p &&
+    void a.run(() => adminDeletePlan(p.id, del.moveTo)).then((n) => {
+      if (n === undefined) return;
+      setDel({ open: false, moveTo: null });
+      onSaved();
+    });
   return (
     <Card mode="outlined" testID={`plan-${key}`}>
       <Card.Title
@@ -99,32 +106,62 @@ function PlanCard({ p, onSaved }: { p: AdminPlan | null; onSaved: () => void }) 
         </Row>
         <TextInput mode="outlined" dense label={t('plan.description')} value={f.description} onChangeText={(v) => setF((x) => ({ ...x, description: v }))} testID={`plan-${key}-description`} />
         <FeatureChips value={f.features} prefix={`plan-${key}-f`} onToggle={(k) => setF((x) => ({ ...x, features: { ...x.features, [k]: !x.features[k] } }))} />
+        <Text variant="bodySmall">{t('plan.limits_hint')}</Text>
         <Row>
           {LIMIT_KEYS.map((k) => (
             <TextInput
               key={k}
-              style={styles.flex}
+              style={styles.limit}
               mode="outlined"
               dense
               keyboardType="number-pad"
-              label={t(k === 'max_students' ? 'plan.limit_students' : 'plan.limit_staff')}
-              placeholder={t('plan.unlimited')}
-              value={f[k]}
-              onChangeText={(v) => setF((x) => ({ ...x, [k]: v }))}
+              label={t(`plan.limit.${k}`)}
+              placeholder="∞"
+              value={f.limits[k]}
+              onChangeText={(v) => setF((x) => ({ ...x, limits: { ...x.limits, [k]: v } }))}
               testID={`plan-${key}-${k}`}
             />
           ))}
         </Row>
-        {p ? (
-          <Row>
-            <Text variant="bodyMedium">{t('plan.active')}</Text>
-            <Switch value={f.active} onValueChange={(v) => setF((x) => ({ ...x, active: v }))} testID={`plan-${key}-active`} />
-          </Row>
+        {!limitsOk ? <HelperText type="error">{t('platform.errors.limits')}</HelperText> : null}
+        <Row>
+          <Text variant="bodyMedium">{t('plan.active')}</Text>
+          <Switch value={f.active} disabled={f.is_default} onValueChange={(v) => setF((x) => ({ ...x, active: v }))} testID={`plan-${key}-active`} />
+          <Text variant="bodyMedium">{t('plan.default')}</Text>
+          <Switch value={f.is_default} disabled={!!p?.is_default} onValueChange={(v) => setF((x) => ({ ...x, is_default: v, active: v ? true : x.active }))} testID={`plan-${key}-default`} />
+        </Row>
+        {del.open && p ? (
+          <>
+            <Text variant="bodyMedium">{p.centres ? t('plan.delete_move', { count: p.centres }) : t('plan.delete_confirm')}</Text>
+            {p.centres ? (
+              <Picker
+                testID={`plan-${key}-move`}
+                label={t('plan.move_to')}
+                value={del.moveTo}
+                onChange={(v) => setDel((x) => ({ ...x, moveTo: v }))}
+                options={others.map((o) => ({ value: o.id, label: o.name }))}
+              />
+            ) : null}
+          </>
         ) : null}
         {a.error ? <HelperText type="error">{a.error}</HelperText> : null}
         {saved && !a.error ? <HelperText type="info" testID={`plan-${key}-saved`}>{t('common.saved')}</HelperText> : null}
       </Card.Content>
       <Card.Actions>
+        {p && !p.is_default ? (
+          del.open ? (
+            <>
+              <Button onPress={() => setDel({ open: false, moveTo: null })}>{t('common.cancel')}</Button>
+              <Button mode="contained" buttonColor="#C62828" icon="delete" disabled={a.busy || (p.centres > 0 && !del.moveTo)} onPress={remove} testID={`plan-${key}-delete-confirm`}>
+                {t('plan.delete')}
+              </Button>
+            </>
+          ) : (
+            <Button icon="delete-outline" textColor="#C62828" onPress={() => setDel({ open: true, moveTo: null })} testID={`plan-${key}-delete`}>
+              {t('plan.delete')}
+            </Button>
+          )
+        ) : null}
         <Button mode="contained-tonal" icon="content-save" disabled={a.busy || !valid} onPress={save} testID={`plan-${key}-save`}>
           {p ? t('common.save') : t('plan.create')}
         </Button>
@@ -295,10 +332,10 @@ export default function PlatformPlansScreen() {
           {(rows) => (
             <>
               {rows.map((p) => (
-                <PlanCard key={p.id} p={p} onSaved={reload} />
+                <PlanCard key={`${p.id}:${p.updated_at}`} p={p} others={rows.filter((o) => o.id !== p.id && o.active)} onSaved={reload} />
               ))}
               <SectionTitle>{t('plan.new')}</SectionTitle>
-              <PlanCard p={null} onSaved={reload} />
+              <PlanCard p={null} others={[]} onSaved={reload} />
             </>
           )}
         </AsyncView>
@@ -317,4 +354,4 @@ export default function PlatformPlansScreen() {
   );
 }
 
-const styles = StyleSheet.create({ flex: { flex: 1 }, gap: { gap: 8 }, wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 }, chip: { marginRight: 12 } });
+const styles = StyleSheet.create({ flex: { flex: 1 }, gap: { gap: 8 }, wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 }, chip: { marginRight: 12 }, limit: { flex: 1, minWidth: 120 } });
