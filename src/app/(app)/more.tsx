@@ -31,6 +31,12 @@ export default function MoreTab() {
         left={(p) => <List.Icon {...p} icon="bell-outline" />}
         onPress={() => router.push('/notifications')}
       />
+      {active?.role === 'owner' || active?.role === 'teacher' ? (
+        <List.Item testID="more-content" title={t('content.title_centre')} left={(p) => <List.Icon {...p} icon="bookshelf" />} onPress={() => router.push('/content')} />
+      ) : null}
+      {active?.role === 'student' ? (
+        <List.Item testID="more-mistakes" title={t('mistakes.title')} left={(p) => <List.Icon {...p} icon="notebook-edit-outline" />} onPress={() => router.push('/mistakes')} />
+      ) : null}
       <RoleSwitcher />
       <SectionTitle>{t('more.language')}</SectionTitle>
       <LanguagePicker persist />

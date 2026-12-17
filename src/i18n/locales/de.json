@@ -424,7 +424,31 @@
     "locked": "Inhalte gesperrt",
     "locked_hint": "Aktiviere den Niveau-Pass, um Lektionen und Übungen zu nutzen.",
     "unlocked": "Pass {{level}} aktiv",
-    "coming": "Hier erscheinen Lektionen und Übungen."
+    "coming": "Hier erscheinen Lektionen und Übungen.",
+    "empty": "Keine Inhalte für dieses Niveau",
+    "free": "Kostenlos",
+    "centre_content": "Inhalt des Zentrums",
+    "listen": "Anhören",
+    "vocab": "Wortschatz",
+    "horen_hint": "Hör dir die Aufnahme an (am besten höchstens zweimal) und antworte dann.",
+    "play": "Anhören",
+    "play_again": "Noch einmal",
+    "answer_all": "Beantworte alle Fragen.",
+    "correct": "Richtig",
+    "wrong": "Falsch",
+    "expected": "Erwartete Antwort: {{value}}",
+    "score": "Ergebnis: {{score}}/{{max}}",
+    "transcript": "Transkript",
+    "check": "Prüfen",
+    "group": {
+      "lesson": "Lektionen",
+      "horen": "Hören",
+      "lesen": "Lesen",
+      "schreiben": "Schreiben",
+      "sprechen": "Sprechen",
+      "grammar": "Grammatik",
+      "vocab": "Wortschatz"
+    }
   },
   "admin": {
     "sources": "Quellen für Prüfungstermine",
@@ -482,5 +506,81 @@
     "submission_graded": "Deine Aufgabe wurde bewertet",
     "exam_fetch_failed": "Abruf fehlgeschlagen: {{name}} ({{status}})",
     "exam_changes_pending": "{{count}} Prüfungsänderung(en) zu prüfen ({{name}})"
+  },
+  "writing": {
+    "overall": "KI-Bewertung: {{score}}/20",
+    "criteria": {
+      "task": "Aufgabenerfüllung",
+      "coherence": "Kohärenz",
+      "vocabulary": "Wortschatz",
+      "grammar": "Grammatik"
+    },
+    "corrected": "Korrigierter Text",
+    "errors_one": "{{count}} Fehler",
+    "errors_other": "{{count}} Fehler",
+    "no_errors": "Keine Fehler gefunden 🎉",
+    "tips": "Tipps",
+    "too_short": "Schreibe mindestens ein paar Sätze.",
+    "limit": "Tageslimit für KI-Korrekturen erreicht. Morgen wieder.",
+    "min_words": "Mindestens {{count}} Wörter",
+    "your_text": "Dein Text (auf Deutsch)",
+    "words": "{{count}} Wörter / {{min}}",
+    "correct": "Mit KI korrigieren",
+    "remaining": "Heute noch {{count}} Korrekturen"
+  },
+  "speaking": {
+    "start": "Gespräch beginnen",
+    "target": "Empfohlene Dauer: {{minutes}} Min. Sprich mehr als die KI!",
+    "quota": "Kostenlose Sitzung {{used}}/{{limit}} diese Woche",
+    "quota_exceeded": "Deine kostenlosen Sitzungen dieser Woche sind verbraucht. Mit dem Niveau-Pass übst du unbegrenzt.",
+    "speak": "Sprechen",
+    "listening": "Ich höre zu… (tippen zum Stoppen)",
+    "no_stt": "Spracherkennung ist hier nicht verfügbar: Schreibe deine Antwort.",
+    "type_answer": "Deine Antwort auf Deutsch",
+    "finish": "Beenden und Auswertung sehen",
+    "score": "Ergebnis: {{score}}/100",
+    "strengths": "Stärken",
+    "errors": "Zu verbessern",
+    "vocabulary": "Wortschatz zum Lernen"
+  },
+  "mistakes": {
+    "title": "Mein Fehlerheft",
+    "hint": "Fehler aus KI-Korrekturen, Sprechen und Übungen. Wiederhole sie und markiere sie als verstanden.",
+    "none": "Keine Fehler zum Wiederholen",
+    "resolve": "Verstanden",
+    "source": {
+      "writing": "Schreiben",
+      "speaking": "Sprechen",
+      "exercise": "Übung",
+      "manual": "Von mir"
+    }
+  },
+  "content": {
+    "title_centre": "Inhalte des Zentrums",
+    "layer_hint": "Diese Inhalte gehören deinem Zentrum und sind für deine Lernenden sichtbar. Sie sind von den Plattform-Inhalten getrennt.",
+    "new": "Neuer Inhalt",
+    "none": "Noch keine eigenen Inhalte",
+    "kind": "Typ",
+    "kinds": {
+      "exercise": "Leseübung (Multiple Choice)",
+      "lesson": "Lektion",
+      "speaking_topic": "Sprechthema",
+      "game": "Spiel",
+      "vocab_list": "Wortliste",
+      "mock_exam": "Probeprüfung"
+    },
+    "title": "Titel",
+    "book_ref": "Lehrbuchbezug (Kapitel, optional)",
+    "lesson_text": "Lektionstext",
+    "reading_text": "Lesetext (Deutsch)",
+    "question": "Frage {{n}}",
+    "option": "Antwort {{n}}",
+    "add_question": "Frage hinzufügen",
+    "errors": {
+      "title": "Titel zu kurz",
+      "text": "Text ist erforderlich",
+      "questions": "Mindestens eine Frage hinzufügen",
+      "options": "Jede Frage braucht 2+ Antworten und eine markierte richtige Antwort"
+    }
   }
 }

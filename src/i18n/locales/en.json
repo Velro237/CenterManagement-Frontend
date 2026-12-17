@@ -424,7 +424,31 @@
     "locked": "Content locked",
     "locked_hint": "Activate the level pass to access lessons and exercises.",
     "unlocked": "Pass {{level}} active",
-    "coming": "Lessons and exercises appear here."
+    "coming": "Lessons and exercises appear here.",
+    "empty": "No content for this level",
+    "free": "Free",
+    "centre_content": "Centre content",
+    "listen": "Listen",
+    "vocab": "Vocabulary",
+    "horen_hint": "Listen to the recording (twice at most is recommended), then answer.",
+    "play": "Listen",
+    "play_again": "Listen again",
+    "answer_all": "Answer every question.",
+    "correct": "Correct",
+    "wrong": "Wrong",
+    "expected": "Expected answer: {{value}}",
+    "score": "Score: {{score}}/{{max}}",
+    "transcript": "Transcript",
+    "check": "Check",
+    "group": {
+      "lesson": "Lessons",
+      "horen": "Hören – Listening",
+      "lesen": "Lesen – Reading",
+      "schreiben": "Schreiben – Writing",
+      "sprechen": "Sprechen – Speaking",
+      "grammar": "Grammar",
+      "vocab": "Vocabulary"
+    }
   },
   "admin": {
     "sources": "Exam date sources",
@@ -482,5 +506,81 @@
     "submission_graded": "Your assignment was graded",
     "exam_fetch_failed": "Fetch failed: {{name}} ({{status}})",
     "exam_changes_pending": "{{count}} exam change(s) to review ({{name}})"
+  },
+  "writing": {
+    "overall": "AI score: {{score}}/20",
+    "criteria": {
+      "task": "Task fulfilment",
+      "coherence": "Coherence",
+      "vocabulary": "Vocabulary",
+      "grammar": "Grammar"
+    },
+    "corrected": "Corrected text",
+    "errors_one": "{{count}} mistake",
+    "errors_other": "{{count}} mistakes",
+    "no_errors": "No mistakes found 🎉",
+    "tips": "Tips",
+    "too_short": "Write at least a few sentences.",
+    "limit": "Daily AI correction limit reached. Try again tomorrow.",
+    "min_words": "At least {{count}} words",
+    "your_text": "Your text (in German)",
+    "words": "{{count}} words / {{min}}",
+    "correct": "Correct with AI",
+    "remaining": "Corrections left today: {{count}}"
+  },
+  "speaking": {
+    "start": "Start the conversation",
+    "target": "Suggested length: {{minutes}} min. Speak more than the AI!",
+    "quota": "Free session {{used}}/{{limit}} this week",
+    "quota_exceeded": "Your free sessions for this week are used. Activate the level pass for unlimited practice.",
+    "speak": "Speak",
+    "listening": "Listening… (tap to stop)",
+    "no_stt": "Speech recognition is not available here: type your answer.",
+    "type_answer": "Your answer in German",
+    "finish": "Finish and see the summary",
+    "score": "Score: {{score}}/100",
+    "strengths": "Strengths",
+    "errors": "To correct",
+    "vocabulary": "Vocabulary to learn"
+  },
+  "mistakes": {
+    "title": "My mistake notebook",
+    "hint": "Mistakes from AI corrections, speaking and exercises. Review them, then mark them as understood.",
+    "none": "No mistakes to review",
+    "resolve": "Understood",
+    "source": {
+      "writing": "Writing",
+      "speaking": "Speaking",
+      "exercise": "Exercise",
+      "manual": "Added by me"
+    }
+  },
+  "content": {
+    "title_centre": "Centre content",
+    "layer_hint": "This content belongs to your centre and is visible to your students. It is separate from the platform's content.",
+    "new": "New content",
+    "none": "No centre content yet",
+    "kind": "Type",
+    "kinds": {
+      "exercise": "Reading exercise (MCQ)",
+      "lesson": "Lesson",
+      "speaking_topic": "Speaking topic",
+      "game": "Game",
+      "vocab_list": "Vocabulary list",
+      "mock_exam": "Mock exam"
+    },
+    "title": "Title",
+    "book_ref": "Textbook reference (chapter, optional)",
+    "lesson_text": "Lesson text",
+    "reading_text": "Reading text (German)",
+    "question": "Question {{n}}",
+    "option": "Answer {{n}}",
+    "add_question": "Add a question",
+    "errors": {
+      "title": "Title too short",
+      "text": "Text is required",
+      "questions": "Add at least one question",
+      "options": "Each question needs 2+ answers and a ticked correct answer"
+    }
   }
 }

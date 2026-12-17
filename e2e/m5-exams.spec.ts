@@ -46,6 +46,8 @@ test('super admin enters a session manually', async ({ page }) => {
 });
 
 test('student filters the calendar, sets a target exam and sees the countdown', async ({ page }) => {
+  // re-runnable: clear a target left by an earlier run
+  await adminRest(`target_exams?profile_id=eq.${seedId('profile:student1:1:1')}`, { method: 'DELETE' });
   await loginEmail(page, 'student1@demo.cm');
   await page.getByTestId('tab-exams').click();
   await expect(page.getByTestId('exams-screen')).toBeVisible();

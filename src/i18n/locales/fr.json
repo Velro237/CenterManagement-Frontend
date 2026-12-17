@@ -424,7 +424,31 @@
     "locked": "Contenu verrouillé",
     "locked_hint": "Activez le pass niveau pour accéder aux leçons et exercices.",
     "unlocked": "Pass {{level}} actif",
-    "coming": "Les leçons et exercices apparaissent ici."
+    "coming": "Les leçons et exercices apparaissent ici.",
+    "empty": "Aucun contenu pour ce niveau",
+    "free": "Gratuit",
+    "centre_content": "Contenu du centre",
+    "listen": "Écouter",
+    "vocab": "Vocabulaire",
+    "horen_hint": "Écoutez l'enregistrement (2 fois maximum conseillé), puis répondez.",
+    "play": "Écouter",
+    "play_again": "Réécouter",
+    "answer_all": "Répondez à toutes les questions.",
+    "correct": "Juste",
+    "wrong": "Faux",
+    "expected": "Réponse attendue : {{value}}",
+    "score": "Score : {{score}}/{{max}}",
+    "transcript": "Transcription",
+    "check": "Vérifier",
+    "group": {
+      "lesson": "Leçons",
+      "horen": "Hören – Compréhension orale",
+      "lesen": "Lesen – Compréhension écrite",
+      "schreiben": "Schreiben – Expression écrite",
+      "sprechen": "Sprechen – Expression orale",
+      "grammar": "Grammaire",
+      "vocab": "Vocabulaire"
+    }
   },
   "admin": {
     "sources": "Sources des dates d'examens",
@@ -482,5 +506,81 @@
     "submission_graded": "Votre devoir a été corrigé",
     "exam_fetch_failed": "Échec de récupération : {{name}} ({{status}})",
     "exam_changes_pending": "{{count}} modification(s) d'examens à valider ({{name}})"
+  },
+  "writing": {
+    "overall": "Note IA : {{score}}/20",
+    "criteria": {
+      "task": "Respect de la consigne",
+      "coherence": "Cohérence",
+      "vocabulary": "Vocabulaire",
+      "grammar": "Grammaire"
+    },
+    "corrected": "Texte corrigé",
+    "errors_one": "{{count}} erreur",
+    "errors_other": "{{count}} erreurs",
+    "no_errors": "Aucune erreur trouvée 🎉",
+    "tips": "Conseils",
+    "too_short": "Écrivez au moins quelques phrases.",
+    "limit": "Limite quotidienne de corrections IA atteinte. Réessayez demain.",
+    "min_words": "Au moins {{count}} mots",
+    "your_text": "Votre texte (en allemand)",
+    "words": "{{count}} mots / {{min}}",
+    "correct": "Corriger avec l'IA",
+    "remaining": "Corrections restantes aujourd'hui : {{count}}"
+  },
+  "speaking": {
+    "start": "Commencer la conversation",
+    "target": "Durée conseillée : {{minutes}} min. Parlez plus que l'IA !",
+    "quota": "Séance gratuite {{used}}/{{limit}} cette semaine",
+    "quota_exceeded": "Vos séances gratuites de la semaine sont utilisées. Activez le pass niveau pour un accès illimité.",
+    "speak": "Parler",
+    "listening": "J'écoute… (toucher pour arrêter)",
+    "no_stt": "La reconnaissance vocale n'est pas disponible ici : écrivez votre réponse.",
+    "type_answer": "Votre réponse en allemand",
+    "finish": "Terminer et voir le bilan",
+    "score": "Score : {{score}}/100",
+    "strengths": "Points forts",
+    "errors": "À corriger",
+    "vocabulary": "Vocabulaire à apprendre"
+  },
+  "mistakes": {
+    "title": "Mon carnet de fautes",
+    "hint": "Vos erreurs des corrections IA, de l'oral et des exercices. Révisez-les puis marquez-les comme comprises.",
+    "none": "Aucune faute à revoir",
+    "resolve": "Compris",
+    "source": {
+      "writing": "Écrit",
+      "speaking": "Oral",
+      "exercise": "Exercice",
+      "manual": "Ajouté par moi"
+    }
+  },
+  "content": {
+    "title_centre": "Contenus du centre",
+    "layer_hint": "Ces contenus sont propres à votre centre et visibles par vos élèves. Ils sont séparés des contenus de la plateforme.",
+    "new": "Nouveau contenu",
+    "none": "Aucun contenu propre au centre",
+    "kind": "Type",
+    "kinds": {
+      "exercise": "Exercice de lecture (QCM)",
+      "lesson": "Leçon",
+      "speaking_topic": "Sujet d'oral",
+      "game": "Jeu",
+      "vocab_list": "Liste de vocabulaire",
+      "mock_exam": "Examen blanc"
+    },
+    "title": "Titre",
+    "book_ref": "Référence du manuel (chapitre, optionnel)",
+    "lesson_text": "Texte de la leçon",
+    "reading_text": "Texte à lire (allemand)",
+    "question": "Question {{n}}",
+    "option": "Réponse {{n}}",
+    "add_question": "Ajouter une question",
+    "errors": {
+      "title": "Titre trop court",
+      "text": "Le texte est obligatoire",
+      "questions": "Ajoutez au moins une question",
+      "options": "Chaque question a au moins 2 réponses et une bonne réponse cochée"
+    }
   }
 }

@@ -14,3 +14,5 @@
 - **E2E data setup** uses the local stack's public service-role demo key (`e2e/helpers.ts adminRest`, override with `E2E_SERVICE_ROLE_KEY`) only to arrange data (e.g. reset a pass between runs); assertions go through the UI.
 - **Exam calendar** reads `official_exam_sessions` directly (RLS shows only published rows to non-admins). Registration state (`not_open`/`open`/`closing` ≤ 3 days/`closed`) is computed client-side by `registrationStatus()` (unit tested); the target card uses the server value.
 - **Notification texts** are built client-side from `type` + `payload` (`notificationText`), so the server stores no language-specific strings and the user's UI language applies.
+- **Speech:** `src/lib/speech.ts` wraps expo-speech (TTS, de-DE) and the Web Speech API (STT). Components take `tts`/`client` props so they are unit-testable without audio.
+- **E2E re-runnability:** specs reset the data they depend on through `adminRest` (pass, target exam, speaking sessions) so the suite passes on repeated runs without a DB reset.
