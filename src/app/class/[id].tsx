@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Card, List, SegmentedButtons, Text } from 'react-native-paper';
 
+import { setEnrolmentResult } from '@/api/certificates';
 import { formatSchedule, getClass, listClassStudents } from '@/api/classes';
 import { generateSessions, listAssignments, listSessions } from '@/api/teacher';
 import { useActive } from '@/auth/AuthProvider';
@@ -97,8 +98,35 @@ export default function ClassDetailScreen() {
         <AsyncView state={students}>
           {(rows) => (
             <>
+              {isStaff ? (
+                <Button icon="certificate-outline" mode="outlined" style={{ alignSelf: 'flex-start' }} testID="class-certificates" onPress={() => router.push({ pathname: '/certificates', params: { classId: id, className: cls.data?.name ?? '' } })}>
+                  {t('certs.title')}
+                </Button>
+              ) : null}
               {rows.map((e) => (
-                <List.Item key={e.id} title={e.student.full_name} description={e.student.phone ?? ''} left={(p) => <List.Icon {...p} icon="account" />} onPress={isStaff ? () => router.push(`/student/${e.student.id}`) : undefined} />
+                <List.Item
+                  key={e.id}
+                  testID={`enrolment-${e.student.id}`}
+                  title={e.student.full_name}
+                  description={[e.student.phone, t(`enrolment.status.${e.status}`)].filter(Boolean).join(' · ')}
+                  left={(p) => <List.Icon {...p} icon={e.status === 'passed' ? 'school' : 'account'} />}
+                  right={() =>
+                    isStaff || canTeach ? (
+                      <Button
+                        compact
+                        icon={e.status === 'passed' ? 'undo' : 'check'}
+                        testID={`mark-passed-${e.student.id}`}
+                        onPress={async () => {
+                          await setEnrolmentResult(e.id, e.status === 'passed' ? 'active' : 'passed');
+                          await students.reload();
+                        }}
+                      >
+                        {e.status === 'passed' ? t('enrolment.undo') : t('enrolment.mark_passed')}
+                      </Button>
+                    ) : null
+                  }
+                  onPress={isStaff ? () => router.push(`/student/${e.student.id}`) : undefined}
+                />
               ))}
             </>
           )}

@@ -37,6 +37,14 @@ export default function MoreTab() {
       {active?.role === 'student' ? (
         <List.Item testID="more-mistakes" title={t('mistakes.title')} left={(p) => <List.Icon {...p} icon="notebook-edit-outline" />} onPress={() => router.push('/mistakes')} />
       ) : null}
+      {active?.role === 'owner' || active?.role === 'front_desk' || active?.role === 'student' ? (
+        <List.Item
+          testID="more-certificates"
+          title={active.role === 'student' ? t('certs.mine') : t('certs.title')}
+          left={(p) => <List.Icon {...p} icon="certificate-outline" />}
+          onPress={() => router.push('/certificates')}
+        />
+      ) : null}
       <RoleSwitcher />
       <SectionTitle>{t('more.language')}</SectionTitle>
       <LanguagePicker persist />

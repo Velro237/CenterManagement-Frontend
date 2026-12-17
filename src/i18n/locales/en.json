@@ -506,7 +506,8 @@
     "app_pass_activated": "Level pass active until {{expires_at}}",
     "submission_graded": "Your assignment was graded",
     "exam_fetch_failed": "Fetch failed: {{name}} ({{status}})",
-    "exam_changes_pending": "{{count}} exam change(s) to review ({{name}})"
+    "exam_changes_pending": "{{count}} exam change(s) to review ({{name}})",
+    "certificate_issued": "Your level {{level}} attestation has been issued (No. {{number}})"
   },
   "writing": {
     "overall": "AI score: {{score}}/20",
@@ -669,5 +670,83 @@
     "nothing_due": "Nothing to review right now",
     "nothing_due_hint": "Play or do exercises: your mistakes will show up here.",
     "done": "Session done: {{count}} card(s) reviewed"
+  },
+  "enrolment": {
+    "status": {
+      "active": "Ongoing",
+      "completed": "Completed",
+      "passed": "Passed",
+      "failed": "Failed",
+      "dropped": "Dropped"
+    },
+    "mark_passed": "Passed",
+    "undo": "Undo"
+  },
+  "certs": {
+    "title": "Certificates",
+    "mine": "My certificates",
+    "for_class": "Class: {{name}}",
+    "not_numbered": "no number (draft)",
+    "status": {
+      "draft": "Draft",
+      "issued": "Issued",
+      "replaced": "Replaced",
+      "revoked": "Revoked"
+    },
+    "preview": "Preview",
+    "pdf": "PDF",
+    "share": "Share",
+    "approve": "Approve and issue",
+    "reissue": "Reissue",
+    "revoke": "Revoke",
+    "revoke_title": "Revoke certificate",
+    "revoke_hint": "The verification page will show 'revoked'. The action is logged.",
+    "reissue_title": "Reissue certificate",
+    "reissue_hint": "A new certificate (new number, new QR) replaces the old one, which will show as 'replaced'.",
+    "student_name": "Printed name",
+    "reason": "Reason (required)",
+    "revoked_reason": "Revocation reason: {{reason}}",
+    "prepare_class": "Prepare for passed students",
+    "issue_class": "Issue all drafts",
+    "prepared": "{{count}} draft(s) ready",
+    "issued_count": "{{count}} certificate(s) issued",
+    "template": "Certificate template",
+    "none": "No certificates",
+    "none_hint_staff": "Mark a student 'Passed' in their class: a draft is created automatically.",
+    "none_hint_student": "Your attestation will appear here once the centre has issued it.",
+    "share_message": "My level {{level}} attestation – verify: {{url}}",
+    "tpl": {
+      "hint": "The centre's level attestation / course certificate. Never imitate an official exam certificate.",
+      "name": "Template name",
+      "color": "Main colour (#RRGGBB)",
+      "title": "Printed title",
+      "note": "Additional note (optional)",
+      "signature": "Signature",
+      "stamp": "Stamp",
+      "upload_signature": "Upload signature",
+      "upload_stamp": "Upload stamp",
+      "bad_color": "Invalid colour: use the format #0B5FFF."
+    }
+  },
+  "verify": {
+    "title": "{{app}} – certificate verification",
+    "status": {
+      "valid": "Valid certificate",
+      "revoked": "Certificate revoked",
+      "replaced": "Certificate replaced",
+      "not_found": "Certificate not found"
+    },
+    "not_found_hint": "This link does not match any issued certificate. Check the QR code or contact the centre.",
+    "type": {
+      "course_certificate": "Course certificate",
+      "attestation_de_niveau": "Level attestation"
+    },
+    "line": "{{type}} – level {{level}} (CEFR)",
+    "centre": "Issued by {{centre}}, {{city}}",
+    "issued": "Issued on {{date}} · No. {{number}}",
+    "course": "Course from {{from}} to {{to}}",
+    "replaced_by": "Replaced by certificate No. {{number}}",
+    "revoked": "Revoked: {{reason}}",
+    "disclaimer": "Course attestation issued by the language centre. This is not an official exam certificate."
   }
 }

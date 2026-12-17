@@ -506,7 +506,8 @@
     "app_pass_activated": "Pass niveau activé jusqu'au {{expires_at}}",
     "submission_graded": "Votre devoir a été corrigé",
     "exam_fetch_failed": "Échec de récupération : {{name}} ({{status}})",
-    "exam_changes_pending": "{{count}} modification(s) d'examens à valider ({{name}})"
+    "exam_changes_pending": "{{count}} modification(s) d'examens à valider ({{name}})",
+    "certificate_issued": "Votre attestation de niveau {{level}} est émise (N° {{number}})"
   },
   "writing": {
     "overall": "Note IA : {{score}}/20",
@@ -669,5 +670,83 @@
     "nothing_due": "Rien à réviser maintenant",
     "nothing_due_hint": "Jouez ou faites des exercices : vos erreurs arriveront ici.",
     "done": "Session terminée : {{count}} carte(s) révisée(s)"
+  },
+  "enrolment": {
+    "status": {
+      "active": "En cours",
+      "completed": "Terminé",
+      "passed": "Réussi",
+      "failed": "Échoué",
+      "dropped": "Abandon"
+    },
+    "mark_passed": "Réussi",
+    "undo": "Annuler"
+  },
+  "certs": {
+    "title": "Certificats",
+    "mine": "Mes certificats",
+    "for_class": "Classe : {{name}}",
+    "not_numbered": "sans numéro (brouillon)",
+    "status": {
+      "draft": "Brouillon",
+      "issued": "Émis",
+      "replaced": "Remplacé",
+      "revoked": "Révoqué"
+    },
+    "preview": "Aperçu",
+    "pdf": "PDF",
+    "share": "Partager",
+    "approve": "Approuver et émettre",
+    "reissue": "Rééditer",
+    "revoke": "Révoquer",
+    "revoke_title": "Révoquer le certificat",
+    "revoke_hint": "La page de vérification affichera « révoqué ». Action enregistrée dans le journal.",
+    "reissue_title": "Rééditer le certificat",
+    "reissue_hint": "Un nouveau certificat (nouveau numéro, nouveau QR) remplace l'ancien, qui sera affiché « remplacé ».",
+    "student_name": "Nom imprimé",
+    "reason": "Motif (obligatoire)",
+    "revoked_reason": "Motif de révocation : {{reason}}",
+    "prepare_class": "Préparer pour les élèves réussis",
+    "issue_class": "Émettre tous les brouillons",
+    "prepared": "{{count}} brouillon(s) prêt(s)",
+    "issued_count": "{{count}} certificat(s) émis",
+    "template": "Modèle de certificat",
+    "none": "Aucun certificat",
+    "none_hint_staff": "Marquez un élève « Réussi » dans sa classe : un brouillon est créé automatiquement.",
+    "none_hint_student": "Votre attestation apparaîtra ici quand le centre l'aura émise.",
+    "share_message": "Mon attestation de niveau {{level}} – vérification : {{url}}",
+    "tpl": {
+      "hint": "Attestation de niveau / certificat de cours du centre. Ne reproduisez jamais un certificat d'examen officiel.",
+      "name": "Nom du modèle",
+      "color": "Couleur principale (#RRGGBB)",
+      "title": "Titre imprimé",
+      "note": "Mention complémentaire (facultatif)",
+      "signature": "Signature",
+      "stamp": "Cachet",
+      "upload_signature": "Importer la signature",
+      "upload_stamp": "Importer le cachet",
+      "bad_color": "Couleur invalide : utilisez le format #0B5FFF."
+    }
+  },
+  "verify": {
+    "title": "{{app}} – vérification de certificat",
+    "status": {
+      "valid": "Certificat valide",
+      "revoked": "Certificat révoqué",
+      "replaced": "Certificat remplacé",
+      "not_found": "Certificat introuvable"
+    },
+    "not_found_hint": "Ce lien ne correspond à aucun certificat émis. Vérifiez le QR code ou contactez le centre.",
+    "type": {
+      "course_certificate": "Certificat de cours",
+      "attestation_de_niveau": "Attestation de niveau"
+    },
+    "line": "{{type}} – niveau {{level}} (CECR)",
+    "centre": "Délivré par {{centre}}, {{city}}",
+    "issued": "Émis le {{date}} · N° {{number}}",
+    "course": "Cours du {{from}} au {{to}}",
+    "replaced_by": "Remplacé par le certificat N° {{number}}",
+    "revoked": "Révoqué : {{reason}}",
+    "disclaimer": "Attestation de formation délivrée par le centre de langue. Ce n'est pas un certificat d'examen officiel."
   }
 }

@@ -506,7 +506,8 @@
     "app_pass_activated": "Niveau-Pass aktiv bis {{expires_at}}",
     "submission_graded": "Deine Aufgabe wurde bewertet",
     "exam_fetch_failed": "Abruf fehlgeschlagen: {{name}} ({{status}})",
-    "exam_changes_pending": "{{count}} Prüfungsänderung(en) zu prüfen ({{name}})"
+    "exam_changes_pending": "{{count}} Prüfungsänderung(en) zu prüfen ({{name}})",
+    "certificate_issued": "Ihre Niveaubescheinigung {{level}} wurde ausgestellt (Nr. {{number}})"
   },
   "writing": {
     "overall": "KI-Bewertung: {{score}}/20",
@@ -669,5 +670,83 @@
     "nothing_due": "Gerade nichts zu wiederholen",
     "nothing_due_hint": "Spielen oder üben Sie: Ihre Fehler erscheinen hier.",
     "done": "Fertig: {{count}} Karte(n) wiederholt"
+  },
+  "enrolment": {
+    "status": {
+      "active": "Laufend",
+      "completed": "Abgeschlossen",
+      "passed": "Bestanden",
+      "failed": "Nicht bestanden",
+      "dropped": "Abgebrochen"
+    },
+    "mark_passed": "Bestanden",
+    "undo": "Rückgängig"
+  },
+  "certs": {
+    "title": "Bescheinigungen",
+    "mine": "Meine Bescheinigungen",
+    "for_class": "Kurs: {{name}}",
+    "not_numbered": "ohne Nummer (Entwurf)",
+    "status": {
+      "draft": "Entwurf",
+      "issued": "Ausgestellt",
+      "replaced": "Ersetzt",
+      "revoked": "Widerrufen"
+    },
+    "preview": "Vorschau",
+    "pdf": "PDF",
+    "share": "Teilen",
+    "approve": "Freigeben und ausstellen",
+    "reissue": "Neu ausstellen",
+    "revoke": "Widerrufen",
+    "revoke_title": "Bescheinigung widerrufen",
+    "revoke_hint": "Die Prüfseite zeigt dann „widerrufen“. Die Aktion wird protokolliert.",
+    "reissue_title": "Bescheinigung neu ausstellen",
+    "reissue_hint": "Eine neue Bescheinigung (neue Nummer, neuer QR-Code) ersetzt die alte, die als „ersetzt“ angezeigt wird.",
+    "student_name": "Gedruckter Name",
+    "reason": "Grund (Pflicht)",
+    "revoked_reason": "Widerrufsgrund: {{reason}}",
+    "prepare_class": "Für bestandene Teilnehmende vorbereiten",
+    "issue_class": "Alle Entwürfe ausstellen",
+    "prepared": "{{count}} Entwurf/Entwürfe bereit",
+    "issued_count": "{{count}} Bescheinigung(en) ausgestellt",
+    "template": "Vorlage",
+    "none": "Keine Bescheinigungen",
+    "none_hint_staff": "Markieren Sie Teilnehmende im Kurs als „Bestanden“: ein Entwurf wird automatisch erstellt.",
+    "none_hint_student": "Ihre Bescheinigung erscheint hier, sobald das Zentrum sie ausgestellt hat.",
+    "share_message": "Meine Niveaubescheinigung {{level}} – Prüfung: {{url}}",
+    "tpl": {
+      "hint": "Niveau- bzw. Kursbescheinigung des Zentrums. Ahmen Sie nie ein offizielles Prüfungszertifikat nach.",
+      "name": "Name der Vorlage",
+      "color": "Hauptfarbe (#RRGGBB)",
+      "title": "Gedruckter Titel",
+      "note": "Zusatzvermerk (optional)",
+      "signature": "Unterschrift",
+      "stamp": "Stempel",
+      "upload_signature": "Unterschrift hochladen",
+      "upload_stamp": "Stempel hochladen",
+      "bad_color": "Ungültige Farbe: Format #0B5FFF verwenden."
+    }
+  },
+  "verify": {
+    "title": "{{app}} – Prüfung einer Bescheinigung",
+    "status": {
+      "valid": "Gültige Bescheinigung",
+      "revoked": "Bescheinigung widerrufen",
+      "replaced": "Bescheinigung ersetzt",
+      "not_found": "Bescheinigung nicht gefunden"
+    },
+    "not_found_hint": "Dieser Link gehört zu keiner ausgestellten Bescheinigung. Prüfen Sie den QR-Code oder kontaktieren Sie das Zentrum.",
+    "type": {
+      "course_certificate": "Kursbescheinigung",
+      "attestation_de_niveau": "Niveaubescheinigung"
+    },
+    "line": "{{type}} – Niveau {{level}} (GER)",
+    "centre": "Ausgestellt von {{centre}}, {{city}}",
+    "issued": "Ausgestellt am {{date}} · Nr. {{number}}",
+    "course": "Kurs vom {{from}} bis {{to}}",
+    "replaced_by": "Ersetzt durch Bescheinigung Nr. {{number}}",
+    "revoked": "Widerrufen: {{reason}}",
+    "disclaimer": "Kursbescheinigung des Sprachzentrums. Dies ist kein offizielles Prüfungszertifikat."
   }
 }

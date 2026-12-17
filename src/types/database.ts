@@ -255,6 +255,26 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"certificate_counters": {
+                  Row: {
+                    "centre_id": string,"last_value": number,"year": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "centre_id": string,"last_value"?: number,"year": number
+                  }
+                  Update: {
+                    "centre_id"?: string,"last_value"?: number,"year"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "certificate_counters_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"certificate_templates": {
                   Row: {
                     "centre_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"is_default": boolean,"language": string,"layout": NonNullable<Json>,"name": string,"signature_image_path": string | null,"stamp_image_path": string | null,"type": string,"updated_at": string
@@ -328,6 +348,12 @@ isOneToOne: false
       columns: ["prepared_by"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "certificates_replaced_by_fkey"
+      columns: ["replaced_by"]
+isOneToOne: false
+      referencedRelation: "certificate_list"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "certificates_replaced_by_fkey"
@@ -1390,6 +1416,50 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"certificate_list": {
+                  Row: {
+                    "centre_id": string,"class_id": string | null,"class_name": string | null,"created_at": string,"data": NonNullable<Json>,"id": string,"issued_at": string | null,"level": Database["public"]['Enums']["level_code"],"number": string,"pdf_path": string | null,"replaced_by": string | null,"revoked_reason": string | null,"status": string,"student_id": string,"student_name": string,"verification_token": string
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "certificates_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "certificates_class_id_fkey"
+      columns: ["class_id"]
+isOneToOne: false
+      referencedRelation: "classes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "certificates_replaced_by_fkey"
+      columns: ["replaced_by"]
+isOneToOne: false
+      referencedRelation: "certificate_list"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "certificates_replaced_by_fkey"
+      columns: ["replaced_by"]
+isOneToOne: false
+      referencedRelation: "certificates"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "certificates_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "centre_students"
+      referencedColumns: ["student_id"]
+    },{
+      foreignKeyName: "certificates_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"exam_results_flags": {
                   Row: {
                     "centre_exam_id": string | null,"centre_id": string,"certificate_date": string | null,"certificate_photo_path": string | null,"certificate_valid_until": string | null,"certificate_validity": string | null,"created_at": string,"created_by": string | null,"date": string,"deleted_at": string | null,"exam_kind": string,"has_low_module": boolean | null,"horen": number | null,"horen_pct": number | null,"id": string,"lesen": number | null,"lesen_pct": number | null,"level": Database["public"]['Enums']["level_code"],"low_modules": (string)[] | null,"max_points_per_module": number,"official_exam_session_id": string | null,"passed": boolean | null,"provider": string | null,"schreiben": number | null,"schreiben_pct": number | null,"sprechen": number | null,"sprechen_pct": number | null,"student_id": string,"total": number | null,"total_pct": number | null,"updated_at": string
@@ -1521,6 +1591,15 @@ isOneToOne: false
 "add_mistakes":
 { Args: { "p_centre": string,"p_items": Json,"p_level": Database["public"]['Enums']["level_code"],"p_profile": string,"p_source": string }; Returns: number
                            },
+"approve_certificate":
+{ Args: { "p_id": string }; Returns: Json
+                           },
+"approve_certificates":
+{ Args: { "p_ids": (string)[] }; Returns: Json
+                           },
+"certificate_print_data":
+{ Args: { "p_id": string }; Returns: Json
+                           },
 "certificate_warnings":
 { Args: { "p_centre"?: string }; Returns: Json[]
                            },
@@ -1556,6 +1635,9 @@ isOneToOne: false
 "ingest_exam_fetch":
 { Args: { "p_error"?: string,"p_sessions": Json,"p_source": string }; Returns: Json
                            },
+"issue_class_certificates":
+{ Args: { "p_class": string }; Returns: Json
+                           },
 "learning_catalogue":
 { Args: { "p_centre"?: string,"p_level": Database["public"]['Enums']["level_code"] }; Returns: Json
                            },
@@ -1587,11 +1669,17 @@ isOneToOne: false
 "owner_dashboard":
 { Args: { "p_centre": string }; Returns: Json
                            },
+"prepare_class_certificates":
+{ Args: { "p_class": string }; Returns: Json
+                           },
 "readiness":
 { Args: { "p_level": Database["public"]['Enums']["level_code"],"p_profile"?: string }; Returns: Json
                            },
 "record_payment":
 { Args: { "p_amount": number,"p_fee_id": string,"p_method": Database["public"]['Enums']["payment_method"],"p_note"?: string,"p_reference"?: string }; Returns: Json
+                           },
+"reissue_certificate":
+{ Args: { "p_changes"?: Json,"p_id": string,"p_reason"?: string }; Returns: Json
                            },
 "restore_record":
 { Args: { "p_id": string,"p_table": string }; Returns: undefined
@@ -1608,6 +1696,9 @@ isOneToOne: false
 "review_queue":
 { Args: { "p_limit"?: number }; Returns: Json
                            },
+"revoke_certificate":
+{ Args: { "p_id": string,"p_reason": string }; Returns: Json
+                           },
 "run_exam_reminders":
 { Args: { "p_today"?: string }; Returns: Json
                            },
@@ -1619,6 +1710,9 @@ isOneToOne: false
                            },
 "save_exam_results":
 { Args: { "p_exam": string,"p_rows": Json }; Returns: number
+                           },
+"set_enrolment_result":
+{ Args: { "p_enrolment": string,"p_status": string }; Returns: Json
                            },
 "set_mock_ai_module":
 { Args: { "p_attempt": string,"p_details": Json,"p_max": number,"p_module": string,"p_profile": string,"p_score": number }; Returns: Json
@@ -1667,6 +1761,9 @@ isOneToOne: false
                            },
 "upsert_exam_session":
 { Args: { "p": Json }; Returns: string
+                           },
+"verify_certificate":
+{ Args: { "p_token": string }; Returns: Json
                            }
           }
           Enums: {
