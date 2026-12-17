@@ -19,6 +19,11 @@ const ICONS: Record<string, string> = {
   submission_graded: 'clipboard-check',
   exam_fetch_failed: 'cloud-alert',
   exam_changes_pending: 'cloud-sync',
+  platform_message: 'bullhorn-outline',
+  centre_created: 'domain-plus',
+  centre_suspended: 'lock-outline',
+  centre_active: 'lock-open-variant-outline',
+  staff_invited: 'account-plus-outline',
 };
 
 export default function NotificationsScreen() {

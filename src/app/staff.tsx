@@ -1,0 +1,130 @@
+import { Stack } from 'expo-router';
+import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Button, Card, HelperText, SegmentedButtons, Text, TextInput } from 'react-native-paper';
+
+import { changeStaffRole, inviteStaff, listStaff, removeStaff, setStaffStatus, type StaffRole, type StaffRow } from '@/api/admin';
+import { useActive } from '@/auth/AuthProvider';
+import { AsyncView, Row, Screen, SectionTitle, StatusChip } from '@/components/ui';
+import { useAction } from '@/features/platform/useAction';
+import { useAsync } from '@/lib/useAsync';
+
+/** Which actions the owner may take on a staff row (mirrors the DB rules). */
+export function staffActions(s: StaffRow): { toggle: boolean; changeRole: boolean; remove: boolean } {
+  const manageable = !s.is_me && s.role !== 'owner';
+  return { toggle: manageable, changeRole: manageable && !(s.role === 'teacher' && s.open_classes > 0), remove: manageable && !(s.role === 'teacher' && s.open_classes > 0) };
+}
+
+function StaffCard({ s, onChanged }: { s: StaffRow; onChanged: () => void }) {
+  const { t } = useTranslation();
+  const a = useAction();
+  const [confirm, setConfirm] = useState(false);
+  const can = staffActions(s);
+  const act = async (fn: () => Promise<void>) => {
+    await a.run(fn);
+    onChanged();
+  };
+  return (
+    <Card mode="outlined" testID={`staff-${s.membership_id}`}>
+      <Card.Title
+        title={s.full_name}
+        subtitle={[t(`roles.${s.role}`), s.phone, s.email].filter(Boolean).join(' · ')}
+        right={() => <StatusChip label={t(`staff.status.${s.status}`)} color={s.status === 'active' ? '#0F9D58' : '#C62828'} />}
+      />
+      <Card.Content>
+        <Text variant="bodySmall">
+          {s.has_account ? t('staff.account_linked') : t('staff.no_account')}
+          {s.role === 'teacher' ? ` · ${t('staff.open_classes', { count: s.open_classes })}` : ''}
+        </Text>
+        {a.error ? <HelperText type="error">{a.error}</HelperText> : null}
+      </Card.Content>
+      {can.toggle ? (
+        <Card.Actions>
+          <Button compact testID={`staff-toggle-${s.membership_id}`} disabled={a.busy} onPress={() => void act(() => setStaffStatus(s.membership_id, s.status === 'active' ? 'suspended' : 'active'))}>
+            {s.status === 'active' ? t('staff.suspend') : t('staff.activate')}
+          </Button>
+          {can.changeRole ? (
+            <Button compact disabled={a.busy} onPress={() => void act(() => changeStaffRole(s.membership_id, s.role === 'teacher' ? 'front_desk' : 'teacher'))}>
+              {s.role === 'teacher' ? t('staff.make_front_desk') : t('staff.make_teacher')}
+            </Button>
+          ) : null}
+          {can.remove ? (
+            confirm ? (
+              <Button compact textColor="#C62828" testID={`staff-remove-confirm-${s.membership_id}`} disabled={a.busy} onPress={() => void act(() => removeStaff(s.membership_id))}>
+                {t('staff.remove_confirm')}
+              </Button>
+            ) : (
+              <Button compact testID={`staff-remove-${s.membership_id}`} onPress={() => setConfirm(true)}>
+                {t('staff.remove')}
+              </Button>
+            )
+          ) : null}
+        </Card.Actions>
+      ) : null}
+    </Card>
+  );
+}
+
+function InviteForm({ centreId, onDone }: { centreId: string; onDone: () => void }) {
+  const { t } = useTranslation();
+  const [f, setF] = useState<{ full_name: string; phone: string; email: string; role: StaffRole }>({ full_name: '', phone: '', email: '', role: 'teacher' });
+  const a = useAction();
+  const valid = f.full_name.trim().length >= 2 && (f.phone.trim() !== '' || f.email.trim() !== '');
+  return (
+    <Card mode="outlined">
+      <Card.Title title={t('staff.invite')} subtitle={t('staff.invite_hint')} subtitleNumberOfLines={3} />
+      <Card.Content style={{ gap: 8 }}>
+        <TextInput testID="invite-name" mode="outlined" label={`${t('common.name')} *`} value={f.full_name} onChangeText={(v) => setF((x) => ({ ...x, full_name: v }))} />
+        <TextInput testID="invite-phone" mode="outlined" label={t('common.phone')} value={f.phone} onChangeText={(v) => setF((x) => ({ ...x, phone: v }))} keyboardType="phone-pad" left={<TextInput.Affix text="+237" />} />
+        <TextInput testID="invite-email" mode="outlined" label={t('common.email')} value={f.email} onChangeText={(v) => setF((x) => ({ ...x, email: v }))} keyboardType="email-address" autoCapitalize="none" />
+        <SegmentedButtons
+          value={f.role}
+          onValueChange={(v) => setF((x) => ({ ...x, role: v as StaffRole }))}
+          buttons={[
+            { value: 'teacher', label: t('roles.teacher'), testID: 'invite-role-teacher' },
+            { value: 'front_desk', label: t('roles.front_desk'), testID: 'invite-role-front_desk' },
+          ]}
+        />
+        {a.error ? <HelperText type="error">{a.error}</HelperText> : null}
+        <Button
+          testID="invite-save"
+          mode="contained"
+          icon="account-plus"
+          loading={a.busy}
+          disabled={a.busy || !valid}
+          onPress={async () => {
+            const id = await a.run(() => inviteStaff(centreId, f));
+            if (id) {
+              setF({ full_name: '', phone: '', email: '', role: f.role });
+              onDone();
+            }
+          }}
+        >
+          {t('staff.invite')}
+        </Button>
+      </Card.Content>
+    </Card>
+  );
+}
+
+export default function StaffScreen() {
+  const { t } = useTranslation();
+  const { centreId } = useActive();
+  const staff = useAsync(() => listStaff(centreId!), [centreId], !!centreId);
+  return (
+    <Screen testID="staff-screen" refreshing={staff.loading} onRefresh={staff.reload}>
+      <Stack.Screen options={{ headerShown: true, title: t('staff.title') }} />
+      {centreId ? <InviteForm centreId={centreId} onDone={() => void staff.reload()} /> : null}
+      <SectionTitle>{t('staff.team')}</SectionTitle>
+      <AsyncView state={staff}>
+        {(rows) => (
+          <Row style={{ flexDirection: 'column', alignItems: 'stretch' }}>
+            {rows.map((s) => (
+              <StaffCard key={s.membership_id} s={s} onChanged={() => void staff.reload()} />
+            ))}
+          </Row>
+        )}
+      </AsyncView>
+    </Screen>
+  );
+}

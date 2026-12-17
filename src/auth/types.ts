@@ -7,6 +7,8 @@ export interface Membership {
   centre_name: string | null;
   centre_city: string | null;
   status: string;
+  centre_status?: 'active' | 'suspended';
+  centre_status_reason?: string | null;
 }
 
 export interface Profile {
