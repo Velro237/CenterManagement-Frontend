@@ -14,7 +14,7 @@ import {
 import { listClasses } from "@/api/classes";
 import { generateReceipt } from "@/api/finance";
 import { addFee, enrolStudent, getStudent } from "@/api/students";
-import { useActive } from "@/auth/AuthProvider";
+import { useActive, useModule, useSetting } from "@/auth/AuthProvider";
 import {
   AsyncView,
   Screen,
@@ -26,6 +26,7 @@ import { Picker } from "@/features/common/Picker";
 import { FeesSection } from "@/features/finance/FeesSection";
 import { NoSmartphoneToggle } from "@/features/settings/NoSmartphoneToggle";
 import { DocumentsSection } from "@/features/students/DocumentsSection";
+import { GuardiansSection } from "@/features/students/GuardiansSection";
 import { formatDate, formatXAF, isoDate } from "@/lib/format";
 import { openUrl } from "@/lib/open";
 import { useAsync } from "@/lib/useAsync";
@@ -50,6 +51,8 @@ export default function StudentDetailScreen() {
   const [feeOpen, setFeeOpen] = useState(false);
   const [fee, setFee] = useState({ type: "exam", amount: "", label: "" });
   const isStaff = role === "owner" || role === "front_desk";
+  const parentsModule = useModule("parents");
+  const parentsPolicy = useSetting<string>("parents", "none");
   // remount the fee list after an enrolment or an added fee
   const [feesKey, setFeesKey] = useState(0);
 
@@ -190,6 +193,10 @@ export default function StudentDetailScreen() {
                   );
                 })}
               </>
+            ) : null}
+
+            {isStaff && parentsModule && parentsPolicy !== "none" ? (
+              <GuardiansSection centreId={centreId!} studentId={d.profile.id} />
             ) : null}
 
             <DocumentsSection

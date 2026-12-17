@@ -14,5 +14,20 @@ export function notificationText(t: TFunction, type: string, payload: Record<str
   if (typeof p.role === 'string') vars.role = t(`roles.${p.role}`);
   if (typeof p.provider === 'string') vars.provider = PROVIDER_LABELS[p.provider] ?? p.provider;
   if (type === 'assignment_due_soon' && typeof p.stage === 'string') vars.context = p.stage;
-  return t(`notif.${type}`, { ...vars, defaultValue: type });
+  const text = t(`notif.${type}`, { ...vars, defaultValue: type });
+  // copy for a parent: name the child first (the own-type texts stay unchanged)
+  if (typeof p.child_id === 'string' && typeof p.student === 'string' && !CHILD_TYPES.has(type)) return `${p.student} · ${text}`;
+  return text;
+}
+const CHILD_TYPES = new Set(['absence_alert', 'meeting_answered']);
+
+/** Screen a notification opens (null = none). */
+export function notificationTarget(type: string, centreId: string | null, payload: Record<string, unknown>): string | null {
+  const p = payload ?? {};
+  if (typeof p.assignment_id === 'string') return `/assignment/${p.assignment_id}`;
+  if (type === 'guardian_consent_request') return '/my-guardians';
+  if (type === 'absence_alert_staff' || type === 'meeting_requested') return '/desk-tasks';
+  if (typeof p.child_id === 'string' && centreId) return `/child/${centreId}/${p.child_id}`;
+  if (type === 'parent_invited') return '/home';
+  return null;
 }

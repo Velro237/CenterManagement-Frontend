@@ -4,7 +4,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, List } from 'react-native-paper';
 
-import { useAuth, useFeature } from '@/auth/AuthProvider';
+import { useAuth, useFeature, useModule, useSetting } from '@/auth/AuthProvider';
 import { Screen, SectionTitle } from '@/components/ui';
 import { APP_NAME } from '@/config';
 import { LanguagePicker } from '@/features/common/LanguagePicker';
@@ -15,6 +15,9 @@ export default function MoreTab() {
   const { profile, active, signOut } = useAuth();
   const hasStats = useFeature('stats');
   const hasPayroll = useFeature('payroll');
+  const parents = useModule('parents');
+  const parentsPolicy = useSetting<string>('parents', 'none');
+  const absenceThreshold = useSetting<number | null>('absence_alert_count', null);
   return (
     <Screen testID="more-screen">
       <List.Item
@@ -52,6 +55,12 @@ export default function MoreTab() {
       ) : null}
       {active?.role === 'owner' || active?.role === 'teacher' ? (
         <List.Item testID="more-content" title={t('content.title_centre')} left={(p) => <List.Icon {...p} icon="bookshelf" />} onPress={() => router.push('/content')} />
+      ) : null}
+      {(active?.role === 'owner' || active?.role === 'front_desk') && (parents || absenceThreshold != null) ? (
+        <List.Item testID="more-desk-tasks" title={t('desk.title')} left={(p) => <List.Icon {...p} icon="clipboard-account-outline" />} onPress={() => router.push('/desk-tasks')} />
+      ) : null}
+      {active?.role === 'student' && parents && parentsPolicy !== 'none' ? (
+        <List.Item testID="more-guardians" title={t('parents.my_guardians')} left={(p) => <List.Icon {...p} icon="account-child-outline" />} onPress={() => router.push('/my-guardians')} />
       ) : null}
       {active?.role === 'student' ? (
         <List.Item testID="more-mistakes" title={t('mistakes.title')} left={(p) => <List.Icon {...p} icon="notebook-edit-outline" />} onPress={() => router.push('/mistakes')} />

@@ -6,6 +6,7 @@ import { Button } from 'react-native-paper';
 import { getFrontDeskDashboard } from '@/api/finance';
 import { useActive } from '@/auth/AuthProvider';
 import { AsyncView, Row, Screen, SectionTitle, StatCard, StatGrid } from '@/components/ui';
+import { DeskTasksCard } from '@/features/parents/DeskTasksCard';
 import { useAsync } from '@/lib/useAsync';
 
 export function FrontDeskHome() {
@@ -23,6 +24,7 @@ export function FrontDeskHome() {
           {t('payment.title')}
         </Button>
       </Row>
+      <DeskTasksCard />
       <AsyncView state={state}>
         {(d) => (
           <StatGrid>

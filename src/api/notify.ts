@@ -109,9 +109,15 @@ export async function getDeliveryLog(centreId: string, status: DeliveryStatus | 
 export async function retryDelivery(id: string): Promise<void> {
   unwrap(await supabase.rpc('retry_notification_delivery', { p_id: id }));
 }
-export async function messageClass(classId: string, title: string, body: string): Promise<{ sent: number; whatsapp_text: string }> {
-  return unwrap(await supabase.rpc('message_class', { p_class: classId, p_title: title, p_body: body })) as unknown as {
+export async function messageClass(
+  classId: string,
+  title: string,
+  body: string,
+  includeParents = false,
+): Promise<{ sent: number; parents: number; whatsapp_text: string }> {
+  return unwrap(await supabase.rpc('message_class', { p_class: classId, p_title: title, p_body: body, p_include_parents: includeParents })) as unknown as {
     sent: number;
+    parents: number;
     whatsapp_text: string;
   };
 }
