@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ScrollView } from 'react-native';
 import { Button, Chip, List } from 'react-native-paper';
 
+import { myBooks } from '@/api/books';
 import { LEVELS } from '@/api/exams';
 import { getCatalogue, SKILL_ORDER } from '@/api/learning';
 import { getStudentHome } from '@/api/student';
@@ -31,6 +32,7 @@ export default function LearnTab() {
   const noContent = isStudent && enrInLang.length > 0 && enrInLang.every((e) => e.has_app_content === false);
   const cat = useAsync(() => getCatalogue(level, centreId, language), [level, centreId, language], !isStudent || !home.loading);
   useReloadOnFocus(cat.reload, useFocusEffect);
+  const books = useAsync(() => myBooks(centreId!), [centreId], !!centreId);
 
   return (
     <Screen testID="learn-screen" refreshing={cat.loading} onRefresh={cat.reload}>
@@ -43,7 +45,22 @@ export default function LearnTab() {
           ))}
         </ScrollView>
       ) : null}
-      {noContent ? <EmptyState icon="translate" title={t('learn.no_content_language', { language: t(`languages.${language}`) })} hint={t('learn.no_content_hint')} /> : null}
+      {books.data?.length ? (
+        <>
+          <SectionTitle>{t('books.my_books')}</SectionTitle>
+          {books.data.map((b) => (
+            <List.Item
+              key={b.id}
+              testID={`my-book-${b.id}`}
+              title={b.title}
+              description={[b.subtitle, b.level_label, t('books.n_pages', { count: b.pages })].filter(Boolean).join(' · ')}
+              left={(p) => <List.Icon {...p} icon="book-open-variant" />}
+              onPress={() => router.push(`/book/${b.id}`)}
+            />
+          ))}
+        </>
+      ) : null}
+      {noContent && !books.data?.length ? <EmptyState icon="translate" title={t('learn.no_content_language', { language: t(`languages.${language}`) })} hint={t('learn.no_content_hint')} /> : null}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
         {LEVELS.map((l) => (
           <Chip key={l} selected={l === level} onPress={() => setPicked(l)} testID={`learn-level-${l}`}>

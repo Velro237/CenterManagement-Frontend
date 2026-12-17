@@ -247,6 +247,104 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"book_media": {
+                  Row: {
+                    "book_id": string,"code": string | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"duration_s": number | null,"id": string,"kind": string,"page_no": number | null,"storage_path": string,"title": string | null,"transcript": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "book_id": string,"code"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"duration_s"?: number | null,"id"?: string,"kind"?: string,"page_no"?: number | null,"storage_path": string,"title"?: string | null,"transcript"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "book_id"?: string,"code"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"duration_s"?: number | null,"id"?: string,"kind"?: string,"page_no"?: number | null,"storage_path"?: string,"title"?: string | null,"transcript"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "book_media_book_id_fkey"
+      columns: ["book_id"]
+isOneToOne: false
+      referencedRelation: "books"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"book_pages": {
+                  Row: {
+                    "body": NonNullable<Json>,"book_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"label": string | null,"page_no": number,"title": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body"?: NonNullable<Json>,"book_id": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"label"?: string | null,"page_no": number,"title"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "body"?: NonNullable<Json>,"book_id"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"label"?: string | null,"page_no"?: number,"title"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "book_pages_book_id_fkey"
+      columns: ["book_id"]
+isOneToOne: false
+      referencedRelation: "books"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"books": {
+                  Row: {
+                    "cover_path": string | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"description": string | null,"edition": string | null,"id": string,"isbn": string | null,"language": string,"level_key": string,"publisher": string | null,"scheme": string,"status": string,"subtitle": string | null,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cover_path"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"description"?: string | null,"edition"?: string | null,"id"?: string,"isbn"?: string | null,"language": string,"level_key": string,"publisher"?: string | null,"scheme"?: string,"status"?: string,"subtitle"?: string | null,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "cover_path"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"description"?: string | null,"edition"?: string | null,"id"?: string,"isbn"?: string | null,"language"?: string,"level_key"?: string,"publisher"?: string | null,"scheme"?: string,"status"?: string,"subtitle"?: string | null,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "books_language_fkey"
+      columns: ["language"]
+isOneToOne: false
+      referencedRelation: "languages"
+      referencedColumns: ["code"]
+    },{
+      foreignKeyName: "books_scheme_fkey"
+      columns: ["scheme"]
+isOneToOne: false
+      referencedRelation: "level_schemes"
+      referencedColumns: ["code"]
+    }
+                  ]
+                },"centre_books": {
+                  Row: {
+                    "active": boolean,"book_id": string,"centre_id": string,"created_at": string,"created_by": string | null,"id": string,"level_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"book_id": string,"centre_id": string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"level_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "active"?: boolean,"book_id"?: string,"centre_id"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"level_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "centre_books_book_id_fkey"
+      columns: ["book_id"]
+isOneToOne: false
+      referencedRelation: "books"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "centre_books_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "centre_books_level_id_fkey"
+      columns: ["level_id"]
+isOneToOne: false
+      referencedRelation: "levels"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"centre_exams": {
                   Row: {
                     "centre_id": string,"class_id": string | null,"created_at": string,"created_by": string | null,"date": string,"deleted_at": string | null,"id": string,"level": Database["public"]['Enums']["level_code"] | null,"level_key": string | null,"max_points_per_module": number,"room": string | null,"start_time": string | null,"title": string | null,"type": string,"updated_at": string
@@ -561,17 +659,23 @@ isOneToOne: false
                   ]
                 },"content_items": {
                   Row: {
-                    "audio_path": string | null,"body": NonNullable<Json>,"book_ref": string | null,"centre_id": string | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"is_free_sample": boolean,"kind": string,"language": string,"level": Database["public"]['Enums']["level_code"],"published": boolean,"scope": string,"skill": Database["public"]['Enums']["skill"],"sort": number,"title": string,"updated_at": string
+                    "audio_path": string | null,"body": NonNullable<Json>,"book_id": string | null,"book_page": number | null,"book_ref": string | null,"centre_id": string | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"exercise_no": string | null,"id": string,"is_free_sample": boolean,"kind": string,"language": string,"level": Database["public"]['Enums']["level_code"],"published": boolean,"scope": string,"skill": Database["public"]['Enums']["skill"],"sort": number,"title": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "audio_path"?: string | null,"body"?: NonNullable<Json>,"book_ref"?: string | null,"centre_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"is_free_sample"?: boolean,"kind"?: string,"language"?: string,"level": Database["public"]['Enums']["level_code"],"published"?: boolean,"scope": string,"skill": Database["public"]['Enums']["skill"],"sort"?: number,"title": string,"updated_at"?: string
+                    "audio_path"?: string | null,"body"?: NonNullable<Json>,"book_id"?: string | null,"book_page"?: number | null,"book_ref"?: string | null,"centre_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"exercise_no"?: string | null,"id"?: string,"is_free_sample"?: boolean,"kind"?: string,"language"?: string,"level": Database["public"]['Enums']["level_code"],"published"?: boolean,"scope": string,"skill": Database["public"]['Enums']["skill"],"sort"?: number,"title": string,"updated_at"?: string
                   }
                   Update: {
-                    "audio_path"?: string | null,"body"?: NonNullable<Json>,"book_ref"?: string | null,"centre_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"is_free_sample"?: boolean,"kind"?: string,"language"?: string,"level"?: Database["public"]['Enums']["level_code"],"published"?: boolean,"scope"?: string,"skill"?: Database["public"]['Enums']["skill"],"sort"?: number,"title"?: string,"updated_at"?: string
+                    "audio_path"?: string | null,"body"?: NonNullable<Json>,"book_id"?: string | null,"book_page"?: number | null,"book_ref"?: string | null,"centre_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"exercise_no"?: string | null,"id"?: string,"is_free_sample"?: boolean,"kind"?: string,"language"?: string,"level"?: Database["public"]['Enums']["level_code"],"published"?: boolean,"scope"?: string,"skill"?: Database["public"]['Enums']["skill"],"sort"?: number,"title"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "content_items_book_id_fkey"
+      columns: ["book_id"]
+isOneToOne: false
+      referencedRelation: "books"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "content_items_centre_id_fkey"
       columns: ["centre_id"]
 isOneToOne: false
@@ -1757,8 +1861,23 @@ isOneToOne: false
 "add_mistakes":
 { Args: { "p_centre": string,"p_items": Json,"p_level": Database["public"]['Enums']["level_code"],"p_profile": string,"p_source": string }; Returns: number
                            },
+"admin_add_book_media":
+{ Args: { "p": Json,"p_book": string }; Returns: string
+                           },
 "admin_add_owner":
 { Args: { "p_centre": string,"p_email"?: string,"p_full_name": string,"p_phone"?: string,"p_replace"?: boolean }; Returns: string
+                           },
+"admin_assign_book":
+{ Args: { "p_active"?: boolean,"p_book": string,"p_centre": string,"p_level": string }; Returns: string
+                           },
+"admin_book_detail":
+{ Args: { "p_book": string }; Returns: Json
+                           },
+"admin_book_page":
+{ Args: { "p_book": string,"p_page": number }; Returns: Json
+                           },
+"admin_books":
+{ Args: Record<PropertyKey, never>; Returns: Json[]
                            },
 "admin_broadcast":
 { Args: { "p_audience"?: string,"p_body": string,"p_centres"?: (string)[],"p_title": string }; Returns: number
@@ -1772,8 +1891,23 @@ isOneToOne: false
 "admin_create_centre":
 { Args: { "p_city": string,"p_commission"?: Json,"p_contact"?: Json,"p_limits"?: Json,"p_name": string,"p_owner_email"?: string,"p_owner_name": string,"p_owner_phone"?: string }; Returns: string
                            },
+"admin_delete_book_item":
+{ Args: { "p_id": string,"p_kind": string }; Returns: undefined
+                           },
+"admin_import_book":
+{ Args: { "p_book": string,"p_data": Json }; Returns: Json
+                           },
 "admin_platform_overview":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"admin_save_book":
+{ Args: { "p": Json }; Returns: string
+                           },
+"admin_save_book_exercise":
+{ Args: { "p_answers"?: Json,"p_book": string,"p_item": Json,"p_page": number }; Returns: string
+                           },
+"admin_save_book_page":
+{ Args: { "p": Json,"p_book": string,"p_page": number }; Returns: string
                            },
 "admin_search_users":
 { Args: { "p_limit"?: number,"p_query": string }; Returns: Json
@@ -1808,6 +1942,15 @@ isOneToOne: false
 "audit_log_page":
 { Args: { "p_action"?: string,"p_actor"?: string,"p_centre": string,"p_from"?: string,"p_limit"?: number,"p_offset"?: number,"p_reason"?: string,"p_table"?: string,"p_to"?: string }; Returns: Json
                            },
+"book_page":
+{ Args: { "p_book": string,"p_page": number }; Returns: Json
+                           },
+"book_toc":
+{ Args: { "p_book": string }; Returns: Json
+                           },
+"bundle_book_exercises":
+{ Args: { "p_class": string,"p_items": (string)[],"p_title": string }; Returns: string
+                           },
 "centre_trends":
 { Args: { "p_centre": string,"p_months"?: number }; Returns: Json
                            },
@@ -1819,6 +1962,9 @@ isOneToOne: false
                            },
 "change_staff_role":
 { Args: { "p_membership": string,"p_role": string }; Returns: undefined
+                           },
+"class_books":
+{ Args: { "p_class": string }; Returns: Json[]
                            },
 "class_gradebook":
 { Args: { "p_class": string }; Returns: {
@@ -1889,6 +2035,9 @@ isOneToOne: false
                            },
 "log_login":
 { Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"my_books":
+{ Args: { "p_centre": string }; Returns: Json[]
                            },
 "my_context":
 { Args: Record<PropertyKey, never>; Returns: Json

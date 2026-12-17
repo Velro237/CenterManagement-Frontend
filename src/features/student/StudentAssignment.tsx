@@ -209,7 +209,7 @@ export function StudentAssignment({ id }: { id: string }) {
       {a.data?.type === 'exercise' ? (
         <AssignmentExercise id={id} closed={blocked} submission={existing} max={a.data.max_score} attemptsAllowed={a.data.attempts_allowed ?? 1} onDone={() => void sub.reload()} />
       ) : null}
-      {a.data?.type !== 'exercise' && done ? (
+      {done ? (
         <Card mode="contained" testID="submission-success">
           <Card.Title
             title={queued ? t('offline.submission_later') : t('student.submitted_ok')}
@@ -217,7 +217,7 @@ export function StudentAssignment({ id }: { id: string }) {
           />
         </Card>
       ) : null}
-      {a.data?.type === 'exercise' ? null : (
+      {a.data?.type === 'exercise' && (existing?.attempts ?? 0) > 0 ? null : (
       <AsyncView state={sub}>
         {(s) => (
           <>
@@ -253,7 +253,8 @@ export function StudentAssignment({ id }: { id: string }) {
             {blocked && !existing ? <EmptyState icon="lock-clock" title={t('assignments.closed')} hint={t('assignments.closed_hint')} /> : null}
             {showForm ? (
               <>
-                <SectionTitle>{t('student.your_answer')}</SectionTitle>
+                <SectionTitle>{a.data?.type === 'exercise' ? t('assignments.paper_alternative') : t('student.your_answer')}</SectionTitle>
+                {a.data?.type === 'exercise' ? <Text variant="bodySmall">{t('assignments.paper_alternative_hint')}</Text> : null}
                 <TextInput mode="outlined" multiline numberOfLines={6} label={t('student.answer_text')} value={draft.text} onChangeText={(v) => setDraft((d) => ({ ...d, text: v }))} testID="submission-text" />
                 <Row>
                   <Button icon="camera" mode="outlined" onPress={() => addPhoto(true)} disabled={draft.photos.length >= MAX_PHOTOS}>

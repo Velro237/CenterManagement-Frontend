@@ -18,15 +18,17 @@ import {
   toBodyAndKey,
   type WritingDraft,
 } from '@/api/assignments';
+import { bookAssignmentTitle, bundleBookExercises } from '@/api/books';
 import { getClass } from '@/api/classes';
 import { createAssignment } from '@/api/teacher';
 import { AsyncView, Row, Screen, SectionTitle, StatusChip } from '@/components/ui';
+import { BookExercisePicker, type BookSelection } from '@/features/books/BookExercisePicker';
 import { QuestionEditor } from '@/features/teacher/QuestionEditor';
 import { isoDateFromToday } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
 
 type Mode = 'task' | 'exercise';
-type Source = 'own' | 'catalogue';
+type Source = 'own' | 'catalogue' | 'book';
 const AI_TYPES: QuestionType[] = ['mcq', 'multi', 'gap', 'text'];
 
 export default function NewAssignmentScreen() {
@@ -58,6 +60,8 @@ export default function NewAssignmentScreen() {
   });
   const [questions, setQuestions] = useState<EditableQuestion[]>([blankQuestion(1)]);
   const [itemId, setItemId] = useState<string | null>(contentItemId ?? null);
+  const [bookSel, setBookSel] = useState<BookSelection | null>(null);
+  const [autoTitle, setAutoTitle] = useState<string | null>(null);
   const catalogue = useAsync(() => assignableExercises(classId), [classId], !!classId && mode === 'exercise' && source === 'catalogue');
   const [ai, setAi] = useState({
     open: false,
@@ -73,7 +77,7 @@ export default function NewAssignmentScreen() {
 
   const due = dueIso(f.due, f.time);
   const problems = mode === 'exercise' && source === 'own' ? questionProblems(questions) : [];
-  const valid = f.title.trim().length > 1 && Number(f.max_score) > 0 && !!due && (mode === 'task' || (source === 'own' ? questions.length > 0 && problems.length === 0 : !!itemId));
+  const valid = f.title.trim().length > 1 && Number(f.max_score) > 0 && !!due && (mode === 'task' || (source === 'own' ? questions.length > 0 && problems.length === 0 : source === 'book' ? !!bookSel : !!itemId));
 
   const runAi = async () => {
     setAi((a) => ({ ...a, busy: true, error: null }));
@@ -110,6 +114,9 @@ export default function NewAssignmentScreen() {
     setError(null);
     try {
       let content = itemId;
+      if (mode === 'exercise' && source === 'book' && bookSel) {
+        content = await bundleBookExercises(classId, bookSel.ids, f.title.trim());
+      }
       if (mode === 'exercise' && source === 'own') {
         const { body, answers } = toBodyAndKey(questions);
         content = await saveAssignmentExercise(classId, f.title.trim(), body, answers);
@@ -276,6 +283,11 @@ export default function NewAssignmentScreen() {
                 testID: 'source-own',
               },
               {
+                value: 'book',
+                label: t('assignments.source_book'),
+                testID: 'source-book',
+              },
+              {
                 value: 'catalogue',
                 label: t('assignments.source_catalogue'),
                 testID: 'source-catalogue',
@@ -294,6 +306,17 @@ export default function NewAssignmentScreen() {
                 </HelperText>
               ) : null}
             </>
+          ) : source === 'book' ? (
+            <BookExercisePicker
+              classId={classId}
+              onChange={(sel) => {
+                setBookSel(sel);
+                // default title "Book p. 10 ex. 1, 2" unless the teacher typed one
+                const next = sel ? bookAssignmentTitle(sel.bookTitle, sel.page, sel.nos, t) : null;
+                setF((x) => (x.title === '' || x.title === autoTitle ? { ...x, title: next ?? '' } : x));
+                setAutoTitle(next);
+              }}
+            />
           ) : (
             <AsyncView state={catalogue}>
               {(rows) =>

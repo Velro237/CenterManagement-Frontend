@@ -187,18 +187,18 @@ export interface WritingDraft {
 }
 
 export function draftAssignment(input: {
-  class_id: string;
-  mode: 'exercise' | 'writing';
+  class_id?: string;
+  /** platform team: drafts for a digital book page */
+  book_id?: string;
+  mode: 'exercise' | 'writing' | 'answers';
   topic?: string;
   source_text?: string;
   count?: number;
   types?: QuestionType[];
+  /** mode answers: questions without key */
+  questions?: Question[];
   lang: string;
-}): Promise<{
-  mode: 'exercise' | 'writing';
-  draft: ExerciseDraft | WritingDraft;
-  remaining_today: number;
-}> {
+}): Promise<{ mode: 'exercise' | 'writing' | 'answers'; draft: ExerciseDraft | WritingDraft | { answers: AnswerKey }; remaining_today: number }> {
   return callFunction('ai-draft-assignment', input);
 }
 
@@ -327,4 +327,12 @@ export function inClassRows(values: Record<string, string>, max: number): { stud
     out.push({ student_id: id, score: n });
   }
   return out;
+}
+
+/** Answer key state of editor questions: complete (all auto questions solved), none (no solution yet) or partial. */
+export function keyCompleteness(qs: EditableQuestion[]): 'complete' | 'none' | 'partial' {
+  const auto = qs.filter((q) => q.type !== 'text');
+  const solved = auto.filter((q) => (q.type === 'gap' ? q.accepted.split(',').some((s) => s.trim()) : q.type === 'mcq' ? q.correct.length === 1 : q.correct.length > 0));
+  if (solved.length === auto.length) return 'complete';
+  return solved.length === 0 ? 'none' : 'partial';
 }
