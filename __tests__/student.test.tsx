@@ -16,7 +16,7 @@ jest.mock('expo-audio', () => ({
 jest.mock('expo-router', () => ({ router: { push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true }, Stack: { Screen: () => null }, useFocusEffect: jest.fn() }));
 jest.mock('@/lib/supabase', () => ({ supabase: {} }));
 jest.mock('@/lib/upload', () => ({ uploadFile: jest.fn().mockResolvedValue('c1/p1/x.m4a') }));
-jest.mock('@/auth/AuthProvider', () => ({ useActive: () => ({ centreId: 'c1', profileId: 'p1', role: 'student' }), useAuth: () => ({ profile: { full_name: 'Amina' } }) }));
+jest.mock('@/auth/AuthProvider', () => ({ useActive: () => ({ centreId: 'c1', profileId: 'p1', role: 'student' }), useAuth: () => ({ profile: { full_name: 'Amina' } }), useModule: () => true }));
 jest.mock('@/api/teacher', () => ({
   getAssignment: jest.fn().mockResolvedValue({ id: 'a1', title: 'Lettre à un ami', instructions: 'Écrivez 80 mots.', max_score: 20, due_at: null, class: { name: 'A1 Matin' } }),
 }));

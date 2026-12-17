@@ -112,3 +112,17 @@ export function useFeature(key: FeatureKey): boolean {
   const f = active?.features;
   return f == null ? true : f.includes(key);
 }
+
+/** Is a module switched on for the active centre? (unknown = on; the server refuses with module_disabled anyway) */
+export function useModule(key: string): boolean {
+  const { active } = useAuth();
+  const m = active?.modules;
+  return m == null ? true : m.includes(key);
+}
+
+/** Effective setting of the active centre (neutral default when unknown). */
+export function useSetting<T extends string | number | boolean | string[] | null>(key: string, fallback: T): T {
+  const { active } = useAuth();
+  const v = active?.config?.[key];
+  return (v === undefined ? fallback : v) as T;
+}

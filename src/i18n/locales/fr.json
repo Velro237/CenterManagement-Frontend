@@ -142,7 +142,9 @@
     "upload_file": "Fichier",
     "document_title": "Titre du document",
     "document_type": "Type",
-    "due": "Échéance"
+    "due": "Échéance",
+    "no_smartphone": "Sans smartphone",
+    "no_smartphone_hint": "Le personnel saisit présences et résultats ; documents imprimés au lieu de l'application."
   },
   "fee": {
     "course": "Cours",
@@ -536,7 +538,8 @@
     "success": "Pass activé !",
     "failed": "Paiement échoué",
     "failed_hint": "Aucun montant n'a été débité. Réessayez.",
-    "start_learning": "Commencer à apprendre"
+    "start_learning": "Commencer à apprendre",
+    "by_centre": "Votre centre vous attribue le pass."
   },
   "learn": {
     "locked": "Contenu verrouillé",
@@ -1541,5 +1544,265 @@
       "reason": "Un motif est obligatoire.",
       "key_reuse": "Ce paiement a déjà été envoyé avec d’autres données."
     }
+  },
+  "settings": {
+    "title": "Paramètres du centre",
+    "value_none": "—",
+    "default_is": "Par défaut : {{value}}",
+    "changed": "modifié",
+    "invalid": "Valeur invalide : {{key}}",
+    "saved": "Enregistré.",
+    "preview": "Aperçu des changements ({{count}})",
+    "preview_title": "Ces changements seront appliqués",
+    "forward_only": "Les changements valent pour la suite. Les présences, notes, reçus et soldes passés restent inchangés. Le changement est journalisé.",
+    "apply": "Appliquer",
+    "group": {
+      "courses": "Cours et horaires",
+      "curriculum": "Programme et manuel",
+      "assessment": "Évaluation",
+      "fees": "Frais et paiements",
+      "attendance": "Présences",
+      "communication": "Parents et communication",
+      "services": "Services"
+    },
+    "key": {
+      "schedule_type": "Organisation des classes",
+      "rhythm": "Rythme",
+      "intake": "Entrée",
+      "late_entry_fee": "Frais en cas d'entrée tardive",
+      "course_formats": "Formats de cours",
+      "use_rooms": "Salles",
+      "curriculum_unit": "Unité du programme",
+      "units_per_level": "Unités par niveau",
+      "textbook": "Manuel",
+      "book_mode": "Manuel et prix",
+      "assessment_template": "Plan d'évaluation",
+      "pass_mark": "Seuil de réussite (%)",
+      "fee_scheme": "Mode de paiement",
+      "record_payments": "Enregistrer les paiements",
+      "registration_fee": "Frais d'inscription",
+      "attendance_by": "Présences saisies par",
+      "absence_alert_count": "Alerte après X absences",
+      "absence_alert_days": "Période de l'alerte (jours)",
+      "parents": "Parents",
+      "adult_guardians_default": "Tuteur pour les adultes",
+      "channels": "Canaux",
+      "use_tutors": "Tuteurs",
+      "use_class_reps": "Délégués de classe",
+      "director_abroad": "Directeur à distance",
+      "exam_registration": "Inscription aux examens",
+      "extra_services": "Services en plus",
+      "students_without_phone": "Élèves sans smartphone"
+    },
+    "effect": {
+      "schedule_type": "Une classe par niveau, ou plusieurs groupes (batches) en parallèle.",
+      "rhythm": "Fréquence des cours proposée à la création d'une classe.",
+      "intake": "Date fixe, ou entrée à tout moment dans une classe en cours.",
+      "late_entry_fee": "Prix complet, ou au prorata des semaines restantes.",
+      "course_formats": "Formats proposés à la création d'une classe.",
+      "use_rooms": "Afficher et planifier les salles.",
+      "curriculum_unit": "Comment le programme est découpé.",
+      "units_per_level": "Nombre d'unités pour terminer un niveau.",
+      "textbook": "Manuel utilisé (vide = aucun).",
+      "book_mode": "Le manuel est inclus, vendu à part, ou remplacé par le pack numérique.",
+      "assessment_template": "Modèle de tests proposé pour chaque classe.",
+      "pass_mark": "Pourcentage pour réussir un test.",
+      "fee_scheme": "Modèle proposé pour les nouveaux plans tarifaires.",
+      "record_payments": "Le centre enregistre les paiements dans l'application.",
+      "registration_fee": "Proposer des frais d'inscription dans les plans.",
+      "attendance_by": "Qui fait l'appel.",
+      "absence_alert_count": "Vide = pas d'alerte.",
+      "absence_alert_days": "Les absences sont comptées sur cette période.",
+      "parents": "Qui reçoit un accès parent.",
+      "adult_guardians_default": "Proposer un tuteur même pour les élèves majeurs.",
+      "channels": "Canaux utilisés pour les notifications.",
+      "use_tutors": "Des tuteurs accompagnent les classes.",
+      "use_class_reps": "Chaque classe peut avoir un délégué.",
+      "director_abroad": "Le propriétaire suit le centre à distance.",
+      "exam_registration": "L'élève s'inscrit lui-même, ou le centre inscrit ses candidats.",
+      "extra_services": "Services proposés en plus des cours.",
+      "students_without_phone": "Le personnel saisit pour eux ; impressions au lieu de l'application."
+    },
+    "opt": {
+      "schedule_type": {
+        "single_class": "Une classe par niveau",
+        "batches": "Groupes parallèles"
+      },
+      "rhythm": {
+        "daily": "Quotidien",
+        "part_time": "Temps partiel",
+        "weekend": "Week-end"
+      },
+      "intake": {
+        "fixed": "Date fixe",
+        "rolling": "Entrée continue"
+      },
+      "late_entry_fee": {
+        "full": "Prix complet",
+        "pro_rata": "Au prorata"
+      },
+      "course_formats": {
+        "parallel": "Classes parallèles",
+        "mixed_level": "Niveaux mélangés",
+        "small_group": "Petit groupe",
+        "one_to_one": "Individuel",
+        "online": "En ligne",
+        "hybrid": "Hybride"
+      },
+      "curriculum_unit": {
+        "lesson": "Leçon",
+        "chapter": "Chapitre",
+        "week": "Semaine",
+        "hour": "Heure"
+      },
+      "book_mode": {
+        "none": "Pas de manuel",
+        "included": "Inclus",
+        "separate": "Vendu à part",
+        "materials_pack": "Pack numérique"
+      },
+      "assessment_template": {
+        "none": "Aucun test",
+        "final_only": "Examen final",
+        "mid_final": "Mi-parcours + final",
+        "weekly_mid_final": "Hebdo + mi-parcours + final",
+        "exam_prep": "Préparation (examens blancs)"
+      },
+      "fee_scheme": {
+        "none": "Pas de frais",
+        "single": "Paiement unique",
+        "per_level": "Par niveau",
+        "monthly": "Mensuel",
+        "instalments": "Tranches",
+        "hourly": "À l'heure"
+      },
+      "attendance_by": {
+        "teacher": "Enseignant",
+        "class_rep": "Délégué",
+        "front_desk": "Accueil",
+        "none": "Personne"
+      },
+      "parents": {
+        "none": "Aucun",
+        "minors": "Mineurs uniquement",
+        "all": "Tous"
+      },
+      "channels": {
+        "inapp": "Application",
+        "whatsapp": "WhatsApp",
+        "sms": "SMS",
+        "email": "E-mail",
+        "push": "Push"
+      },
+      "exam_registration": {
+        "student": "Par l'élève",
+        "centre": "Par le centre"
+      },
+      "extra_services": {
+        "contracts": "Contrats",
+        "visa": "Visa",
+        "accommodation": "Logement",
+        "translations": "Traductions"
+      }
+    }
+  },
+  "modules": {
+    "title": "Modules",
+    "platform_only": "Les modules sont activés par la plateforme. Contactez-nous pour en changer.",
+    "platform_hint": "Un module désactivé disparaît de l'interface et le serveur le refuse.",
+    "reason": "Motif (journal)",
+    "on": "Actif",
+    "off": "Inactif",
+    "key": {
+      "front_desk_payments": "Paiements à l'accueil",
+      "teacher_tools": "Outils enseignants (IA)",
+      "homework": "Devoirs",
+      "student_app": "Application élève",
+      "materials_pack": "Pack de matériel",
+      "assessment_plan": "Plan d'évaluation",
+      "parents": "Parents",
+      "reports": "Rapports",
+      "contracts": "Contrats"
+    },
+    "disabled_error": {
+      "front_desk_payments": "Module désactivé : Paiements à l'accueil",
+      "teacher_tools": "Module désactivé : Outils enseignants (IA)",
+      "homework": "Module désactivé : Devoirs",
+      "student_app": "Module désactivé : Application élève",
+      "materials_pack": "Module désactivé : Pack de matériel",
+      "assessment_plan": "Module désactivé : Plan d'évaluation",
+      "parents": "Module désactivé : Parents",
+      "reports": "Module désactivé : Rapports",
+      "contracts": "Module désactivé : Contrats"
+    }
+  },
+  "materials": {
+    "title": "Pack de matériel",
+    "model": {
+      "student_pays": "L'élève achète son pass (2 500 FCFA, dont 500 pour le centre).",
+      "centre_wholesale": "Le centre attribue les pass ; la plateforme facture le centre chaque mois."
+    },
+    "model_short": {
+      "student_pays": "L'élève paie",
+      "centre_wholesale": "Le centre achète"
+    },
+    "wholesale_price": "Prix par pass (FCFA)",
+    "allocate": "Attribuer les pass",
+    "allocated": "{{count}} pass attribués ({{skipped}} déjà actifs) · {{amount}}",
+    "statement": "Relevé matériel {{month}}",
+    "statement_line": "{{passes}} pass · dû {{due}} · payé {{paid}} · reste {{balance}}",
+    "record_payment": "Enregistrer le paiement du centre"
+  },
+  "setup": {
+    "title": "Assistant de configuration",
+    "open": "Assistant de configuration",
+    "intro": "Répondez à quelques questions. Nous proposons des paramètres ; tout reste modifiable.",
+    "q": {
+      "students": "Nombre d'élèves",
+      "sites": "Nombre de sites",
+      "staff": "Qui enseigne ?",
+      "payment": "Comment les élèves paient-ils ?",
+      "tests": "Quels tests faites-vous ?",
+      "book": "Manuel utilisé",
+      "tutors": "Travaillez-vous avec des tuteurs ?",
+      "exam_prep": "Surtout de la préparation d'examen ?",
+      "parents": "Les parents doivent-ils suivre ?",
+      "owner_abroad": "Le propriétaire est-il à l'étranger ?"
+    },
+    "a": {
+      "staff": {
+        "owner_only": "Moi seul",
+        "few": "Quelques enseignants",
+        "many": "Une équipe"
+      },
+      "payment": {
+        "full": "En une fois",
+        "level": "Par niveau",
+        "monthly": "Par mois",
+        "instalments": "En tranches",
+        "none": "Pas suivi ici"
+      },
+      "tests": {
+        "none": "Aucun",
+        "final": "Examen final",
+        "mid_final": "Mi-parcours + final",
+        "weekly": "Chaque semaine"
+      }
+    },
+    "book_placeholder": "ex. Schritte, Menschen (vide = aucun)",
+    "suggest": "Proposer des paramètres",
+    "result": "Profil proposé : {{profile}}",
+    "result_hint": "Vous pourrez tout ajuster ensuite dans les paramètres.",
+    "profile": {
+      "A": "Grand centre",
+      "B": "Petite école",
+      "C": "Centre moyen",
+      "D": "Préparation aux examens",
+      "E": "Réseau multi-sites"
+    },
+    "apply": "Appliquer",
+    "done": "Paramètres appliqués.",
+    "modules_applied": "Les modules ont été activés.",
+    "modules_proposed": "Les modules proposés seront activés par la plateforme."
   }
 }

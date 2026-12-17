@@ -7,7 +7,7 @@ import { Button, Card, List, Text } from 'react-native-paper';
 import { STATE_COLORS, type SubmissionState } from '@/api/assignments';
 import { formatSchedule } from '@/api/classes';
 import { getStudentHome, type StudentHomeData } from '@/api/student';
-import { useActive, useAuth } from '@/auth/AuthProvider';
+import { useActive, useAuth, useModule } from '@/auth/AuthProvider';
 import { AsyncView, EmptyState, Screen, SectionTitle, StatCard, StatGrid, StatusChip } from '@/components/ui';
 import { formatDate, formatDateTime, formatTime, formatXAF } from '@/lib/format';
 import { useAsync, useReloadOnFocus } from '@/lib/useAsync';
@@ -19,6 +19,11 @@ import { ReadinessCard } from '@/features/practice/ReadinessCard';
 
 export function PassCard({ data }: { data: StudentHomeData }) {
   const { t } = useTranslation();
+  const { membership } = useActive();
+  const studentApp = useModule('student_app');
+  const materials = useModule('materials_pack');
+  const wholesale = membership?.materials_model === 'centre_wholesale';
+  if (!studentApp || !materials) return null;
   // first enrolment for which the app has content (German classes today)
   const enr = data.enrolments.find((e) => e.has_app_content !== false && e.level);
   if (!enr) return null;
@@ -29,6 +34,8 @@ export function PassCard({ data }: { data: StudentHomeData }) {
       <Card.Actions>
         {pass ? (
           <StatusChip label={t('pass.active')} color="#0F9D58" />
+        ) : wholesale ? (
+          <Text testID="pass-by-centre">{t('pass.by_centre')}</Text>
         ) : (
           <Button mode="contained" icon="lock-open-variant" testID="pass-buy" onPress={() => router.push(`/pass/${enr.level_id}`)}>
             {t('pass.activate_for', { price: formatXAF(enr.price_app_pass) })}

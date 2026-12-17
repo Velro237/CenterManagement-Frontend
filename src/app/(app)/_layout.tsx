@@ -52,7 +52,7 @@ export default function AppLayout() {
     );
   }
 
-  const visible = tabsForRole(active.role);
+  const visible = tabsForRole(active.role, active.modules);
   const wide = width >= 900;
 
   return (
