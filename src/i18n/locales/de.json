@@ -214,7 +214,13 @@
     "duration_weeks": "Dauer (Wochen)",
     "created": "Kurs angelegt",
     "students": "Eingeschriebene Lernende",
-    "details": "Details"
+    "details": "Details",
+    "language": "Sprache",
+    "scheme": "Stufenskala",
+    "level_key": "Stufen-Code (z. B. Kids 1)",
+    "new_level": "Neue Stufe",
+    "new_level_hint": "Jede Sprache: GER, HSK, JLPT, TOPIK oder eigene Stufen des Zentrums.",
+    "level_exists": "Diese Stufe gibt es für diese Sprache schon"
   },
   "teacher": {
     "today": "Meine Stunden heute",
@@ -449,7 +455,9 @@
       "grammar": "Grammatik",
       "vocab": "Wortschatz",
       "mock": "Modellprüfungen"
-    }
+    },
+    "no_content_language": "Noch keine App-Inhalte für {{language}}",
+    "no_content_hint": "Dein Kurs läuft ganz normal im Zentrum. Online-Übungen für diese Sprache folgen."
   },
   "admin": {
     "sources": "Quellen für Prüfungstermine",
@@ -1006,5 +1014,18 @@
       "duplicate": "Diese Person hat diese Rolle bereits",
       "open_classes": "Die Lehrkraft hat noch offene Kurse. Bitte zuerst neu zuweisen."
     }
+  },
+  "languages": {
+    "de": "Deutsch",
+    "en": "Englisch",
+    "fr": "Französisch",
+    "zh": "Chinesisch",
+    "es": "Spanisch",
+    "it": "Italienisch",
+    "pt": "Portugiesisch",
+    "ar": "Arabisch",
+    "ru": "Russisch",
+    "ja": "Japanisch",
+    "ko": "Koreanisch"
   }
 }

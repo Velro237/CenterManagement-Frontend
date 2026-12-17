@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Button, Card, Chip, Text } from 'react-native-paper';
 
-import { LEVELS, listOfficialSessions, PROVIDER_LABELS, PROVIDERS, registrationStatus, type CalendarFilters, type OfficialSession } from '@/api/exams';
+import { LEVELS, listOfficialSessions, PROVIDER_LABELS, providersFor, registrationStatus, type CalendarFilters, type OfficialSession } from '@/api/exams';
 import { AsyncView, EmptyState, Row, SectionTitle, StatusChip } from '@/components/ui';
 import { formatDate, formatXAF, isoDateFromToday } from '@/lib/format';
 import { openUrl } from '@/lib/open';
@@ -11,6 +11,8 @@ import { useAsync } from '@/lib/useAsync';
 
 const REG_COLORS: Record<string, string> = { open: '#0F9D58', closing: '#B45309', not_open: '#1565C0', closed: '#C62828' };
 const CITIES = ['Yaoundé', 'Douala'];
+
+const EXAM_LANGUAGES = ['de', 'en', 'fr', 'zh', 'es', 'it', 'ja', 'ko'];
 
 function FilterRow<T extends string>({ label, values, value, onChange, render, testPrefix }: {
   label: string;
@@ -45,7 +47,7 @@ export function SessionCard({ s, today, targetId, onTarget }: { s: OfficialSessi
   return (
     <Card mode="outlined" testID={`exam-session-${s.id}`}>
       <Card.Title
-        title={`${PROVIDER_LABELS[s.provider] ?? s.provider} ${s.level} · ${s.city}`}
+        title={`${PROVIDER_LABELS[s.provider] ?? s.provider} ${s.level_key ?? s.level} · ${s.city}`}
         subtitle={`${formatDate(s.exam_date)}${s.venue ? ` · ${s.venue}` : ''}`}
         right={() => <StatusChip label={t(`exams.reg.${reg}`)} color={REG_COLORS[reg]} />}
       />
@@ -77,12 +79,13 @@ export function SessionCard({ s, today, targetId, onTarget }: { s: OfficialSessi
 export function ExamCalendar({ targetId, onTarget, initialLevel }: { targetId?: string | null; onTarget?: (s: OfficialSession) => void; initialLevel?: string | null }) {
   const { t } = useTranslation();
   const [today] = useState(() => isoDateFromToday(0));
-  const [filters, setFilters] = useState<CalendarFilters>({ provider: null, level: initialLevel ?? null, city: null });
+  const [filters, setFilters] = useState<CalendarFilters>({ language: null, provider: null, level: initialLevel ?? null, city: null });
   const sessions = useAsync(() => listOfficialSessions(today, filters), [today, filters]);
   return (
     <>
       <SectionTitle>{t('exams.calendar')}</SectionTitle>
-      <FilterRow label={t('exams.provider')} values={PROVIDERS} value={(filters.provider ?? null) as (typeof PROVIDERS)[number] | null} onChange={(v) => setFilters((f) => ({ ...f, provider: v }))} render={(v) => PROVIDER_LABELS[v]} testPrefix="flt-provider" />
+      <FilterRow label={t('classes.language')} values={EXAM_LANGUAGES} value={filters.language ?? null} onChange={(v) => setFilters((f) => ({ ...f, language: v, provider: null }))} render={(v) => t(`languages.${v}`)} testPrefix="flt-lang" />
+      <FilterRow label={t('exams.provider')} values={providersFor(filters.language)} value={filters.provider ?? null} onChange={(v) => setFilters((f) => ({ ...f, provider: v }))} render={(v) => PROVIDER_LABELS[v]} testPrefix="flt-provider" />
       <FilterRow label={t('common.level')} values={LEVELS} value={(filters.level ?? null) as (typeof LEVELS)[number] | null} onChange={(v) => setFilters((f) => ({ ...f, level: v }))} testPrefix="flt-level" />
       <FilterRow label={t('exams.city')} values={CITIES} value={filters.city ?? null} onChange={(v) => setFilters((f) => ({ ...f, city: v }))} testPrefix="flt-city" />
       <AsyncView state={sessions}>

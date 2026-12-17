@@ -9,6 +9,7 @@ import { AttendanceSheet } from '@/features/teacher/AttendanceSheet';
 import { formatDate, formatTime } from '@/lib/format';
 import { offlineQueue } from '@/lib/offline';
 import { useAsync } from '@/lib/useAsync';
+import { levelLabel } from '@/lib/levels';
 
 export default function AttendanceScreen() {
   const { t } = useTranslation();
@@ -21,7 +22,7 @@ export default function AttendanceScreen() {
         {({ session, roster }) => (
           <>
             <Text variant="titleMedium">
-              {session.class?.level?.code} · {session.class?.name} — {formatDate(session.date)} {formatTime(session.start_time)}-{formatTime(session.end_time)}
+              {levelLabel(t, session.class?.level)} · {session.class?.name} — {formatDate(session.date)} {formatTime(session.start_time)}-{formatTime(session.end_time)}
             </Text>
             <AttendanceSheet
               key={session.id}

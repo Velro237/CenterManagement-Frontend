@@ -10,6 +10,7 @@ import { useActive } from '@/auth/AuthProvider';
 import { AsyncView, EmptyState, Row, Screen } from '@/components/ui';
 import { formatDate, formatTime, isoDate } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
+import { levelLabel } from '@/lib/levels';
 
 export default function ClassDetailScreen() {
   const { t } = useTranslation();
@@ -27,11 +28,11 @@ export default function ClassDetailScreen() {
 
   return (
     <Screen refreshing={cls.loading} onRefresh={cls.reload} testID="class-detail">
-      <Stack.Screen options={{ headerShown: true, title: cls.data ? `${cls.data.level?.code ?? ''} · ${cls.data.name}` : t('classes.details') }} />
+      <Stack.Screen options={{ headerShown: true, title: cls.data ? `${levelLabel(t, cls.data.level)} · ${cls.data.name}` : t('classes.details') }} />
       <AsyncView state={cls}>
         {(c) => (
           <Card mode="outlined">
-            <Card.Title title={`${c.level?.code ?? ''} · ${c.name}`} subtitle={`${c.teacher?.full_name ?? '–'} · ${c.room ?? ''} · ${formatSchedule(c.schedule)}`} />
+            <Card.Title title={`${levelLabel(t, c.level)} · ${c.name}`} subtitle={`${c.teacher?.full_name ?? '–'} · ${c.room ?? ''} · ${formatSchedule(c.schedule)}`} />
             <Card.Content>
               <Text>
                 {formatDate(c.start_date)} → {formatDate(c.end_date)}

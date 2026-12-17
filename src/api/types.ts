@@ -92,7 +92,11 @@ export interface FrontDeskDashboard {
 export interface LevelRow {
   id: string;
   centre_id: string;
-  code: string;
+  code: string | null;
+  language: string;
+  scheme: string;
+  level_key: string;
+  sort: number;
   name: string;
   price_course: number;
   price_book: number;
@@ -119,7 +123,7 @@ export interface ClassRow {
   end_date: string;
   schedule: ScheduleSlot[];
   status: string;
-  level?: { code: string; name: string } | null;
+  level?: { code: string | null; name: string; language?: string; level_key?: string } | null;
   teacher?: { full_name: string } | null;
   enrolments?: { count: number }[];
 }

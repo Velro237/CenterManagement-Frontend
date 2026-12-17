@@ -24,7 +24,7 @@ export async function getStudent(centreId: string, studentId: string): Promise<S
   const [profile, membership, enrolments, fees, balance, payments, documents] = await Promise.all([
     supabase.from('profiles').select('id, full_name, phone, email, date_of_birth, place_of_birth, gender').eq('id', studentId).single(),
     supabase.from('memberships').select('student_number').eq('profile_id', studentId).eq('centre_id', centreId).eq('role', 'student').maybeSingle(),
-    supabase.from('enrolments').select('id, status, enrolled_at, class:classes(id, name, level:levels(code))').eq('student_id', studentId).eq('centre_id', centreId).order('enrolled_at', { ascending: false }),
+    supabase.from('enrolments').select('id, status, enrolled_at, class:classes(id, name, level:levels(code, language, level_key))').eq('student_id', studentId).eq('centre_id', centreId).order('enrolled_at', { ascending: false }),
     supabase.from('fee_balances').select('*').eq('student_id', studentId).eq('centre_id', centreId).order('due_date'),
     supabase.from('student_balances').select('*').eq('student_id', studentId).eq('centre_id', centreId).maybeSingle(),
     supabase

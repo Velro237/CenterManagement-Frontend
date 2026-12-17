@@ -10,6 +10,7 @@ import { AsyncView, EmptyState, SectionTitle } from '@/components/ui';
 import { Picker } from '@/features/common/Picker';
 import { formatDate, isoDateFromToday } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
+import { levelLabel } from '@/lib/levels';
 
 export function CentreExamsList() {
   const { t } = useTranslation();
@@ -44,7 +45,7 @@ export function CentreExamsList() {
                   key={e.id}
                   testID={`centre-exam-${e.id}`}
                   title={e.title ?? t(`exams.type.${e.type}`)}
-                  description={`${t(`exams.type.${e.type}`)} · ${e.level} · ${e.class?.name ?? ''} · ${formatDate(e.date)}${e.room ? ` · ${e.room}` : ''}`}
+                  description={`${t(`exams.type.${e.type}`)} · ${e.level_key ?? e.level ?? ''} · ${e.class?.name ?? ''} · ${formatDate(e.date)}${e.room ? ` · ${e.room}` : ''}`}
                   left={(p) => <List.Icon {...p} icon="file-document-edit-outline" />}
                   onPress={() => router.push(`/centre-exam/${e.id}`)}
                 />
@@ -57,7 +58,7 @@ export function CentreExamsList() {
         <Dialog visible={open} onDismiss={() => setOpen(false)}>
           <Dialog.Title>{t('exams.new_exam')}</Dialog.Title>
           <Dialog.Content style={{ gap: 8 }}>
-            <Picker testID="exam-class" label={t('common.class')} value={f.class_id} onChange={(v) => setF((x) => ({ ...x, class_id: v }))} options={(classes.data ?? []).map((c) => ({ value: c.id, label: `${c.level?.code ?? ''} · ${c.name}` }))} />
+            <Picker testID="exam-class" label={t('common.class')} value={f.class_id} onChange={(v) => setF((x) => ({ ...x, class_id: v }))} options={(classes.data ?? []).map((c) => ({ value: c.id, label: `${levelLabel(t, c.level)} · ${c.name}` }))} />
             <SegmentedButtons
               value={f.type}
               onValueChange={(v) => setF((x) => ({ ...x, type: v as CentreExamRow['type'] }))}
@@ -78,8 +79,8 @@ export function CentreExamsList() {
                   centre_id: centreId!,
                   class_id: f.class_id,
                   type: f.type,
-                  title: `${t(`exams.type.${f.type}`)} ${cls?.level?.code ?? ''}`,
-                  level: cls?.level?.code ?? 'A1',
+                  title: `${t(`exams.type.${f.type}`)} ${levelLabel(t, cls?.level)}`,
+                  level: cls?.level?.code ?? null,
                   date: f.date,
                   start_time: null,
                   room: f.room || null,

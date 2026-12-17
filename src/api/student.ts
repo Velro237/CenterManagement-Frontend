@@ -14,7 +14,13 @@ export interface StudentHomeData {
     start_date: string;
     end_date: string;
     level_id: string;
-    level: string;
+    /** CEFR equivalent (null for HSK / custom levels) */
+    level: string | null;
+    language?: string;
+    level_key?: string;
+    level_label?: string;
+    /** false when the app has no content yet for this language/level (no level pass) */
+    has_app_content?: boolean;
     price_app_pass: number;
     teacher: string | null;
   }[];
@@ -24,7 +30,7 @@ export interface StudentHomeData {
   attendance: { total: number; present: number; rate: number | null };
   grades: { assessment: string; module: string | null; score: number; max_score: number; date: string }[];
   assignments: { id: string; title: string; type: string; due_at: string | null; max_score: number; submission_status: string | null; score: number | null }[];
-  passes: { id: string; level_id: string; status: 'active' | 'pending'; expires_at: string | null; level: string }[];
+  passes: { id: string; level_id: string; status: 'active' | 'pending'; expires_at: string | null; level: string | null; language?: string; level_key?: string }[];
   unread_notifications: number;
   target_exam: import('./exams').TargetExam | null;
 }
@@ -75,13 +81,15 @@ export async function saveSubmission(input: {
 
 export interface LevelInfo {
   id: string;
-  code: string;
+  code: string | null;
+  language?: string;
+  level_key?: string;
   name: string | null;
   price_app_pass: number;
 }
 
 export async function getLevel(levelId: string): Promise<LevelInfo> {
-  return unwrap(await supabase.from('levels').select('id, code, name, price_app_pass').eq('id', levelId).single()) as LevelInfo;
+  return unwrap(await supabase.from('levels').select('id, code, name, price_app_pass, language, level_key').eq('id', levelId).single()) as LevelInfo;
 }
 
 export interface StartPassResult {

@@ -37,7 +37,7 @@ export function TeacherHome() {
             {d.classes.map((c) => (
               <List.Item
                 key={c.id}
-                title={`${c.level} · ${c.name}`}
+                title={`${c.level_label ?? c.level ?? ''} · ${c.name}`}
                 description={`${c.students} · ${formatSchedule(c.schedule)}`}
                 left={(p) => <List.Icon {...p} icon="google-classroom" />}
                 onPress={() => router.push(`/class/${c.id}`)}

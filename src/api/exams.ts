@@ -2,14 +2,39 @@ import { callFunction } from '@/lib/functions';
 import { supabase } from '@/lib/supabase';
 import { unwrap } from '@/lib/useAsync';
 
-export const PROVIDERS = ['goethe', 'ecl', 'osd', 'telc', 'testdaf', 'esz'] as const;
+export const PROVIDERS = [
+  'goethe', 'ecl', 'osd', 'telc', 'testdaf', 'esz',
+  'ielts', 'toefl', 'cambridge', 'toeic', 'delf', 'tcf', 'tef', 'hsk', 'dele', 'cils', 'jlpt', 'topik',
+] as const;
 export const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const;
-export const PROVIDER_LABELS: Record<string, string> = { goethe: 'Goethe', ecl: 'ECL', osd: 'ÖSD', telc: 'telc', testdaf: 'TestDaF', esz: 'ESZ' };
+export const PROVIDER_LABELS: Record<string, string> = {
+  goethe: 'Goethe', ecl: 'ECL', osd: 'ÖSD', telc: 'telc', testdaf: 'TestDaF', esz: 'ESZ',
+  ielts: 'IELTS', toefl: 'TOEFL', cambridge: 'Cambridge', toeic: 'TOEIC', delf: 'DELF/DALF', tcf: 'TCF', tef: 'TEF',
+  hsk: 'HSK', dele: 'DELE', cils: 'CILS/CELI', jlpt: 'JLPT', topik: 'TOPIK',
+};
+/** Language of each provider (ECL: several languages → null). Mirrors the backend table exam_providers. */
+export const PROVIDER_LANGUAGE: Record<string, string | null> = {
+  goethe: 'de', osd: 'de', telc: 'de', testdaf: 'de', esz: 'de', ecl: null,
+  ielts: 'en', toefl: 'en', cambridge: 'en', toeic: 'en', delf: 'fr', tcf: 'fr', tef: 'fr', hsk: 'zh', dele: 'es', cils: 'it', jlpt: 'ja', topik: 'ko',
+};
+/** Level keys offered per provider (CEFR unless the exam has its own scale). */
+export function providerLevels(provider: string): string[] {
+  if (provider === 'hsk') return ['HSK1', 'HSK2', 'HSK3', 'HSK4', 'HSK5', 'HSK6'];
+  if (provider === 'jlpt') return ['N5', 'N4', 'N3', 'N2', 'N1'];
+  if (provider === 'topik') return ['TOPIK1', 'TOPIK2', 'TOPIK3', 'TOPIK4', 'TOPIK5', 'TOPIK6'];
+  return [...LEVELS];
+}
+export function providersFor(language: string | null | undefined): string[] {
+  if (!language) return [...PROVIDERS];
+  return PROVIDERS.filter((p) => PROVIDER_LANGUAGE[p] === language || PROVIDER_LANGUAGE[p] === null);
+}
 
 export interface OfficialSession {
   id: string;
   provider: string;
-  level: string;
+  level: string | null;
+  level_key: string;
+  language: string;
   city: string;
   venue: string | null;
   exam_date: string;
@@ -23,6 +48,7 @@ export interface OfficialSession {
 }
 
 export interface CalendarFilters {
+  language?: string | null;
   provider?: string | null;
   level?: string | null;
   city?: string | null;
@@ -31,11 +57,12 @@ export interface CalendarFilters {
 export async function listOfficialSessions(fromIso: string, f: CalendarFilters = {}): Promise<OfficialSession[]> {
   let q = supabase
     .from('official_exam_sessions')
-    .select('id, provider, level, city, venue, exam_date, registration_start, registration_end, fee, currency, source_url, is_sample, manual')
+    .select('id, provider, level, level_key, language, city, venue, exam_date, registration_start, registration_end, fee, currency, source_url, is_sample, manual')
     .eq('status', 'published')
     .gte('exam_date', fromIso)
     .order('exam_date')
     .limit(200);
+  if (f.language) q = q.eq('language', f.language);
   if (f.provider) q = q.eq('provider', f.provider);
   if (f.level) q = q.eq('level', f.level as never);
   if (f.city) q = q.eq('city', f.city);
@@ -126,6 +153,9 @@ export async function runFetch(sourceId?: string): Promise<FetchResult[]> {
 export interface ExamPayload {
   provider: string;
   level: string;
+  /** non-CEFR scale (HSK, JLPT, TOPIK); the backend then leaves the CEFR level empty */
+  level_key?: string | null;
+  language?: string | null;
   city: string;
   venue?: string | null;
   exam_date: string;

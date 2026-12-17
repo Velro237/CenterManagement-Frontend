@@ -18,8 +18,8 @@ export interface CatalogueItem {
   best_pct: number | null;
 }
 
-export async function getCatalogue(level: string, centreId: string | null): Promise<{ level: string; has_pass: boolean; items: CatalogueItem[] }> {
-  return unwrap(await supabase.rpc('learning_catalogue', { p_level: level as never, p_centre: centreId ?? undefined })) as never;
+export async function getCatalogue(level: string, centreId: string | null, language = 'de'): Promise<{ level: string; language: string; has_pass: boolean; items: CatalogueItem[] }> {
+  return unwrap(await supabase.rpc('learning_catalogue', { p_level: level as never, p_centre: centreId ?? undefined, p_language: language })) as never;
 }
 
 export interface Question {

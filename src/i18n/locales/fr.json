@@ -214,7 +214,13 @@
     "duration_weeks": "Durée (semaines)",
     "created": "Classe créée",
     "students": "Étudiants inscrits",
-    "details": "Détails"
+    "details": "Détails",
+    "language": "Langue",
+    "scheme": "Échelle de niveaux",
+    "level_key": "Code du niveau (ex. Kids 1)",
+    "new_level": "Nouveau niveau",
+    "new_level_hint": "Toute langue : CECR, HSK, JLPT, TOPIK ou niveaux propres au centre.",
+    "level_exists": "Ce niveau existe déjà pour cette langue"
   },
   "teacher": {
     "today": "Mes cours aujourd'hui",
@@ -449,7 +455,9 @@
       "grammar": "Grammaire",
       "vocab": "Vocabulaire",
       "mock": "Examens blancs"
-    }
+    },
+    "no_content_language": "Pas encore de contenu dans l’app pour : {{language}}",
+    "no_content_hint": "Ton cours a lieu normalement au centre. Les exercices en ligne arrivent bientôt pour cette langue."
   },
   "admin": {
     "sources": "Sources des dates d'examens",
@@ -1006,5 +1014,18 @@
       "duplicate": "Cette personne a déjà ce rôle",
       "open_classes": "L'enseignant a encore des classes ouvertes. Réattribuez-les d'abord."
     }
+  },
+  "languages": {
+    "de": "Allemand",
+    "en": "Anglais",
+    "fr": "Français",
+    "zh": "Chinois",
+    "es": "Espagnol",
+    "it": "Italien",
+    "pt": "Portugais",
+    "ar": "Arabe",
+    "ru": "Russe",
+    "ja": "Japonais",
+    "ko": "Coréen"
   }
 }

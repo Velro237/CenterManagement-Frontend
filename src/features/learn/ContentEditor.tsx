@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { Button, Card, HelperText, IconButton, RadioButton, TextInput } from 'react-native-paper';
 
 import { LEVELS } from '@/api/exams';
+import { LANGUAGE_CODES } from '@/lib/levels';
 import { Picker } from '@/features/common/Picker';
 
 interface DraftQuestion {
@@ -22,6 +23,7 @@ export function buildContent(input: {
   centreId: string;
   kind: 'lesson' | 'exercise';
   level: string;
+  language?: string;
   title: string;
   bookRef: string;
   text: string;
@@ -29,7 +31,7 @@ export function buildContent(input: {
 }): ContentDraft | string {
   if (input.title.trim().length < 3) return 'content.errors.title';
   if (!input.text.trim()) return 'content.errors.text';
-  const base = { scope: 'centre', centre_id: input.centreId, kind: input.kind, level: input.level, title: input.title.trim(), book_ref: input.bookRef.trim() || null };
+  const base = { scope: 'centre', centre_id: input.centreId, kind: input.kind, level: input.level, language: input.language ?? 'de', title: input.title.trim(), book_ref: input.bookRef.trim() || null };
   if (input.kind === 'lesson') {
     return { item: { ...base, skill: 'vocab', body: { sections: [{ heading: input.title.trim(), text: input.text.trim() }], vocab: [] } }, answers: null };
   }
@@ -45,6 +47,7 @@ export function ContentEditor({ centreId, onSave }: { centreId: string; onSave: 
   const { t } = useTranslation();
   const [kind, setKind] = useState<'lesson' | 'exercise'>('exercise');
   const [level, setLevel] = useState('A1');
+  const [language, setLanguage] = useState('de');
   const [title, setTitle] = useState('');
   const [bookRef, setBookRef] = useState('');
   const [text, setText] = useState('');
@@ -55,7 +58,7 @@ export function ContentEditor({ centreId, onSave }: { centreId: string; onSave: 
   const setQ = (i: number, patch: Partial<DraftQuestion>) => setQuestions((qs) => qs.map((q, j) => (j === i ? { ...q, ...patch } : q)));
 
   const save = async () => {
-    const r = buildContent({ centreId, kind, level, title, bookRef, text, questions });
+    const r = buildContent({ centreId, kind, level, language, title, bookRef, text, questions });
     if (typeof r === 'string') {
       setError(t(r));
       return;
@@ -74,6 +77,7 @@ export function ContentEditor({ centreId, onSave }: { centreId: string; onSave: 
   return (
     <>
       <Picker label={t('content.kind')} value={kind} onChange={(v) => setKind(v as typeof kind)} options={[{ value: 'exercise', label: t('content.kinds.exercise') }, { value: 'lesson', label: t('content.kinds.lesson') }]} testID="ce-kind" />
+      <Picker label={t('classes.language')} value={language} onChange={setLanguage} options={LANGUAGE_CODES.map((l) => ({ value: l, label: t(`languages.${l}`) }))} testID="ce-language" />
       <Picker label={t('common.level')} value={level} onChange={setLevel} options={LEVELS.map((l) => ({ value: l, label: l }))} testID="ce-level" />
       <TextInput mode="outlined" label={t('content.title')} value={title} onChangeText={setTitle} testID="ce-title" />
       <TextInput mode="outlined" label={t('content.book_ref')} placeholder="Leçon 5" value={bookRef} onChangeText={setBookRef} testID="ce-bookref" />

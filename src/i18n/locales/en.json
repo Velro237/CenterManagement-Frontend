@@ -214,7 +214,13 @@
     "duration_weeks": "Duration (weeks)",
     "created": "Class created",
     "students": "Enrolled students",
-    "details": "Details"
+    "details": "Details",
+    "language": "Language",
+    "scheme": "Level scale",
+    "level_key": "Level code (e.g. Kids 1)",
+    "new_level": "New level",
+    "new_level_hint": "Any language: CEFR, HSK, JLPT, TOPIK or the centre’s own levels.",
+    "level_exists": "This level already exists for this language"
   },
   "teacher": {
     "today": "My lessons today",
@@ -449,7 +455,9 @@
       "grammar": "Grammar",
       "vocab": "Vocabulary",
       "mock": "Mock exams"
-    }
+    },
+    "no_content_language": "No app content yet for {{language}}",
+    "no_content_hint": "Your course runs as usual at the centre. Online exercises for this language are coming soon."
   },
   "admin": {
     "sources": "Exam date sources",
@@ -1006,5 +1014,18 @@
       "duplicate": "This person already has this role",
       "open_classes": "The teacher still has open classes. Reassign them first."
     }
+  },
+  "languages": {
+    "de": "German",
+    "en": "English",
+    "fr": "French",
+    "zh": "Chinese",
+    "es": "Spanish",
+    "it": "Italian",
+    "pt": "Portuguese",
+    "ar": "Arabic",
+    "ru": "Russian",
+    "ja": "Japanese",
+    "ko": "Korean"
   }
 }

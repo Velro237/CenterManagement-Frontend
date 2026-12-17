@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, HelperText, TextInput } from 'react-native-paper';
 
-import { LEVELS, PROVIDER_LABELS, PROVIDERS, type ExamPayload } from '@/api/exams';
+import { LEVELS, PROVIDER_LABELS, PROVIDERS, providerLevels, type ExamPayload } from '@/api/exams';
 import { Picker } from '@/features/common/Picker';
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -33,9 +33,11 @@ export function ExamSessionForm({ onSubmit }: { onSubmit: (p: ExamPayload & { so
   const [busy, setBusy] = useState(false);
 
   const submit = async () => {
+    const cefr = (LEVELS as readonly string[]).includes(level);
     const p: ExamPayload = {
       provider,
-      level,
+      level: cefr ? level : '',
+      level_key: cefr ? null : level,
       city: city.trim(),
       venue: venue.trim() || null,
       exam_date: examDate.trim(),
@@ -62,8 +64,15 @@ export function ExamSessionForm({ onSubmit }: { onSubmit: (p: ExamPayload & { so
 
   return (
     <>
-      <Picker label={t('exams.provider')} value={provider} onChange={setProvider} options={PROVIDERS.map((v) => ({ value: v, label: PROVIDER_LABELS[v] }))} testID="es-provider" />
-      <Picker label={t('common.level')} value={level} onChange={setLevel} options={LEVELS.map((v) => ({ value: v, label: v }))} testID="es-level" />
+      <Picker
+        label={t('exams.provider')}
+        value={provider}
+        onChange={(v) => {
+          setProvider(v);
+          if (!providerLevels(v).includes(level)) setLevel(providerLevels(v)[0]);
+        }}
+        options={PROVIDERS.map((v) => ({ value: v, label: PROVIDER_LABELS[v] }))} testID="es-provider" />
+      <Picker label={t('common.level')} value={level} onChange={setLevel} options={providerLevels(provider).map((v) => ({ value: v, label: v }))} testID="es-level" />
       <TextInput mode="outlined" label={t('exams.city')} value={city} onChangeText={setCity} testID="es-city" />
       <TextInput mode="outlined" label={t('admin.field.venue')} value={venue} onChangeText={setVenue} testID="es-venue" />
       <TextInput mode="outlined" label={`${t('admin.field.exam_date')} (AAAA-MM-JJ)`} value={examDate} onChangeText={setExamDate} testID="es-exam-date" />

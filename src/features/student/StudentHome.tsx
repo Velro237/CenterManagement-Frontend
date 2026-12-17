@@ -18,12 +18,13 @@ import { ReadinessCard } from '@/features/practice/ReadinessCard';
 
 export function PassCard({ data }: { data: StudentHomeData }) {
   const { t } = useTranslation();
-  const enr = data.enrolments[0];
+  // first enrolment for which the app has content (German classes today)
+  const enr = data.enrolments.find((e) => e.has_app_content !== false && e.level);
   if (!enr) return null;
   const pass = data.passes.find((p) => p.level_id === enr.level_id && p.status === 'active');
   return (
     <Card mode="contained" testID="pass-card">
-      <Card.Title title={t('pass.title', { level: enr.level })} subtitle={pass ? t('pass.active_until', { date: formatDate(pass.expires_at) }) : t('pass.pitch')} />
+      <Card.Title title={t('pass.title', { level: enr.level_label ?? enr.level })} subtitle={pass ? t('pass.active_until', { date: formatDate(pass.expires_at) }) : t('pass.pitch')} />
       <Card.Actions>
         {pass ? (
           <StatusChip label={t('pass.active')} color="#0F9D58" />
