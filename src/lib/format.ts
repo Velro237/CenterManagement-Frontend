@@ -1,0 +1,61 @@
+/** Format an XAF amount as "2 500 FCFA". */
+export function formatXAF(amount: number | null | undefined): string {
+  const n = Math.round(Number(amount ?? 0));
+  const sign = n < 0 ? '-' : '';
+  const digits = Math.abs(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  return `${sign}${digits} FCFA`;
+}
+
+const MONTHS: Record<string, string[]> = {
+  fr: ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'],
+  en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+  de: ['Jan.', 'Feb.', 'März', 'Apr.', 'Mai', 'Juni', 'Juli', 'Aug.', 'Sept.', 'Okt.', 'Nov.', 'Dez.'],
+};
+
+export function toDate(d: string | Date): Date {
+  if (d instanceof Date) return new Date(d.getTime());
+  if (/^\d{4}-\d{2}-\d{2}$/.test(d)) {
+    const [y, m, day] = d.split('-').map(Number);
+    return new Date(y, m - 1, day);
+  }
+  return new Date(d);
+}
+
+/** dd/mm/yyyy (French default) */
+export function formatDate(d: string | Date | null | undefined): string {
+  if (!d) return '';
+  const x = toDate(d);
+  return `${String(x.getDate()).padStart(2, '0')}/${String(x.getMonth() + 1).padStart(2, '0')}/${x.getFullYear()}`;
+}
+
+/** "17 déc. 2026" */
+export function formatDateLong(d: string | Date | null | undefined, lang = 'fr'): string {
+  if (!d) return '';
+  const x = toDate(d);
+  return `${x.getDate()} ${(MONTHS[lang] ?? MONTHS.fr)[x.getMonth()]} ${x.getFullYear()}`;
+}
+
+export function formatTime(t: string | null | undefined): string {
+  return t ? t.slice(0, 5) : '';
+}
+
+/** ISO date (yyyy-mm-dd) in local time */
+export function isoDate(d: Date = new Date()): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+export function daysBetween(a: string | Date, b: string | Date): number {
+  const ms = toDate(b).setHours(0, 0, 0, 0) - toDate(a).setHours(0, 0, 0, 0);
+  return Math.round(ms / 86400000);
+}
+
+/** Normalise a Cameroonian phone number to E.164 (+237...). */
+export function normalizePhone(input: string): string {
+  const digits = input.replace(/[^0-9]/g, '');
+  if (digits.length === 9) return `+237${digits}`;
+  return `+${digits}`;
+}
+
+export function percent(part: number, total: number): number {
+  return total > 0 ? Math.round((part / total) * 100) : 0;
+}

@@ -1,0 +1,30 @@
+{
+  "common": {
+    "loading": "Chargement…", "save": "Enregistrer", "cancel": "Annuler", "delete": "Supprimer", "edit": "Modifier",
+    "add": "Ajouter", "search": "Rechercher", "retry": "Réessayer", "error": "Une erreur est survenue", "close": "Fermer",
+    "confirm": "Confirmer", "back": "Retour", "next": "Suivant", "yes": "Oui", "no": "Non", "none": "Aucun",
+    "all": "Tous", "today": "Aujourd'hui", "date": "Date", "amount": "Montant", "status": "Statut", "name": "Nom",
+    "phone": "Téléphone", "email": "E-mail", "level": "Niveau", "class": "Classe", "total": "Total", "see_all": "Tout voir",
+    "load_more": "Charger plus", "saved": "Enregistré", "offline": "Hors ligne – les données seront synchronisées",
+    "required": "Champ obligatoire", "submit": "Envoyer", "download": "Télécharger", "share": "Partager", "open": "Ouvrir"
+  },
+  "app": { "tagline": "La plateforme des centres de langue allemande" },
+  "auth": {
+    "title": "Connexion", "with_phone": "Téléphone", "with_email": "E-mail", "phone_label": "Numéro de téléphone",
+    "phone_hint": "Ex. 6 90 00 00 03", "send_code": "Recevoir le code", "code_label": "Code reçu par SMS",
+    "verify": "Valider", "email_label": "Adresse e-mail", "password_label": "Mot de passe", "sign_in": "Se connecter",
+    "sign_out": "Se déconnecter", "invalid": "Identifiants invalides", "code_sent": "Code envoyé au {{phone}}",
+    "no_membership": "Votre compte n'est rattaché à aucun centre. Contactez l'accueil de votre centre.",
+    "demo_hint": "Démo : owner1@demo.cm / Demo1234!"
+  },
+  "roles": { "super_admin": "Super admin", "owner": "Directeur", "front_desk": "Accueil", "teacher": "Enseignant", "student": "Étudiant", "parent": "Parent" },
+  "tabs": {
+    "home": "Accueil", "students": "Étudiants", "finance": "Finances", "payments": "Paiements", "classes": "Classes",
+    "grading": "Corrections", "learn": "Apprendre", "exams": "Examens", "admin": "Admin", "content": "Contenus", "more": "Plus"
+  },
+  "more": {
+    "title": "Plus", "profile": "Mon profil", "language": "Langue", "switch_role": "Changer de rôle / centre",
+    "current_role": "Rôle actuel", "about": "À propos", "version": "Version"
+  },
+  "empty": { "generic": "Rien à afficher pour le moment." }
+}

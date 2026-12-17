@@ -1,0 +1,36 @@
+import Constants from 'expo-constants';
+import React from 'react';
+import { useTranslation } from 'react-i18next';
+import { Button, List } from 'react-native-paper';
+
+import { useAuth } from '@/auth/AuthProvider';
+import { Screen, SectionTitle } from '@/components/ui';
+import { APP_NAME } from '@/config';
+import { LanguagePicker } from '@/features/common/LanguagePicker';
+import { RoleSwitcher } from '@/features/common/RoleSwitcher';
+
+export default function MoreTab() {
+  const { t } = useTranslation();
+  const { profile, active, signOut } = useAuth();
+  return (
+    <Screen testID="more-screen">
+      <List.Item
+        title={profile?.full_name}
+        description={[profile?.phone, profile?.email].filter(Boolean).join(' · ')}
+        left={(p) => <List.Icon {...p} icon="account-circle" />}
+      />
+      <List.Item
+        title={t('more.current_role')}
+        description={`${active ? t(`roles.${active.role}`) : ''}${active?.centre_name ? ` · ${active.centre_name}` : ''}`}
+        left={(p) => <List.Icon {...p} icon="badge-account-horizontal-outline" />}
+      />
+      <RoleSwitcher />
+      <SectionTitle>{t('more.language')}</SectionTitle>
+      <LanguagePicker persist />
+      <Button testID="sign-out" mode="outlined" icon="logout" onPress={() => void signOut()} style={{ marginTop: 24 }}>
+        {t('auth.sign_out')}
+      </Button>
+      <List.Item title={APP_NAME} description={`${t('more.version')} ${Constants.expoConfig?.version ?? ''}`} />
+    </Screen>
+  );
+}

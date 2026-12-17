@@ -1,0 +1,1115 @@
+
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
+
+export type Database = {
+  
+  "graphql_public": {
+          Tables: {
+            [_ in never]: never
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "graphql":
+{ Args: { "extensions"?: Json,"operationName"?: string,"query"?: string,"variables"?: Json }; Returns: Json
+                           }
+          }
+          Enums: {
+            [_ in never]: never
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        },"public": {
+          Tables: {
+            "ai_usage": {
+                  Row: {
+                    "centre_id": string | null,"completion_tokens": number,"cost_usd": number,"created_at": string,"feature": string,"id": number,"model": string | null,"prompt_tokens": number,"user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "centre_id"?: string | null,"completion_tokens"?: number,"cost_usd"?: number,"created_at"?: string,"feature": string,"id"?: never,"model"?: string | null,"prompt_tokens"?: number,"user_id"?: string | null
+                  }
+                  Update: {
+                    "centre_id"?: string | null,"completion_tokens"?: number,"cost_usd"?: number,"created_at"?: string,"feature"?: string,"id"?: never,"model"?: string | null,"prompt_tokens"?: number,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ai_usage_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"announcements": {
+                  Row: {
+                    "audience": string,"body": string,"centre_id": string,"class_id": string | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"published_at": string,"target_profile_id": string | null,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "audience"?: string,"body": string,"centre_id": string,"class_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"published_at"?: string,"target_profile_id"?: string | null,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "audience"?: string,"body"?: string,"centre_id"?: string,"class_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"published_at"?: string,"target_profile_id"?: string | null,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "announcements_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "announcements_class_id_fkey"
+      columns: ["class_id"]
+isOneToOne: false
+      referencedRelation: "classes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "announcements_target_profile_id_fkey"
+      columns: ["target_profile_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"app_passes": {
+                  Row: {
+                    "activated_at": string | null,"centre_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"expires_at": string | null,"id": string,"level_id": string,"payment_id": string | null,"price": number,"status": Database["public"]['Enums']["pass_status"],"student_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "activated_at"?: string | null,"centre_id": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"expires_at"?: string | null,"id"?: string,"level_id": string,"payment_id"?: string | null,"price": number,"status"?: Database["public"]['Enums']["pass_status"],"student_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "activated_at"?: string | null,"centre_id"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"expires_at"?: string | null,"id"?: string,"level_id"?: string,"payment_id"?: string | null,"price"?: number,"status"?: Database["public"]['Enums']["pass_status"],"student_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "app_passes_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "app_passes_level_id_fkey"
+      columns: ["level_id"]
+isOneToOne: false
+      referencedRelation: "levels"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "app_passes_payment_id_fkey"
+      columns: ["payment_id"]
+isOneToOne: false
+      referencedRelation: "payments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "app_passes_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"assignments": {
+                  Row: {
+                    "centre_id": string,"class_id": string,"content_item_id": string | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"due_at": string | null,"id": string,"instructions": string | null,"max_score": number,"title": string,"type": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "centre_id": string,"class_id": string,"content_item_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"due_at"?: string | null,"id"?: string,"instructions"?: string | null,"max_score"?: number,"title": string,"type"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "centre_id"?: string,"class_id"?: string,"content_item_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"due_at"?: string | null,"id"?: string,"instructions"?: string | null,"max_score"?: number,"title"?: string,"type"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "assignments_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "assignments_class_id_fkey"
+      columns: ["class_id"]
+isOneToOne: false
+      referencedRelation: "classes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "assignments_content_item_id_fkey"
+      columns: ["content_item_id"]
+isOneToOne: false
+      referencedRelation: "content_items"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"attendance": {
+                  Row: {
+                    "centre_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"note": string | null,"session_id": string,"status": Database["public"]['Enums']["attendance_status"],"student_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "centre_id": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"note"?: string | null,"session_id": string,"status": Database["public"]['Enums']["attendance_status"],"student_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "centre_id"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"note"?: string | null,"session_id"?: string,"status"?: Database["public"]['Enums']["attendance_status"],"student_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "attendance_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "attendance_session_id_fkey"
+      columns: ["session_id"]
+isOneToOne: false
+      referencedRelation: "sessions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "attendance_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"audit_log": {
+                  Row: {
+                    "action": string,"actor_id": string | null,"after": Json | null,"at": string,"before": Json | null,"centre_id": string | null,"id": number,"ip": string | null,"reason": string | null,"record_id": string | null,"table_name": string | null,"user_agent": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action": string,"actor_id"?: string | null,"after"?: Json | null,"at"?: string,"before"?: Json | null,"centre_id"?: string | null,"id"?: never,"ip"?: string | null,"reason"?: string | null,"record_id"?: string | null,"table_name"?: string | null,"user_agent"?: string | null
+                  }
+                  Update: {
+                    "action"?: string,"actor_id"?: string | null,"after"?: Json | null,"at"?: string,"before"?: Json | null,"centre_id"?: string | null,"id"?: never,"ip"?: string | null,"reason"?: string | null,"record_id"?: string | null,"table_name"?: string | null,"user_agent"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"centre_exams": {
+                  Row: {
+                    "centre_id": string,"class_id": string | null,"created_at": string,"created_by": string | null,"date": string,"deleted_at": string | null,"id": string,"level": Database["public"]['Enums']["level_code"],"max_points_per_module": number,"room": string | null,"start_time": string | null,"title": string | null,"type": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "centre_id": string,"class_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"date": string,"deleted_at"?: string | null,"id"?: string,"level": Database["public"]['Enums']["level_code"],"max_points_per_module"?: number,"room"?: string | null,"start_time"?: string | null,"title"?: string | null,"type": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "centre_id"?: string,"class_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"date"?: string,"deleted_at"?: string | null,"id"?: string,"level"?: Database["public"]['Enums']["level_code"],"max_points_per_module"?: number,"room"?: string | null,"start_time"?: string | null,"title"?: string | null,"type"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "centre_exams_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "centre_exams_class_id_fkey"
+      columns: ["class_id"]
+isOneToOne: false
+      referencedRelation: "classes"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"centres": {
+                  Row: {
+                    "city": string,"commission_settings": NonNullable<Json>,"contact": NonNullable<Json>,"created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"logo_path": string | null,"name": string,"settings": NonNullable<Json>,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "city": string,"commission_settings"?: NonNullable<Json>,"contact"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"logo_path"?: string | null,"name": string,"settings"?: NonNullable<Json>,"updated_at"?: string
+                  }
+                  Update: {
+                    "city"?: string,"commission_settings"?: NonNullable<Json>,"contact"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"logo_path"?: string | null,"name"?: string,"settings"?: NonNullable<Json>,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"certificate_templates": {
+                  Row: {
+                    "centre_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"is_default": boolean,"language": string,"layout": NonNullable<Json>,"name": string,"signature_image_path": string | null,"stamp_image_path": string | null,"type": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "centre_id": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"is_default"?: boolean,"language"?: string,"layout"?: NonNullable<Json>,"name": string,"signature_image_path"?: string | null,"stamp_image_path"?: string | null,"type"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "centre_id"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"is_default"?: boolean,"language"?: string,"layout"?: NonNullable<Json>,"name"?: string,"signature_image_path"?: string | null,"stamp_image_path"?: string | null,"type"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "certificate_templates_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"certificates": {
+                  Row: {
+                    "approved_by": string | null,"centre_id": string,"class_id": string | null,"created_at": string,"created_by": string | null,"data": NonNullable<Json>,"deleted_at": string | null,"enrolment_id": string | null,"id": string,"issued_at": string | null,"level": Database["public"]['Enums']["level_code"],"number": string,"pdf_path": string | null,"prepared_by": string | null,"replaced_by": string | null,"revoked_reason": string | null,"status": string,"student_id": string,"template_id": string | null,"updated_at": string,"verification_token": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "approved_by"?: string | null,"centre_id": string,"class_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"data"?: NonNullable<Json>,"deleted_at"?: string | null,"enrolment_id"?: string | null,"id"?: string,"issued_at"?: string | null,"level": Database["public"]['Enums']["level_code"],"number": string,"pdf_path"?: string | null,"prepared_by"?: string | null,"replaced_by"?: string | null,"revoked_reason"?: string | null,"status"?: string,"student_id": string,"template_id"?: string | null,"updated_at"?: string,"verification_token"?: string
+                  }
+                  Update: {
+                    "approved_by"?: string | null,"centre_id"?: string,"class_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"data"?: NonNullable<Json>,"deleted_at"?: string | null,"enrolment_id"?: string | null,"id"?: string,"issued_at"?: string | null,"level"?: Database["public"]['Enums']["level_code"],"number"?: string,"pdf_path"?: string | null,"prepared_by"?: string | null,"replaced_by"?: string | null,"revoked_reason"?: string | null,"status"?: string,"student_id"?: string,"template_id"?: string | null,"updated_at"?: string,"verification_token"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "certificates_approved_by_fkey"
+      columns: ["approved_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "certificates_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "certificates_class_id_fkey"
+      columns: ["class_id"]
+isOneToOne: false
+      referencedRelation: "classes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "certificates_enrolment_id_fkey"
+      columns: ["enrolment_id"]
+isOneToOne: false
+      referencedRelation: "enrolments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "certificates_prepared_by_fkey"
+      columns: ["prepared_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "certificates_replaced_by_fkey"
+      columns: ["replaced_by"]
+isOneToOne: false
+      referencedRelation: "certificates"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "certificates_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "certificates_template_id_fkey"
+      columns: ["template_id"]
+isOneToOne: false
+      referencedRelation: "certificate_templates"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"classes": {
+                  Row: {
+                    "capacity": number | null,"centre_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"end_date": string,"id": string,"level_id": string,"name": string,"room": string | null,"schedule": NonNullable<Json>,"start_date": string,"status": string,"teacher_id": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "capacity"?: number | null,"centre_id": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"end_date": string,"id"?: string,"level_id": string,"name": string,"room"?: string | null,"schedule"?: NonNullable<Json>,"start_date": string,"status"?: string,"teacher_id"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "capacity"?: number | null,"centre_id"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"end_date"?: string,"id"?: string,"level_id"?: string,"name"?: string,"room"?: string | null,"schedule"?: NonNullable<Json>,"start_date"?: string,"status"?: string,"teacher_id"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "classes_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "classes_level_id_fkey"
+      columns: ["level_id"]
+isOneToOne: false
+      referencedRelation: "levels"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "classes_teacher_id_fkey"
+      columns: ["teacher_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"commissions": {
+                  Row: {
+                    "app_pass_id": string,"centre_id": string,"centre_share": number,"created_at": string,"created_by": string | null,"deleted_at": string | null,"gross": number,"id": string,"payment_id": string,"platform_share": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "app_pass_id": string,"centre_id": string,"centre_share": number,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"gross": number,"id"?: string,"payment_id": string,"platform_share": number,"updated_at"?: string
+                  }
+                  Update: {
+                    "app_pass_id"?: string,"centre_id"?: string,"centre_share"?: number,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"gross"?: number,"id"?: string,"payment_id"?: string,"platform_share"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "commissions_app_pass_id_fkey"
+      columns: ["app_pass_id"]
+isOneToOne: true
+      referencedRelation: "app_passes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "commissions_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "commissions_payment_id_fkey"
+      columns: ["payment_id"]
+isOneToOne: false
+      referencedRelation: "payments"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"content_items": {
+                  Row: {
+                    "audio_path": string | null,"body": NonNullable<Json>,"book_ref": string | null,"centre_id": string | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"is_free_sample": boolean,"kind": string,"level": Database["public"]['Enums']["level_code"],"published": boolean,"scope": string,"skill": Database["public"]['Enums']["skill"],"sort": number,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "audio_path"?: string | null,"body"?: NonNullable<Json>,"book_ref"?: string | null,"centre_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"is_free_sample"?: boolean,"kind"?: string,"level": Database["public"]['Enums']["level_code"],"published"?: boolean,"scope": string,"skill": Database["public"]['Enums']["skill"],"sort"?: number,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "audio_path"?: string | null,"body"?: NonNullable<Json>,"book_ref"?: string | null,"centre_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"is_free_sample"?: boolean,"kind"?: string,"level"?: Database["public"]['Enums']["level_code"],"published"?: boolean,"scope"?: string,"skill"?: Database["public"]['Enums']["skill"],"sort"?: number,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "content_items_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"documents": {
+                  Row: {
+                    "centre_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"mime_type": string | null,"owner_profile_id": string | null,"owner_type": string,"size_bytes": number | null,"storage_path": string,"title": string,"type": string,"updated_at": string,"uploaded_by": string | null,"visibility": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "centre_id": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"mime_type"?: string | null,"owner_profile_id"?: string | null,"owner_type"?: string,"size_bytes"?: number | null,"storage_path": string,"title": string,"type": string,"updated_at"?: string,"uploaded_by"?: string | null,"visibility"?: string
+                  }
+                  Update: {
+                    "centre_id"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"mime_type"?: string | null,"owner_profile_id"?: string | null,"owner_type"?: string,"size_bytes"?: number | null,"storage_path"?: string,"title"?: string,"type"?: string,"updated_at"?: string,"uploaded_by"?: string | null,"visibility"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "documents_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "documents_owner_profile_id_fkey"
+      columns: ["owner_profile_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"enrolments": {
+                  Row: {
+                    "centre_id": string,"class_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"enrolled_at": string,"id": string,"status": string,"student_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "centre_id": string,"class_id": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"enrolled_at"?: string,"id"?: string,"status"?: string,"student_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "centre_id"?: string,"class_id"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"enrolled_at"?: string,"id"?: string,"status"?: string,"student_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "enrolments_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "enrolments_class_id_fkey"
+      columns: ["class_id"]
+isOneToOne: false
+      referencedRelation: "classes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "enrolments_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"exam_registrations": {
+                  Row: {
+                    "centre_exam_id": string | null,"centre_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"official_exam_session_id": string | null,"paid": boolean,"status": string,"student_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "centre_exam_id"?: string | null,"centre_id": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"official_exam_session_id"?: string | null,"paid"?: boolean,"status"?: string,"student_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "centre_exam_id"?: string | null,"centre_id"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"official_exam_session_id"?: string | null,"paid"?: boolean,"status"?: string,"student_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "exam_registrations_centre_exam_id_fkey"
+      columns: ["centre_exam_id"]
+isOneToOne: false
+      referencedRelation: "centre_exams"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "exam_registrations_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "exam_registrations_official_exam_session_id_fkey"
+      columns: ["official_exam_session_id"]
+isOneToOne: false
+      referencedRelation: "official_exam_sessions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "exam_registrations_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"exam_results": {
+                  Row: {
+                    "centre_exam_id": string | null,"centre_id": string,"certificate_date": string | null,"certificate_photo_path": string | null,"created_at": string,"created_by": string | null,"date": string,"deleted_at": string | null,"exam_kind": string,"horen": number | null,"id": string,"lesen": number | null,"level": Database["public"]['Enums']["level_code"],"max_points_per_module": number,"official_exam_session_id": string | null,"passed": boolean | null,"provider": string | null,"schreiben": number | null,"sprechen": number | null,"student_id": string,"total": number | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "centre_exam_id"?: string | null,"centre_id": string,"certificate_date"?: string | null,"certificate_photo_path"?: string | null,"created_at"?: string,"created_by"?: string | null,"date": string,"deleted_at"?: string | null,"exam_kind"?: string,"horen"?: number | null,"id"?: string,"lesen"?: number | null,"level": Database["public"]['Enums']["level_code"],"max_points_per_module"?: number,"official_exam_session_id"?: string | null,"passed"?: boolean | null,"provider"?: string | null,"schreiben"?: number | null,"sprechen"?: number | null,"student_id": string,"total"?: never,"updated_at"?: string
+                  }
+                  Update: {
+                    "centre_exam_id"?: string | null,"centre_id"?: string,"certificate_date"?: string | null,"certificate_photo_path"?: string | null,"created_at"?: string,"created_by"?: string | null,"date"?: string,"deleted_at"?: string | null,"exam_kind"?: string,"horen"?: number | null,"id"?: string,"lesen"?: number | null,"level"?: Database["public"]['Enums']["level_code"],"max_points_per_module"?: number,"official_exam_session_id"?: string | null,"passed"?: boolean | null,"provider"?: string | null,"schreiben"?: number | null,"sprechen"?: number | null,"student_id"?: string,"total"?: never,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "exam_results_centre_exam_id_fkey"
+      columns: ["centre_exam_id"]
+isOneToOne: false
+      referencedRelation: "centre_exams"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "exam_results_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "exam_results_official_exam_session_id_fkey"
+      columns: ["official_exam_session_id"]
+isOneToOne: false
+      referencedRelation: "official_exam_sessions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "exam_results_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"fees": {
+                  Row: {
+                    "amount": number,"centre_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"due_date": string,"enrolment_id": string | null,"id": string,"label": string | null,"student_id": string,"type": Database["public"]['Enums']["fee_type"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"centre_id": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"due_date"?: string,"enrolment_id"?: string | null,"id"?: string,"label"?: string | null,"student_id": string,"type": Database["public"]['Enums']["fee_type"],"updated_at"?: string
+                  }
+                  Update: {
+                    "amount"?: number,"centre_id"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"due_date"?: string,"enrolment_id"?: string | null,"id"?: string,"label"?: string | null,"student_id"?: string,"type"?: Database["public"]['Enums']["fee_type"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "fees_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "fees_enrolment_id_fkey"
+      columns: ["enrolment_id"]
+isOneToOne: false
+      referencedRelation: "enrolments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "fees_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"grades": {
+                  Row: {
+                    "assessment": string,"centre_id": string,"class_id": string,"created_at": string,"created_by": string | null,"date": string,"deleted_at": string | null,"id": string,"max_score": number,"module": Database["public"]['Enums']["skill"] | null,"score": number,"student_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "assessment": string,"centre_id": string,"class_id": string,"created_at"?: string,"created_by"?: string | null,"date"?: string,"deleted_at"?: string | null,"id"?: string,"max_score"?: number,"module"?: Database["public"]['Enums']["skill"] | null,"score": number,"student_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "assessment"?: string,"centre_id"?: string,"class_id"?: string,"created_at"?: string,"created_by"?: string | null,"date"?: string,"deleted_at"?: string | null,"id"?: string,"max_score"?: number,"module"?: Database["public"]['Enums']["skill"] | null,"score"?: number,"student_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "grades_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "grades_class_id_fkey"
+      columns: ["class_id"]
+isOneToOne: false
+      referencedRelation: "classes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "grades_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"levels": {
+                  Row: {
+                    "centre_id": string,"code": Database["public"]['Enums']["level_code"],"created_at": string,"created_by": string | null,"deleted_at": string | null,"duration_weeks": number,"hours_total": number,"id": string,"name": string,"price_app_pass": number,"price_book": number,"price_course": number,"price_exam": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "centre_id": string,"code": Database["public"]['Enums']["level_code"],"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"duration_weeks"?: number,"hours_total"?: number,"id"?: string,"name": string,"price_app_pass"?: number,"price_book"?: number,"price_course"?: number,"price_exam"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "centre_id"?: string,"code"?: Database["public"]['Enums']["level_code"],"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"duration_weeks"?: number,"hours_total"?: number,"id"?: string,"name"?: string,"price_app_pass"?: number,"price_book"?: number,"price_course"?: number,"price_exam"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "levels_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"memberships": {
+                  Row: {
+                    "centre_id": string | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"profile_id": string,"role": Database["public"]['Enums']["app_role"],"status": Database["public"]['Enums']["membership_status"],"student_number": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "centre_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"profile_id": string,"role": Database["public"]['Enums']["app_role"],"status"?: Database["public"]['Enums']["membership_status"],"student_number"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "centre_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"profile_id"?: string,"role"?: Database["public"]['Enums']["app_role"],"status"?: Database["public"]['Enums']["membership_status"],"student_number"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "memberships_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "memberships_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"notifications": {
+                  Row: {
+                    "centre_id": string | null,"channel": string,"created_at": string,"created_by": string | null,"dedupe_key": string | null,"id": string,"payload": NonNullable<Json>,"profile_id": string,"read_at": string | null,"status": string,"type": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "centre_id"?: string | null,"channel"?: string,"created_at"?: string,"created_by"?: string | null,"dedupe_key"?: string | null,"id"?: string,"payload"?: NonNullable<Json>,"profile_id": string,"read_at"?: string | null,"status"?: string,"type": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "centre_id"?: string | null,"channel"?: string,"created_at"?: string,"created_by"?: string | null,"dedupe_key"?: string | null,"id"?: string,"payload"?: NonNullable<Json>,"profile_id"?: string,"read_at"?: string | null,"status"?: string,"type"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "notifications_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "notifications_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"official_exam_changes": {
+                  Row: {
+                    "change_type": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"payload": NonNullable<Json>,"previous": Json | null,"reviewed_at": string | null,"reviewed_by": string | null,"session_id": string | null,"source_id": string | null,"status": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "change_type": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"payload": NonNullable<Json>,"previous"?: Json | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"session_id"?: string | null,"source_id"?: string | null,"status"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "change_type"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"payload"?: NonNullable<Json>,"previous"?: Json | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"session_id"?: string | null,"source_id"?: string | null,"status"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "official_exam_changes_session_id_fkey"
+      columns: ["session_id"]
+isOneToOne: false
+      referencedRelation: "official_exam_sessions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "official_exam_changes_source_id_fkey"
+      columns: ["source_id"]
+isOneToOne: false
+      referencedRelation: "official_exam_sources"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"official_exam_sessions": {
+                  Row: {
+                    "city": string,"created_at": string,"created_by": string | null,"currency": string,"deleted_at": string | null,"exam_date": string,"fee": number | null,"fetched_at": string | null,"id": string,"is_sample": boolean,"level": Database["public"]['Enums']["level_code"],"manual": boolean,"provider": string,"registration_end": string | null,"registration_start": string | null,"source_id": string | null,"source_url": string | null,"status": string,"updated_at": string,"venue": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "city": string,"created_at"?: string,"created_by"?: string | null,"currency"?: string,"deleted_at"?: string | null,"exam_date": string,"fee"?: number | null,"fetched_at"?: string | null,"id"?: string,"is_sample"?: boolean,"level": Database["public"]['Enums']["level_code"],"manual"?: boolean,"provider": string,"registration_end"?: string | null,"registration_start"?: string | null,"source_id"?: string | null,"source_url"?: string | null,"status"?: string,"updated_at"?: string,"venue"?: string | null
+                  }
+                  Update: {
+                    "city"?: string,"created_at"?: string,"created_by"?: string | null,"currency"?: string,"deleted_at"?: string | null,"exam_date"?: string,"fee"?: number | null,"fetched_at"?: string | null,"id"?: string,"is_sample"?: boolean,"level"?: Database["public"]['Enums']["level_code"],"manual"?: boolean,"provider"?: string,"registration_end"?: string | null,"registration_start"?: string | null,"source_id"?: string | null,"source_url"?: string | null,"status"?: string,"updated_at"?: string,"venue"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "official_exam_sessions_source_id_fkey"
+      columns: ["source_id"]
+isOneToOne: false
+      referencedRelation: "official_exam_sources"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"official_exam_sources": {
+                  Row: {
+                    "active": boolean,"city": string | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"last_error": string | null,"last_fetched_at": string | null,"last_session_count": number | null,"last_status": string | null,"name": string,"notes": string | null,"provider": string,"updated_at": string,"url": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"city"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"last_error"?: string | null,"last_fetched_at"?: string | null,"last_session_count"?: number | null,"last_status"?: string | null,"name": string,"notes"?: string | null,"provider": string,"updated_at"?: string,"url"?: string | null
+                  }
+                  Update: {
+                    "active"?: boolean,"city"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"last_error"?: string | null,"last_fetched_at"?: string | null,"last_session_count"?: number | null,"last_status"?: string | null,"name"?: string,"notes"?: string | null,"provider"?: string,"updated_at"?: string,"url"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"payments": {
+                  Row: {
+                    "amount": number,"centre_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"fee_id": string | null,"id": string,"method": Database["public"]['Enums']["payment_method"],"note": string | null,"paid_at": string | null,"provider": string,"provider_ref": string | null,"provider_status": Database["public"]['Enums']["provider_status"],"purpose": string,"received_by": string | null,"reference": string | null,"student_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"centre_id": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"fee_id"?: string | null,"id"?: string,"method": Database["public"]['Enums']["payment_method"],"note"?: string | null,"paid_at"?: string | null,"provider"?: string,"provider_ref"?: string | null,"provider_status"?: Database["public"]['Enums']["provider_status"],"purpose"?: string,"received_by"?: string | null,"reference"?: string | null,"student_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "amount"?: number,"centre_id"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"fee_id"?: string | null,"id"?: string,"method"?: Database["public"]['Enums']["payment_method"],"note"?: string | null,"paid_at"?: string | null,"provider"?: string,"provider_ref"?: string | null,"provider_status"?: Database["public"]['Enums']["provider_status"],"purpose"?: string,"received_by"?: string | null,"reference"?: string | null,"student_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "payments_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "payments_fee_id_fkey"
+      columns: ["fee_id"]
+isOneToOne: false
+      referencedRelation: "fees"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "payments_received_by_fkey"
+      columns: ["received_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "payments_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"payroll_entries": {
+                  Row: {
+                    "centre_id": string,"created_at": string,"created_by": string | null,"deductions": NonNullable<Json>,"deleted_at": string | null,"gross": number,"hours": number,"id": string,"net": number,"payslip_path": string | null,"period_end": string,"period_start": string,"rate": number,"status": string,"teacher_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "centre_id": string,"created_at"?: string,"created_by"?: string | null,"deductions"?: NonNullable<Json>,"deleted_at"?: string | null,"gross"?: number,"hours"?: number,"id"?: string,"net"?: number,"payslip_path"?: string | null,"period_end": string,"period_start": string,"rate"?: number,"status"?: string,"teacher_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "centre_id"?: string,"created_at"?: string,"created_by"?: string | null,"deductions"?: NonNullable<Json>,"deleted_at"?: string | null,"gross"?: number,"hours"?: number,"id"?: string,"net"?: number,"payslip_path"?: string | null,"period_end"?: string,"period_start"?: string,"rate"?: number,"status"?: string,"teacher_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "payroll_entries_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "payroll_entries_teacher_id_fkey"
+      columns: ["teacher_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"profiles": {
+                  Row: {
+                    "avatar_path": string | null,"created_at": string,"created_by": string | null,"date_of_birth": string | null,"deleted_at": string | null,"email": string | null,"full_name": string,"gender": string | null,"id": string,"language": string,"phone": string | null,"place_of_birth": string | null,"updated_at": string,"user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "avatar_path"?: string | null,"created_at"?: string,"created_by"?: string | null,"date_of_birth"?: string | null,"deleted_at"?: string | null,"email"?: string | null,"full_name": string,"gender"?: string | null,"id"?: string,"language"?: string,"phone"?: string | null,"place_of_birth"?: string | null,"updated_at"?: string,"user_id"?: string | null
+                  }
+                  Update: {
+                    "avatar_path"?: string | null,"created_at"?: string,"created_by"?: string | null,"date_of_birth"?: string | null,"deleted_at"?: string | null,"email"?: string | null,"full_name"?: string,"gender"?: string | null,"id"?: string,"language"?: string,"phone"?: string | null,"place_of_birth"?: string | null,"updated_at"?: string,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"receipts": {
+                  Row: {
+                    "centre_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"number": string,"payment_id": string,"pdf_path": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "centre_id": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"number": string,"payment_id": string,"pdf_path"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "centre_id"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"number"?: string,"payment_id"?: string,"pdf_path"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "receipts_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "receipts_payment_id_fkey"
+      columns: ["payment_id"]
+isOneToOne: true
+      referencedRelation: "payments"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"sessions": {
+                  Row: {
+                    "centre_id": string,"class_id": string,"created_at": string,"created_by": string | null,"date": string,"deleted_at": string | null,"end_time": string,"id": string,"start_time": string,"status": string,"topic": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "centre_id": string,"class_id": string,"created_at"?: string,"created_by"?: string | null,"date": string,"deleted_at"?: string | null,"end_time"?: string,"id"?: string,"start_time"?: string,"status"?: string,"topic"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "centre_id"?: string,"class_id"?: string,"created_at"?: string,"created_by"?: string | null,"date"?: string,"deleted_at"?: string | null,"end_time"?: string,"id"?: string,"start_time"?: string,"status"?: string,"topic"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "sessions_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "sessions_class_id_fkey"
+      columns: ["class_id"]
+isOneToOne: false
+      referencedRelation: "classes"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"submissions": {
+                  Row: {
+                    "ai_feedback": Json | null,"ai_score": number | null,"assignment_id": string,"audio_path": string | null,"centre_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"files": (string)[],"graded_at": string | null,"graded_by": string | null,"id": string,"status": string,"student_id": string,"submitted_at": string | null,"teacher_feedback": string | null,"teacher_feedback_audio_path": string | null,"teacher_score": number | null,"text": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ai_feedback"?: Json | null,"ai_score"?: number | null,"assignment_id": string,"audio_path"?: string | null,"centre_id": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"files"?: (string)[],"graded_at"?: string | null,"graded_by"?: string | null,"id"?: string,"status"?: string,"student_id": string,"submitted_at"?: string | null,"teacher_feedback"?: string | null,"teacher_feedback_audio_path"?: string | null,"teacher_score"?: number | null,"text"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "ai_feedback"?: Json | null,"ai_score"?: number | null,"assignment_id"?: string,"audio_path"?: string | null,"centre_id"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"files"?: (string)[],"graded_at"?: string | null,"graded_by"?: string | null,"id"?: string,"status"?: string,"student_id"?: string,"submitted_at"?: string | null,"teacher_feedback"?: string | null,"teacher_feedback_audio_path"?: string | null,"teacher_score"?: number | null,"text"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "submissions_assignment_id_fkey"
+      columns: ["assignment_id"]
+isOneToOne: false
+      referencedRelation: "assignments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "submissions_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "submissions_graded_by_fkey"
+      columns: ["graded_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "submissions_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"system_events": {
+                  Row: {
+                    "centre_id": string | null,"created_at": string,"id": number,"kind": string,"payload": NonNullable<Json>,"resolved": boolean,"severity": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "centre_id"?: string | null,"created_at"?: string,"id"?: never,"kind": string,"payload"?: NonNullable<Json>,"resolved"?: boolean,"severity"?: string
+                  }
+                  Update: {
+                    "centre_id"?: string | null,"created_at"?: string,"id"?: never,"kind"?: string,"payload"?: NonNullable<Json>,"resolved"?: boolean,"severity"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"target_exams": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"level": Database["public"]['Enums']["level_code"] | null,"official_exam_session_id": string | null,"profile_id": string,"target_date": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"level"?: Database["public"]['Enums']["level_code"] | null,"official_exam_session_id"?: string | null,"profile_id": string,"target_date"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"level"?: Database["public"]['Enums']["level_code"] | null,"official_exam_session_id"?: string | null,"profile_id"?: string,"target_date"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "target_exams_official_exam_session_id_fkey"
+      columns: ["official_exam_session_id"]
+isOneToOne: false
+      referencedRelation: "official_exam_sessions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "target_exams_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"teacher_rates": {
+                  Row: {
+                    "centre_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"rate_per_hour": number,"teacher_id": string,"updated_at": string,"valid_from": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "centre_id": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"rate_per_hour": number,"teacher_id": string,"updated_at"?: string,"valid_from"?: string
+                  }
+                  Update: {
+                    "centre_id"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"rate_per_hour"?: number,"teacher_id"?: string,"updated_at"?: string,"valid_from"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "teacher_rates_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "teacher_rates_teacher_id_fkey"
+      columns: ["teacher_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                }
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "list_deleted":
+{ Args: { "p_centre": string,"p_table": string }; Returns: {
+              "data": Json,"deleted_at": string,"id": string
+            }[]
+                           },
+"log_login":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"my_context":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"restore_record":
+{ Args: { "p_id": string,"p_table": string }; Returns: undefined
+                           },
+"soft_delete":
+{ Args: { "p_id": string,"p_table": string }; Returns: undefined
+                           },
+"update_my_profile":
+{ Args: { "p_full_name"?: string,"p_language"?: string }; Returns: undefined
+                           }
+          }
+          Enums: {
+            "app_role": "super_admin"|"owner"|"front_desk"|"teacher"|"student"|"parent","attendance_status": "present"|"absent"|"late"|"excused","fee_type": "course"|"book"|"app_pass"|"exam"|"registration"|"other","level_code": "A1"|"A2"|"B1"|"B2"|"C1"|"C2","membership_status": "active"|"invited"|"suspended","pass_status": "pending"|"active"|"expired"|"cancelled","payment_method": "cash"|"momo"|"orange"|"mock"|"other","provider_status": "pending"|"paid"|"failed"|"cancelled","skill": "horen"|"lesen"|"schreiben"|"sprechen"|"grammar"|"vocab"|"game"
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        }
+}
+
+type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+  ? (DefaultSchema["Tables"] & DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never = never
+> = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+  ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+  : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never = never
+> = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+  ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+  : never
+
+export const Constants = {
+  "graphql_public": {
+          Enums: {
+            
+          }
+        },"public": {
+          Enums: {
+            "app_role": ["super_admin", "owner", "front_desk", "teacher", "student", "parent"],"attendance_status": ["present", "absent", "late", "excused"],"fee_type": ["course", "book", "app_pass", "exam", "registration", "other"],"level_code": ["A1", "A2", "B1", "B2", "C1", "C2"],"membership_status": ["active", "invited", "suspended"],"pass_status": ["pending", "active", "expired", "cancelled"],"payment_method": ["cash", "momo", "orange", "mock", "other"],"provider_status": ["pending", "paid", "failed", "cancelled"],"skill": ["horen", "lesen", "schreiben", "sprechen", "grammar", "vocab", "game"]
+          }
+        }
+} as const

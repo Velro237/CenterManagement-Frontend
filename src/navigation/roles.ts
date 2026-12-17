@@ -1,0 +1,46 @@
+export type Role = 'super_admin' | 'owner' | 'front_desk' | 'teacher' | 'student' | 'parent';
+
+/** Every tab route under src/app/(app)/. */
+export const ALL_TABS = ['home', 'students', 'finance', 'classes', 'grading', 'learn', 'exams', 'admin', 'more'] as const;
+export type TabKey = (typeof ALL_TABS)[number];
+
+/**
+ * Which tabs a role can see. UI convenience only: every permission is
+ * enforced in the database with RLS.
+ */
+export const TABS_BY_ROLE: Record<Role, TabKey[]> = {
+  super_admin: ['home', 'admin', 'exams', 'more'],
+  owner: ['home', 'students', 'finance', 'classes', 'exams', 'more'],
+  front_desk: ['home', 'students', 'finance', 'classes', 'exams', 'more'],
+  teacher: ['home', 'classes', 'grading', 'exams', 'more'],
+  student: ['home', 'learn', 'exams', 'more'],
+  parent: ['home', 'more'],
+};
+
+export function tabsForRole(role: Role | null | undefined): TabKey[] {
+  if (!role) return [];
+  return TABS_BY_ROLE[role] ?? ['home', 'more'];
+}
+
+export function canSeeTab(role: Role | null | undefined, tab: TabKey): boolean {
+  return tabsForRole(role).includes(tab);
+}
+
+/** Label key per tab; front desk sees "Payments" instead of "Finance". */
+export function tabLabelKey(role: Role | null | undefined, tab: TabKey): string {
+  if (tab === 'finance' && role === 'front_desk') return 'tabs.payments';
+  if (tab === 'admin') return 'tabs.admin';
+  return `tabs.${tab}`;
+}
+
+export const TAB_ICONS: Record<TabKey, string> = {
+  home: 'home-variant',
+  students: 'account-group',
+  finance: 'cash-multiple',
+  classes: 'google-classroom',
+  grading: 'clipboard-check-outline',
+  learn: 'school',
+  exams: 'calendar-check',
+  admin: 'shield-crown-outline',
+  more: 'dots-horizontal-circle-outline',
+};

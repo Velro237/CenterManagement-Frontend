@@ -1,0 +1,30 @@
+{
+  "common": {
+    "loading": "Loading…", "save": "Save", "cancel": "Cancel", "delete": "Delete", "edit": "Edit",
+    "add": "Add", "search": "Search", "retry": "Retry", "error": "Something went wrong", "close": "Close",
+    "confirm": "Confirm", "back": "Back", "next": "Next", "yes": "Yes", "no": "No", "none": "None",
+    "all": "All", "today": "Today", "date": "Date", "amount": "Amount", "status": "Status", "name": "Name",
+    "phone": "Phone", "email": "Email", "level": "Level", "class": "Class", "total": "Total", "see_all": "See all",
+    "load_more": "Load more", "saved": "Saved", "offline": "Offline – data will sync later",
+    "required": "Required", "submit": "Submit", "download": "Download", "share": "Share", "open": "Open"
+  },
+  "app": { "tagline": "The platform for German language centres" },
+  "auth": {
+    "title": "Sign in", "with_phone": "Phone", "with_email": "Email", "phone_label": "Phone number",
+    "phone_hint": "e.g. 6 90 00 00 03", "send_code": "Send code", "code_label": "SMS code",
+    "verify": "Verify", "email_label": "Email address", "password_label": "Password", "sign_in": "Sign in",
+    "sign_out": "Sign out", "invalid": "Invalid credentials", "code_sent": "Code sent to {{phone}}",
+    "no_membership": "Your account is not linked to any centre yet. Please contact your centre's front desk.",
+    "demo_hint": "Demo: owner1@demo.cm / Demo1234!"
+  },
+  "roles": { "super_admin": "Super admin", "owner": "Owner", "front_desk": "Front desk", "teacher": "Teacher", "student": "Student", "parent": "Parent" },
+  "tabs": {
+    "home": "Home", "students": "Students", "finance": "Finance", "payments": "Payments", "classes": "Classes",
+    "grading": "Grading", "learn": "Learn", "exams": "Exams", "admin": "Admin", "content": "Content", "more": "More"
+  },
+  "more": {
+    "title": "More", "profile": "My profile", "language": "Language", "switch_role": "Switch role / centre",
+    "current_role": "Current role", "about": "About", "version": "Version"
+  },
+  "empty": { "generic": "Nothing to show yet." }
+}

@@ -1,0 +1,30 @@
+{
+  "common": {
+    "loading": "Wird geladen…", "save": "Speichern", "cancel": "Abbrechen", "delete": "Löschen", "edit": "Bearbeiten",
+    "add": "Hinzufügen", "search": "Suchen", "retry": "Erneut versuchen", "error": "Ein Fehler ist aufgetreten", "close": "Schließen",
+    "confirm": "Bestätigen", "back": "Zurück", "next": "Weiter", "yes": "Ja", "no": "Nein", "none": "Keine",
+    "all": "Alle", "today": "Heute", "date": "Datum", "amount": "Betrag", "status": "Status", "name": "Name",
+    "phone": "Telefon", "email": "E-Mail", "level": "Niveau", "class": "Kurs", "total": "Gesamt", "see_all": "Alle anzeigen",
+    "load_more": "Mehr laden", "saved": "Gespeichert", "offline": "Offline – Daten werden später synchronisiert",
+    "required": "Pflichtfeld", "submit": "Senden", "download": "Herunterladen", "share": "Teilen", "open": "Öffnen"
+  },
+  "app": { "tagline": "Die Plattform für Deutschzentren" },
+  "auth": {
+    "title": "Anmelden", "with_phone": "Telefon", "with_email": "E-Mail", "phone_label": "Telefonnummer",
+    "phone_hint": "z. B. 6 90 00 00 03", "send_code": "Code senden", "code_label": "SMS-Code",
+    "verify": "Bestätigen", "email_label": "E-Mail-Adresse", "password_label": "Passwort", "sign_in": "Anmelden",
+    "sign_out": "Abmelden", "invalid": "Ungültige Anmeldedaten", "code_sent": "Code an {{phone}} gesendet",
+    "no_membership": "Ihr Konto ist noch keinem Zentrum zugeordnet. Bitte wenden Sie sich an Ihr Zentrum.",
+    "demo_hint": "Demo: owner1@demo.cm / Demo1234!"
+  },
+  "roles": { "super_admin": "Super-Admin", "owner": "Leitung", "front_desk": "Empfang", "teacher": "Lehrkraft", "student": "Lernende(r)", "parent": "Elternteil" },
+  "tabs": {
+    "home": "Start", "students": "Lernende", "finance": "Finanzen", "payments": "Zahlungen", "classes": "Kurse",
+    "grading": "Korrekturen", "learn": "Lernen", "exams": "Prüfungen", "admin": "Admin", "content": "Inhalte", "more": "Mehr"
+  },
+  "more": {
+    "title": "Mehr", "profile": "Mein Profil", "language": "Sprache", "switch_role": "Rolle / Zentrum wechseln",
+    "current_role": "Aktuelle Rolle", "about": "Über", "version": "Version"
+  },
+  "empty": { "generic": "Noch nichts anzuzeigen." }
+}

@@ -1,0 +1,103 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import type { Session } from '@supabase/supabase-js';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+
+import { setLanguage } from '@/i18n';
+import { supabase } from '@/lib/supabase';
+import type { AppContext, Membership, Profile } from './types';
+
+const ACTIVE_KEY = 'cm.activeMembership';
+
+export interface AuthState {
+  ready: boolean;
+  session: Session | null;
+  profile: Profile | null;
+  memberships: Membership[];
+  active: Membership | null;
+  setActive: (membershipId: string) => Promise<void>;
+  refresh: () => Promise<void>;
+  signOut: () => Promise<void>;
+}
+
+const AuthCtx = createContext<AuthState | null>(null);
+
+export function pickActive(memberships: Membership[], storedId: string | null): Membership | null {
+  if (memberships.length === 0) return null;
+  return memberships.find((m) => m.id === storedId) ?? memberships[0];
+}
+
+export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const [ready, setReady] = useState(false);
+  const [session, setSession] = useState<Session | null>(null);
+  const [ctx, setCtx] = useState<AppContext>({ profile: null, memberships: [] });
+  const [activeId, setActiveId] = useState<string | null>(null);
+
+  const loadContext = useCallback(async () => {
+    const { data, error } = await supabase.rpc('my_context');
+    if (error) throw error;
+    const c = (data ?? { profile: null, memberships: [] }) as unknown as AppContext;
+    setCtx(c);
+    if (c.profile?.language) setLanguage(c.profile.language);
+    const stored = await AsyncStorage.getItem(ACTIVE_KEY);
+    setActiveId(pickActive(c.memberships, stored)?.id ?? null);
+  }, []);
+
+  useEffect(() => {
+    let mounted = true;
+    supabase.auth.getSession().then(async ({ data }) => {
+      if (!mounted) return;
+      setSession(data.session);
+      if (data.session) await loadContext().catch(() => undefined);
+      setReady(true);
+    });
+    const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
+      setSession(s);
+      if (event === 'SIGNED_IN') {
+        void loadContext().catch(() => undefined);
+        void supabase.rpc('log_login');
+      }
+      if (event === 'SIGNED_OUT') setCtx({ profile: null, memberships: [] });
+    });
+    return () => {
+      mounted = false;
+      sub.subscription.unsubscribe();
+    };
+  }, [loadContext]);
+
+  const value = useMemo<AuthState>(
+    () => ({
+      ready,
+      session,
+      profile: ctx.profile,
+      memberships: ctx.memberships,
+      active: pickActive(ctx.memberships, activeId),
+      setActive: async (id: string) => {
+        await AsyncStorage.setItem(ACTIVE_KEY, id);
+        setActiveId(id);
+      },
+      refresh: loadContext,
+      signOut: async () => {
+        await supabase.auth.signOut();
+        await AsyncStorage.removeItem(ACTIVE_KEY);
+        setCtx({ profile: null, memberships: [] });
+      },
+    }),
+    [ready, session, ctx, activeId, loadContext],
+  );
+
+  return <AuthCtx.Provider value={value}>{children}</AuthCtx.Provider>;
+}
+
+export function useAuth(): AuthState {
+  const v = useContext(AuthCtx);
+  if (!v) throw new Error('useAuth must be used inside AuthProvider');
+  return v;
+}
+
+/** Shortcut: active centre id and role. */
+export function useActive() {
+  const { active, profile } = useAuth();
+  return { centreId: active?.centre_id ?? null, role: active?.role ?? null, profileId: profile?.id ?? null, membership: active };
+}
+
+export { AuthCtx };
