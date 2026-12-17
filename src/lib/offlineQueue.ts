@@ -20,19 +20,34 @@ type Handler = (payload: never) => Promise<unknown>;
 /** fetch failures (no network, DNS, timeout) as opposed to server answers (RLS, validation). */
 export function isNetworkError(e: unknown): boolean {
   const m = String((e as { message?: string })?.message ?? e).toLowerCase();
-  return e instanceof TypeError || /network request failed|failed to fetch|networkerror|load failed|timeout|offline/.test(m);
+  return (
+    e instanceof TypeError ||
+    /network request failed|failed to fetch|networkerror|load failed|timeout|offline/.test(
+      m,
+    )
+  );
 }
 
 export const MAX_ATTEMPTS = 8;
 
-export function createQueue(opts: { storage: KeyValueStorage; key?: string; handlers: Record<string, Handler>; now?: () => Date }) {
-  const key = opts.key ?? 'offline-queue:v1';
+/**
+ * keepKinds: jobs that are never dropped after MAX_ATTEMPTS (e.g. cash payments taken offline); they stay
+ * with their last error until someone removes them on purpose.
+ */
+export function createQueue(opts: {
+  storage: KeyValueStorage;
+  key?: string;
+  handlers: Record<string, Handler>;
+  now?: () => Date;
+  keepKinds?: string[];
+}) {
+  const key = opts.key ?? "offline-queue:v1";
   const listeners = new Set<(jobs: Job[]) => void>();
   let flushing: Promise<{ done: number; failed: number }> | null = null;
 
   const read = async (): Promise<Job[]> => {
     try {
-      return JSON.parse((await opts.storage.getItem(key)) ?? '[]') as Job[];
+      return JSON.parse((await opts.storage.getItem(key)) ?? "[]") as Job[];
     } catch {
       return [];
     }
@@ -44,7 +59,13 @@ export function createQueue(opts: { storage: KeyValueStorage; key?: string; hand
 
   const enqueue = async <P>(kind: string, payload: P): Promise<Job<P>> => {
     if (!opts.handlers[kind]) throw new Error(`no handler for ${kind}`);
-    const job: Job<P> = { id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`, kind, payload, createdAt: (opts.now?.() ?? new Date()).toISOString(), attempts: 0 };
+    const job: Job<P> = {
+      id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+      kind,
+      payload,
+      createdAt: (opts.now?.() ?? new Date()).toISOString(),
+      attempts: 0,
+    };
     await write([...(await read()), job]);
     return job;
   };
@@ -62,7 +83,15 @@ export function createQueue(opts: { storage: KeyValueStorage; key?: string; hand
       const processed = new Map<string, Job | null>();
       const persist = async () => {
         const cur = await read();
-        await write(cur.flatMap((j) => (processed.has(j.id) ? (processed.get(j.id) ? [processed.get(j.id)!] : []) : [j])));
+        await write(
+          cur.flatMap((j) =>
+            processed.has(j.id)
+              ? processed.get(j.id)
+                ? [processed.get(j.id)!]
+                : []
+              : [j],
+          ),
+        );
       };
       for (const job of await read()) {
         try {
@@ -73,7 +102,16 @@ export function createQueue(opts: { storage: KeyValueStorage; key?: string; hand
           if (isNetworkError(e)) break;
           failed++;
           const attempts = job.attempts + 1;
-          processed.set(job.id, attempts >= MAX_ATTEMPTS ? null : { ...job, attempts, lastError: String((e as Error).message ?? e) });
+          processed.set(
+            job.id,
+            attempts >= MAX_ATTEMPTS && !opts.keepKinds?.includes(job.kind)
+              ? null
+              : {
+                  ...job,
+                  attempts,
+                  lastError: String((e as Error).message ?? e),
+                },
+          );
         }
         await persist();
       }
@@ -85,7 +123,10 @@ export function createQueue(opts: { storage: KeyValueStorage; key?: string; hand
   };
 
   /** Try now; on a network error keep the write for later instead of failing. */
-  const runOrQueue = async <P>(kind: string, payload: P): Promise<{ queued: boolean }> => {
+  const runOrQueue = async <P>(
+    kind: string,
+    payload: P,
+  ): Promise<{ queued: boolean }> => {
     try {
       await opts.handlers[kind](payload as never);
       return { queued: false };
@@ -102,5 +143,10 @@ export function createQueue(opts: { storage: KeyValueStorage; key?: string; hand
     return () => listeners.delete(l);
   };
 
-  return { enqueue, flush, runOrQueue, list: read, subscribe };
+  /** Remove one job on purpose (staff decision), e.g. a payment that the server refuses. */
+  const remove = async (id: string) => {
+    await write((await read()).filter((j) => j.id !== id));
+  };
+
+  return { enqueue, flush, runOrQueue, list: read, subscribe, remove };
 }
