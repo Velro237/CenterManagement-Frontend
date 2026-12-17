@@ -79,6 +79,7 @@ export default function ClassDetailScreen() {
                   title={`${formatDate(s.date)} · ${formatTime(s.start_time)}–${formatTime(s.end_time)}`}
                   description={`${s.topic ?? ''} · ${t('teacher.marked', { count: s.attendance?.[0]?.count ?? 0 })}`}
                   left={(p) => <List.Icon {...p} icon={s.date === today ? 'calendar-star' : s.date < today ? 'calendar-check' : 'calendar'} />}
+                  onPress={canTeach && s.date <= today ? () => router.push(`/attendance/${s.id}`) : () => undefined}
                   right={() =>
                     canTeach && s.date <= today ? (
                       <Button compact mode={s.date === today ? 'contained' : 'text'} onPress={() => router.push(`/attendance/${s.id}`)}>

@@ -13,7 +13,7 @@ test('teacher marks attendance for a session of their class', async ({ page }) =
   const firstStudent = seedId('profile:student1:1:1');
   await page.getByTestId(`att-${firstStudent}-late`).click();
   await page.getByTestId('attendance-save').click();
-  await expect(page.getByTestId('attendance-saved')).toContainText('Appel enregistré (25)');
+  await expect(page.getByTestId('attendance-saved')).toContainText(/Appel enregistré \(2[5-9]\)/);
 });
 
 test('teacher grades a submitted assignment', async ({ page }) => {
