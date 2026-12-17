@@ -20,7 +20,7 @@ export default function CentreExamScreen() {
         {({ exam, results, students }) => (
           <>
             <Card mode="outlined">
-              <Card.Title title={exam.title ?? t(`exams.type.${exam.type}`)} subtitle={`${t(`exams.type.${exam.type}`)} · ${exam.level} · ${exam.class?.name ?? ''} · ${formatDate(exam.date)}`} />
+              <Card.Title title={exam.title ?? t(`exams.type.${exam.type}`)} subtitle={`${t(`exams.type.${exam.type}`)} · ${exam.level_key ?? exam.level ?? ''} · ${exam.class?.name ?? ''} · ${formatDate(exam.date)}`} />
             </Card>
             <ExamResultsEditor
               students={students}

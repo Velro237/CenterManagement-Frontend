@@ -6,13 +6,15 @@ import { useTranslation } from 'react-i18next';
 import { Image, StyleSheet } from 'react-native';
 import { Button, Card, HelperText, IconButton, Text, TextInput } from 'react-native-paper';
 
+import { assignmentContent, type AssignmentExerciseResult, submitAssignmentExercise, timeLeft } from '@/api/assignments';
 import { signedUrl } from '@/api/finance';
 import { getMySubmission, type MySubmission } from '@/api/student';
 import { getAssignment } from '@/api/teacher';
 import { useActive } from '@/auth/AuthProvider';
-import { AsyncView, Row, Screen, SectionTitle, StatusChip } from '@/components/ui';
+import { AsyncView, EmptyState, Row, Screen, SectionTitle, StatusChip } from '@/components/ui';
+import { ExercisePlayer } from '@/features/learn/ExercisePlayer';
 import { AiFeedbackCard } from '@/features/teacher/GradingPanel';
-import { formatDate } from '@/lib/format';
+import { formatDateTime } from '@/lib/format';
 import { offlineQueue, type SubmissionJob } from '@/lib/offline';
 import { openUrl } from '@/lib/open';
 import { type PickedFile } from '@/lib/upload';
@@ -46,8 +48,82 @@ function Feedback({ s, max }: { s: MySubmission; max: number }) {
   );
 }
 
-export function StudentAssignment({ id }: { id: string }) {
+export function DeadlineBanner({ dueAt, block, handedIn }: { dueAt: string | null; block: boolean; handedIn: boolean }) {
   const { t } = useTranslation();
+  const left = timeLeft(dueAt);
+  if (!left) return null;
+  const passed = left === 'passed';
+  const color = passed ? (handedIn ? '#6B7280' : '#C62828') : left.unit !== 'days' ? '#B45309' : '#1565C0';
+  return (
+    <Card mode="contained" testID="deadline-banner" style={{ borderLeftWidth: 4, borderLeftColor: color }}>
+      <Card.Title
+        title={passed ? t('assignments.deadline_passed') : t(`assignments.left_${left.unit}`, { count: left.n })}
+        subtitle={passed ? (handedIn ? undefined : block ? t('assignments.closed_hint') : t('assignments.late_hint')) : block ? t('assignments.block_hint') : undefined}
+        subtitleNumberOfLines={2}
+        left={(p) => <IconButton {...p} icon={passed ? 'clock-alert-outline' : 'clock-outline'} iconColor={color} />}
+      />
+    </Card>
+  );
+}
+
+/** Attempts are enforced by the server; the player is hidden once none are left. */
+function AssignmentExercise({
+  id,
+  closed,
+  submission,
+  max,
+  attemptsAllowed,
+  onDone,
+}: {
+  id: string;
+  closed: boolean;
+  submission: MySubmission | null;
+  max: number;
+  attemptsAllowed: number;
+  onDone: () => void;
+}) {
+  const { t } = useTranslation();
+  const content = useAsync(() => assignmentContent(id), [id], !!id);
+  const [last, setLast] = useState<AssignmentExerciseResult | null>(null);
+  const graded = !!submission && ['graded', 'returned'].includes(submission.status);
+  return (
+    <AsyncView state={content}>
+      {(c) =>
+        !c || c.locked ? (
+          <EmptyState icon="lock" title={t('learn.locked')} hint={t('assignments.needs_pass_hint')} />
+        ) : (
+          <>
+            {submission && submission.auto_score != null ? (
+              <Card mode="contained" testID="exercise-auto-score">
+                <Card.Title
+                  title={t('assignments.your_score', { score: submission.teacher_score ?? submission.auto_score, max })}
+                  subtitle={submission.teacher_score != null ? t('assignments.confirmed') : t('assignments.auto_pending')}
+                />
+              </Card>
+            ) : null}
+            {graded || closed || (!last && (submission?.attempts ?? 0) >= attemptsAllowed) ? null : (
+              <ExercisePlayer
+                item={{ skill: c.skill as never, body: c.body ?? { questions: [] } }}
+                submitLabel={t('student.submit')}
+                canRetry={(res) => (res as AssignmentExerciseResult).attempts_left > 0}
+                onSubmit={async (answers) => {
+                  const res = await submitAssignmentExercise(id, answers);
+                  setLast(res);
+                  onDone();
+                  return res;
+                }}
+              />
+            )}
+            {last && !last.revealed ? <Text variant="bodySmall">{t('assignments.key_after_deadline')}</Text> : null}
+          </>
+        )
+      }
+    </AsyncView>
+  );
+}
+
+export function StudentAssignment({ id }: { id: string }) {
+  const { t, i18n } = useTranslation();
   const { centreId, profileId } = useActive();
   const a = useAsync(() => getAssignment(id), [id], !!id);
   const sub = useAsync(() => getMySubmission(id, profileId!), [id, profileId], !!id && !!profileId);
@@ -59,8 +135,10 @@ export function StudentAssignment({ id }: { id: string }) {
   const [queued, setQueued] = useState(false);
 
   const existing = sub.data ?? null;
+  const left = timeLeft(a.data?.due_at ?? null);
+  const blocked = left === 'passed' && a.data?.late_policy === 'block';
   const locked = !!existing && !['draft', 'submitted', 'ai_graded'].includes(existing.status);
-  const showForm = !existing || (editing && !locked);
+  const showForm = !blocked && (!existing || (editing && !locked));
 
   const addPhoto = async (camera: boolean) => {
     if (draft.photos.length >= MAX_PHOTOS) return;
@@ -98,6 +176,7 @@ export function StudentAssignment({ id }: { id: string }) {
         audio: draft.audio,
         files: existing?.files ?? [],
         audio_path: existing?.audio_path ?? null,
+        ai_lang: a.data?.type === 'writing_ai' ? i18n.language.slice(0, 2) : null,
       });
       setQueued(r.queued);
       setDone(true);
@@ -117,7 +196,7 @@ export function StudentAssignment({ id }: { id: string }) {
       <AsyncView state={a}>
         {(x) => (
           <Card mode="outlined">
-            <Card.Title title={x.title} subtitle={`${x.class?.name ?? ''}${x.due_at ? ` · ${t('student.due')} ${formatDate(x.due_at)}` : ''} · /${x.max_score}`} />
+            <Card.Title title={x.title} subtitle={`${x.class?.name ?? ''}${x.due_at ? ` · ${t('student.due')} ${formatDateTime(x.due_at)}` : ''} · /${x.max_score}`} subtitleNumberOfLines={2} />
             {x.instructions ? (
               <Card.Content>
                 <Text>{x.instructions}</Text>
@@ -126,6 +205,10 @@ export function StudentAssignment({ id }: { id: string }) {
           </Card>
         )}
       </AsyncView>
+      {a.data ? <DeadlineBanner dueAt={a.data.due_at} block={a.data.late_policy === 'block'} handedIn={!!existing && existing.status !== 'draft'} /> : null}
+      {a.data?.type === 'exercise' ? (
+        <AssignmentExercise id={id} closed={blocked} submission={existing} max={a.data.max_score} attemptsAllowed={a.data.attempts_allowed ?? 1} onDone={() => void sub.reload()} />
+      ) : null}
       {done ? (
         <Card mode="contained" testID="submission-success">
           <Card.Title
@@ -134,6 +217,7 @@ export function StudentAssignment({ id }: { id: string }) {
           />
         </Card>
       ) : null}
+      {a.data?.type === 'exercise' && (existing?.attempts ?? 0) > 0 ? null : (
       <AsyncView state={sub}>
         {(s) => (
           <>
@@ -166,9 +250,11 @@ export function StudentAssignment({ id }: { id: string }) {
                 ) : null}
               </>
             ) : null}
+            {blocked && !existing ? <EmptyState icon="lock-clock" title={t('assignments.closed')} hint={t('assignments.closed_hint')} /> : null}
             {showForm ? (
               <>
-                <SectionTitle>{t('student.your_answer')}</SectionTitle>
+                <SectionTitle>{a.data?.type === 'exercise' ? t('assignments.paper_alternative') : t('student.your_answer')}</SectionTitle>
+                {a.data?.type === 'exercise' ? <Text variant="bodySmall">{t('assignments.paper_alternative_hint')}</Text> : null}
                 <TextInput mode="outlined" multiline numberOfLines={6} label={t('student.answer_text')} value={draft.text} onChangeText={(v) => setDraft((d) => ({ ...d, text: v }))} testID="submission-text" />
                 <Row>
                   <Button icon="camera" mode="outlined" onPress={() => addPhoto(true)} disabled={draft.photos.length >= MAX_PHOTOS}>
@@ -199,6 +285,7 @@ export function StudentAssignment({ id }: { id: string }) {
           </>
         )}
       </AsyncView>
+      )}
     </Screen>
   );
 }

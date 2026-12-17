@@ -10,6 +10,7 @@ import { Row, Screen, SectionTitle } from '@/components/ui';
 import { Picker } from '@/features/common/Picker';
 import { isoDate } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
+import { levelLabel } from '@/lib/levels';
 
 const dateRe = /^\d{4}-\d{2}-\d{2}$/;
 const timeRe = /^\d{2}:\d{2}$/;
@@ -28,7 +29,7 @@ export default function NewClassScreen() {
   return (
     <Screen>
       <Stack.Screen options={{ headerShown: true, title: t('classes.new') }} />
-      <Picker label={t('common.level')} value={f.level_id} onChange={(v) => setF((x) => ({ ...x, level_id: v }))} options={(levels.data ?? []).map((l) => ({ value: l.id, label: `${l.code} · ${l.name}` }))} />
+      <Picker label={t('common.level')} value={f.level_id} onChange={(v) => setF((x) => ({ ...x, level_id: v }))} options={(levels.data ?? []).map((l) => ({ value: l.id, label: `${levelLabel(t, l)} · ${l.name}` }))} />
       <TextInput mode="outlined" label={`${t('common.name')} *`} value={f.name} onChangeText={(v) => setF((x) => ({ ...x, name: v }))} placeholder="A1 Matin" />
       <TextInput mode="outlined" label={t('classes.room')} value={f.room} onChangeText={(v) => setF((x) => ({ ...x, room: v }))} />
       <Picker label={t('classes.teacher')} value={f.teacher_id} onChange={(v) => setF((x) => ({ ...x, teacher_id: v }))} options={(teachers.data ?? []).map((p) => ({ value: p.id, label: p.full_name }))} />

@@ -8,6 +8,7 @@ import { useActive } from '@/auth/AuthProvider';
 import { AsyncView, EmptyState, Screen } from '@/components/ui';
 import { formatDate } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
+import { levelLabel } from '@/lib/levels';
 import { LevelsEditor } from './LevelsEditor';
 
 export function StaffClasses() {
@@ -40,7 +41,7 @@ export function StaffClasses() {
                     <List.Item
                       key={c.id}
                       testID={`class-row-${c.id}`}
-                      title={`${c.level?.code ?? ''} · ${c.name}`}
+                      title={`${levelLabel(t, c.level)} · ${c.name}`}
                       description={`${c.teacher?.full_name ?? '–'} · ${c.room ?? ''} · ${formatSchedule(c.schedule)} · ${formatDate(c.start_date)} → ${formatDate(c.end_date)} · ${t('classes.students_count', { count: c.enrolments?.[0]?.count ?? 0 })}`}
                       descriptionNumberOfLines={3}
                       left={(p) => <List.Icon {...p} icon="google-classroom" />}

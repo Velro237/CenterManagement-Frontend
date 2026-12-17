@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import NetInfo from '@react-native-community/netinfo';
 import { useEffect, useState } from 'react';
 
+import { correctWriting } from '@/api/learning';
 import { saveSubmission } from '@/api/student';
 import { saveAttendance } from '@/api/teacher';
 import { createQueue, type Job } from '@/lib/offlineQueue';
@@ -21,13 +22,20 @@ export interface SubmissionJob {
   audio: PickedFile | null;
   files: string[];
   audio_path: string | null;
+  /** writing_ai assignment: request the AI pre-correction after saving (UI language) */
+  ai_lang?: string | null;
 }
 
 /** Upload files first (paths are kept on the job only once uploaded), then save the submission row. */
 export async function sendSubmission(j: SubmissionJob) {
   const files = j.photos.length ? await Promise.all(j.photos.map((p) => uploadFile('submissions', j.folder, p))) : j.files;
   const audio = j.audio ? await uploadFile('submissions', j.folder, j.audio) : j.audio_path;
-  return saveSubmission({ id: j.id, assignment_id: j.assignment_id, student_id: j.student_id, text: j.text, files, audio_path: audio });
+  const saved = await saveSubmission({ id: j.id, assignment_id: j.assignment_id, student_id: j.student_id, text: j.text, files, audio_path: audio });
+  // AI pre-correction for the teacher: best effort, the hand-in itself must not fail because of it
+  if (j.ai_lang && j.text && j.text.trim().split(/\s+/).length >= 3) {
+    await correctWriting({ submission_id: saved.id, lang: j.ai_lang }).catch(() => undefined);
+  }
+  return saved;
 }
 
 export const offlineQueue = createQueue({

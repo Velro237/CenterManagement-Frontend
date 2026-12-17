@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ScrollView } from 'react-native';
 import { Button, Chip, List } from 'react-native-paper';
 
+import { myBooks } from '@/api/books';
 import { LEVELS } from '@/api/exams';
 import { getCatalogue, SKILL_ORDER } from '@/api/learning';
 import { getStudentHome } from '@/api/student';
@@ -11,6 +12,7 @@ import { useActive } from '@/auth/AuthProvider';
 import { AsyncView, EmptyState, Screen, SectionTitle, StatusChip } from '@/components/ui';
 import { itemIcon } from '@/features/learn/icons';
 import { PassCard } from '@/features/student/StudentHome';
+import { languagesOf } from '@/lib/levels';
 import { useAsync, useReloadOnFocus } from '@/lib/useAsync';
 
 /** Learning area: global + centre content for a level; locked items lead to the level pass. */
@@ -20,12 +22,45 @@ export default function LearnTab() {
   const isStudent = role === 'student';
   const home = useAsync(() => getStudentHome(centreId!), [centreId], !!centreId && isStudent);
   const [picked, setPicked] = useState<string | null>(null);
-  const level = picked ?? home.data?.enrolments[0]?.level ?? 'A1';
-  const cat = useAsync(() => getCatalogue(level, centreId), [level, centreId], !isStudent || !home.loading);
+  const [pickedLang, setPickedLang] = useState<string | null>(null);
+  const enrolments = home.data?.enrolments ?? [];
+  const languages = languagesOf(enrolments.length ? enrolments : [{ language: 'de' }]);
+  const language = pickedLang ?? languages[0] ?? 'de';
+  const enrInLang = enrolments.filter((e) => (e.language ?? 'de') === language);
+  const level = picked ?? enrInLang.find((e) => e.level)?.level ?? 'A1';
+  // a student whose classes in this language have no app content yet (e.g. HSK, custom levels, other languages)
+  const noContent = isStudent && enrInLang.length > 0 && enrInLang.every((e) => e.has_app_content === false);
+  const cat = useAsync(() => getCatalogue(level, centreId, language), [level, centreId, language], !isStudent || !home.loading);
   useReloadOnFocus(cat.reload, useFocusEffect);
+  const books = useAsync(() => myBooks(centreId!), [centreId], !!centreId);
 
   return (
     <Screen testID="learn-screen" refreshing={cat.loading} onRefresh={cat.reload}>
+      {languages.length > 1 ? (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
+          {languages.map((l) => (
+            <Chip key={l} icon="translate" selected={l === language} onPress={() => { setPickedLang(l); setPicked(null); }} testID={`learn-lang-${l}`}>
+              {t(`languages.${l}`)}
+            </Chip>
+          ))}
+        </ScrollView>
+      ) : null}
+      {books.data?.length ? (
+        <>
+          <SectionTitle>{t('books.my_books')}</SectionTitle>
+          {books.data.map((b) => (
+            <List.Item
+              key={b.id}
+              testID={`my-book-${b.id}`}
+              title={b.title}
+              description={[b.subtitle, b.level_label, t('books.n_pages', { count: b.pages })].filter(Boolean).join(' · ')}
+              left={(p) => <List.Icon {...p} icon="book-open-variant" />}
+              onPress={() => router.push(`/book/${b.id}`)}
+            />
+          ))}
+        </>
+      ) : null}
+      {noContent && !books.data?.length ? <EmptyState icon="translate" title={t('learn.no_content_language', { language: t(`languages.${language}`) })} hint={t('learn.no_content_hint')} /> : null}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
         {LEVELS.map((l) => (
           <Chip key={l} selected={l === level} onPress={() => setPicked(l)} testID={`learn-level-${l}`}>
@@ -52,7 +87,7 @@ export default function LearnTab() {
             {isStudent && !c.has_pass ? (
               <>
                 <EmptyState icon="lock" title={t('learn.locked')} hint={t('learn.locked_hint')} />
-                {home.data && home.data.enrolments[0]?.level === level ? <PassCard data={home.data} /> : null}
+                {home.data && enrInLang.some((e) => e.level === level && e.has_app_content !== false) ? <PassCard data={home.data} /> : null}
               </>
             ) : isStudent ? (
               <StatusChip label={t('learn.unlocked', { level })} color="#0F9D58" />
@@ -79,7 +114,7 @@ export default function LearnTab() {
                       right={(p) => (i.locked ? <List.Icon {...p} icon="lock" /> : null)}
                       onPress={() => {
                         if (i.locked && i.skill !== 'sprechen') {
-                          const lv = home.data?.enrolments.find((e) => e.level === i.level)?.level_id;
+                          const lv = enrInLang.find((e) => e.level === i.level)?.level_id;
                           if (lv) router.push(`/pass/${lv}`);
                           return;
                         }

@@ -1,4 +1,4 @@
-import { Stack } from 'expo-router';
+import { router, Stack } from 'expo-router';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, List } from 'react-native-paper';
@@ -24,6 +24,9 @@ const ICONS: Record<string, string> = {
   centre_suspended: 'lock-outline',
   centre_active: 'lock-open-variant-outline',
   staff_invited: 'account-plus-outline',
+  assignment_new: 'clipboard-plus-outline',
+  assignment_due_changed: 'calendar-edit',
+  assignment_due_soon: 'clock-alert-outline',
 };
 
 export default function NotificationsScreen() {
@@ -67,6 +70,7 @@ export default function NotificationsScreen() {
                       await markNotificationsRead([n.id]);
                       await state.reload();
                     }
+                    if (typeof n.payload?.assignment_id === 'string') router.push(`/assignment/${n.payload.assignment_id}`);
                   }}
                 />
               ))}

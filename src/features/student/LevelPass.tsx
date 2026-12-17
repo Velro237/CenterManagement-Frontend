@@ -8,6 +8,7 @@ import { AsyncView, Screen } from '@/components/ui';
 import { formatDate, formatXAF, normalizePhone } from '@/lib/format';
 import { ApiError } from '@/lib/functions';
 import { useAsync } from '@/lib/useAsync';
+import { levelLabel } from '@/lib/levels';
 
 type Phase = 'form' | 'waiting' | 'paid' | 'failed';
 
@@ -45,7 +46,7 @@ export function LevelPass({ levelId, pollMs }: { levelId: string; pollMs?: numbe
         {(l) => (
           <>
             <Card mode="outlined">
-              <Card.Title title={t('pass.title', { level: l.code })} subtitle={formatXAF(l.price_app_pass)} />
+              <Card.Title title={t('pass.title', { level: levelLabel(t, l) })} subtitle={formatXAF(l.price_app_pass)} />
               <Card.Content>
                 <Text>{t('pass.includes')}</Text>
                 <Text variant="bodySmall">{t('pass.mock_notice')}</Text>

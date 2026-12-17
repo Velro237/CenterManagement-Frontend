@@ -14,6 +14,7 @@ import { DocumentsSection } from '@/features/students/DocumentsSection';
 import { formatDate, formatXAF, isoDate } from '@/lib/format';
 import { openUrl } from '@/lib/open';
 import { useAsync } from '@/lib/useAsync';
+import { levelLabel } from '@/lib/levels';
 
 export default function StudentDetailScreen() {
   const { t } = useTranslation();
@@ -64,7 +65,7 @@ export default function StudentDetailScreen() {
               {t('students.enrolments')}
             </SectionTitle>
             {d.enrolments.map((e) => (
-              <List.Item key={e.id} title={`${e.class?.level?.code ?? ''} · ${e.class?.name ?? ''}`} description={`${e.status} · ${formatDate(e.enrolled_at)}`} left={(p) => <List.Icon {...p} icon="google-classroom" />} onPress={() => e.class && router.push(`/class/${e.class.id}`)} />
+              <List.Item key={e.id} title={`${levelLabel(t, e.class?.level)} · ${e.class?.name ?? ''}`} description={`${e.status} · ${formatDate(e.enrolled_at)}`} left={(p) => <List.Icon {...p} icon="google-classroom" />} onPress={() => e.class && router.push(`/class/${e.class.id}`)} />
             ))}
 
             {isStaff ? (
@@ -124,7 +125,7 @@ export default function StudentDetailScreen() {
               <Dialog visible={enrolOpen} onDismiss={() => setEnrolOpen(false)}>
                 <Dialog.Title>{t('students.enrol')}</Dialog.Title>
                 <Dialog.Content>
-                  <Picker testID="enrol-class" label={t('common.class')} value={classId} onChange={setClassId} options={(classes.data ?? []).map((c) => ({ value: c.id, label: `${c.level?.code ?? ''} · ${c.name}` }))} />
+                  <Picker testID="enrol-class" label={t('common.class')} value={classId} onChange={setClassId} options={(classes.data ?? []).map((c) => ({ value: c.id, label: `${levelLabel(t, c.level)} · ${c.name}` }))} />
                 </Dialog.Content>
                 <Dialog.Actions>
                   <Button onPress={() => setEnrolOpen(false)}>{t('common.cancel')}</Button>

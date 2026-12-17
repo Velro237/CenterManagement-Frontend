@@ -3,7 +3,7 @@ import { unwrap } from '@/lib/useAsync';
 import type { ClassRow, LevelRow, ScheduleSlot } from './types';
 
 export async function listLevels(centreId: string): Promise<LevelRow[]> {
-  return unwrap(await supabase.from('levels').select('*').eq('centre_id', centreId).order('code')) as unknown as LevelRow[];
+  return unwrap(await supabase.from('levels').select('*').eq('centre_id', centreId).is('deleted_at', null).order('language').order('sort').order('level_key')) as unknown as LevelRow[];
 }
 
 export async function updateLevel(id: string, patch: Partial<LevelRow>) {
@@ -11,14 +11,41 @@ export async function updateLevel(id: string, patch: Partial<LevelRow>) {
 }
 
 export async function createLevel(centreId: string, l: Partial<LevelRow>) {
-  return unwrap(await supabase.from('levels').insert({ centre_id: centreId, code: l.code, name: l.name ?? `Niveau ${l.code}`, ...l } as never));
+  return unwrap(await supabase.from('levels').insert({ centre_id: centreId, ...l } as never));
+}
+
+export interface SchemeItem {
+  scheme: string;
+  key: string;
+  label: string;
+  sort: number;
+  cefr: string | null;
+}
+export interface LanguageRow {
+  code: string;
+  names: Record<string, string>;
+  default_scheme: string;
+}
+export interface SchemeRow {
+  code: string;
+  names: Record<string, string>;
+  custom: boolean;
+}
+/** Platform catalogues (public): languages, level schemes and their levels. */
+export async function getLevelCatalogue(): Promise<{ languages: LanguageRow[]; schemes: SchemeRow[]; items: SchemeItem[] }> {
+  const [languages, schemes, items] = await Promise.all([
+    supabase.from('languages').select('code, names, default_scheme').eq('active', true).order('sort'),
+    supabase.from('level_schemes').select('code, names, custom').order('code'),
+    supabase.from('level_scheme_items').select('scheme, key, label, sort, cefr').order('sort'),
+  ]);
+  return { languages: unwrap(languages) as never, schemes: unwrap(schemes) as never, items: unwrap(items) as never };
 }
 
 export async function listClasses(centreId: string): Promise<ClassRow[]> {
   return unwrap(
     await supabase
       .from('classes')
-      .select('*, level:levels(code, name), teacher:profiles!classes_teacher_id_fkey(full_name), enrolments(count)')
+      .select('*, level:levels(code, name, language, level_key), teacher:profiles!classes_teacher_id_fkey(full_name), enrolments(count)')
       .eq('centre_id', centreId)
       .order('start_date', { ascending: false }),
   ) as unknown as ClassRow[];
@@ -26,7 +53,7 @@ export async function listClasses(centreId: string): Promise<ClassRow[]> {
 
 export async function getClass(id: string): Promise<ClassRow> {
   return unwrap(
-    await supabase.from('classes').select('*, level:levels(code, name), teacher:profiles!classes_teacher_id_fkey(full_name), enrolments(count)').eq('id', id).single(),
+    await supabase.from('classes').select('*, level:levels(code, name, language, level_key), teacher:profiles!classes_teacher_id_fkey(full_name), enrolments(count)').eq('id', id).single(),
   ) as unknown as ClassRow;
 }
 

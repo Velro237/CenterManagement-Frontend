@@ -4,7 +4,7 @@ import { unwrap } from '@/lib/useAsync';
 export type AttendanceStatus = 'present' | 'absent' | 'late' | 'excused';
 
 export interface TeacherOverview {
-  classes: { id: string; name: string; level: string; room: string | null; students: number; schedule: import('./types').ScheduleSlot[] }[];
+  classes: { id: string; name: string; level: string | null; level_label?: string; level_key?: string; language?: string; room: string | null; students: number; schedule: import('./types').ScheduleSlot[] }[];
   today: { id: string; class_id: string; class_name: string; start_time: string; end_time: string; status: string; topic: string | null; marked: number }[];
   upcoming: { id: string; class_id: string; class_name: string; date: string; start_time: string; end_time: string }[];
   to_grade: number;
@@ -41,7 +41,7 @@ export interface RosterEntry {
 
 export async function getSessionRoster(sessionId: string) {
   const session = unwrap(
-    await supabase.from('sessions').select('id, class_id, date, start_time, end_time, topic, status, class:classes(name, level:levels(code))').eq('id', sessionId).single(),
+    await supabase.from('sessions').select('id, class_id, date, start_time, end_time, topic, status, class:classes(name, level:levels(code, language, level_key))').eq('id', sessionId).single(),
   ) as unknown as SessionRow & { class: { name: string; level: { code: string } | null } | null };
   const [enr, att] = await Promise.all([
     supabase.from('enrolments').select('student:profiles(id, full_name)').eq('class_id', session.class_id).neq('status', 'dropped'),
@@ -71,6 +71,8 @@ export interface AssignmentRow {
   max_score: number;
   due_at: string | null;
   content_item_id: string | null;
+  late_policy?: 'allow' | 'block';
+  attempts_allowed?: number;
   submissions?: { count: number }[];
 }
 
@@ -82,7 +84,17 @@ export async function getAssignment(id: string): Promise<AssignmentRow & { class
   return unwrap(await supabase.from('assignments').select('*, class:classes(id, name)').eq('id', id).single()) as never;
 }
 
-export async function createAssignment(a: { class_id: string; title: string; instructions?: string; type: string; max_score: number; due_at?: string | null; content_item_id?: string | null }) {
+export async function createAssignment(a: {
+  class_id: string;
+  title: string;
+  instructions?: string;
+  type: string;
+  max_score: number;
+  due_at?: string | null;
+  content_item_id?: string | null;
+  late_policy?: 'allow' | 'block';
+  attempts_allowed?: number;
+}) {
   return unwrap(await supabase.from('assignments').insert(a as never).select('id').single()) as { id: string };
 }
 
@@ -95,6 +107,11 @@ export interface SubmissionRow {
   audio_path: string | null;
   ai_feedback: AiFeedback | null;
   ai_score: number | null;
+  auto_score?: number | null;
+  auto_details?: { id: string; type?: string; prompt?: string; correct: boolean | null; given: unknown }[] | null;
+  late?: boolean;
+  graded_in_class?: boolean;
+  attempts?: number;
   teacher_score: number | null;
   teacher_feedback: string | null;
   teacher_feedback_audio_path: string | null;
@@ -168,7 +185,8 @@ export interface CentreExamRow {
   class_id: string | null;
   type: 'placement' | 'end_of_level' | 'mock';
   title: string | null;
-  level: string;
+  level: string | null;
+  level_key?: string | null;
   date: string;
   start_time: string | null;
   room: string | null;

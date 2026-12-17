@@ -103,7 +103,7 @@ describe('buildContent (centre layer)', () => {
   it('builds an MCQ with a separate answer key', () => {
     const r = buildContent({ ...base, questions: [{ prompt: 'Wo wohnt Paul?', options: ['Douala', '', 'Buea'], answer: 2 }] });
     expect(r).toEqual({
-      item: { scope: 'centre', centre_id: 'c1', kind: 'exercise', level: 'A1', title: 'Quiz Kapitel 3', book_ref: 'Leçon 3', skill: 'lesen', body: { text: 'Paul wohnt in Buea.', questions: [{ id: 'q1', type: 'mcq', prompt: 'Wo wohnt Paul?', options: ['Douala', 'Buea'] }] } },
+      item: { scope: 'centre', centre_id: 'c1', kind: 'exercise', level: 'A1', language: 'de', title: 'Quiz Kapitel 3', book_ref: 'Leçon 3', skill: 'lesen', body: { text: 'Paul wohnt in Buea.', questions: [{ id: 'q1', type: 'mcq', prompt: 'Wo wohnt Paul?', options: ['Douala', 'Buea'] }] } },
       answers: { q1: 1 },
     });
   });

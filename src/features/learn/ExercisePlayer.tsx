@@ -1,15 +1,33 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
-import { Button, Card, HelperText, RadioButton, Text, TextInput } from 'react-native-paper';
+import { Button, Card, Checkbox, HelperText, RadioButton, Text, TextInput } from 'react-native-paper';
 
-import type { ContentItem, ExerciseResult } from '@/api/learning';
+import type { Answers, ContentItem, ExerciseResult } from '@/api/learning';
 import { StatusChip } from '@/components/ui';
 import { speakGerman, stopSpeaking } from '@/lib/speech';
 
-export function ExercisePlayer({ item, onSubmit }: { item: ContentItem; onSubmit: (answers: Record<string, number | string>) => Promise<ExerciseResult> }) {
+function unanswered(v: Answers[string] | undefined): boolean {
+  return v === undefined || v === '' || (Array.isArray(v) && v.length === 0);
+}
+
+/**
+ * Plays an exercise. Homework mode (assignments): retry only while attempts remain (canRetry),
+ * expected answers only when the result contains them (after the deadline).
+ */
+export function ExercisePlayer({
+  item,
+  onSubmit,
+  canRetry = true,
+  submitLabel,
+}: {
+  item: Pick<ContentItem, 'skill' | 'body'>;
+  onSubmit: (answers: Answers) => Promise<ExerciseResult>;
+  canRetry?: boolean | ((r: ExerciseResult) => boolean);
+  submitLabel?: string;
+}) {
   const { t } = useTranslation();
-  const [answers, setAnswers] = useState<Record<string, number | string>>({});
+  const [answers, setAnswers] = useState<Answers>({});
   const [result, setResult] = useState<ExerciseResult | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -18,7 +36,7 @@ export function ExercisePlayer({ item, onSubmit }: { item: ContentItem; onSubmit
   const byId = new Map((result?.details ?? []).map((d) => [d.id, d]));
 
   const submit = async () => {
-    if (questions.some((q) => answers[q.id] === undefined || answers[q.id] === '')) {
+    if (questions.some((q) => unanswered(answers[q.id]))) {
       setError(t('learn.answer_all'));
       return;
     }
@@ -66,8 +84,8 @@ export function ExercisePlayer({ item, onSubmit }: { item: ContentItem; onSubmit
       {questions.map((q, i) => {
         const d = byId.get(q.id);
         return (
-          <Card key={q.id} mode="outlined" testID={`question-${q.id}`} style={d ? { borderColor: d.correct ? '#0F9D58' : '#C62828' } : undefined}>
-            <Card.Title title={`${i + 1}. ${q.prompt}`} titleNumberOfLines={3} right={() => (d ? <StatusChip label={d.correct ? t('learn.correct') : t('learn.wrong')} color={d.correct ? '#0F9D58' : '#C62828'} /> : null)} />
+          <Card key={q.id} mode="outlined" testID={`question-${q.id}`} style={d && d.correct !== null ? { borderColor: d.correct ? '#0F9D58' : '#C62828' } : undefined}>
+            <Card.Title title={`${i + 1}. ${q.prompt}`} titleNumberOfLines={3} right={() => (d ? d.correct === null ? <StatusChip label={t('learn.teacher_grades')} color="#1565C0" /> : <StatusChip label={d.correct ? t('learn.correct') : t('learn.wrong')} color={d.correct ? '#0F9D58' : '#C62828'} /> : null)} />
             <Card.Content>
               {q.type === 'mcq' ? (
                 <RadioButton.Group value={answers[q.id] === undefined ? '' : String(answers[q.id])} onValueChange={(v) => !result && setAnswers((a) => ({ ...a, [q.id]: Number(v) }))}>
@@ -78,22 +96,43 @@ export function ExercisePlayer({ item, onSubmit }: { item: ContentItem; onSubmit
                       value={String(j)}
                       testID={`opt-${q.id}-${j}`}
                       disabled={!!result}
-                      labelStyle={d && Number(d.expected) === j ? { color: '#0F9D58', fontWeight: '700' } : undefined}
+                      labelStyle={d && d.expected !== undefined && Number(d.expected) === j ? { color: '#0F9D58', fontWeight: '700' } : undefined}
                     />
                   ))}
                 </RadioButton.Group>
+              ) : q.type === 'multi' ? (
+                <View>
+                  <Text variant="bodySmall">{t('learn.several_correct')}</Text>
+                  {(q.options ?? []).map((o, j) => {
+                    const chosen = Array.isArray(answers[q.id]) ? (answers[q.id] as number[]) : [];
+                    const expected = Array.isArray(d?.expected) ? (d!.expected as number[]) : [];
+                    return (
+                      <Checkbox.Item
+                        key={j}
+                        label={o}
+                        testID={`opt-${q.id}-${j}`}
+                        status={chosen.includes(j) ? 'checked' : 'unchecked'}
+                        disabled={!!result}
+                        labelStyle={expected.includes(j) ? { color: '#0F9D58', fontWeight: '700' } : undefined}
+                        onPress={() => setAnswers((a) => ({ ...a, [q.id]: chosen.includes(j) ? chosen.filter((x) => x !== j) : [...chosen, j].sort((x, y) => x - y) }))}
+                      />
+                    );
+                  })}
+                </View>
               ) : (
                 <TextInput
                   mode="outlined"
-                  dense
+                  dense={q.type === 'gap'}
+                  multiline={q.type === 'text'}
+                  numberOfLines={q.type === 'text' ? 4 : 1}
                   value={String(answers[q.id] ?? '')}
                   onChangeText={(v) => setAnswers((a) => ({ ...a, [q.id]: v }))}
                   editable={!result}
-                  testID={`gap-${q.id}`}
-                  autoCapitalize="none"
+                  testID={q.type === 'text' ? `open-${q.id}` : `gap-${q.id}`}
+                  autoCapitalize={q.type === 'text' ? 'sentences' : 'none'}
                 />
               )}
-              {d && !d.correct && q.type === 'gap' ? (
+              {d && d.correct === false && q.type === 'gap' && d.expected !== undefined ? (
                 <Text style={{ color: '#0F9D58' }}>{t('learn.expected', { value: Array.isArray(d.expected) ? (d.expected as string[])[0] : String(d.expected) })}</Text>
               ) : null}
               {d?.explanation ? <Text variant="bodySmall">{d.explanation}</Text> : null}
@@ -111,22 +150,24 @@ export function ExercisePlayer({ item, onSubmit }: { item: ContentItem; onSubmit
               <Text>{result.script}</Text>
             </Card.Content>
           ) : null}
-          <Card.Actions>
-            <Button
-              onPress={() => {
+          {(typeof canRetry === 'function' ? canRetry(result) : canRetry) ? (
+            <Card.Actions>
+              <Button
+                onPress={() => {
                 setResult(null);
                 setAnswers({});
               }}
               testID="exercise-retry"
             >
-              {t('common.retry')}
-            </Button>
-          </Card.Actions>
+                {t('common.retry')}
+              </Button>
+            </Card.Actions>
+          ) : null}
         </Card>
       ) : (
         <View>
           <Button mode="contained" icon="check" onPress={submit} loading={busy} disabled={busy} testID="exercise-submit">
-            {t('learn.check')}
+            {submitLabel ?? t('learn.check')}
           </Button>
         </View>
       )}
