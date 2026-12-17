@@ -52,3 +52,11 @@ export function unwrap<T>(res: { data: T | null; error: { message: string } | nu
   if (res.error) throw new Error(res.error.message);
   return res.data as T;
 }
+
+/** Reload whenever the screen gains focus (e.g. after returning from the pass purchase). */
+export function useReloadOnFocus(reload: () => Promise<void>, useFocus: (cb: () => void) => void) {
+  const cb = useCallback(() => {
+    void reload();
+  }, [reload]);
+  useFocus(cb);
+}

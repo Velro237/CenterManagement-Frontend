@@ -1249,6 +1249,9 @@ isOneToOne: false
               "attendance_rate": number,"full_name": string,"grade_avg_pct": number,"grades": Json,"low_modules": (string)[],"reasons": (string)[],"sessions_counted": number,"struggling": boolean,"student_id": string,"submissions_done": number,"submissions_total": number
             }[]
                            },
+"confirm_app_pass_payment":
+{ Args: { "p_provider": string,"p_provider_ref": string,"p_status": Database["public"]['Enums']["provider_status"] }; Returns: Json
+                           },
 "create_student":
 { Args: { "p_centre": string,"p_class_id"?: string,"p_create_fees"?: boolean,"p_date_of_birth"?: string,"p_email"?: string,"p_full_name": string,"p_gender"?: string,"p_phone"?: string,"p_place_of_birth"?: string }; Returns: string
                            },
@@ -1303,6 +1306,12 @@ isOneToOne: false
                            },
 "soft_delete":
 { Args: { "p_id": string,"p_table": string }; Returns: undefined
+                           },
+"start_level_pass":
+{ Args: { "p_level": string,"p_method"?: Database["public"]['Enums']["payment_method"],"p_provider": string,"p_provider_ref": string }; Returns: Json
+                           },
+"student_home":
+{ Args: { "p_centre": string }; Returns: Json
                            },
 "teacher_overview":
 { Args: Record<PropertyKey, never>; Returns: Json

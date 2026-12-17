@@ -9,3 +9,6 @@
 - **Money/dates:** `formatXAF` → `2 500 FCFA`; dates `dd/mm/yyyy` (French) via `src/lib/format.ts` (no Intl dependency, consistent on old Android WebViews/Hermes).
 - **Testing:** Jest (`jest-expo`) + React Native Testing Library for units/components; `expo-router/testing-library` for navigation tests. Playwright runs against the static web export (`expo export -p web`, served by `scripts/serve-dist.js`) and the local seeded backend.
 - **Types:** `src/types/database.ts` is copied from the backend by `scripts/sync-types.sh`; the source commit is recorded in `src/types/SYNCED_FROM.json`.
+- **Level pass flow:** the app never confirms a payment itself. It calls `level-pass` (start), then polls `level-pass` (status) every 1.5 s for up to 60 s; activation happens only through the provider webhook on the backend.
+- **Audio:** `expo-audio` (`useAudioRecorder`, HIGH_QUALITY preset, m4a on native, webm/blob on web) for voice answers; audio files can also be picked. Files go to the private `submissions` bucket under `<centre>/<profile>/`.
+- **E2E data setup** uses the local stack's public service-role demo key (`e2e/helpers.ts adminRest`, override with `E2E_SERVICE_ROLE_KEY`) only to arrange data (e.g. reset a pass between runs); assertions go through the UI.

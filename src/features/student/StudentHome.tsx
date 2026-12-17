@@ -1,0 +1,135 @@
+import { router, useFocusEffect } from 'expo-router';
+import React from 'react';
+import { useTranslation } from 'react-i18next';
+import { Button, Card, List, Text } from 'react-native-paper';
+
+import { formatSchedule } from '@/api/classes';
+import { getStudentHome, type StudentHomeData } from '@/api/student';
+import { useActive, useAuth } from '@/auth/AuthProvider';
+import { AsyncView, EmptyState, Screen, SectionTitle, StatCard, StatGrid, StatusChip } from '@/components/ui';
+import { formatDate, formatTime, formatXAF } from '@/lib/format';
+import { useAsync, useReloadOnFocus } from '@/lib/useAsync';
+
+export function PassCard({ data }: { data: StudentHomeData }) {
+  const { t } = useTranslation();
+  const enr = data.enrolments[0];
+  if (!enr) return null;
+  const pass = data.passes.find((p) => p.level_id === enr.level_id && p.status === 'active');
+  return (
+    <Card mode="contained" testID="pass-card">
+      <Card.Title title={t('pass.title', { level: enr.level })} subtitle={pass ? t('pass.active_until', { date: formatDate(pass.expires_at) }) : t('pass.pitch')} />
+      <Card.Actions>
+        {pass ? (
+          <StatusChip label={t('pass.active')} color="#0F9D58" />
+        ) : (
+          <Button mode="contained" icon="lock-open-variant" testID="pass-buy" onPress={() => router.push(`/pass/${enr.level_id}`)}>
+            {t('pass.activate_for', { price: formatXAF(enr.price_app_pass) })}
+          </Button>
+        )}
+      </Card.Actions>
+    </Card>
+  );
+}
+
+export function StudentHome() {
+  const { t } = useTranslation();
+  const { profile } = useAuth();
+  const { centreId, membership } = useActive();
+  const home = useAsync(() => getStudentHome(centreId!), [centreId], !!centreId);
+  useReloadOnFocus(home.reload, useFocusEffect);
+
+  return (
+    <Screen testID="student-home" refreshing={home.loading} onRefresh={home.reload}>
+      <Text variant="headlineSmall" testID="home-name">
+        {t('student.hello', { name: profile?.full_name ?? '' })}
+      </Text>
+      <Text testID="home-role">
+        {t('roles.student')}
+        {membership?.centre_name ? ` · ${membership.centre_name}` : ''}
+      </Text>
+      <AsyncView state={home}>
+        {(d) => (
+          <>
+            {d.enrolments.length === 0 ? (
+              <EmptyState title={t('student.no_class')} hint={t('student.no_class_hint')} />
+            ) : (
+              d.enrolments.map((e) => (
+                <Card key={e.id} mode="outlined" testID="student-class-card">
+                  <Card.Title title={`${e.level} · ${e.name}`} subtitle={`${e.teacher ?? ''} · ${e.room ?? ''}`} />
+                  <Card.Content>
+                    <Text>{formatSchedule(e.schedule)}</Text>
+                    <Text variant="bodySmall">
+                      {formatDate(e.start_date)} → {formatDate(e.end_date)}
+                    </Text>
+                  </Card.Content>
+                </Card>
+              ))
+            )}
+            <PassCard data={d} />
+            <StatGrid>
+              <StatCard
+                testID="stat-balance"
+                icon="cash"
+                label={t('student.balance')}
+                value={formatXAF(d.balance?.balance ?? 0)}
+                tone={(d.balance?.overdue_amount ?? 0) > 0 ? 'bad' : (d.balance?.balance ?? 0) > 0 ? 'warn' : 'good'}
+              />
+              <StatCard testID="stat-attendance" icon="calendar-check" label={t('student.attendance')} value={d.attendance.rate != null ? `${d.attendance.rate} %` : '–'} />
+              <StatCard testID="stat-todo" icon="clipboard-text" label={t('student.todo')} value={d.assignments.filter((a) => !a.submission_status).length} />
+            </StatGrid>
+
+            <SectionTitle>{t('student.timetable')}</SectionTitle>
+            {d.next_sessions.length === 0 ? <List.Item title={t('student.no_sessions')} /> : null}
+            {d.next_sessions.map((s) => (
+              <List.Item
+                key={s.id}
+                testID="next-session"
+                title={`${formatDate(s.date)} · ${formatTime(s.start_time)}–${formatTime(s.end_time)}`}
+                description={`${s.class_name}${s.room ? ` · ${s.room}` : ''}${s.topic ? ` · ${s.topic}` : ''}`}
+                left={(p) => <List.Icon {...p} icon="calendar-clock" />}
+                onPress={() => undefined}
+              />
+            ))}
+
+            <SectionTitle>{t('assignments.title')}</SectionTitle>
+            {d.assignments.length === 0 ? <List.Item title={t('student.no_assignments')} /> : null}
+            {d.assignments.map((a) => (
+              <List.Item
+                key={a.id}
+                testID={`student-assignment-row-${a.id}`}
+                title={a.title}
+                description={`${a.due_at ? `${t('student.due')} ${formatDate(a.due_at)}` : ''}${a.score != null ? ` · ${a.score}/${a.max_score}` : ''}`}
+                left={(p) => <List.Icon {...p} icon={a.submission_status === 'graded' ? 'check-circle' : a.submission_status ? 'upload' : 'clipboard-text-outline'} />}
+                right={() => <StatusChip label={t(`student.sub_status.${a.submission_status ?? 'todo'}`)} color={a.submission_status ? '#0F9D58' : '#B45309'} />}
+                onPress={() => router.push(`/assignment/${a.id}`)}
+              />
+            ))}
+
+            <SectionTitle>{t('student.grades')}</SectionTitle>
+            {d.grades.length === 0 ? <List.Item title={t('student.no_grades')} /> : null}
+            {d.grades.map((g, i) => (
+              <List.Item
+                key={`${g.assessment}-${i}`}
+                title={`${g.assessment}${g.module ? ` · ${t(`exams.module.${g.module}`, { defaultValue: g.module })}` : ''}`}
+                description={formatDate(g.date)}
+                right={() => <Text style={{ alignSelf: 'center' }}>{`${g.score}/${g.max_score}`}</Text>}
+                onPress={() => undefined}
+              />
+            ))}
+
+            <SectionTitle>{t('student.announcements')}</SectionTitle>
+            {d.announcements.length === 0 ? <List.Item title={t('student.no_announcements')} /> : null}
+            {d.announcements.map((a) => (
+              <Card key={a.id} mode="outlined" testID="announcement">
+                <Card.Title title={a.title} subtitle={formatDate(a.published_at)} />
+                <Card.Content>
+                  <Text>{a.body}</Text>
+                </Card.Content>
+              </Card>
+            ))}
+          </>
+        )}
+      </AsyncView>
+    </Screen>
+  );
+}

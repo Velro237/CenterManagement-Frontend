@@ -6,6 +6,7 @@ import { useAuth } from '@/auth/AuthProvider';
 import { Screen } from '@/components/ui';
 import { FrontDeskHome } from '@/features/frontdesk/FrontDeskHome';
 import { OwnerHome } from '@/features/owner/OwnerHome';
+import { StudentHome } from '@/features/student/StudentHome';
 import { TeacherHome } from '@/features/teacher/TeacherHome';
 
 export default function HomeTab() {
@@ -18,6 +19,8 @@ export default function HomeTab() {
       return <FrontDeskHome />;
     case 'teacher':
       return <TeacherHome />;
+    case 'student':
+      return <StudentHome />;
     default:
       return (
         <Screen testID="home-screen">
