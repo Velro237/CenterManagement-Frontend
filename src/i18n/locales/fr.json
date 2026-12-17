@@ -447,7 +447,8 @@
       "schreiben": "Schreiben – Expression écrite",
       "sprechen": "Sprechen – Expression orale",
       "grammar": "Grammaire",
-      "vocab": "Vocabulaire"
+      "vocab": "Vocabulaire",
+      "mock": "Examens blancs"
     }
   },
   "admin": {
@@ -582,5 +583,91 @@
       "questions": "Ajoutez au moins une question",
       "options": "Chaque question a au moins 2 réponses et une bonne réponse cochée"
     }
+  },
+  "mock": {
+    "title": "Examen blanc",
+    "module": {
+      "horen": "Hören",
+      "lesen": "Lesen",
+      "schreiben": "Schreiben",
+      "sprechen": "Sprechen"
+    },
+    "duration": "Durée totale : {{minutes}} min",
+    "intro": "Les quatre épreuves partagent un seul chronomètre. Réussite à partir de {{pct}} % au total ; chaque épreuve sous {{pct}} % est signalée (règle de l'ambassade).",
+    "start": "Commencer l'examen",
+    "remaining": "Temps restant {{time}}",
+    "time_up": "Temps écoulé",
+    "late": "en retard",
+    "below": "< {{pct}} %",
+    "ok": "OK",
+    "submit_module": "Rendre cette épreuve",
+    "task": "Tâche {{n}}",
+    "speak_or_type": "Parlez ou écrivez votre réponse",
+    "type_answer": "Écrivez votre réponse en allemand",
+    "finish": "Terminer l'examen",
+    "finish_partial": "Terminer ({{done}}/{{total}} épreuves rendues, le reste compte 0)",
+    "total": "Résultat : {{pct}} %",
+    "passed": "Réussi",
+    "failed": "Pas encore réussi",
+    "low_hint": "Les épreuves en rouge sont sous {{pct}} % : à l'examen officiel, elles feraient échouer le module. Entraînez-les en priorité."
+  },
+  "readiness": {
+    "title": "Préparation à l'examen {{level}}",
+    "short": "Prêt ?",
+    "overall": "Moyenne : {{pct}} %",
+    "no_data": "Pas encore de données",
+    "ready": "Prêt",
+    "not_yet": "Pas encore",
+    "incomplete": "Incomplet",
+    "last_mock": "Dernier examen blanc : {{pct}} %",
+    "do_mock": "Faites un examen blanc pour une estimation fiable."
+  },
+  "games": {
+    "title": "Jeux",
+    "hint": "Niveau {{level}} – les erreurs sont ajoutées à vos révisions.",
+    "progress": "{{i}}/{{n}} · {{score}} point(s)",
+    "right": "Juste : {{answer}}",
+    "right_short": "Juste !",
+    "wrong_answer": "Faux – correct : {{answer}}",
+    "sentence_hint": "Touchez les mots dans le bon ordre.",
+    "your_form": "Forme conjuguée",
+    "slow": "Lentement",
+    "write_heard": "Écrivez ce que vous entendez",
+    "dictation_card": "Dictée",
+    "result": "{{score}}/{{max}} points",
+    "best": "Meilleur score : {{pct}} %",
+    "cards_added": "{{count}} carte(s) ajoutée(s) à vos révisions",
+    "again": "Rejouer",
+    "unknown": "Jeu inconnu",
+    "der_die_das": {
+      "title": "der / die / das",
+      "desc": "Trouvez l'article de 10 noms"
+    },
+    "sentence": {
+      "title": "Construire la phrase",
+      "desc": "Remettez les mots dans l'ordre"
+    },
+    "conjugation": {
+      "title": "Conjugaison",
+      "desc": "Présent des verbes importants"
+    },
+    "dictation": {
+      "title": "Dictée",
+      "desc": "Écoutez et écrivez"
+    }
+  },
+  "review": {
+    "title": "Révisions",
+    "hint": "Répétition espacée : vos erreurs et vos cartes reviennent au bon moment.",
+    "progress": "Carte {{i}}/{{n}}",
+    "fix_this": "Corrigez :",
+    "show": "Voir la réponse",
+    "again": "Encore",
+    "hard": "Difficile",
+    "good": "Bien",
+    "easy": "Facile",
+    "nothing_due": "Rien à réviser maintenant",
+    "nothing_due_hint": "Jouez ou faites des exercices : vos erreurs arriveront ici.",
+    "done": "Session terminée : {{count}} carte(s) révisée(s)"
   }
 }

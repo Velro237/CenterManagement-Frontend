@@ -711,6 +711,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"game_scores": {
+                  Row: {
+                    "centre_id": string | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"duration_ms": number,"game": string,"id": string,"level": Database["public"]['Enums']["level_code"] | null,"max_score": number,"profile_id": string,"score": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "centre_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"duration_ms": number,"game": string,"id"?: string,"level"?: Database["public"]['Enums']["level_code"] | null,"max_score": number,"profile_id": string,"score": number,"updated_at"?: string
+                  }
+                  Update: {
+                    "centre_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"duration_ms"?: number,"game"?: string,"id"?: string,"level"?: Database["public"]['Enums']["level_code"] | null,"max_score"?: number,"profile_id"?: string,"score"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "game_scores_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "game_scores_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: false
+      referencedRelation: "centre_students"
+      referencedColumns: ["student_id"]
+    },{
+      foreignKeyName: "game_scores_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"grades": {
                   Row: {
                     "assessment": string,"centre_id": string,"class_id": string,"created_at": string,"created_by": string | null,"date": string,"deleted_at": string | null,"id": string,"max_score": number,"module": Database["public"]['Enums']["skill"] | null,"score": number,"student_id": string,"updated_at": string
@@ -803,14 +835,14 @@ isOneToOne: false
                   ]
                 },"mistakes": {
                   Row: {
-                    "centre_id": string | null,"context": string | null,"correction": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"ease": number,"error_type": string | null,"explanation": string | null,"id": string,"interval_days": number,"level": Database["public"]['Enums']["level_code"] | null,"next_review_at": string,"original": string,"profile_id": string,"resolved_at": string | null,"review_count": number,"source": string,"updated_at": string
+                    "centre_id": string | null,"context": string | null,"correction": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"ease": number,"error_type": string | null,"explanation": string | null,"id": string,"interval_days": number,"level": Database["public"]['Enums']["level_code"] | null,"next_review_at": string,"original": string,"profile_id": string,"reps": number,"resolved_at": string | null,"review_count": number,"source": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "centre_id"?: string | null,"context"?: string | null,"correction": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"ease"?: number,"error_type"?: string | null,"explanation"?: string | null,"id"?: string,"interval_days"?: number,"level"?: Database["public"]['Enums']["level_code"] | null,"next_review_at"?: string,"original": string,"profile_id": string,"resolved_at"?: string | null,"review_count"?: number,"source": string,"updated_at"?: string
+                    "centre_id"?: string | null,"context"?: string | null,"correction": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"ease"?: number,"error_type"?: string | null,"explanation"?: string | null,"id"?: string,"interval_days"?: number,"level"?: Database["public"]['Enums']["level_code"] | null,"next_review_at"?: string,"original": string,"profile_id": string,"reps"?: number,"resolved_at"?: string | null,"review_count"?: number,"source": string,"updated_at"?: string
                   }
                   Update: {
-                    "centre_id"?: string | null,"context"?: string | null,"correction"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"ease"?: number,"error_type"?: string | null,"explanation"?: string | null,"id"?: string,"interval_days"?: number,"level"?: Database["public"]['Enums']["level_code"] | null,"next_review_at"?: string,"original"?: string,"profile_id"?: string,"resolved_at"?: string | null,"review_count"?: number,"source"?: string,"updated_at"?: string
+                    "centre_id"?: string | null,"context"?: string | null,"correction"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"ease"?: number,"error_type"?: string | null,"explanation"?: string | null,"id"?: string,"interval_days"?: number,"level"?: Database["public"]['Enums']["level_code"] | null,"next_review_at"?: string,"original"?: string,"profile_id"?: string,"reps"?: number,"resolved_at"?: string | null,"review_count"?: number,"source"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -827,6 +859,50 @@ isOneToOne: false
       referencedColumns: ["student_id"]
     },{
       foreignKeyName: "mistakes_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"mock_attempts": {
+                  Row: {
+                    "centre_id": string | null,"created_at": string,"created_by": string | null,"deadline_at": string,"deleted_at": string | null,"finished_at": string | null,"id": string,"item_id": string,"level": Database["public"]['Enums']["level_code"],"low_modules": (string)[],"modules": NonNullable<Json>,"passed": boolean | null,"profile_id": string,"started_at": string,"status": string,"total_pct": number | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "centre_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deadline_at": string,"deleted_at"?: string | null,"finished_at"?: string | null,"id"?: string,"item_id": string,"level": Database["public"]['Enums']["level_code"],"low_modules"?: (string)[],"modules"?: NonNullable<Json>,"passed"?: boolean | null,"profile_id": string,"started_at"?: string,"status"?: string,"total_pct"?: number | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "centre_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deadline_at"?: string,"deleted_at"?: string | null,"finished_at"?: string | null,"id"?: string,"item_id"?: string,"level"?: Database["public"]['Enums']["level_code"],"low_modules"?: (string)[],"modules"?: NonNullable<Json>,"passed"?: boolean | null,"profile_id"?: string,"started_at"?: string,"status"?: string,"total_pct"?: number | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "mock_attempts_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "mock_attempts_item_id_fkey"
+      columns: ["item_id"]
+isOneToOne: false
+      referencedRelation: "content_items"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "mock_attempts_item_id_fkey"
+      columns: ["item_id"]
+isOneToOne: false
+      referencedRelation: "learning_content"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "mock_attempts_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: false
+      referencedRelation: "centre_students"
+      referencedColumns: ["student_id"]
+    },{
+      foreignKeyName: "mock_attempts_profile_id_fkey"
       columns: ["profile_id"]
 isOneToOne: false
       referencedRelation: "profiles"
@@ -1070,6 +1146,32 @@ isOneToOne: false
       columns: ["payment_id"]
 isOneToOne: true
       referencedRelation: "payments"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"review_cards": {
+                  Row: {
+                    "back": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"ease": number,"front": string,"hint": string | null,"id": string,"interval_days": number,"kind": string,"level": Database["public"]['Enums']["level_code"] | null,"next_review_at": string,"profile_id": string,"reps": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "back": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"ease"?: number,"front": string,"hint"?: string | null,"id"?: string,"interval_days"?: number,"kind": string,"level"?: Database["public"]['Enums']["level_code"] | null,"next_review_at"?: string,"profile_id": string,"reps"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "back"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"ease"?: number,"front"?: string,"hint"?: string | null,"id"?: string,"interval_days"?: number,"kind"?: string,"level"?: Database["public"]['Enums']["level_code"] | null,"next_review_at"?: string,"profile_id"?: string,"reps"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "review_cards_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: false
+      referencedRelation: "centre_students"
+      referencedColumns: ["student_id"]
+    },{
+      foreignKeyName: "review_cards_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
                   ]
@@ -1427,6 +1529,9 @@ isOneToOne: false
               "attendance_rate": number,"full_name": string,"grade_avg_pct": number,"grades": Json,"low_modules": (string)[],"reasons": (string)[],"sessions_counted": number,"struggling": boolean,"student_id": string,"submissions_done": number,"submissions_total": number
             }[]
                            },
+"class_readiness":
+{ Args: { "p_class": string }; Returns: Json
+                           },
 "confirm_app_pass_payment":
 { Args: { "p_provider": string,"p_provider_ref": string,"p_status": Database["public"]['Enums']["provider_status"] }; Returns: Json
                            },
@@ -1435,6 +1540,9 @@ isOneToOne: false
                            },
 "enrol_student":
 { Args: { "p_class": string,"p_create_fees"?: boolean,"p_student": string }; Returns: string
+                           },
+"finish_mock_exam":
+{ Args: { "p_attempt": string }; Returns: Json
                            },
 "front_desk_dashboard":
 { Args: { "p_centre": string }; Returns: Json
@@ -1479,6 +1587,9 @@ isOneToOne: false
 "owner_dashboard":
 { Args: { "p_centre": string }; Returns: Json
                            },
+"readiness":
+{ Args: { "p_level": Database["public"]['Enums']["level_code"],"p_profile"?: string }; Returns: Json
+                           },
 "record_payment":
 { Args: { "p_amount": number,"p_fee_id": string,"p_method": Database["public"]['Enums']["payment_method"],"p_note"?: string,"p_reference"?: string }; Returns: Json
                            },
@@ -1488,8 +1599,14 @@ isOneToOne: false
 "review_all_exam_changes":
 { Args: { "p_approve": boolean,"p_source"?: string }; Returns: number
                            },
+"review_answer":
+{ Args: { "p_id": string,"p_quality": number,"p_source": string }; Returns: Json
+                           },
 "review_exam_change":
 { Args: { "p_approve": boolean,"p_change": string }; Returns: Json
+                           },
+"review_queue":
+{ Args: { "p_limit"?: number }; Returns: Json
                            },
 "run_exam_reminders":
 { Args: { "p_today"?: string }; Returns: Json
@@ -1502,6 +1619,9 @@ isOneToOne: false
                            },
 "save_exam_results":
 { Args: { "p_exam": string,"p_rows": Json }; Returns: number
+                           },
+"set_mock_ai_module":
+{ Args: { "p_attempt": string,"p_details": Json,"p_max": number,"p_module": string,"p_profile": string,"p_score": number }; Returns: Json
                            },
 "set_target_exam":
 { Args: { "p_date"?: string,"p_level"?: Database["public"]['Enums']["level_code"],"p_session"?: string }; Returns: Json
@@ -1518,6 +1638,9 @@ isOneToOne: false
 "start_level_pass":
 { Args: { "p_level": string,"p_method"?: Database["public"]['Enums']["payment_method"],"p_provider": string,"p_provider_ref": string }; Returns: Json
                            },
+"start_mock_exam":
+{ Args: { "p_centre"?: string,"p_item": string }; Returns: Json
+                           },
 "start_speaking_session":
 { Args: { "p_centre"?: string,"p_free_per_week"?: number,"p_level": Database["public"]['Enums']["level_code"],"p_target_minutes"?: number,"p_topic": string,"p_topic_item"?: string }; Returns: Json
                            },
@@ -1530,6 +1653,12 @@ isOneToOne: false
 "submit_exercise":
 { Args: { "p_answers": Json,"p_centre"?: string,"p_item": string }; Returns: Json
                            },
+"submit_game_score":
+{ Args: { "p_centre"?: string,"p_duration_ms": number,"p_game": string,"p_level"?: Database["public"]['Enums']["level_code"],"p_max": number,"p_missed"?: Json,"p_score": number }; Returns: Json
+                           },
+"submit_mock_module":
+{ Args: { "p_answers": Json,"p_attempt": string,"p_module": string }; Returns: Json
+                           },
 "teacher_overview":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
@@ -1541,7 +1670,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "app_role": "super_admin"|"owner"|"front_desk"|"teacher"|"student"|"parent","attendance_status": "present"|"absent"|"late"|"excused","fee_type": "course"|"book"|"app_pass"|"exam"|"registration"|"other","level_code": "A1"|"A2"|"B1"|"B2"|"C1"|"C2","membership_status": "active"|"invited"|"suspended","pass_status": "pending"|"active"|"expired"|"cancelled","payment_method": "cash"|"momo"|"orange"|"mock"|"other","provider_status": "pending"|"paid"|"failed"|"cancelled","skill": "horen"|"lesen"|"schreiben"|"sprechen"|"grammar"|"vocab"|"game"
+            "app_role": "super_admin"|"owner"|"front_desk"|"teacher"|"student"|"parent","attendance_status": "present"|"absent"|"late"|"excused","fee_type": "course"|"book"|"app_pass"|"exam"|"registration"|"other","level_code": "A1"|"A2"|"B1"|"B2"|"C1"|"C2","membership_status": "active"|"invited"|"suspended","pass_status": "pending"|"active"|"expired"|"cancelled","payment_method": "cash"|"momo"|"orange"|"mock"|"other","provider_status": "pending"|"paid"|"failed"|"cancelled","skill": "horen"|"lesen"|"schreiben"|"sprechen"|"grammar"|"vocab"|"game"|"mixed"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -1661,7 +1790,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "app_role": ["super_admin", "owner", "front_desk", "teacher", "student", "parent"],"attendance_status": ["present", "absent", "late", "excused"],"fee_type": ["course", "book", "app_pass", "exam", "registration", "other"],"level_code": ["A1", "A2", "B1", "B2", "C1", "C2"],"membership_status": ["active", "invited", "suspended"],"pass_status": ["pending", "active", "expired", "cancelled"],"payment_method": ["cash", "momo", "orange", "mock", "other"],"provider_status": ["pending", "paid", "failed", "cancelled"],"skill": ["horen", "lesen", "schreiben", "sprechen", "grammar", "vocab", "game"]
+            "app_role": ["super_admin", "owner", "front_desk", "teacher", "student", "parent"],"attendance_status": ["present", "absent", "late", "excused"],"fee_type": ["course", "book", "app_pass", "exam", "registration", "other"],"level_code": ["A1", "A2", "B1", "B2", "C1", "C2"],"membership_status": ["active", "invited", "suspended"],"pass_status": ["pending", "active", "expired", "cancelled"],"payment_method": ["cash", "momo", "orange", "mock", "other"],"provider_status": ["pending", "paid", "failed", "cancelled"],"skill": ["horen", "lesen", "schreiben", "sprechen", "grammar", "vocab", "game", "mixed"]
           }
         }
 } as const

@@ -16,3 +16,4 @@
 - **Notification texts** are built client-side from `type` + `payload` (`notificationText`), so the server stores no language-specific strings and the user's UI language applies.
 - **Speech:** `src/lib/speech.ts` wraps expo-speech (TTS, de-DE) and the Web Speech API (STT). Components take `tts`/`client` props so they are unit-testable without audio.
 - **E2E re-runnability:** specs reset the data they depend on through `adminRest` (pass, target exam, speaking sessions) so the suite passes on repeated runs without a DB reset.
+- **Practice (M7):** game rounds use an injectable random source (`seeded()`), so games are unit-testable. The mock exam runner reuses `ExercisePlayer` for Lesen/Hören. Readiness on student home follows the target exam level (M5) and falls back to the class level. Countdown time comes from an interval-updated state (`useNow`) because the React compiler lint forbids reading the clock during render.

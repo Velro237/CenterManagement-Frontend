@@ -447,7 +447,8 @@
       "schreiben": "Schreiben – Writing",
       "sprechen": "Sprechen – Speaking",
       "grammar": "Grammar",
-      "vocab": "Vocabulary"
+      "vocab": "Vocabulary",
+      "mock": "Mock exams"
     }
   },
   "admin": {
@@ -582,5 +583,91 @@
       "questions": "Add at least one question",
       "options": "Each question needs 2+ answers and a ticked correct answer"
     }
+  },
+  "mock": {
+    "title": "Mock exam",
+    "module": {
+      "horen": "Hören",
+      "lesen": "Lesen",
+      "schreiben": "Schreiben",
+      "sprechen": "Sprechen"
+    },
+    "duration": "Total time: {{minutes}} min",
+    "intro": "All four modules share one timer. Pass from {{pct}} % in total; each module below {{pct}} % is flagged (embassy rule).",
+    "start": "Start the exam",
+    "remaining": "Time left {{time}}",
+    "time_up": "Time is up",
+    "late": "late",
+    "below": "< {{pct}} %",
+    "ok": "OK",
+    "submit_module": "Submit this module",
+    "task": "Task {{n}}",
+    "speak_or_type": "Speak or type your answer",
+    "type_answer": "Type your answer in German",
+    "finish": "Finish the exam",
+    "finish_partial": "Finish ({{done}}/{{total}} modules submitted, the rest counts 0)",
+    "total": "Result: {{pct}} %",
+    "passed": "Passed",
+    "failed": "Not passed yet",
+    "low_hint": "Modules in red are below {{pct}} %: in the official exam they would fail. Practise them first."
+  },
+  "readiness": {
+    "title": "{{level}} exam readiness",
+    "short": "Ready?",
+    "overall": "Average: {{pct}} %",
+    "no_data": "No data yet",
+    "ready": "Ready",
+    "not_yet": "Not yet",
+    "incomplete": "Incomplete",
+    "last_mock": "Last mock exam: {{pct}} %",
+    "do_mock": "Take a mock exam for a reliable estimate."
+  },
+  "games": {
+    "title": "Games",
+    "hint": "Level {{level}} – mistakes are added to your reviews.",
+    "progress": "{{i}}/{{n}} · {{score}} point(s)",
+    "right": "Right: {{answer}}",
+    "right_short": "Right!",
+    "wrong_answer": "Wrong – correct: {{answer}}",
+    "sentence_hint": "Tap the words in the right order.",
+    "your_form": "Conjugated form",
+    "slow": "Slowly",
+    "write_heard": "Write what you hear",
+    "dictation_card": "Dictation",
+    "result": "{{score}}/{{max}} points",
+    "best": "Best score: {{pct}} %",
+    "cards_added": "{{count}} card(s) added to your reviews",
+    "again": "Play again",
+    "unknown": "Unknown game",
+    "der_die_das": {
+      "title": "der / die / das",
+      "desc": "Find the article of 10 nouns"
+    },
+    "sentence": {
+      "title": "Build the sentence",
+      "desc": "Put the words in order"
+    },
+    "conjugation": {
+      "title": "Conjugation",
+      "desc": "Present tense of key verbs"
+    },
+    "dictation": {
+      "title": "Dictation",
+      "desc": "Listen and write"
+    }
+  },
+  "review": {
+    "title": "Reviews",
+    "hint": "Spaced repetition: your mistakes and cards come back at the right time.",
+    "progress": "Card {{i}}/{{n}}",
+    "fix_this": "Correct this:",
+    "show": "Show answer",
+    "again": "Again",
+    "hard": "Hard",
+    "good": "Good",
+    "easy": "Easy",
+    "nothing_due": "Nothing to review right now",
+    "nothing_due_hint": "Play or do exercises: your mistakes will show up here.",
+    "done": "Session done: {{count}} card(s) reviewed"
   }
 }

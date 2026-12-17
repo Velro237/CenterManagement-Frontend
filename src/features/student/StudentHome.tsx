@@ -11,6 +11,8 @@ import { AsyncView, EmptyState, Screen, SectionTitle, StatCard, StatGrid, Status
 import { formatDate, formatTime, formatXAF } from '@/lib/format';
 import { useAsync, useReloadOnFocus } from '@/lib/useAsync';
 import { TargetExamCard } from '@/features/exams/TargetExamCard';
+import { getReadiness } from '@/api/practice';
+import { ReadinessCard } from '@/features/practice/ReadinessCard';
 
 export function PassCard({ data }: { data: StudentHomeData }) {
   const { t } = useTranslation();
@@ -39,6 +41,9 @@ export function StudentHome() {
   const { centreId, membership } = useActive();
   const home = useAsync(() => getStudentHome(centreId!), [centreId], !!centreId);
   useReloadOnFocus(home.reload, useFocusEffect);
+  const level = home.data?.target_exam?.level ?? home.data?.enrolments[0]?.level ?? null;
+  const readiness = useAsync(() => getReadiness(level!), [level], !!level);
+  useReloadOnFocus(readiness.reload, useFocusEffect);
 
   return (
     <Screen testID="student-home" refreshing={home.loading} onRefresh={home.reload}>
@@ -73,6 +78,7 @@ export function StudentHome() {
               ))
             )}
             <PassCard data={d} />
+            {readiness.data ? <ReadinessCard r={readiness.data} /> : null}
             {d.target_exam ? (
               <TargetExamCard target={d.target_exam} />
             ) : (

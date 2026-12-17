@@ -447,7 +447,8 @@
       "schreiben": "Schreiben",
       "sprechen": "Sprechen",
       "grammar": "Grammatik",
-      "vocab": "Wortschatz"
+      "vocab": "Wortschatz",
+      "mock": "Modellprüfungen"
     }
   },
   "admin": {
@@ -582,5 +583,91 @@
       "questions": "Mindestens eine Frage hinzufügen",
       "options": "Jede Frage braucht 2+ Antworten und eine markierte richtige Antwort"
     }
+  },
+  "mock": {
+    "title": "Modellprüfung",
+    "module": {
+      "horen": "Hören",
+      "lesen": "Lesen",
+      "schreiben": "Schreiben",
+      "sprechen": "Sprechen"
+    },
+    "duration": "Gesamtzeit: {{minutes}} Min.",
+    "intro": "Alle vier Module laufen auf einer Uhr. Bestanden ab {{pct}} % gesamt; jedes Modul unter {{pct}} % wird markiert (Botschaftsregel).",
+    "start": "Prüfung starten",
+    "remaining": "Restzeit {{time}}",
+    "time_up": "Zeit abgelaufen",
+    "late": "verspätet",
+    "below": "< {{pct}} %",
+    "ok": "OK",
+    "submit_module": "Modul abgeben",
+    "task": "Aufgabe {{n}}",
+    "speak_or_type": "Sprechen oder schreiben Sie Ihre Antwort",
+    "type_answer": "Antwort auf Deutsch schreiben",
+    "finish": "Prüfung beenden",
+    "finish_partial": "Beenden ({{done}}/{{total}} Module abgegeben, der Rest zählt 0)",
+    "total": "Ergebnis: {{pct}} %",
+    "passed": "Bestanden",
+    "failed": "Noch nicht bestanden",
+    "low_hint": "Rote Module liegen unter {{pct}} %: In der echten Prüfung wären sie nicht bestanden. Üben Sie sie zuerst."
+  },
+  "readiness": {
+    "title": "Prüfungsbereitschaft {{level}}",
+    "short": "Bereit?",
+    "overall": "Durchschnitt: {{pct}} %",
+    "no_data": "Noch keine Daten",
+    "ready": "Bereit",
+    "not_yet": "Noch nicht",
+    "incomplete": "Unvollständig",
+    "last_mock": "Letzte Modellprüfung: {{pct}} %",
+    "do_mock": "Machen Sie eine Modellprüfung für eine verlässliche Einschätzung."
+  },
+  "games": {
+    "title": "Spiele",
+    "hint": "Niveau {{level}} – Fehler kommen in Ihre Wiederholung.",
+    "progress": "{{i}}/{{n}} · {{score}} Punkt(e)",
+    "right": "Richtig: {{answer}}",
+    "right_short": "Richtig!",
+    "wrong_answer": "Falsch – richtig: {{answer}}",
+    "sentence_hint": "Tippen Sie die Wörter in der richtigen Reihenfolge.",
+    "your_form": "Konjugierte Form",
+    "slow": "Langsam",
+    "write_heard": "Schreiben Sie, was Sie hören",
+    "dictation_card": "Diktat",
+    "result": "{{score}}/{{max}} Punkte",
+    "best": "Bestwert: {{pct}} %",
+    "cards_added": "{{count}} Karte(n) zur Wiederholung hinzugefügt",
+    "again": "Nochmal",
+    "unknown": "Unbekanntes Spiel",
+    "der_die_das": {
+      "title": "der / die / das",
+      "desc": "Finden Sie den Artikel von 10 Nomen"
+    },
+    "sentence": {
+      "title": "Satzbau",
+      "desc": "Bringen Sie die Wörter in die richtige Reihenfolge"
+    },
+    "conjugation": {
+      "title": "Konjugation",
+      "desc": "Präsens wichtiger Verben"
+    },
+    "dictation": {
+      "title": "Diktat",
+      "desc": "Hören und schreiben"
+    }
+  },
+  "review": {
+    "title": "Wiederholen",
+    "hint": "Verteilte Wiederholung: Fehler und Karten kommen zum richtigen Zeitpunkt zurück.",
+    "progress": "Karte {{i}}/{{n}}",
+    "fix_this": "Korrigieren Sie:",
+    "show": "Antwort zeigen",
+    "again": "Nochmal",
+    "hard": "Schwer",
+    "good": "Gut",
+    "easy": "Leicht",
+    "nothing_due": "Gerade nichts zu wiederholen",
+    "nothing_due_hint": "Spielen oder üben Sie: Ihre Fehler erscheinen hier.",
+    "done": "Fertig: {{count}} Karte(n) wiederholt"
   }
 }

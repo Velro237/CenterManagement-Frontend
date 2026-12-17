@@ -4,10 +4,12 @@ import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Button, Chip, DataTable, Dialog, Portal, SegmentedButtons, Text, TextInput } from 'react-native-paper';
 
+import { getClassReadiness } from '@/api/practice';
 import { addGrade, getGradebook } from '@/api/teacher';
 import { useActive } from '@/auth/AuthProvider';
 import { AsyncView, Screen } from '@/components/ui';
 import { Picker } from '@/features/common/Picker';
+import { readinessColor } from '@/features/practice/ReadinessCard';
 import { useAsync } from '@/lib/useAsync';
 
 export default function GradebookScreen() {
@@ -15,6 +17,8 @@ export default function GradebookScreen() {
   const { classId } = useLocalSearchParams<{ classId: string }>();
   const { role } = useActive();
   const state = useAsync(() => getGradebook(classId), [classId], !!classId);
+  const ready = useAsync(() => getClassReadiness(classId), [classId], !!classId);
+  const readyBy = new Map((ready.data ?? []).map((r) => [r.student_id, r]));
   const [filter, setFilter] = useState<'all' | 'struggling'>('all');
   const [open, setOpen] = useState(false);
   const [g, setG] = useState({ assessment: '', module: 'grammar', max: '20', scores: {} as Record<string, string> });
@@ -45,6 +49,7 @@ export default function GradebookScreen() {
                 <DataTable.Title numeric>{t('gradebook.attendance')}</DataTable.Title>
                 <DataTable.Title numeric>{t('gradebook.average')}</DataTable.Title>
                 <DataTable.Title numeric>{t('gradebook.assignments')}</DataTable.Title>
+                <DataTable.Title numeric>{t('readiness.short')}</DataTable.Title>
                 <DataTable.Title style={styles.flags}> </DataTable.Title>
               </DataTable.Header>
               {rows
@@ -56,6 +61,11 @@ export default function GradebookScreen() {
                     <DataTable.Cell numeric>{r.grade_avg_pct != null ? `${r.grade_avg_pct} %` : '–'}</DataTable.Cell>
                     <DataTable.Cell numeric>
                       {r.submissions_done}/{r.submissions_total}
+                    </DataTable.Cell>
+                    <DataTable.Cell numeric testID="gb-readiness">
+                      <Text style={{ color: readinessColor(readyBy.get(r.student_id)?.overall ?? null), fontWeight: readyBy.get(r.student_id)?.ready ? '700' : '400' }}>
+                        {readyBy.get(r.student_id)?.overall != null ? `${readyBy.get(r.student_id)!.overall} %${readyBy.get(r.student_id)!.ready ? ' ✓' : ''}` : '–'}
+                      </Text>
                     </DataTable.Cell>
                     <View style={[styles.flags, styles.flagCell]}>
                       {r.reasons.map((x) => (

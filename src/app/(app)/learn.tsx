@@ -34,9 +34,17 @@ export default function LearnTab() {
         ))}
       </ScrollView>
       {isStudent ? (
-        <Button icon="notebook-edit-outline" mode="text" onPress={() => router.push('/mistakes')} testID="open-mistakes" style={{ alignSelf: 'flex-start' }}>
-          {t('mistakes.title')}
-        </Button>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 4 }}>
+          <Button icon="notebook-edit-outline" mode="text" onPress={() => router.push('/mistakes')} testID="open-mistakes">
+            {t('mistakes.title')}
+          </Button>
+          <Button icon="cards-outline" mode="text" onPress={() => router.push('/review')} testID="open-review">
+            {t('review.title')}
+          </Button>
+          <Button icon="gamepad-variant-outline" mode="text" onPress={() => router.push({ pathname: '/games', params: { level } })} testID="open-games">
+            {t('games.title')}
+          </Button>
+        </ScrollView>
       ) : null}
       <AsyncView state={cat}>
         {(c) => (
@@ -50,7 +58,11 @@ export default function LearnTab() {
               <StatusChip label={t('learn.unlocked', { level })} color="#0F9D58" />
             ) : null}
             {c.items.length === 0 ? <EmptyState title={t('learn.empty')} /> : null}
-            {[{ key: 'lesson', items: c.items.filter((i) => i.kind === 'lesson') }, ...SKILL_ORDER.map((s) => ({ key: s, items: c.items.filter((i) => i.kind !== 'lesson' && i.skill === s) }))]
+            {[
+              { key: 'mock', items: c.items.filter((i) => i.kind === 'mock_exam') },
+              { key: 'lesson', items: c.items.filter((i) => i.kind === 'lesson') },
+              ...SKILL_ORDER.map((s) => ({ key: s, items: c.items.filter((i) => i.kind !== 'lesson' && i.kind !== 'mock_exam' && i.skill === s) })),
+            ]
               .filter((g) => g.items.length)
               .map((g) => (
                 <React.Fragment key={g.key}>
@@ -71,7 +83,7 @@ export default function LearnTab() {
                           if (lv) router.push(`/pass/${lv}`);
                           return;
                         }
-                        router.push(`/learn/${i.id}`);
+                        router.push(i.kind === 'mock_exam' ? `/mock/${i.id}` : `/learn/${i.id}`);
                       }}
                     />
                   ))}

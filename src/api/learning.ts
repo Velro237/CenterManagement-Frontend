@@ -2,13 +2,13 @@ import { callFunction } from '@/lib/functions';
 import { supabase } from '@/lib/supabase';
 import { unwrap } from '@/lib/useAsync';
 
-export type Skill = 'horen' | 'lesen' | 'schreiben' | 'sprechen' | 'grammar' | 'vocab' | 'game';
+export type Skill = 'horen' | 'lesen' | 'schreiben' | 'sprechen' | 'grammar' | 'vocab' | 'game' | 'mixed';
 export const SKILL_ORDER: Skill[] = ['horen', 'lesen', 'schreiben', 'sprechen', 'grammar', 'vocab'];
 
 export interface CatalogueItem {
   id: string;
   scope: 'global' | 'centre';
-  kind: 'lesson' | 'exercise' | 'speaking_topic' | 'game' | 'vocab_list';
+  kind: 'lesson' | 'exercise' | 'speaking_topic' | 'game' | 'vocab_list' | 'mock_exam';
   level: string;
   skill: Skill;
   book_ref: string | null;
