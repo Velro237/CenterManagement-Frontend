@@ -640,7 +640,8 @@
     "assignment_due_changed": "Nouvelle date limite pour « {{title}} » : {{due_at}}",
     "assignment_due_soon_day_before": "À rendre demain : « {{title}} » ({{due_at}})",
     "assignment_due_soon_today": "À rendre aujourd'hui : « {{title}} » ({{due_at}})",
-    "assignment_due_soon": "Bientôt à rendre : « {{title}} » ({{due_at}})"
+    "assignment_due_soon": "Bientôt à rendre : « {{title}} » ({{due_at}})",
+    "branch_manager": "Vous dirigez maintenant la filiale {{centre_name}}."
   },
   "writing": {
     "overall": "Note IA : {{score}}/20",
@@ -1227,5 +1228,30 @@
     "ai_exercise_done": "Brouillon IA ajouté comme nouvel exercice ci-dessous. Vérifiez puis enregistrez.",
     "add_exercise": "Ajouter un exercice",
     "import": "Import (JSON)"
+  },
+  "org": {
+    "head_short": "Direction générale",
+    "branches_one": "{{count}} filiale",
+    "branches_other": "{{count}} filiales",
+    "current_branch": "actuelle : {{name}}",
+    "overview": "Vue du réseau",
+    "replace_managers": "Remplacer la direction actuelle de la filiale",
+    "add_manager": "Ajouter un responsable de filiale",
+    "income_share": "{{pct}} % des recettes",
+    "classes_teachers": "Classes / enseignants",
+    "managers": "Responsables de filiale",
+    "no_manager": "Aucun responsable",
+    "open_branch": "Ouvrir la filiale",
+    "totals_one": "Total ({{count}} filiale)",
+    "totals_other": "Total ({{count}} filiales)",
+    "branches_title": "Filiales",
+    "platform_title": "Réseaux de filiales",
+    "add_branch": "Ajouter une filiale",
+    "heads": "Direction générale",
+    "add_head": "Ajouter à la direction générale",
+    "new": "Nouveau réseau",
+    "new_hint": "Un réseau regroupe plusieurs centres (filiales). La direction générale voit et gère toutes les filiales, le responsable de filiale seulement la sienne.",
+    "create": "Créer le réseau",
+    "all": "Tous les réseaux"
   }
 }

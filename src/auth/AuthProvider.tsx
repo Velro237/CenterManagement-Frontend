@@ -4,7 +4,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 
 import { setLanguage } from '@/i18n';
 import { supabase } from '@/lib/supabase';
-import type { AppContext, Membership, Profile } from './types';
+import type { AppContext, Membership, OrganisationRef, Profile } from './types';
 
 const ACTIVE_KEY = 'cm.activeMembership';
 
@@ -13,6 +13,7 @@ export interface AuthState {
   session: Session | null;
   profile: Profile | null;
   memberships: Membership[];
+  organisations: OrganisationRef[];
   active: Membership | null;
   setActive: (membershipId: string) => Promise<void>;
   refresh: () => Promise<void>;
@@ -70,6 +71,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       session,
       profile: ctx.profile,
       memberships: ctx.memberships,
+      organisations: ctx.organisations ?? [],
       active: pickActive(ctx.memberships, activeId),
       setActive: async (id: string) => {
         await AsyncStorage.setItem(ACTIVE_KEY, id);

@@ -15,8 +15,8 @@ export function RoleSwitcher() {
           <RadioButton.Item
             key={m.id}
             value={m.id}
-            testID={`role-option-${m.role}`}
-            label={`${t(`roles.${m.role}`)}${m.centre_name ? ` · ${m.centre_name}` : ''}`}
+            testID={m.via_org ? `branch-option-${m.centre_id}` : `role-option-${m.role}`}
+            label={`${m.via_org ? t('org.head_short') : t(`roles.${m.role}`)}${m.centre_name ? ` · ${m.centre_name}` : ''}`}
           />
         ))}
       </RadioButton.Group>
