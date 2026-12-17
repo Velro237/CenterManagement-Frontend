@@ -19,7 +19,6 @@ import {
   type WritingDraft,
 } from '@/api/assignments';
 import { bookAssignmentTitle, bundleBookExercises } from '@/api/books';
-import { getClass } from '@/api/classes';
 import { createAssignment } from '@/api/teacher';
 import { useFeature } from '@/auth/AuthProvider';
 import { AsyncView, Row, Screen, SectionTitle, StatusChip } from '@/components/ui';
@@ -45,10 +44,8 @@ export default function NewAssignmentScreen() {
     title?: string;
     instructions?: string;
   }>();
-  const cls = useAsync(() => getClass(classId), [classId], !!classId);
   const hasAi = useFeature('ai_teacher');
   const hasBooks = useFeature('books');
-  const language = (cls.data?.level as { language?: string } | null)?.language ?? 'de';
   const [mode, setMode] = useState<Mode>(contentItemId ? 'exercise' : 'task');
   const [source, setSource] = useState<Source>(contentItemId ? 'catalogue' : 'own');
   const [f, setF] = useState({
@@ -254,7 +251,7 @@ export default function NewAssignmentScreen() {
           onValueChange={(v) => setF((x) => ({ ...x, type: v }))}
           buttons={[
             { value: 'text', label: t('assignments.type_text') },
-            ...(language === 'de' && hasAi
+            ...(hasAi
               ? [
                   {
                     value: 'writing_ai',

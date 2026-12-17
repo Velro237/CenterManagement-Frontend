@@ -30,19 +30,37 @@ export interface Question {
   options?: string[];
 }
 
+/** German content: the phrase is `de`, translations fr/en. Other languages: the phrase is `text`, translations fr/en/de. */
+export interface LessonPhrase {
+  text?: string;
+  de?: string;
+  fr?: string;
+  en?: string;
+}
+/** The phrase in the course language. */
+export const phraseText = (p: LessonPhrase) => p.text ?? p.de ?? '';
+/** Translation for the UI language; none when the UI language is the course language. */
+export function phraseTranslation(p: LessonPhrase, uiLang: string, courseLang: string | null | undefined): string | undefined {
+  const course = courseLang ?? 'de';
+  if (uiLang === course) return undefined;
+  return (p as Record<string, string | undefined>)[uiLang] ?? p.fr ?? p.en;
+}
+
 export interface ContentItem {
   id: string;
   scope: 'global' | 'centre';
   centre_id: string | null;
   kind: CatalogueItem['kind'];
   level: string;
+  /** course language of the content (de, en, …) */
+  language?: string | null;
   skill: Skill;
   book_ref: string | null;
   title: string;
   is_free_sample: boolean;
   body: {
-    sections?: { heading: string; text: string; examples?: { de: string; fr: string; en: string }[] }[];
-    vocab?: { de: string; fr: string; en: string }[];
+    sections?: { heading: string; text: string; examples?: LessonPhrase[] }[];
+    vocab?: LessonPhrase[];
     script?: string;
     text?: string;
     questions?: Question[];
@@ -57,7 +75,7 @@ export interface ContentItem {
 /** null = not visible (locked by the level pass, or another centre's content). */
 export async function getItem(id: string): Promise<ContentItem | null> {
   return unwrap(
-    await supabase.from('content_items').select('id, scope, centre_id, kind, level, skill, book_ref, title, is_free_sample, body').eq('id', id).maybeSingle(),
+    await supabase.from('content_items').select('id, scope, centre_id, kind, level, language, skill, book_ref, title, is_free_sample, body').eq('id', id).maybeSingle(),
   ) as ContentItem | null;
 }
 
@@ -123,8 +141,8 @@ export const speaking = {
   finish: (sessionId: string, lang: string) => callFunction<{ summary: SpeakingSummary }>('ai-speaking', { action: 'finish', session_id: sessionId, lang }),
 };
 
-export async function getSpeakingQuota(level: string): Promise<{ unlimited: boolean; used: number; limit: number }> {
-  return unwrap(await supabase.rpc('speaking_quota', { p_level: level as never })) as never;
+export async function getSpeakingQuota(level: string, language = 'de'): Promise<{ unlimited: boolean; used: number; limit: number }> {
+  return unwrap(await supabase.rpc('speaking_quota', { p_level: level as never, p_language: language })) as never;
 }
 
 export interface Mistake {
@@ -136,6 +154,7 @@ export interface Mistake {
   explanation: string | null;
   context: string | null;
   level: string | null;
+  language?: string;
   created_at: string;
   next_review_at: string;
   review_count: number;
@@ -145,7 +164,7 @@ export async function listMistakes(profileId: string): Promise<Mistake[]> {
   return unwrap(
     await supabase
       .from('mistakes')
-      .select('id, source, error_type, original, correction, explanation, context, level, created_at, next_review_at, review_count')
+      .select('id, source, error_type, original, correction, explanation, context, level, language, created_at, next_review_at, review_count')
       .eq('profile_id', profileId)
       .is('resolved_at', null)
       .order('created_at', { ascending: false })

@@ -58,8 +58,8 @@ export interface Readiness {
   last_mock: { total_pct: number; passed: boolean; at: string } | null;
 }
 
-export async function getReadiness(level: string, profileId?: string): Promise<Readiness> {
-  return unwrap(await supabase.rpc('readiness', { p_level: level as never, p_profile: profileId ?? undefined })) as never;
+export async function getReadiness(level: string, profileId?: string, language = 'de'): Promise<Readiness> {
+  return unwrap(await supabase.rpc('readiness', { p_level: level as never, p_profile: profileId ?? undefined, p_language: language })) as never;
 }
 
 // --- mock exams -------------------------------------------------------------------

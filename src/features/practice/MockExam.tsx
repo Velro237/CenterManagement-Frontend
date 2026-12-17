@@ -73,7 +73,7 @@ export function MockExam({ item, centreId, api = practice }: { item: ContentItem
   const [spoken, setSpoken] = useState<string[]>([]);
   const [feedback, setFeedback] = useState<Record<string, unknown> | null>(null);
   const now = useNow();
-  const stt = useSpeechToText((s) => setSpoken((a) => [...a.slice(0, a.length - 1), `${a[a.length - 1] ?? ''} ${s}`.trim()]));
+  const stt = useSpeechToText((s) => setSpoken((a) => [...a.slice(0, a.length - 1), `${a[a.length - 1] ?? ''} ${s}`.trim()]), item.language);
 
   const run = async (fn: () => Promise<void>) => {
     setBusy(true);

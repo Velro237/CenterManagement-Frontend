@@ -5,7 +5,7 @@ import { Button, Card, Checkbox, HelperText, RadioButton, Text, TextInput } from
 
 import type { Answers, ContentItem, ExerciseResult } from '@/api/learning';
 import { StatusChip } from '@/components/ui';
-import { speakGerman, stopSpeaking } from '@/lib/speech';
+import { speak, stopSpeaking } from '@/lib/speech';
 
 function unanswered(v: Answers[string] | undefined): boolean {
   return v === undefined || v === '' || (Array.isArray(v) && v.length === 0);
@@ -21,7 +21,7 @@ export function ExercisePlayer({
   canRetry = true,
   submitLabel,
 }: {
-  item: Pick<ContentItem, 'skill' | 'body'>;
+  item: Pick<ContentItem, 'skill' | 'body' | 'language'>;
   onSubmit: (answers: Answers) => Promise<ExerciseResult>;
   canRetry?: boolean | ((r: ExerciseResult) => boolean);
   submitLabel?: string;
@@ -65,7 +65,7 @@ export function ExercisePlayer({
               mode="contained"
               testID="horen-play"
               onPress={() => {
-                speakGerman(item.body.script!, 0.85);
+                speak(item.body.script!, item.language, 0.85);
                 setPlays((n) => n + 1);
               }}
             >

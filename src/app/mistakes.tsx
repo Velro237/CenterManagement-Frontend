@@ -7,7 +7,7 @@ import { listMistakes, resolveMistake } from '@/api/learning';
 import { useActive } from '@/auth/AuthProvider';
 import { AsyncView, EmptyState, Screen, StatusChip } from '@/components/ui';
 import { formatDate } from '@/lib/format';
-import { speakGerman } from '@/lib/speech';
+import { speak } from '@/lib/speech';
 import { useAsync } from '@/lib/useAsync';
 
 export default function MistakesScreen() {
@@ -37,7 +37,7 @@ export default function MistakesScreen() {
                     {m.explanation ? <Text variant="bodySmall">{m.explanation}</Text> : null}
                   </Card.Content>
                   <Card.Actions>
-                    <Button icon="volume-high" onPress={() => speakGerman(m.correction)}>
+                    <Button icon="volume-high" onPress={() => speak(m.correction, m.language ?? 'de')}>
                       {t('learn.listen')}
                     </Button>
                     <Button

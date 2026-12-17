@@ -1119,14 +1119,14 @@ isOneToOne: false
                   ]
                 },"mistakes": {
                   Row: {
-                    "centre_id": string | null,"context": string | null,"correction": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"ease": number,"error_type": string | null,"explanation": string | null,"id": string,"interval_days": number,"level": Database["public"]['Enums']["level_code"] | null,"next_review_at": string,"original": string,"profile_id": string,"reps": number,"resolved_at": string | null,"review_count": number,"source": string,"updated_at": string
+                    "centre_id": string | null,"context": string | null,"correction": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"ease": number,"error_type": string | null,"explanation": string | null,"id": string,"interval_days": number,"language": string,"level": Database["public"]['Enums']["level_code"] | null,"next_review_at": string,"original": string,"profile_id": string,"reps": number,"resolved_at": string | null,"review_count": number,"source": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "centre_id"?: string | null,"context"?: string | null,"correction": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"ease"?: number,"error_type"?: string | null,"explanation"?: string | null,"id"?: string,"interval_days"?: number,"level"?: Database["public"]['Enums']["level_code"] | null,"next_review_at"?: string,"original": string,"profile_id": string,"reps"?: number,"resolved_at"?: string | null,"review_count"?: number,"source": string,"updated_at"?: string
+                    "centre_id"?: string | null,"context"?: string | null,"correction": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"ease"?: number,"error_type"?: string | null,"explanation"?: string | null,"id"?: string,"interval_days"?: number,"language"?: string,"level"?: Database["public"]['Enums']["level_code"] | null,"next_review_at"?: string,"original": string,"profile_id": string,"reps"?: number,"resolved_at"?: string | null,"review_count"?: number,"source": string,"updated_at"?: string
                   }
                   Update: {
-                    "centre_id"?: string | null,"context"?: string | null,"correction"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"ease"?: number,"error_type"?: string | null,"explanation"?: string | null,"id"?: string,"interval_days"?: number,"level"?: Database["public"]['Enums']["level_code"] | null,"next_review_at"?: string,"original"?: string,"profile_id"?: string,"reps"?: number,"resolved_at"?: string | null,"review_count"?: number,"source"?: string,"updated_at"?: string
+                    "centre_id"?: string | null,"context"?: string | null,"correction"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"ease"?: number,"error_type"?: string | null,"explanation"?: string | null,"id"?: string,"interval_days"?: number,"language"?: string,"level"?: Database["public"]['Enums']["level_code"] | null,"next_review_at"?: string,"original"?: string,"profile_id"?: string,"reps"?: number,"resolved_at"?: string | null,"review_count"?: number,"source"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -1135,6 +1135,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "centres"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "mistakes_language_fkey"
+      columns: ["language"]
+isOneToOne: false
+      referencedRelation: "languages"
+      referencedColumns: ["code"]
     },{
       foreignKeyName: "mistakes_profile_id_fkey"
       columns: ["profile_id"]
@@ -1151,14 +1157,14 @@ isOneToOne: false
                   ]
                 },"mock_attempts": {
                   Row: {
-                    "centre_id": string | null,"created_at": string,"created_by": string | null,"deadline_at": string,"deleted_at": string | null,"finished_at": string | null,"id": string,"item_id": string,"level": Database["public"]['Enums']["level_code"],"low_modules": (string)[],"modules": NonNullable<Json>,"passed": boolean | null,"profile_id": string,"started_at": string,"status": string,"total_pct": number | null,"updated_at": string
+                    "centre_id": string | null,"created_at": string,"created_by": string | null,"deadline_at": string,"deleted_at": string | null,"finished_at": string | null,"id": string,"item_id": string,"language": string,"level": Database["public"]['Enums']["level_code"],"low_modules": (string)[],"modules": NonNullable<Json>,"passed": boolean | null,"profile_id": string,"started_at": string,"status": string,"total_pct": number | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "centre_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deadline_at": string,"deleted_at"?: string | null,"finished_at"?: string | null,"id"?: string,"item_id": string,"level": Database["public"]['Enums']["level_code"],"low_modules"?: (string)[],"modules"?: NonNullable<Json>,"passed"?: boolean | null,"profile_id": string,"started_at"?: string,"status"?: string,"total_pct"?: number | null,"updated_at"?: string
+                    "centre_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deadline_at": string,"deleted_at"?: string | null,"finished_at"?: string | null,"id"?: string,"item_id": string,"language"?: string,"level": Database["public"]['Enums']["level_code"],"low_modules"?: (string)[],"modules"?: NonNullable<Json>,"passed"?: boolean | null,"profile_id": string,"started_at"?: string,"status"?: string,"total_pct"?: number | null,"updated_at"?: string
                   }
                   Update: {
-                    "centre_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deadline_at"?: string,"deleted_at"?: string | null,"finished_at"?: string | null,"id"?: string,"item_id"?: string,"level"?: Database["public"]['Enums']["level_code"],"low_modules"?: (string)[],"modules"?: NonNullable<Json>,"passed"?: boolean | null,"profile_id"?: string,"started_at"?: string,"status"?: string,"total_pct"?: number | null,"updated_at"?: string
+                    "centre_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deadline_at"?: string,"deleted_at"?: string | null,"finished_at"?: string | null,"id"?: string,"item_id"?: string,"language"?: string,"level"?: Database["public"]['Enums']["level_code"],"low_modules"?: (string)[],"modules"?: NonNullable<Json>,"passed"?: boolean | null,"profile_id"?: string,"started_at"?: string,"status"?: string,"total_pct"?: number | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -1179,6 +1185,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "learning_content"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "mock_attempts_language_fkey"
+      columns: ["language"]
+isOneToOne: false
+      referencedRelation: "languages"
+      referencedColumns: ["code"]
     },{
       foreignKeyName: "mock_attempts_profile_id_fkey"
       columns: ["profile_id"]
@@ -1559,14 +1571,14 @@ isOneToOne: false
                   ]
                 },"speaking_sessions": {
                   Row: {
-                    "centre_id": string | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"ended_at": string | null,"free_tier": boolean,"id": string,"level": Database["public"]['Enums']["level_code"],"profile_id": string,"score": number | null,"started_at": string,"status": string,"summary": Json | null,"target_minutes": number,"topic": string,"topic_item_id": string | null,"turns": NonNullable<Json>,"updated_at": string
+                    "centre_id": string | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"ended_at": string | null,"free_tier": boolean,"id": string,"language": string,"level": Database["public"]['Enums']["level_code"],"profile_id": string,"score": number | null,"started_at": string,"status": string,"summary": Json | null,"target_minutes": number,"topic": string,"topic_item_id": string | null,"turns": NonNullable<Json>,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "centre_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"ended_at"?: string | null,"free_tier"?: boolean,"id"?: string,"level": Database["public"]['Enums']["level_code"],"profile_id": string,"score"?: number | null,"started_at"?: string,"status"?: string,"summary"?: Json | null,"target_minutes"?: number,"topic": string,"topic_item_id"?: string | null,"turns"?: NonNullable<Json>,"updated_at"?: string
+                    "centre_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"ended_at"?: string | null,"free_tier"?: boolean,"id"?: string,"language"?: string,"level": Database["public"]['Enums']["level_code"],"profile_id": string,"score"?: number | null,"started_at"?: string,"status"?: string,"summary"?: Json | null,"target_minutes"?: number,"topic": string,"topic_item_id"?: string | null,"turns"?: NonNullable<Json>,"updated_at"?: string
                   }
                   Update: {
-                    "centre_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"ended_at"?: string | null,"free_tier"?: boolean,"id"?: string,"level"?: Database["public"]['Enums']["level_code"],"profile_id"?: string,"score"?: number | null,"started_at"?: string,"status"?: string,"summary"?: Json | null,"target_minutes"?: number,"topic"?: string,"topic_item_id"?: string | null,"turns"?: NonNullable<Json>,"updated_at"?: string
+                    "centre_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"ended_at"?: string | null,"free_tier"?: boolean,"id"?: string,"language"?: string,"level"?: Database["public"]['Enums']["level_code"],"profile_id"?: string,"score"?: number | null,"started_at"?: string,"status"?: string,"summary"?: Json | null,"target_minutes"?: number,"topic"?: string,"topic_item_id"?: string | null,"turns"?: NonNullable<Json>,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -1575,6 +1587,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "centres"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "speaking_sessions_language_fkey"
+      columns: ["language"]
+isOneToOne: false
+      referencedRelation: "languages"
+      referencedColumns: ["code"]
     },{
       foreignKeyName: "speaking_sessions_profile_id_fkey"
       columns: ["profile_id"]
@@ -1957,7 +1975,7 @@ isOneToOne: false
 { Args: { "p_amount": number,"p_centre": string,"p_due_date"?: string,"p_enrolment"?: string,"p_label"?: string,"p_student": string,"p_type": Database["public"]['Enums']["fee_type"] }; Returns: string
                            },
 "add_mistakes":
-{ Args: { "p_centre": string,"p_items": Json,"p_level": Database["public"]['Enums']["level_code"],"p_profile": string,"p_source": string }; Returns: number
+{ Args: { "p_centre": string,"p_items": Json,"p_language"?: string,"p_level": Database["public"]['Enums']["level_code"],"p_profile": string,"p_source": string }; Returns: number
                            },
 "admin_add_book_media":
 { Args: { "p": Json,"p_book": string }; Returns: string
@@ -2218,7 +2236,7 @@ isOneToOne: false
 { Args: { "p_class": string }; Returns: Json
                            },
 "readiness":
-{ Args: { "p_level": Database["public"]['Enums']["level_code"],"p_profile"?: string }; Returns: Json
+{ Args: { "p_language"?: string,"p_level": Database["public"]['Enums']["level_code"],"p_profile"?: string }; Returns: Json
                            },
 "record_payment":
 { Args: { "p_amount": number,"p_fee_id": string,"p_method": Database["public"]['Enums']["payment_method"],"p_note"?: string,"p_reference"?: string }; Returns: Json
@@ -2287,7 +2305,7 @@ isOneToOne: false
 { Args: { "p_id": string,"p_table": string }; Returns: undefined
                            },
 "speaking_quota":
-{ Args: { "p_free_per_week"?: number,"p_level": Database["public"]['Enums']["level_code"] }; Returns: Json
+{ Args: { "p_free_per_week"?: number,"p_language"?: string,"p_level": Database["public"]['Enums']["level_code"] }; Returns: Json
                            },
 "speaking_topic":
 { Args: { "p_item": string }; Returns: Json
@@ -2302,7 +2320,7 @@ isOneToOne: false
 { Args: { "p_centre"?: string,"p_item": string }; Returns: Json
                            },
 "start_speaking_session":
-{ Args: { "p_centre"?: string,"p_free_per_week"?: number,"p_level": Database["public"]['Enums']["level_code"],"p_target_minutes"?: number,"p_topic": string,"p_topic_item"?: string }; Returns: Json
+{ Args: { "p_centre"?: string,"p_free_per_week"?: number,"p_language"?: string,"p_level": Database["public"]['Enums']["level_code"],"p_target_minutes"?: number,"p_topic": string,"p_topic_item"?: string }; Returns: Json
                            },
 "student_home":
 { Args: { "p_centre": string }; Returns: Json

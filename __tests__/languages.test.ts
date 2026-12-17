@@ -1,8 +1,13 @@
+import * as Speech from 'expo-speech';
+
 import { providerLevels, providersFor } from '@/api/exams';
+import { phraseText, phraseTranslation } from '@/api/learning';
 import i18n from '@/i18n';
 import { languagesOf, levelKey, levelLabel } from '@/lib/levels';
+import { speak, speechLocale } from '@/lib/speech';
 
 jest.mock('@/lib/supabase', () => ({ supabase: {} }));
+jest.mock('expo-speech', () => ({ speak: jest.fn(), stop: jest.fn() }));
 
 describe('level labels per language', () => {
   const t = i18n.t.bind(i18n);
@@ -33,5 +38,27 @@ describe('exam providers per language', () => {
     expect(providerLevels('hsk')).toEqual(['HSK1', 'HSK2', 'HSK3', 'HSK4', 'HSK5', 'HSK6']);
     expect(providerLevels('jlpt')[0]).toBe('N5');
     expect(providerLevels('goethe')).toEqual(['A1', 'A2', 'B1', 'B2', 'C1', 'C2']);
+  });
+});
+
+describe('course language in lessons and speech', () => {
+  it('reads German and English phrases and picks the right translation', () => {
+    const de = { de: 'Guten Tag', fr: 'Bonjour', en: 'Good day' };
+    const en = { text: 'Nice to meet you', fr: 'Enchanté', de: 'Freut mich' };
+    expect(phraseText(de)).toBe('Guten Tag');
+    expect(phraseText(en)).toBe('Nice to meet you');
+    expect(phraseTranslation(de, 'fr', 'de')).toBe('Bonjour');
+    expect(phraseTranslation(de, 'de', 'de')).toBeUndefined();
+    expect(phraseTranslation(en, 'de', 'en')).toBe('Freut mich');
+    expect(phraseTranslation(en, 'en', 'en')).toBeUndefined();
+    expect(phraseTranslation({ text: 'Hi', fr: 'Salut' }, 'de', 'en')).toBe('Salut');
+  });
+
+  it('speaks in the course language', () => {
+    expect(speechLocale('en')).toBe('en-GB');
+    expect(speechLocale(undefined)).toBe('de-DE');
+    expect(speechLocale('xx')).toBe('de-DE');
+    speak('Hello', 'en');
+    expect(Speech.speak).toHaveBeenLastCalledWith('Hello', expect.objectContaining({ language: 'en-GB' }));
   });
 });
