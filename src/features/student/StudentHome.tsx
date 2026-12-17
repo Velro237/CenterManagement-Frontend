@@ -3,12 +3,14 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Card, List, Text } from 'react-native-paper';
 
+
 import { formatSchedule } from '@/api/classes';
 import { getStudentHome, type StudentHomeData } from '@/api/student';
 import { useActive, useAuth } from '@/auth/AuthProvider';
 import { AsyncView, EmptyState, Screen, SectionTitle, StatCard, StatGrid, StatusChip } from '@/components/ui';
 import { formatDate, formatTime, formatXAF } from '@/lib/format';
 import { useAsync, useReloadOnFocus } from '@/lib/useAsync';
+import { TargetExamCard } from '@/features/exams/TargetExamCard';
 
 export function PassCard({ data }: { data: StudentHomeData }) {
   const { t } = useTranslation();
@@ -43,6 +45,11 @@ export function StudentHome() {
       <Text variant="headlineSmall" testID="home-name">
         {t('student.hello', { name: profile?.full_name ?? '' })}
       </Text>
+      {home.data?.unread_notifications ? (
+        <Button icon="bell-ring" mode="text" onPress={() => router.push('/notifications')} testID="home-notifications" style={{ alignSelf: 'flex-start' }}>
+          {t('notif.unread', { count: home.data.unread_notifications })}
+        </Button>
+      ) : null}
       <Text testID="home-role">
         {t('roles.student')}
         {membership?.centre_name ? ` · ${membership.centre_name}` : ''}
@@ -66,6 +73,13 @@ export function StudentHome() {
               ))
             )}
             <PassCard data={d} />
+            {d.target_exam ? (
+              <TargetExamCard target={d.target_exam} />
+            ) : (
+              <Button icon="flag-outline" mode="outlined" onPress={() => router.push('/exams')} testID="home-choose-target" style={{ alignSelf: 'flex-start' }}>
+                {t('exams.target.choose')}
+              </Button>
+            )}
             <StatGrid>
               <StatCard
                 testID="stat-balance"

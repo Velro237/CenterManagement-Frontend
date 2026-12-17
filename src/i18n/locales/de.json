@@ -325,7 +325,42 @@
     "passed": "Bestanden",
     "failed": "Nicht bestanden",
     "none": "Keine Prüfungen geplant.",
-    "embassy_hint": "Manche Botschaften verlangen mindestens 60 % in jedem Modul."
+    "embassy_hint": "Manche Botschaften verlangen mindestens 60 % in jedem Modul.",
+    "official": "Offizielle Prüfungen",
+    "calendar": "Kalender offizieller Prüfungen",
+    "provider": "Anbieter",
+    "city": "Stadt",
+    "no_sessions": "Keine Termine gefunden",
+    "no_sessions_hint": "Filter ändern oder später erneut prüfen.",
+    "sample": "Beispieldaten – beim Anbieter prüfen",
+    "source": "Quelle",
+    "reg": {
+      "open": "Anmeldung offen",
+      "closing": "Anmeldeschluss naht",
+      "not_open": "Anmeldung bald",
+      "closed": "Anmeldung geschlossen",
+      "window": "Anmeldung {{from}} – {{to}}",
+      "until": "Anmeldung bis {{date}}",
+      "unknown": "Anmeldezeitraum nicht bekannt"
+    },
+    "target": {
+      "title": "Ziel: {{provider}} {{level}}",
+      "days_left_one": "Noch {{count}} Tag",
+      "days_left_other": "Noch {{count}} Tage",
+      "past": "Datum vorbei",
+      "set": "Mein Ziel",
+      "is_target": "Ziel gewählt",
+      "clear": "Ziel entfernen",
+      "choose": "Zielprüfung wählen",
+      "removed": "Dieser Termin wurde vom Anbieter entfernt."
+    },
+    "cert": {
+      "title": "Gültigkeit der Zertifikate",
+      "valid_until": "Gültig bis {{date}} (12-Monats-Regel)",
+      "warn_10_months": "10 Monate",
+      "warn_11_months": "11 Monate",
+      "expired": "Abgelaufen"
+    }
   },
   "student": {
     "hello": "Hallo {{name}}",
@@ -390,5 +425,62 @@
     "locked_hint": "Aktiviere den Niveau-Pass, um Lektionen und Übungen zu nutzen.",
     "unlocked": "Pass {{level}} aktiv",
     "coming": "Hier erscheinen Lektionen und Übungen."
+  },
+  "admin": {
+    "sources": "Quellen für Prüfungstermine",
+    "fetch_all": "Jetzt abrufen",
+    "fetch": "Abrufen",
+    "no_url": "Keine URL",
+    "pending": "Zu prüfende Änderungen",
+    "no_pending": "Keine offenen Änderungen",
+    "approve": "Freigeben",
+    "reject": "Ablehnen",
+    "approve_all": "Alle freigeben ({{count}})",
+    "reject_all": "Alle ablehnen",
+    "manual_entry": "Manuelle Eingabe",
+    "source_url": "Link zur Ankündigung (optional)",
+    "status": {
+      "ok": "OK",
+      "error": "Fehler",
+      "empty": "Leer",
+      "never": "Nie"
+    },
+    "change": {
+      "new": "Neu",
+      "changed": "Geändert",
+      "removed": "Entfernt"
+    },
+    "field": {
+      "exam_date": "Prüfungsdatum",
+      "registration_start": "Anmeldebeginn",
+      "registration_end": "Anmeldeschluss",
+      "venue": "Ort",
+      "fee": "Gebühr",
+      "currency": "Währung",
+      "city": "Stadt",
+      "level": "Niveau"
+    },
+    "errors": {
+      "city": "Stadt ist erforderlich",
+      "date": "Format JJJJ-MM-TT verwenden",
+      "reg_order": "Anmeldeschluss liegt vor dem Beginn",
+      "reg_after_exam": "Anmeldeschluss liegt nach der Prüfung",
+      "fee": "Ungültige Gebühr"
+    }
+  },
+  "notif": {
+    "title": "Benachrichtigungen",
+    "none": "Keine Benachrichtigungen",
+    "read_all": "Alle als gelesen markieren",
+    "unread_one": "{{count}} neue Benachrichtigung",
+    "unread_other": "{{count}} neue Benachrichtigungen",
+    "exam_registration_open": "Anmeldung offen: {{provider}} {{level}} ({{city}}) – bis {{registration_end}}",
+    "exam_registration_closing": "Noch {{days_left}} Tag(e) zur Anmeldung: {{provider}} {{level}} (Schluss {{registration_end}})",
+    "exam_soon": "Deine {{level}}-Prüfung ist in {{days_left}} Tag(en) ({{exam_date}})",
+    "certificate_expiring": "Dein {{provider}} {{level}}-Zertifikat gilt für die Botschaft nur bis {{valid_until}}",
+    "app_pass_activated": "Niveau-Pass aktiv bis {{expires_at}}",
+    "submission_graded": "Deine Aufgabe wurde bewertet",
+    "exam_fetch_failed": "Abruf fehlgeschlagen: {{name}} ({{status}})",
+    "exam_changes_pending": "{{count}} Prüfungsänderung(en) zu prüfen ({{name}})"
   }
 }

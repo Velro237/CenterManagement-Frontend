@@ -41,6 +41,7 @@ const home = (passes: studentApi.StudentHomeData['passes']): studentApi.StudentH
   assignments: [],
   passes,
   unread_notifications: 0,
+  target_exam: null,
 });
 
 describe('PassCard', () => {

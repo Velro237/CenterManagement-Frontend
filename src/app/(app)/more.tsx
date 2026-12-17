@@ -1,4 +1,5 @@
 import Constants from 'expo-constants';
+import { router } from 'expo-router';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, List } from 'react-native-paper';
@@ -23,6 +24,12 @@ export default function MoreTab() {
         title={t('more.current_role')}
         description={`${active ? t(`roles.${active.role}`) : ''}${active?.centre_name ? ` · ${active.centre_name}` : ''}`}
         left={(p) => <List.Icon {...p} icon="badge-account-horizontal-outline" />}
+      />
+      <List.Item
+        testID="more-notifications"
+        title={t('notif.title')}
+        left={(p) => <List.Icon {...p} icon="bell-outline" />}
+        onPress={() => router.push('/notifications')}
       />
       <RoleSwitcher />
       <SectionTitle>{t('more.language')}</SectionTitle>

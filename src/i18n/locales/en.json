@@ -325,7 +325,42 @@
     "passed": "Passed",
     "failed": "Failed",
     "none": "No exams scheduled.",
-    "embassy_hint": "Some embassies require at least 60% in every module."
+    "embassy_hint": "Some embassies require at least 60% in every module.",
+    "official": "Official exams",
+    "calendar": "Official exam calendar",
+    "provider": "Provider",
+    "city": "City",
+    "no_sessions": "No sessions found",
+    "no_sessions_hint": "Change the filters or check back later.",
+    "sample": "Sample data – check with the provider",
+    "source": "Source",
+    "reg": {
+      "open": "Registration open",
+      "closing": "Closing soon",
+      "not_open": "Opens soon",
+      "closed": "Registration closed",
+      "window": "Registration {{from}} – {{to}}",
+      "until": "Register by {{date}}",
+      "unknown": "Registration dates not announced"
+    },
+    "target": {
+      "title": "Goal: {{provider}} {{level}}",
+      "days_left_one": "{{count}} day left",
+      "days_left_other": "{{count}} days left",
+      "past": "Date passed",
+      "set": "My goal",
+      "is_target": "Goal selected",
+      "clear": "Remove goal",
+      "choose": "Choose a target exam",
+      "removed": "This session was removed by the provider."
+    },
+    "cert": {
+      "title": "Certificate validity",
+      "valid_until": "Valid until {{date}} (12-month rule)",
+      "warn_10_months": "10 months",
+      "warn_11_months": "11 months",
+      "expired": "Expired"
+    }
   },
   "student": {
     "hello": "Hello {{name}}",
@@ -390,5 +425,62 @@
     "locked_hint": "Activate the level pass to access lessons and exercises.",
     "unlocked": "Pass {{level}} active",
     "coming": "Lessons and exercises appear here."
+  },
+  "admin": {
+    "sources": "Exam date sources",
+    "fetch_all": "Fetch now",
+    "fetch": "Fetch",
+    "no_url": "No URL",
+    "pending": "Changes to review",
+    "no_pending": "No pending changes",
+    "approve": "Approve",
+    "reject": "Reject",
+    "approve_all": "Approve all ({{count}})",
+    "reject_all": "Reject all",
+    "manual_entry": "Manual entry",
+    "source_url": "Announcement link (optional)",
+    "status": {
+      "ok": "OK",
+      "error": "Error",
+      "empty": "Empty",
+      "never": "Never"
+    },
+    "change": {
+      "new": "New",
+      "changed": "Changed",
+      "removed": "Removed"
+    },
+    "field": {
+      "exam_date": "Exam date",
+      "registration_start": "Registration opens",
+      "registration_end": "Registration closes",
+      "venue": "Venue",
+      "fee": "Fee",
+      "currency": "Currency",
+      "city": "City",
+      "level": "Level"
+    },
+    "errors": {
+      "city": "City is required",
+      "date": "Use the YYYY-MM-DD format",
+      "reg_order": "Registration closes before it opens",
+      "reg_after_exam": "Registration closes after the exam",
+      "fee": "Invalid fee"
+    }
+  },
+  "notif": {
+    "title": "Notifications",
+    "none": "No notifications",
+    "read_all": "Mark all as read",
+    "unread_one": "{{count}} new notification",
+    "unread_other": "{{count}} new notifications",
+    "exam_registration_open": "Registration open: {{provider}} {{level}} ({{city}}) – until {{registration_end}}",
+    "exam_registration_closing": "{{days_left}} day(s) left to register: {{provider}} {{level}} (closes {{registration_end}})",
+    "exam_soon": "Your {{level}} exam is in {{days_left}} day(s) ({{exam_date}})",
+    "certificate_expiring": "Your {{provider}} {{level}} certificate is only valid until {{valid_until}} for the embassy",
+    "app_pass_activated": "Level pass active until {{expires_at}}",
+    "submission_graded": "Your assignment was graded",
+    "exam_fetch_failed": "Fetch failed: {{name}} ({{status}})",
+    "exam_changes_pending": "{{count}} exam change(s) to review ({{name}})"
   }
 }

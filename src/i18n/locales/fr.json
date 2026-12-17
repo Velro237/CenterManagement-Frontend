@@ -325,7 +325,42 @@
     "passed": "Réussi",
     "failed": "Échoué",
     "none": "Aucun examen planifié.",
-    "embassy_hint": "Certaines ambassades exigent au moins 60 % dans chaque module."
+    "embassy_hint": "Certaines ambassades exigent au moins 60 % dans chaque module.",
+    "official": "Examens officiels",
+    "calendar": "Calendrier des examens officiels",
+    "provider": "Organisme",
+    "city": "Ville",
+    "no_sessions": "Aucune session trouvée",
+    "no_sessions_hint": "Modifiez les filtres ou revenez plus tard.",
+    "sample": "Données d'exemple – à vérifier auprès de l'organisme",
+    "source": "Source",
+    "reg": {
+      "open": "Inscriptions ouvertes",
+      "closing": "Clôture imminente",
+      "not_open": "Inscriptions bientôt",
+      "closed": "Inscriptions closes",
+      "window": "Inscriptions du {{from}} au {{to}}",
+      "until": "Inscriptions jusqu'au {{date}}",
+      "unknown": "Dates d'inscription non communiquées"
+    },
+    "target": {
+      "title": "Objectif : {{provider}} {{level}}",
+      "days_left_one": "J-{{count}}",
+      "days_left_other": "J-{{count}}",
+      "past": "Date passée",
+      "set": "Mon objectif",
+      "is_target": "Objectif choisi",
+      "clear": "Retirer l'objectif",
+      "choose": "Choisir un examen objectif",
+      "removed": "Cette session a été retirée par l'organisme."
+    },
+    "cert": {
+      "title": "Validité des certificats",
+      "valid_until": "Valable jusqu'au {{date}} (règle des 12 mois)",
+      "warn_10_months": "10 mois",
+      "warn_11_months": "11 mois",
+      "expired": "Expiré"
+    }
   },
   "student": {
     "hello": "Bonjour {{name}}",
@@ -390,5 +425,62 @@
     "locked_hint": "Activez le pass niveau pour accéder aux leçons et exercices.",
     "unlocked": "Pass {{level}} actif",
     "coming": "Les leçons et exercices apparaissent ici."
+  },
+  "admin": {
+    "sources": "Sources des dates d'examens",
+    "fetch_all": "Récupérer maintenant",
+    "fetch": "Récupérer",
+    "no_url": "Pas d'URL",
+    "pending": "Modifications à valider",
+    "no_pending": "Aucune modification en attente",
+    "approve": "Valider",
+    "reject": "Rejeter",
+    "approve_all": "Tout valider ({{count}})",
+    "reject_all": "Tout rejeter",
+    "manual_entry": "Saisie manuelle",
+    "source_url": "Lien de l'annonce (optionnel)",
+    "status": {
+      "ok": "OK",
+      "error": "Erreur",
+      "empty": "Vide",
+      "never": "Jamais"
+    },
+    "change": {
+      "new": "Nouveau",
+      "changed": "Modifié",
+      "removed": "Supprimé"
+    },
+    "field": {
+      "exam_date": "Date d'examen",
+      "registration_start": "Début inscription",
+      "registration_end": "Fin inscription",
+      "venue": "Lieu",
+      "fee": "Frais",
+      "currency": "Devise",
+      "city": "Ville",
+      "level": "Niveau"
+    },
+    "errors": {
+      "city": "Ville obligatoire",
+      "date": "Date au format AAAA-MM-JJ",
+      "reg_order": "La fin des inscriptions précède le début",
+      "reg_after_exam": "La fin des inscriptions est après l'examen",
+      "fee": "Frais invalides"
+    }
+  },
+  "notif": {
+    "title": "Notifications",
+    "none": "Aucune notification",
+    "read_all": "Tout marquer comme lu",
+    "unread_one": "{{count}} nouvelle notification",
+    "unread_other": "{{count}} nouvelles notifications",
+    "exam_registration_open": "Inscriptions ouvertes : {{provider}} {{level}} ({{city}}) – jusqu'au {{registration_end}}",
+    "exam_registration_closing": "Plus que {{days_left}} jour(s) pour vous inscrire : {{provider}} {{level}} (clôture le {{registration_end}})",
+    "exam_soon": "Votre examen {{level}} a lieu dans {{days_left}} jour(s) ({{exam_date}})",
+    "certificate_expiring": "Votre certificat {{provider}} {{level}} n'est valable que jusqu'au {{valid_until}} pour l'ambassade",
+    "app_pass_activated": "Pass niveau activé jusqu'au {{expires_at}}",
+    "submission_graded": "Votre devoir a été corrigé",
+    "exam_fetch_failed": "Échec de récupération : {{name}} ({{status}})",
+    "exam_changes_pending": "{{count}} modification(s) d'examens à valider ({{name}})"
   }
 }

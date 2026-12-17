@@ -26,6 +26,7 @@ export interface StudentHomeData {
   assignments: { id: string; title: string; type: string; due_at: string | null; max_score: number; submission_status: string | null; score: number | null }[];
   passes: { id: string; level_id: string; status: 'active' | 'pending'; expires_at: string | null; level: string }[];
   unread_notifications: number;
+  target_exam: import('./exams').TargetExam | null;
 }
 
 export async function getStudentHome(centreId: string): Promise<StudentHomeData> {

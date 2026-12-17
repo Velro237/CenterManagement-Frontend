@@ -8,10 +8,11 @@ Master copy with NEXT STEP: backend repo `PROGRESS.md`.
 - M2: owner dashboard (income, unpaid, overdue, attendance, pass rate, income by month/level), front-desk dashboard (no income), students list with search + pagination, new student form, student profile (enrolments, fees with status, payments, receipt PDF, documents upload with on-device image compression), payment screen (cash / MTN MoMo / Orange Money, validation), finance tab (overdue list with WhatsApp reminders, recent payments, owner summary), classes list + new class with schedule, levels & prices editor (owner).
 - M3: teacher home (today's lessons, to-grade, unmarked sessions, week), my classes, class detail (sessions / students / assignments), one-tap attendance sheet, new assignment, submissions list, grading screen (AI pre-grade card, score + feedback), grading tab, grade book with struggling filter + bulk grade entry, centre exams list + scheduling, module results editor with live <60 % flags.
 - M4: student home (class card, level pass card, balance / attendance / to-do stats, next 7 days timetable, assignments with status, grades, announcements; reloads on focus), assignment submission (text, up to 5 photos from camera/library compressed on device, voice recording via expo-audio or audio file, edit before grading, teacher feedback + audio), level pass purchase (MTN MoMo / Orange Money UI, Cameroon phone validation, mock provider, status polling, success/failure/retry), learn tab locked until the pass is active.
+- M5: super admin tab (exam sources with status, fetch one/all, pending changes with old → new diff, approve/reject one or all, manual session entry with validation), exam calendar with provider/level/city filters and registration state, target exam with countdown (exams tab + student home), certificate validity warnings (student and centre staff), notifications screen (reminders, mark read) linked from home and "Plus".
 
 ## Partial / known issues
-- Admin tab is a placeholder until M5. Learn tab content arrives in M6. Teacher voice-note feedback recording comes with M6 (playback already works).
+- Super admin system-health view (failed fetches, payments, AI cost) comes with M9. Learn tab content arrives in M6. Teacher voice-note feedback recording comes with M6 (playback already works).
 - The payment method picker on the pass screen is display-only while the mock provider is active.
 
 ## Latest `pnpm test:all`
-2026-12-17 01:26 UTC (M4): tsc ok · eslint ok · jest 40 passed · web export ok · e2e 18 passed
+2026-12-17 01:37 UTC (M5): tsc ok · eslint ok · jest 55 passed · web export ok · e2e 21 passed

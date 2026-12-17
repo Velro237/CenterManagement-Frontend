@@ -1244,6 +1244,9 @@ isOneToOne: false
             "add_fee":
 { Args: { "p_amount": number,"p_centre": string,"p_due_date"?: string,"p_enrolment"?: string,"p_label"?: string,"p_student": string,"p_type": Database["public"]['Enums']["fee_type"] }; Returns: string
                            },
+"certificate_warnings":
+{ Args: { "p_centre"?: string }; Returns: Json[]
+                           },
 "class_gradebook":
 { Args: { "p_class": string }; Returns: {
               "attendance_rate": number,"full_name": string,"grade_avg_pct": number,"grades": Json,"low_modules": (string)[],"reasons": (string)[],"sessions_counted": number,"struggling": boolean,"student_id": string,"submissions_done": number,"submissions_total": number
@@ -1267,6 +1270,9 @@ isOneToOne: false
 "grade_submission":
 { Args: { "p_audio_path"?: string,"p_feedback"?: string,"p_score": number,"p_submission": string }; Returns: undefined
                            },
+"ingest_exam_fetch":
+{ Args: { "p_error"?: string,"p_sessions": Json,"p_source": string }; Returns: Json
+                           },
 "list_deleted":
 { Args: { "p_centre": string,"p_table": string }; Returns: {
               "data": Json,"deleted_at": string,"id": string
@@ -1279,6 +1285,9 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
 "my_context":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"my_target_exam":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
 "next_receipt_number_admin":
@@ -1298,11 +1307,23 @@ isOneToOne: false
 "restore_record":
 { Args: { "p_id": string,"p_table": string }; Returns: undefined
                            },
+"review_all_exam_changes":
+{ Args: { "p_approve": boolean,"p_source"?: string }; Returns: number
+                           },
+"review_exam_change":
+{ Args: { "p_approve": boolean,"p_change": string }; Returns: Json
+                           },
+"run_exam_reminders":
+{ Args: { "p_today"?: string }; Returns: Json
+                           },
 "save_attendance":
 { Args: { "p_rows": Json,"p_session": string }; Returns: number
                            },
 "save_exam_results":
 { Args: { "p_exam": string,"p_rows": Json }; Returns: number
+                           },
+"set_target_exam":
+{ Args: { "p_date"?: string,"p_level"?: Database["public"]['Enums']["level_code"],"p_session"?: string }; Returns: Json
                            },
 "soft_delete":
 { Args: { "p_id": string,"p_table": string }; Returns: undefined
@@ -1313,11 +1334,17 @@ isOneToOne: false
 "student_home":
 { Args: { "p_centre": string }; Returns: Json
                            },
+"student_home_base":
+{ Args: { "p_centre": string }; Returns: Json
+                           },
 "teacher_overview":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
 "update_my_profile":
 { Args: { "p_full_name"?: string,"p_language"?: string }; Returns: undefined
+                           },
+"upsert_exam_session":
+{ Args: { "p": Json }; Returns: string
                            }
           }
           Enums: {
