@@ -1,0 +1,145 @@
+import { Stack } from "expo-router";
+import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
+import {
+  Button,
+  Chip,
+  HelperText,
+  Switch,
+  Text,
+  TextInput,
+} from "react-native-paper";
+
+import {
+  getPaymentPolicy,
+  type PaymentPolicy,
+  setPaymentPolicy,
+} from "@/api/fees";
+import { useActive } from "@/auth/AuthProvider";
+import { AsyncView, Row, Screen } from "@/components/ui";
+import { useAsync } from "@/lib/useAsync";
+
+const SCOPES = ["app", "pass", "certificate"] as const;
+
+/** Owner: reminders before / on the due date, overdue notice, optional reversible block. Never removes a student. */
+export default function PaymentPolicyScreen() {
+  const { t } = useTranslation();
+  const { centreId } = useActive();
+  const state = useAsync(
+    () => getPaymentPolicy(centreId!),
+    [centreId],
+    !!centreId,
+  );
+  return (
+    <Screen testID="policy-screen">
+      <Stack.Screen options={{ headerShown: true, title: t("fees.policy") }} />
+      <AsyncView state={state}>
+        {(initial) => <PolicyForm initial={initial} centreId={centreId!} />}
+      </AsyncView>
+    </Screen>
+  );
+}
+
+function PolicyForm({
+  initial,
+  centreId,
+}: {
+  initial: PaymentPolicy;
+  centreId: string;
+}) {
+  const { t } = useTranslation();
+  const [p, setP] = useState<PaymentPolicy>(initial);
+  const [msg, setMsg] = useState<string | null>(null);
+  return (
+    <>
+      <TextInput
+        testID="policy-before"
+        mode="outlined"
+        label={t("fees.remind_before")}
+        keyboardType="number-pad"
+        value={String(p.remind_before_days)}
+        onChangeText={(v) =>
+          setP({ ...p, remind_before_days: Number(v.replace(/\D/g, "")) || 0 })
+        }
+      />
+      <Row style={{ justifyContent: "space-between" }}>
+        <Text>{t("fees.remind_on_due")}</Text>
+        <Switch
+          value={p.remind_on_due}
+          onValueChange={(v) => setP({ ...p, remind_on_due: v })}
+        />
+      </Row>
+      <Row style={{ justifyContent: "space-between" }}>
+        <Text>{t("fees.overdue_notice")}</Text>
+        <Switch
+          value={p.overdue_notice}
+          onValueChange={(v) => setP({ ...p, overdue_notice: v })}
+        />
+      </Row>
+      <Row style={{ justifyContent: "space-between" }}>
+        <Text>{t("fees.auto_block")}</Text>
+        <Switch
+          testID="policy-block-switch"
+          value={p.block_after_days != null}
+          onValueChange={(v) => setP({ ...p, block_after_days: v ? 30 : null })}
+        />
+      </Row>
+      {p.block_after_days != null ? (
+        <>
+          <TextInput
+            testID="policy-block-days"
+            mode="outlined"
+            label={t("fees.block_after")}
+            keyboardType="number-pad"
+            value={String(p.block_after_days)}
+            onChangeText={(v) =>
+              setP({
+                ...p,
+                block_after_days: Number(v.replace(/\D/g, "")) || 1,
+              })
+            }
+          />
+          <Row style={{ flexWrap: "wrap", gap: 6 }}>
+            {SCOPES.map((s) => (
+              <Chip
+                key={s}
+                selected={p.block_scopes.includes(s)}
+                onPress={() =>
+                  setP({
+                    ...p,
+                    block_scopes: p.block_scopes.includes(s)
+                      ? p.block_scopes.filter((x) => x !== s)
+                      : [...p.block_scopes, s],
+                  })
+                }
+              >
+                {t(`fees.scope.${s}`)}
+              </Chip>
+            ))}
+          </Row>
+        </>
+      ) : null}
+      <HelperText type="info">{t("fees.policy_hint")}</HelperText>
+      {msg ? (
+        <HelperText type="info" testID="policy-saved">
+          {msg}
+        </HelperText>
+      ) : null}
+      <Button
+        testID="policy-save"
+        mode="contained"
+        disabled={p.block_after_days != null && p.block_scopes.length === 0}
+        onPress={async () => {
+          try {
+            setP(await setPaymentPolicy(centreId, p));
+            setMsg(t("common.saved"));
+          } catch (e) {
+            setMsg((e as Error).message);
+          }
+        }}
+      >
+        {t("common.save")}
+      </Button>
+    </>
+  );
+}

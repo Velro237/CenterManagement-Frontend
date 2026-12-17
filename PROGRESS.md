@@ -2,6 +2,9 @@
 
 Master copy with NEXT STEP: backend repo `PROGRESS.md`.
 
+## NEXT STEP
+Phase 2 continues with P2-2 (centre profiles, setup wizard, settings area, module switches, materials pack models); see backend PROGRESS.md for the full order.
+
 ## Done
 - M1: Expo SDK 58 app (web/Android/iOS), React Native Paper theme, Supabase client, Edge Function client, i18n (fr/en/de), auth (email + phone OTP), memberships context + role switcher, role-based tabs (sidebar on web), placeholder screens, public `/verify/[token]` route, Jest + RNTL + Playwright set up.
 
@@ -21,6 +24,7 @@ Master copy with NEXT STEP: backend repo `PROGRESS.md`.
 - Export & import: new screen `/data` (More → Data, owner and front desk): Excel export of all data (one sheet per area), CSV per area (now also staff and classes), JSON; list import from CSV or XLSX (own reader on fflate) for classes, staff and students: automatic column mapping for French, English and German headers, value normalisation (day-first dates, Excel dates, roles, schedules such as "Lu 08:00-10:00"), preview, check (dry run) and import with per-row messages, template download (web). Statistics links to the data screen.
 - Tarife: owner screen `/plan` (More → My plan: plan, term with days left, expired notice, usage vs limits, features on/off, plan comparison, subscription payments). Super admin: Admin → Plans & subscriptions (`/platform/plans`: MRR, received this month, expiring/expired, per centre plan + end date + feature exceptions + record payment; create, rename, delete (centres move to another plan) and set the default plan; limits for students, staff, teachers and running classes per plan and per centre), link from the centre page. Locked features are hidden (books source, AI drafting and writing AI, payroll, statistics, import with a hint); server refusals show "not included in your plan". `useFeature(key)` reads the features from `my_context`. Jest plans (6), e2e m16 (4).
 - E4 Englisch A1–C2: lessons, exercises, speaking practice and mock exams follow the course language of the item: TTS and speech recognition per language (`speak(text, language)`, `useSpeechToText(onFinal, language)`, `SPEECH_LOCALES`, en → en-GB), lesson phrases in the language-neutral format (`phraseText`, `phraseTranslation`: no translation when the UI language is the course language), readiness on the student home per course language, mistakes notebook reads corrections aloud in their language, AI writing correction offered for classes of every language, games hidden for non-German courses. Jest languages (+2).
+- P2-1 Fee plans: "Encaisser" on the student (`/payment/collect`): one payment spread over the oldest open instalments or the ticked ones, receipt PDF and WhatsApp share, works offline (queued with an idempotency key, "pas encore synchronisé" card in Finance, payments are never dropped from the queue). Student fees section: next payment, instalments with original amount and reason, adjust an instalment with a reason, apply a payment plan (published discount, % with reason, scholarship), block / unblock for non-payment with reason and delay. Owner: payment plans `/fee-plans` (all schemes: single, instalments, monthly, per hour, package, free; registration fee, book mode, discounts, default per level, live total), reminders and block `/payment-policy`, month view (expected vs collected, overdue by course) in Finance. Till `/till` (per staff member and method, cash count with difference). Plan actions are hidden while a centre has no plans. Jest fees (8), e2e m17 (4) on profile centres A and B.
 
 ## Partial / known issues
 - On web, photos/audio of a queued offline submission live as blob URLs, so they survive only until the tab is closed; on Android/iOS they are file URIs in the app cache and normally survive restarts (the OS may clear the cache under storage pressure).
@@ -28,4 +32,4 @@ Master copy with NEXT STEP: backend repo `PROGRESS.md`.
 - Games are German-only (hidden for other course languages). No e2e run with an English class yet (seed has English levels but no English class); covered by pgTAP 21_english and Jest.
 
 ## Latest `pnpm test:all`
-2026-12-17 19:28 UTC (Englisch A1–C2): tsc ok · eslint ok · jest 154 passed · web export ok · e2e 53 passed
+2026-12-17 20:09 UTC (P2-1 fee plans): tsc ok · eslint ok (after removing one unused import) · jest 162 passed · web export ok · e2e 57 passed

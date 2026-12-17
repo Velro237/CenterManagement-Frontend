@@ -1,12 +1,13 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import NetInfo from '@react-native-community/netinfo';
-import { useEffect, useState } from 'react';
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import NetInfo from "@react-native-community/netinfo";
+import { useEffect, useState } from "react";
 
-import { correctWriting } from '@/api/learning';
-import { saveSubmission } from '@/api/student';
-import { saveAttendance } from '@/api/teacher';
-import { createQueue, type Job } from '@/lib/offlineQueue';
-import { uploadFile, type PickedFile } from '@/lib/upload';
+import { recordStudentPayment, type CollectPayment } from "@/api/fees";
+import { correctWriting } from "@/api/learning";
+import { saveSubmission } from "@/api/student";
+import { saveAttendance } from "@/api/teacher";
+import { createQueue, type Job } from "@/lib/offlineQueue";
+import { uploadFile, type PickedFile } from "@/lib/upload";
 
 export interface AttendanceJob {
   sessionId: string;
@@ -28,12 +29,27 @@ export interface SubmissionJob {
 
 /** Upload files first (paths are kept on the job only once uploaded), then save the submission row. */
 export async function sendSubmission(j: SubmissionJob) {
-  const files = j.photos.length ? await Promise.all(j.photos.map((p) => uploadFile('submissions', j.folder, p))) : j.files;
-  const audio = j.audio ? await uploadFile('submissions', j.folder, j.audio) : j.audio_path;
-  const saved = await saveSubmission({ id: j.id, assignment_id: j.assignment_id, student_id: j.student_id, text: j.text, files, audio_path: audio });
+  const files = j.photos.length
+    ? await Promise.all(
+        j.photos.map((p) => uploadFile("submissions", j.folder, p)),
+      )
+    : j.files;
+  const audio = j.audio
+    ? await uploadFile("submissions", j.folder, j.audio)
+    : j.audio_path;
+  const saved = await saveSubmission({
+    id: j.id,
+    assignment_id: j.assignment_id,
+    student_id: j.student_id,
+    text: j.text,
+    files,
+    audio_path: audio,
+  });
   // AI pre-correction for the teacher: best effort, the hand-in itself must not fail because of it
   if (j.ai_lang && j.text && j.text.trim().split(/\s+/).length >= 3) {
-    await correctWriting({ submission_id: saved.id, lang: j.ai_lang }).catch(() => undefined);
+    await correctWriting({ submission_id: saved.id, lang: j.ai_lang }).catch(
+      () => undefined,
+    );
   }
   return saved;
 }
@@ -43,7 +59,11 @@ export const offlineQueue = createQueue({
   handlers: {
     attendance: (j: AttendanceJob) => saveAttendance(j.sessionId, j.rows),
     submission: (j: SubmissionJob) => sendSubmission(j),
+    // idempotent on the server through the client key: a replay after a lost answer is not booked twice
+    payment: (j: CollectPayment) => recordStudentPayment(j),
   },
+  // money taken at the desk is never dropped silently
+  keepKinds: ["payment"],
 });
 
 // No third-party reachability pings (privacy, and they fail behind captive portals): connection state + our own retries are enough.
@@ -62,13 +82,17 @@ export function useOfflineSync(): Job[] {
     // On web, NetInfo does not always report the return of the connection;
     // the browser's own `online` event does.
     const onOnline = () => void offlineQueue.flush();
-    const win = typeof window !== 'undefined' && typeof window.addEventListener === 'function' ? window : null;
-    win?.addEventListener('online', onOnline);
+    const win =
+      typeof window !== "undefined" &&
+      typeof window.addEventListener === "function"
+        ? window
+        : null;
+    win?.addEventListener("online", onOnline);
     void offlineQueue.flush();
     return () => {
       unsub();
       unnet();
-      win?.removeEventListener('online', onOnline);
+      win?.removeEventListener("online", onOnline);
     };
   }, []);
   useEffect(() => {
