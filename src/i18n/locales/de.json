@@ -647,7 +647,14 @@
     "branch_manager": "Sie leiten jetzt die Filiale {{centre_name}}.",
     "plan_renewed": "Ihr Tarif {{plan}} wurde verlängert bis {{until}}",
     "plan_expiring": "Tarif {{plan}} für {{centre_name}} läuft am {{until}} ab (noch {{days}} Tag(e))",
-    "plan_expired": "Tarif {{plan}} für {{centre_name}} ist abgelaufen ({{until}}). Es gilt jetzt der Basistarif."
+    "plan_expired": "Tarif {{plan}} für {{centre_name}} ist abgelaufen ({{until}}). Es gilt jetzt der Basistarif.",
+    "payment_due_soon": "Zahlung bald fällig: {{label}} {{amount}} am {{due_date}}",
+    "payment_due_today": "Zahlung heute fällig: {{label}} {{amount}}",
+    "payment_overdue": "Zahlung überfällig: {{label}} {{amount}} (seit {{due_date}})",
+    "payment_blocked": "Zugang wegen offener Zahlung gesperrt. Bitte zum Empfang kommen.",
+    "receipt_issued": "Quittung Nr. {{number}}: {{amount}}",
+    "class_message": "{{class_name}} – {{title}}: {{body}}",
+    "pass_allocated": "Ihr Zentrum hat Ihnen den Pass {{level}} zugeteilt."
   },
   "writing": {
     "overall": "KI-Bewertung: {{score}}/20",
@@ -1592,7 +1599,10 @@
       "director_abroad": "Leitung im Ausland",
       "exam_registration": "Prüfungsanmeldung",
       "extra_services": "Zusatzdienste",
-      "students_without_phone": "Lernende ohne Smartphone"
+      "students_without_phone": "Lernende ohne Smartphone",
+      "sender_name": "Absendername",
+      "quiet_hours_start": "Versand ab (Uhr)",
+      "quiet_hours_end": "Versand bis (Uhr)"
     },
     "effect": {
       "schedule_type": "Eine Klasse pro Niveau oder mehrere parallele Gruppen.",
@@ -1621,7 +1631,10 @@
       "director_abroad": "Der Inhaber verfolgt das Zentrum aus der Ferne.",
       "exam_registration": "Lernende melden sich selbst an, oder das Zentrum meldet seine Kandidaten an.",
       "extra_services": "Dienste zusätzlich zu den Kursen.",
-      "students_without_phone": "Das Personal erfasst für sie; Ausdrucke statt App."
+      "students_without_phone": "Das Personal erfasst für sie; Ausdrucke statt App.",
+      "sender_name": "Name in SMS, WhatsApp und E-Mail (leer = Name des Zentrums).",
+      "quiet_hours_start": "Keine Nachrichten vor dieser Uhrzeit (Ortszeit Douala).",
+      "quiet_hours_end": "Keine Nachrichten nach dieser Uhrzeit; sie gehen am nächsten Morgen raus."
     },
     "opt": {
       "schedule_type": {
@@ -1804,5 +1817,62 @@
     "done": "Einstellungen übernommen.",
     "modules_applied": "Die Module wurden eingeschaltet.",
     "modules_proposed": "Die vorgeschlagenen Module schaltet die Plattform frei."
+  },
+  "notify": {
+    "settings_title": "Benachrichtigungskanäle",
+    "settings_hint": "Wählen Sie, wie Sie informiert werden. Nachrichten in der App bleiben immer sichtbar.",
+    "per_kind": "Pro Nachrichtentyp",
+    "channel": {
+      "whatsapp": "WhatsApp",
+      "sms": "SMS",
+      "email": "E-Mail",
+      "push": "Push-Benachrichtigungen"
+    },
+    "missing": {
+      "whatsapp": "Keine Telefonnummer hinterlegt",
+      "sms": "Keine Telefonnummer hinterlegt",
+      "email": "Keine E-Mail-Adresse",
+      "push": "Benachrichtigungen in der Android- oder iOS-App erlauben"
+    },
+    "kind": {
+      "payment_reminder": "Zahlungserinnerung",
+      "overdue": "Zahlungsverzug",
+      "receipt": "Quittung",
+      "absence_alert": "Fehlzeiten-Warnung",
+      "grade_result": "Noten und Ergebnisse",
+      "report_available": "Bericht verfügbar",
+      "new_assignment": "Neue Hausaufgabe",
+      "deadline_reminder": "Fristerinnerung",
+      "exam_reminder": "Prüfungserinnerung",
+      "invitation": "Einladung",
+      "class_message": "Nachricht an die Klasse"
+    },
+    "status": {
+      "queued": "Wartet",
+      "sending": "Wird gesendet",
+      "sent": "Gesendet",
+      "delivered": "Zugestellt",
+      "failed": "Fehlgeschlagen",
+      "skipped": "Abbestellt"
+    },
+    "templates_title": "Nachrichtenvorlagen",
+    "templates_hint": "Text für WhatsApp, SMS, E-Mail und Push. Ohne eigene Vorlage gilt der Standardtext.",
+    "custom": "Eigene",
+    "use_default": "Standardtext",
+    "preview": "Vorschau",
+    "unknown_vars": "Unbekannte Variablen: {{vars}}",
+    "vars_hint": "Variablen in doppelten geschweiften Klammern, z. B. {{vars}}",
+    "log_title": "Versandprotokoll",
+    "log_empty": "Noch nichts versendet",
+    "error": "Fehler",
+    "retry": "Erneut senden",
+    "more": "Mehr",
+    "class_message": "Nachricht an die Klasse",
+    "msg_title": "Titel",
+    "msg_body": "Nachricht",
+    "send": "Senden",
+    "class_message_sent": "An {{count}} Lernende gesendet.",
+    "whatsapp_group_text": "Text für die WhatsApp-Gruppe der Klasse:",
+    "copy": "Kopieren"
   }
 }

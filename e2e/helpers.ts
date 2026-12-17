@@ -47,5 +47,18 @@ export async function adminRest(path: string, init: { method?: string; body?: un
   return txt ? JSON.parse(txt) : null;
 }
 
+export const FUNCTIONS_URL = process.env.E2E_FUNCTIONS_URL || 'http://127.0.0.1:54331/functions/v1';
+
+/** Runs the notification dispatcher once (what pg_cron does every minute in production). */
+export async function runNotifyDispatch(): Promise<{ claimed: number; sent: number; retry: number; failed: number }> {
+  const res = await fetch(`${FUNCTIONS_URL}/notify-dispatch`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${SERVICE_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ limit: 200 }),
+  });
+  if (!res.ok) throw new Error(`notify-dispatch: ${res.status} ${await res.text()}`);
+  return res.json();
+}
+
 /** 1×1 PNG for upload tests. */
 export const TINY_PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');

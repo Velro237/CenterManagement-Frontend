@@ -9,6 +9,7 @@ import { assignmentStats } from '@/api/assignments';
 import { generateSessions, listSessions } from '@/api/teacher';
 import { allocatePasses } from '@/api/centreConfig';
 import { useActive, useModule } from '@/auth/AuthProvider';
+import { MessageClassDialog } from '@/features/classes/MessageClassDialog';
 import { AsyncView, EmptyState, Row, Screen } from '@/components/ui';
 import { formatDate, formatDateTime, formatTime, formatXAF, isoDate } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
@@ -30,6 +31,7 @@ export default function ClassDetailScreen() {
   const [info, setInfo] = useState<string | null>(null);
   const [allocMsg, setAllocMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [msgOpen, setMsgOpen] = useState(false);
   const today = isoDate();
 
   return (
@@ -64,6 +66,11 @@ export default function ClassDetailScreen() {
                   }}
                 >
                   {t('materials.allocate')}
+                </Button>
+              ) : null}
+              {isStaff || canTeach ? (
+                <Button icon="message-text-outline" testID="message-class" onPress={() => setMsgOpen(true)}>
+                  {t('notify.class_message')}
                 </Button>
               ) : null}
               <Button icon="table" testID="open-gradebook" onPress={() => router.push(`/gradebook/${c.id}`)}>
@@ -194,6 +201,7 @@ export default function ClassDetailScreen() {
           )}
         </AsyncView>
       ) : null}
+      {id ? <MessageClassDialog classId={id} visible={msgOpen} onDismiss={() => setMsgOpen(false)} /> : null}
     </Screen>
   );
 }

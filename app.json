@@ -49,6 +49,12 @@
         {
           "microphonePermission": "L'application utilise le micro pour les exercices d'expression orale."
         }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#0B5FFF"
+        }
       ]
     ],
     "experiments": {

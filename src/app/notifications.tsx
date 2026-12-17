@@ -27,6 +27,13 @@ const ICONS: Record<string, string> = {
   assignment_new: 'clipboard-plus-outline',
   assignment_due_changed: 'calendar-edit',
   assignment_due_soon: 'clock-alert-outline',
+  payment_due_soon: 'cash-clock',
+  payment_due_today: 'cash-clock',
+  payment_overdue: 'cash-remove',
+  payment_blocked: 'lock-outline',
+  receipt_issued: 'receipt',
+  class_message: 'message-text-outline',
+  pass_allocated: 'ticket-confirmation-outline',
 };
 
 export default function NotificationsScreen() {
@@ -37,6 +44,9 @@ export default function NotificationsScreen() {
   return (
     <Screen testID="notifications-screen" refreshing={state.loading} onRefresh={state.reload}>
       <Stack.Screen options={{ headerShown: true, title: t('notif.title') }} />
+      <Button icon="bell-cog-outline" testID="notif-settings" style={{ alignSelf: 'flex-start' }} onPress={() => router.push('/notification-settings')}>
+        {t('notify.settings_title')}
+      </Button>
       {unread.length ? (
         <Button
           icon="check-all"
