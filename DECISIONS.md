@@ -22,3 +22,5 @@
 - **Charts (M9):** simple bar charts built from Views (no chart library) to keep the bundle small for low-end Android phones.
 - **Payroll and export (M9)** are owner-only screens; payslips and export files open from 5-minute signed URLs, nothing is kept on the device.
 
+- **Assignments (E2b):** the teacher writes questions with the correct answer inline (radio/checkbox next to each option, accepted spellings for gaps), so the answer key never needs a separate screen. AI drafts land in the same editor and must be saved by the teacher (nothing is stored by the AI call). The writing-AI type is only offered for German classes, because the AI checker is German-specific.
+- **AI pre-correction trigger:** requested by the app right after a `writing_ai` hand-in (also when sent later from the offline queue); a failed AI call never fails the hand-in, the teacher then grades without the suggestion.

@@ -29,7 +29,19 @@ export interface StudentHomeData {
   balance: { total_due: number; total_paid: number; balance: number; overdue_amount: number; overdue_fees: number; oldest_overdue_date: string | null } | null;
   attendance: { total: number; present: number; rate: number | null };
   grades: { assessment: string; module: string | null; score: number; max_score: number; date: string }[];
-  assignments: { id: string; title: string; type: string; due_at: string | null; max_score: number; submission_status: string | null; score: number | null }[];
+  assignments: {
+    id: string;
+    title: string;
+    type: string;
+    due_at: string | null;
+    max_score: number;
+    submission_status: string | null;
+    score: number | null;
+    state?: import('./assignments').SubmissionState;
+    late?: boolean;
+    late_policy?: 'allow' | 'block';
+    class_name?: string;
+  }[];
   passes: { id: string; level_id: string; status: 'active' | 'pending'; expires_at: string | null; level: string | null; language?: string; level_key?: string }[];
   unread_notifications: number;
   target_exam: import('./exams').TargetExam | null;
@@ -50,6 +62,9 @@ export interface MySubmission {
   teacher_feedback_audio_path: string | null;
   ai_feedback: unknown;
   ai_score: number | null;
+  auto_score?: number | null;
+  late?: boolean;
+  attempts?: number;
   submitted_at: string | null;
 }
 
@@ -57,7 +72,7 @@ export async function getMySubmission(assignmentId: string, profileId: string): 
   return unwrap(
     await supabase
       .from('submissions')
-      .select('id, text, files, audio_path, status, teacher_score, teacher_feedback, teacher_feedback_audio_path, ai_feedback, ai_score, submitted_at')
+      .select('id, text, files, audio_path, status, teacher_score, teacher_feedback, teacher_feedback_audio_path, ai_feedback, ai_score, auto_score, late, attempts, submitted_at')
       .eq('assignment_id', assignmentId)
       .eq('student_id', profileId)
       .maybeSingle(),

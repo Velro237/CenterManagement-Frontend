@@ -24,7 +24,8 @@ export async function getCatalogue(level: string, centreId: string | null, langu
 
 export interface Question {
   id: string;
-  type: 'mcq' | 'gap';
+  /** mcq = single choice · multi = several correct options · gap = text · text = open answer (teacher grades) */
+  type: 'mcq' | 'multi' | 'gap' | 'text';
   prompt: string;
   options?: string[];
 }
@@ -65,11 +66,14 @@ export interface ExerciseResult {
   score: number;
   max_score: number;
   pct: number;
-  details: { id: string; correct: boolean; given: unknown; expected: unknown; explanation: string | null }[];
+  /** correct is null for open (text) questions; expected/explanation are missing on homework before the deadline */
+  details: { id: string; type?: string; correct: boolean | null; given: unknown; expected?: unknown; explanation?: string | null }[];
   script: string | null;
 }
 
-export async function submitExercise(id: string, answers: Record<string, number | string>, centreId: string | null): Promise<ExerciseResult> {
+export type Answers = Record<string, number | number[] | string>;
+
+export async function submitExercise(id: string, answers: Answers, centreId: string | null): Promise<ExerciseResult> {
   return unwrap(await supabase.rpc('submit_exercise', { p_item: id, p_answers: answers as never, p_centre: centreId ?? undefined })) as unknown as ExerciseResult;
 }
 

@@ -159,14 +159,14 @@ isOneToOne: false
                   ]
                 },"assignments": {
                   Row: {
-                    "centre_id": string,"class_id": string,"content_item_id": string | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"due_at": string | null,"id": string,"instructions": string | null,"max_score": number,"title": string,"type": string,"updated_at": string
+                    "attempts_allowed": number,"centre_id": string,"class_id": string,"content_item_id": string | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"due_at": string | null,"id": string,"instructions": string | null,"late_policy": string,"max_score": number,"title": string,"type": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "centre_id": string,"class_id": string,"content_item_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"due_at"?: string | null,"id"?: string,"instructions"?: string | null,"max_score"?: number,"title": string,"type"?: string,"updated_at"?: string
+                    "attempts_allowed"?: number,"centre_id": string,"class_id": string,"content_item_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"due_at"?: string | null,"id"?: string,"instructions"?: string | null,"late_policy"?: string,"max_score"?: number,"title": string,"type"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "centre_id"?: string,"class_id"?: string,"content_item_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"due_at"?: string | null,"id"?: string,"instructions"?: string | null,"max_score"?: number,"title"?: string,"type"?: string,"updated_at"?: string
+                    "attempts_allowed"?: number,"centre_id"?: string,"class_id"?: string,"content_item_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"due_at"?: string | null,"id"?: string,"instructions"?: string | null,"late_policy"?: string,"max_score"?: number,"title"?: string,"type"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -1427,14 +1427,14 @@ isOneToOne: false
                   ]
                 },"submissions": {
                   Row: {
-                    "ai_feedback": Json | null,"ai_score": number | null,"assignment_id": string,"audio_path": string | null,"centre_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"files": (string)[],"graded_at": string | null,"graded_by": string | null,"id": string,"status": string,"student_id": string,"submitted_at": string | null,"teacher_feedback": string | null,"teacher_feedback_audio_path": string | null,"teacher_score": number | null,"text": string | null,"updated_at": string
+                    "ai_feedback": Json | null,"ai_score": number | null,"assignment_id": string,"attempts": number,"audio_path": string | null,"auto_details": Json | null,"auto_score": number | null,"centre_id": string,"content_attempt_id": string | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"files": (string)[],"graded_at": string | null,"graded_by": string | null,"graded_in_class": boolean,"id": string,"late": boolean,"status": string,"student_id": string,"submitted_at": string | null,"teacher_feedback": string | null,"teacher_feedback_audio_path": string | null,"teacher_score": number | null,"text": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "ai_feedback"?: Json | null,"ai_score"?: number | null,"assignment_id": string,"audio_path"?: string | null,"centre_id": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"files"?: (string)[],"graded_at"?: string | null,"graded_by"?: string | null,"id"?: string,"status"?: string,"student_id": string,"submitted_at"?: string | null,"teacher_feedback"?: string | null,"teacher_feedback_audio_path"?: string | null,"teacher_score"?: number | null,"text"?: string | null,"updated_at"?: string
+                    "ai_feedback"?: Json | null,"ai_score"?: number | null,"assignment_id": string,"attempts"?: number,"audio_path"?: string | null,"auto_details"?: Json | null,"auto_score"?: number | null,"centre_id": string,"content_attempt_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"files"?: (string)[],"graded_at"?: string | null,"graded_by"?: string | null,"graded_in_class"?: boolean,"id"?: string,"late"?: boolean,"status"?: string,"student_id": string,"submitted_at"?: string | null,"teacher_feedback"?: string | null,"teacher_feedback_audio_path"?: string | null,"teacher_score"?: number | null,"text"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "ai_feedback"?: Json | null,"ai_score"?: number | null,"assignment_id"?: string,"audio_path"?: string | null,"centre_id"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"files"?: (string)[],"graded_at"?: string | null,"graded_by"?: string | null,"id"?: string,"status"?: string,"student_id"?: string,"submitted_at"?: string | null,"teacher_feedback"?: string | null,"teacher_feedback_audio_path"?: string | null,"teacher_score"?: number | null,"text"?: string | null,"updated_at"?: string
+                    "ai_feedback"?: Json | null,"ai_score"?: number | null,"assignment_id"?: string,"attempts"?: number,"audio_path"?: string | null,"auto_details"?: Json | null,"auto_score"?: number | null,"centre_id"?: string,"content_attempt_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"files"?: (string)[],"graded_at"?: string | null,"graded_by"?: string | null,"graded_in_class"?: boolean,"id"?: string,"late"?: boolean,"status"?: string,"student_id"?: string,"submitted_at"?: string | null,"teacher_feedback"?: string | null,"teacher_feedback_audio_path"?: string | null,"teacher_score"?: number | null,"text"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -1448,6 +1448,12 @@ isOneToOne: false
       columns: ["centre_id"]
 isOneToOne: false
       referencedRelation: "centres"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "submissions_content_attempt_id_fkey"
+      columns: ["content_attempt_id"]
+isOneToOne: false
+      referencedRelation: "content_attempts"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "submissions_graded_by_fkey"
@@ -1787,6 +1793,18 @@ isOneToOne: false
 "approve_certificates":
 { Args: { "p_ids": (string)[] }; Returns: Json
                            },
+"assignable_exercises":
+{ Args: { "p_class": string }; Returns: Json[]
+                           },
+"assignment_content":
+{ Args: { "p_assignment": string }; Returns: Json
+                           },
+"assignment_overview":
+{ Args: { "p_assignment": string }; Returns: Json
+                           },
+"assignment_stats":
+{ Args: { "p_class"?: string }; Returns: Json[]
+                           },
 "audit_log_page":
 { Args: { "p_action"?: string,"p_actor"?: string,"p_centre": string,"p_from"?: string,"p_limit"?: number,"p_offset"?: number,"p_reason"?: string,"p_table"?: string,"p_to"?: string }; Returns: Json
                            },
@@ -1816,6 +1834,9 @@ isOneToOne: false
 "confirm_app_pass_payment":
 { Args: { "p_provider": string,"p_provider_ref": string,"p_status": Database["public"]['Enums']["provider_status"] }; Returns: Json
                            },
+"confirm_auto_scores":
+{ Args: { "p_assignment": string }; Returns: number
+                           },
 "create_payroll":
 { Args: { "p_centre": string,"p_deductions"?: Json,"p_from": string,"p_to": string }; Returns: Json
                            },
@@ -1836,6 +1857,9 @@ isOneToOne: false
                            },
 "generate_sessions":
 { Args: { "p_class": string,"p_from"?: string,"p_to"?: string }; Returns: number
+                           },
+"grade_in_class":
+{ Args: { "p_assignment": string,"p_rows": Json }; Returns: number
                            },
 "grade_submission":
 { Args: { "p_audio_path"?: string,"p_feedback"?: string,"p_score": number,"p_submission": string }; Returns: undefined
@@ -1928,8 +1952,14 @@ isOneToOne: false
 "revoke_certificate":
 { Args: { "p_id": string,"p_reason": string }; Returns: Json
                            },
+"run_assignment_reminders":
+{ Args: { "p_now"?: string }; Returns: Json
+                           },
 "run_exam_reminders":
 { Args: { "p_today"?: string }; Returns: Json
+                           },
+"save_assignment_exercise":
+{ Args: { "p_answers": Json,"p_body": Json,"p_class": string,"p_item"?: string,"p_title": string }; Returns: string
                            },
 "save_attendance":
 { Args: { "p_rows": Json,"p_session": string }; Returns: number
@@ -1978,6 +2008,9 @@ isOneToOne: false
                            },
 "student_home_base":
 { Args: { "p_centre": string }; Returns: Json
+                           },
+"submit_assignment_exercise":
+{ Args: { "p_answers": Json,"p_assignment": string }; Returns: Json
                            },
 "submit_exercise":
 { Args: { "p_answers": Json,"p_centre"?: string,"p_item": string }; Returns: Json

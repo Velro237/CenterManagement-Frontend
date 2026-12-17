@@ -5,10 +5,11 @@ import { Button, Card, List, SegmentedButtons, Text } from 'react-native-paper';
 
 import { setEnrolmentResult } from '@/api/certificates';
 import { formatSchedule, getClass, listClassStudents } from '@/api/classes';
-import { generateSessions, listAssignments, listSessions } from '@/api/teacher';
+import { assignmentStats } from '@/api/assignments';
+import { generateSessions, listSessions } from '@/api/teacher';
 import { useActive } from '@/auth/AuthProvider';
 import { AsyncView, EmptyState, Row, Screen } from '@/components/ui';
-import { formatDate, formatTime, isoDate } from '@/lib/format';
+import { formatDate, formatDateTime, formatTime, isoDate } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
 import { levelLabel } from '@/lib/levels';
 
@@ -22,7 +23,7 @@ export default function ClassDetailScreen() {
   const cls = useAsync(() => getClass(id), [id], !!id);
   const students = useAsync(() => listClassStudents(id), [id], !!id && view === 'students');
   const sessions = useAsync(() => listSessions(id), [id], !!id && view === 'sessions');
-  const assignments = useAsync(() => listAssignments(id), [id], !!id && view === 'assignments');
+  const assignments = useAsync(() => assignmentStats(id), [id], !!id && view === 'assignments');
   const [info, setInfo] = useState<string | null>(null);
   const today = isoDate();
 
@@ -150,8 +151,15 @@ export default function ClassDetailScreen() {
                   key={a.id}
                   testID={`assignment-row-${a.id}`}
                   title={a.title}
-                  description={`${a.due_at ? formatDate(a.due_at) : ''} · ${t('assignments.submissions', { count: a.submissions?.[0]?.count ?? 0 })}`}
-                  left={(p) => <List.Icon {...p} icon={a.type === 'audio' ? 'microphone' : a.type === 'photo' ? 'camera' : 'text-box-outline'} />}
+                  description={[
+                    a.due_at ? formatDateTime(a.due_at) : null,
+                    t('assignments.digest_line', { done: a.handed_in, total: a.students }),
+                    a.missing ? t('assignments.digest_missing', { count: a.missing }) : null,
+                    a.late ? t('assignments.digest_late', { count: a.late }) : null,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                  left={(p) => <List.Icon {...p} icon={a.type === 'audio' ? 'microphone' : a.type === 'photo' ? 'camera' : a.type === 'exercise' ? 'check-decagram' : 'text-box-outline'} />}
                   onPress={() => router.push(`/assignment/${a.id}`)}
                 />
               ))}

@@ -71,6 +71,8 @@ export interface AssignmentRow {
   max_score: number;
   due_at: string | null;
   content_item_id: string | null;
+  late_policy?: 'allow' | 'block';
+  attempts_allowed?: number;
   submissions?: { count: number }[];
 }
 
@@ -82,7 +84,17 @@ export async function getAssignment(id: string): Promise<AssignmentRow & { class
   return unwrap(await supabase.from('assignments').select('*, class:classes(id, name)').eq('id', id).single()) as never;
 }
 
-export async function createAssignment(a: { class_id: string; title: string; instructions?: string; type: string; max_score: number; due_at?: string | null; content_item_id?: string | null }) {
+export async function createAssignment(a: {
+  class_id: string;
+  title: string;
+  instructions?: string;
+  type: string;
+  max_score: number;
+  due_at?: string | null;
+  content_item_id?: string | null;
+  late_policy?: 'allow' | 'block';
+  attempts_allowed?: number;
+}) {
   return unwrap(await supabase.from('assignments').insert(a as never).select('id').single()) as { id: string };
 }
 
@@ -95,6 +107,11 @@ export interface SubmissionRow {
   audio_path: string | null;
   ai_feedback: AiFeedback | null;
   ai_score: number | null;
+  auto_score?: number | null;
+  auto_details?: { id: string; type?: string; prompt?: string; correct: boolean | null; given: unknown }[] | null;
+  late?: boolean;
+  graded_in_class?: boolean;
+  attempts?: number;
   teacher_score: number | null;
   teacher_feedback: string | null;
   teacher_feedback_audio_path: string | null;

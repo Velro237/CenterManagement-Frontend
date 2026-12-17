@@ -84,7 +84,7 @@ export async function startMock(itemId: string, centreId: string | null): Promis
   return unwrap(await supabase.rpc('start_mock_exam', { p_item: itemId, p_centre: centreId ?? undefined })) as never;
 }
 
-export async function submitMockModule(attemptId: string, module: 'horen' | 'lesen', answers: Record<string, number | string>): Promise<ModuleResult> {
+export async function submitMockModule(attemptId: string, module: 'horen' | 'lesen', answers: import('./learning').Answers): Promise<ModuleResult> {
   return unwrap(await supabase.rpc('submit_mock_module', { p_attempt: attemptId, p_module: module, p_answers: answers as never })) as never;
 }
 
