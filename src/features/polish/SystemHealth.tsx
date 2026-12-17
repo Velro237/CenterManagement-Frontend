@@ -11,11 +11,12 @@ import { useAsync } from '@/lib/useAsync';
 const STATUS: Record<string, string> = { ok: '#0F9D58', error: '#C62828', empty: '#B45309', never: '#757575' };
 
 /** Super admin home: failed fetches/payments, AI cost, open system events, cron runs. */
-export function SystemHealth() {
+export function SystemHealth({ header }: { header?: React.ReactNode } = {}) {
   const { t } = useTranslation();
   const h = useAsync(() => getSystemHealth(), []);
   return (
     <Screen testID="health-screen" refreshing={h.loading} onRefresh={h.reload}>
+      {header}
       <Text variant="headlineSmall">{t('health.title')}</Text>
       <AsyncView state={h}>
         {(d) => (
@@ -29,7 +30,7 @@ export function SystemHealth() {
               <StatCard label={t('health.ai_30d')} value={`$${d.ai_cost_30d_usd}`} icon="robot-outline" testID="health-ai-30d" />
             </StatGrid>
             {d.pending_exam_changes ? (
-              <Button mode="contained-tonal" icon="arrow-right" onPress={() => router.push('/admin')} style={{ alignSelf: 'flex-start' }}>
+              <Button mode="contained-tonal" icon="arrow-right" onPress={() => router.push('/platform/exams')} style={{ alignSelf: 'flex-start' }}>
                 {t('health.review_changes')}
               </Button>
             ) : null}

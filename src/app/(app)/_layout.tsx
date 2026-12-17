@@ -7,6 +7,7 @@ import { Button, useTheme } from 'react-native-paper';
 
 import { useAuth } from '@/auth/AuthProvider';
 import { EmptyState, Loading, Screen } from '@/components/ui';
+import { RoleSwitcher } from '@/features/common/RoleSwitcher';
 import { ALL_TABS, TAB_ICONS, tabLabelKey, tabsForRole } from '@/navigation/roles';
 
 export default function AppLayout() {
@@ -29,6 +30,24 @@ export default function AppLayout() {
             </Button>
           }
         />
+      </Screen>
+    );
+  }
+
+  if (active.role !== 'super_admin' && active.centre_status === 'suspended') {
+    return (
+      <Screen testID="centre-locked">
+        <EmptyState
+          title={t('platform.locked_title', { centre: active.centre_name ?? '' })}
+          hint={[t('platform.locked_hint'), active.centre_status_reason].filter(Boolean).join('\n')}
+          icon="lock-outline"
+          action={
+            <Button mode="outlined" onPress={() => void signOut()}>
+              {t('auth.sign_out')}
+            </Button>
+          }
+        />
+        <RoleSwitcher />
       </Screen>
     );
   }
