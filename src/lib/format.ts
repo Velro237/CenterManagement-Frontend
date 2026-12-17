@@ -59,3 +59,10 @@ export function normalizePhone(input: string): string {
 export function percent(part: number, total: number): number {
   return total > 0 ? Math.round((part / total) * 100) : 0;
 }
+
+/** ISO date N days from today (outside render-time purity rules: call from initialisers). */
+export function isoDateFromToday(days: number): string {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  return isoDate(d);
+}

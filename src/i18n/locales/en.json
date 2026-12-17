@@ -215,5 +215,116 @@
     "created": "Class created",
     "students": "Enrolled students",
     "details": "Details"
+  },
+  "teacher": {
+    "today": "My lessons today",
+    "no_sessions_today": "No lessons today.",
+    "upcoming": "This week",
+    "to_grade": "Submissions to grade",
+    "unmarked": "Attendance not taken (14 d)",
+    "my_classes": "My classes",
+    "take_attendance": "Take attendance",
+    "marked": "{{count}} marked"
+  },
+  "attendance": {
+    "title": "Attendance",
+    "present": "Present",
+    "late": "Late",
+    "absent": "Absent",
+    "excused": "Excused",
+    "all_present": "All present",
+    "save": "Save attendance",
+    "saved": "Attendance saved ({{count}})",
+    "unmarked": "{{count}} not marked",
+    "short": {
+      "present": "P",
+      "late": "L",
+      "absent": "A",
+      "excused": "E"
+    }
+  },
+  "sessions": {
+    "title": "Sessions",
+    "generate": "Generate sessions from schedule",
+    "generated": "{{count}} sessions created",
+    "none": "No sessions. Generate them from the class schedule."
+  },
+  "assignments": {
+    "title": "Assignments",
+    "new": "New assignment",
+    "title_label": "Title",
+    "instructions": "Instructions",
+    "type": "Type",
+    "type_text": "Text",
+    "type_photo": "Photo (handwritten)",
+    "type_audio": "Audio (speaking)",
+    "type_writing_ai": "Writing (AI correction)",
+    "max_score": "Max score",
+    "due": "Due (YYYY-MM-DD)",
+    "submissions": "{{count}} submitted",
+    "none": "No assignments. Create one or pick from the library.",
+    "from_library": "From the library"
+  },
+  "grading": {
+    "title": "Grading",
+    "none": "Nothing to grade. Well done!",
+    "score": "Score",
+    "feedback": "Feedback",
+    "save": "Save grade",
+    "saved": "Grade saved",
+    "ai_suggestion": "AI pre-grading",
+    "ai_score": "AI score",
+    "student_work": "Student's work",
+    "attachments": "Attachments",
+    "listen": "Play audio",
+    "use_ai_score": "Use AI score",
+    "status": {
+      "draft": "Draft",
+      "submitted": "To grade",
+      "ai_graded": "AI pre-graded",
+      "graded": "Graded",
+      "returned": "Returned"
+    }
+  },
+  "gradebook": {
+    "title": "Grade book",
+    "attendance": "Attendance",
+    "average": "Average",
+    "assignments": "Assignments",
+    "struggling": "Struggling",
+    "reasons": {
+      "low_attendance": "Attendance < 75%",
+      "low_grades": "Average < 50%",
+      "module_below_60": "Module < 60%",
+      "missing_assignments": "Missing assignments"
+    },
+    "add_grade": "Add a grade",
+    "assessment": "Assessment"
+  },
+  "exams": {
+    "title": "Exams",
+    "centre_exams": "Centre exams",
+    "new_exam": "Schedule an exam",
+    "type": {
+      "placement": "Placement test",
+      "end_of_level": "End of level",
+      "mock": "Mock exam"
+    },
+    "date": "Date (YYYY-MM-DD)",
+    "max_points": "Max points per module",
+    "results": "Results",
+    "save_results": "Save results",
+    "saved": "Results saved",
+    "module": {
+      "lesen": "Reading",
+      "horen": "Listening",
+      "schreiben": "Writing",
+      "sprechen": "Speaking"
+    },
+    "low_flag": "< 60% in {{modules}}",
+    "passed": "Passed",
+    "failed": "Failed",
+    "none": "No exams scheduled.",
+    "embassy_hint": "Some embassies require at least 60% in every module."
   }
 }

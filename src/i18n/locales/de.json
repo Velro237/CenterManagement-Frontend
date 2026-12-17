@@ -215,5 +215,116 @@
     "created": "Kurs angelegt",
     "students": "Eingeschriebene Lernende",
     "details": "Details"
+  },
+  "teacher": {
+    "today": "Meine Stunden heute",
+    "no_sessions_today": "Heute kein Unterricht.",
+    "upcoming": "Diese Woche",
+    "to_grade": "Zu korrigieren",
+    "unmarked": "Fehlende Anwesenheit (14 T.)",
+    "my_classes": "Meine Kurse",
+    "take_attendance": "Anwesenheit",
+    "marked": "{{count}} erfasst"
+  },
+  "attendance": {
+    "title": "Anwesenheit",
+    "present": "Anwesend",
+    "late": "Verspätet",
+    "absent": "Abwesend",
+    "excused": "Entschuldigt",
+    "all_present": "Alle anwesend",
+    "save": "Anwesenheit speichern",
+    "saved": "Anwesenheit gespeichert ({{count}})",
+    "unmarked": "{{count}} nicht erfasst",
+    "short": {
+      "present": "A",
+      "late": "V",
+      "absent": "F",
+      "excused": "E"
+    }
+  },
+  "sessions": {
+    "title": "Termine",
+    "generate": "Termine aus Stundenplan erzeugen",
+    "generated": "{{count}} Termine erstellt",
+    "none": "Keine Termine. Erzeugen Sie sie aus dem Stundenplan."
+  },
+  "assignments": {
+    "title": "Aufgaben",
+    "new": "Neue Aufgabe",
+    "title_label": "Titel",
+    "instructions": "Aufgabenstellung",
+    "type": "Typ",
+    "type_text": "Text",
+    "type_photo": "Foto (handschriftlich)",
+    "type_audio": "Audio (Sprechen)",
+    "type_writing_ai": "Schreiben (KI-Korrektur)",
+    "max_score": "Höchstpunktzahl",
+    "due": "Abgabe (JJJJ-MM-TT)",
+    "submissions": "{{count}} abgegeben",
+    "none": "Keine Aufgaben. Erstellen Sie eine oder wählen Sie aus der Bibliothek.",
+    "from_library": "Aus der Bibliothek"
+  },
+  "grading": {
+    "title": "Korrekturen",
+    "none": "Nichts zu korrigieren!",
+    "score": "Punkte",
+    "feedback": "Kommentar",
+    "save": "Note speichern",
+    "saved": "Note gespeichert",
+    "ai_suggestion": "KI-Vorkorrektur",
+    "ai_score": "KI-Punkte",
+    "student_work": "Arbeit",
+    "attachments": "Anhänge",
+    "listen": "Audio abspielen",
+    "use_ai_score": "KI-Punkte übernehmen",
+    "status": {
+      "draft": "Entwurf",
+      "submitted": "Zu korrigieren",
+      "ai_graded": "KI-vorkorrigiert",
+      "graded": "Korrigiert",
+      "returned": "Zurückgegeben"
+    }
+  },
+  "gradebook": {
+    "title": "Notenbuch",
+    "attendance": "Anwesenheit",
+    "average": "Durchschnitt",
+    "assignments": "Aufgaben",
+    "struggling": "Förderbedarf",
+    "reasons": {
+      "low_attendance": "Anwesenheit < 75 %",
+      "low_grades": "Schnitt < 50 %",
+      "module_below_60": "Modul < 60 %",
+      "missing_assignments": "Fehlende Aufgaben"
+    },
+    "add_grade": "Note hinzufügen",
+    "assessment": "Leistung"
+  },
+  "exams": {
+    "title": "Prüfungen",
+    "centre_exams": "Prüfungen im Zentrum",
+    "new_exam": "Prüfung planen",
+    "type": {
+      "placement": "Einstufungstest",
+      "end_of_level": "Niveau-Abschluss",
+      "mock": "Probeprüfung"
+    },
+    "date": "Datum (JJJJ-MM-TT)",
+    "max_points": "Max. Punkte pro Modul",
+    "results": "Ergebnisse",
+    "save_results": "Ergebnisse speichern",
+    "saved": "Ergebnisse gespeichert",
+    "module": {
+      "lesen": "Lesen",
+      "horen": "Hören",
+      "schreiben": "Schreiben",
+      "sprechen": "Sprechen"
+    },
+    "low_flag": "< 60 % in {{modules}}",
+    "passed": "Bestanden",
+    "failed": "Nicht bestanden",
+    "none": "Keine Prüfungen geplant.",
+    "embassy_hint": "Manche Botschaften verlangen mindestens 60 % in jedem Modul."
   }
 }

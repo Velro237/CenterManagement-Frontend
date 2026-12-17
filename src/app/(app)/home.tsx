@@ -6,6 +6,7 @@ import { useAuth } from '@/auth/AuthProvider';
 import { Screen } from '@/components/ui';
 import { FrontDeskHome } from '@/features/frontdesk/FrontDeskHome';
 import { OwnerHome } from '@/features/owner/OwnerHome';
+import { TeacherHome } from '@/features/teacher/TeacherHome';
 
 export default function HomeTab() {
   const { t } = useTranslation();
@@ -15,6 +16,8 @@ export default function HomeTab() {
       return <OwnerHome />;
     case 'front_desk':
       return <FrontDeskHome />;
+    case 'teacher':
+      return <TeacherHome />;
     default:
       return (
         <Screen testID="home-screen">

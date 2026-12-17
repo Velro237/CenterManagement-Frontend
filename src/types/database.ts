@@ -1136,6 +1136,50 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"exam_results_flags": {
+                  Row: {
+                    "centre_exam_id": string | null,"centre_id": string,"certificate_date": string | null,"certificate_photo_path": string | null,"certificate_valid_until": string | null,"certificate_validity": string | null,"created_at": string,"created_by": string | null,"date": string,"deleted_at": string | null,"exam_kind": string,"has_low_module": boolean | null,"horen": number | null,"horen_pct": number | null,"id": string,"lesen": number | null,"lesen_pct": number | null,"level": Database["public"]['Enums']["level_code"],"low_modules": (string)[] | null,"max_points_per_module": number,"official_exam_session_id": string | null,"passed": boolean | null,"provider": string | null,"schreiben": number | null,"schreiben_pct": number | null,"sprechen": number | null,"sprechen_pct": number | null,"student_id": string,"total": number | null,"total_pct": number | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                           "centre_exam_id"?: string | null,"centre_id"?: string | null,"certificate_date"?: string | null,"certificate_photo_path"?: string | null,"certificate_valid_until"?: never,"certificate_validity"?: never,"created_at"?: string | null,"created_by"?: string | null,"date"?: string | null,"deleted_at"?: string | null,"exam_kind"?: string | null,"has_low_module"?: never,"horen"?: number | null,"horen_pct"?: never,"id"?: string | null,"lesen"?: number | null,"lesen_pct"?: never,"level"?: Database["public"]['Enums']["level_code"] | null,"low_modules"?: never,"max_points_per_module"?: number | null,"official_exam_session_id"?: string | null,"passed"?: boolean | null,"provider"?: string | null,"schreiben"?: number | null,"schreiben_pct"?: never,"sprechen"?: number | null,"sprechen_pct"?: never,"student_id"?: string | null,"total"?: number | null,"total_pct"?: never,"updated_at"?: string | null
+                         }
+                        Update: {
+                           "centre_exam_id"?: string | null,"centre_id"?: string | null,"certificate_date"?: string | null,"certificate_photo_path"?: string | null,"certificate_valid_until"?: never,"certificate_validity"?: never,"created_at"?: string | null,"created_by"?: string | null,"date"?: string | null,"deleted_at"?: string | null,"exam_kind"?: string | null,"has_low_module"?: never,"horen"?: number | null,"horen_pct"?: never,"id"?: string | null,"lesen"?: number | null,"lesen_pct"?: never,"level"?: Database["public"]['Enums']["level_code"] | null,"low_modules"?: never,"max_points_per_module"?: number | null,"official_exam_session_id"?: string | null,"passed"?: boolean | null,"provider"?: string | null,"schreiben"?: number | null,"schreiben_pct"?: never,"sprechen"?: number | null,"sprechen_pct"?: never,"student_id"?: string | null,"total"?: number | null,"total_pct"?: never,"updated_at"?: string | null
+                         }
+                        Relationships: [
+                    {
+      foreignKeyName: "exam_results_centre_exam_id_fkey"
+      columns: ["centre_exam_id"]
+isOneToOne: false
+      referencedRelation: "centre_exams"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "exam_results_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "exam_results_official_exam_session_id_fkey"
+      columns: ["official_exam_session_id"]
+isOneToOne: false
+      referencedRelation: "official_exam_sessions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "exam_results_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "centre_students"
+      referencedColumns: ["student_id"]
+    },{
+      foreignKeyName: "exam_results_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"fee_balances": {
                   Row: {
                     "amount": number,"balance": number | null,"centre_id": string,"days_late": number | null,"due_date": string,"enrolment_id": string | null,"fee_id": string,"label": string | null,"overdue": boolean | null,"paid": number | null,"status": string | null,"student_id": string,"type": Database["public"]['Enums']["fee_type"]
@@ -1200,6 +1244,11 @@ isOneToOne: false
             "add_fee":
 { Args: { "p_amount": number,"p_centre": string,"p_due_date"?: string,"p_enrolment"?: string,"p_label"?: string,"p_student": string,"p_type": Database["public"]['Enums']["fee_type"] }; Returns: string
                            },
+"class_gradebook":
+{ Args: { "p_class": string }; Returns: {
+              "attendance_rate": number,"full_name": string,"grade_avg_pct": number,"grades": Json,"low_modules": (string)[],"reasons": (string)[],"sessions_counted": number,"struggling": boolean,"student_id": string,"submissions_done": number,"submissions_total": number
+            }[]
+                           },
 "create_student":
 { Args: { "p_centre": string,"p_class_id"?: string,"p_create_fees"?: boolean,"p_date_of_birth"?: string,"p_email"?: string,"p_full_name": string,"p_gender"?: string,"p_phone"?: string,"p_place_of_birth"?: string }; Returns: string
                            },
@@ -1208,6 +1257,12 @@ isOneToOne: false
                            },
 "front_desk_dashboard":
 { Args: { "p_centre": string }; Returns: Json
+                           },
+"generate_sessions":
+{ Args: { "p_class": string,"p_from"?: string,"p_to"?: string }; Returns: number
+                           },
+"grade_submission":
+{ Args: { "p_audio_path"?: string,"p_feedback"?: string,"p_score": number,"p_submission": string }; Returns: undefined
                            },
 "list_deleted":
 { Args: { "p_centre": string,"p_table": string }; Returns: {
@@ -1240,8 +1295,17 @@ isOneToOne: false
 "restore_record":
 { Args: { "p_id": string,"p_table": string }; Returns: undefined
                            },
+"save_attendance":
+{ Args: { "p_rows": Json,"p_session": string }; Returns: number
+                           },
+"save_exam_results":
+{ Args: { "p_exam": string,"p_rows": Json }; Returns: number
+                           },
 "soft_delete":
 { Args: { "p_id": string,"p_table": string }; Returns: undefined
+                           },
+"teacher_overview":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "update_my_profile":
 { Args: { "p_full_name"?: string,"p_language"?: string }; Returns: undefined

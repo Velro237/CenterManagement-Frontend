@@ -215,5 +215,116 @@
     "created": "Classe créée",
     "students": "Étudiants inscrits",
     "details": "Détails"
+  },
+  "teacher": {
+    "today": "Mes cours aujourd'hui",
+    "no_sessions_today": "Pas de cours aujourd'hui.",
+    "upcoming": "Cette semaine",
+    "to_grade": "Devoirs à corriger",
+    "unmarked": "Appels non faits (14 j)",
+    "my_classes": "Mes classes",
+    "take_attendance": "Faire l'appel",
+    "marked": "{{count}} marqués"
+  },
+  "attendance": {
+    "title": "Appel",
+    "present": "Présent",
+    "late": "Retard",
+    "absent": "Absent",
+    "excused": "Excusé",
+    "all_present": "Tous présents",
+    "save": "Enregistrer l'appel",
+    "saved": "Appel enregistré ({{count}})",
+    "unmarked": "{{count}} non marqués",
+    "short": {
+      "present": "P",
+      "late": "R",
+      "absent": "A",
+      "excused": "E"
+    }
+  },
+  "sessions": {
+    "title": "Séances",
+    "generate": "Générer les séances du planning",
+    "generated": "{{count}} séances créées",
+    "none": "Aucune séance. Générez-les depuis le planning de la classe."
+  },
+  "assignments": {
+    "title": "Devoirs",
+    "new": "Nouveau devoir",
+    "title_label": "Titre",
+    "instructions": "Consignes",
+    "type": "Type",
+    "type_text": "Texte",
+    "type_photo": "Photo (manuscrit)",
+    "type_audio": "Audio (oral)",
+    "type_writing_ai": "Rédaction (correction IA)",
+    "max_score": "Note maximale",
+    "due": "À rendre le (AAAA-MM-JJ)",
+    "submissions": "{{count}} rendus",
+    "none": "Aucun devoir. Créez-en un ou choisissez dans la bibliothèque.",
+    "from_library": "Depuis la bibliothèque"
+  },
+  "grading": {
+    "title": "Corrections",
+    "none": "Rien à corriger. Bravo !",
+    "score": "Note",
+    "feedback": "Commentaire",
+    "save": "Valider la note",
+    "saved": "Note enregistrée",
+    "ai_suggestion": "Pré-correction IA",
+    "ai_score": "Note IA",
+    "student_work": "Travail de l'étudiant",
+    "attachments": "Pièces jointes",
+    "listen": "Écouter l'audio",
+    "use_ai_score": "Reprendre la note IA",
+    "status": {
+      "draft": "Brouillon",
+      "submitted": "À corriger",
+      "ai_graded": "Pré-corrigé IA",
+      "graded": "Corrigé",
+      "returned": "Rendu"
+    }
+  },
+  "gradebook": {
+    "title": "Carnet de notes",
+    "attendance": "Présence",
+    "average": "Moyenne",
+    "assignments": "Devoirs",
+    "struggling": "En difficulté",
+    "reasons": {
+      "low_attendance": "Présence < 75 %",
+      "low_grades": "Moyenne < 50 %",
+      "module_below_60": "Module < 60 %",
+      "missing_assignments": "Devoirs manquants"
+    },
+    "add_grade": "Ajouter une note",
+    "assessment": "Évaluation"
+  },
+  "exams": {
+    "title": "Examens",
+    "centre_exams": "Examens du centre",
+    "new_exam": "Planifier un examen",
+    "type": {
+      "placement": "Test de niveau",
+      "end_of_level": "Fin de niveau",
+      "mock": "Examen blanc"
+    },
+    "date": "Date (AAAA-MM-JJ)",
+    "max_points": "Points max par module",
+    "results": "Résultats",
+    "save_results": "Enregistrer les résultats",
+    "saved": "Résultats enregistrés",
+    "module": {
+      "lesen": "Lesen",
+      "horen": "Hören",
+      "schreiben": "Schreiben",
+      "sprechen": "Sprechen"
+    },
+    "low_flag": "< 60 % en {{modules}}",
+    "passed": "Réussi",
+    "failed": "Échoué",
+    "none": "Aucun examen planifié.",
+    "embassy_hint": "Certaines ambassades exigent au moins 60 % dans chaque module."
   }
 }

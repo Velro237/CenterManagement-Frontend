@@ -14,7 +14,7 @@ export function Screen({
   style,
   testID,
 }: {
-  children: React.ReactNode;
+  children?: React.ReactNode;
   refreshing?: boolean;
   onRefresh?: () => void;
   scroll?: boolean;

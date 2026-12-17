@@ -1,50 +1,134 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import React from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Card, List } from 'react-native-paper';
+import { Button, Card, List, SegmentedButtons, Text } from 'react-native-paper';
 
 import { formatSchedule, getClass, listClassStudents } from '@/api/classes';
+import { generateSessions, listAssignments, listSessions } from '@/api/teacher';
 import { useActive } from '@/auth/AuthProvider';
-import { AsyncView, Screen, SectionTitle } from '@/components/ui';
-import { formatDate } from '@/lib/format';
+import { AsyncView, EmptyState, Row, Screen } from '@/components/ui';
+import { formatDate, formatTime, isoDate } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
 
 export default function ClassDetailScreen() {
   const { t } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { role } = useActive();
+  const isStaff = role === 'owner' || role === 'front_desk';
+  const canTeach = role === 'teacher' || role === 'owner';
+  const [view, setView] = useState<'sessions' | 'students' | 'assignments'>(role === 'front_desk' ? 'students' : 'sessions');
   const cls = useAsync(() => getClass(id), [id], !!id);
-  const students = useAsync(() => listClassStudents(id), [id], !!id);
+  const students = useAsync(() => listClassStudents(id), [id], !!id && view === 'students');
+  const sessions = useAsync(() => listSessions(id), [id], !!id && view === 'sessions');
+  const assignments = useAsync(() => listAssignments(id), [id], !!id && view === 'assignments');
+  const [info, setInfo] = useState<string | null>(null);
+  const today = isoDate();
+
   return (
-    <Screen refreshing={cls.loading} onRefresh={() => void Promise.all([cls.reload(), students.reload()])}>
+    <Screen refreshing={cls.loading} onRefresh={cls.reload} testID="class-detail">
       <Stack.Screen options={{ headerShown: true, title: cls.data ? `${cls.data.level?.code ?? ''} · ${cls.data.name}` : t('classes.details') }} />
       <AsyncView state={cls}>
         {(c) => (
           <Card mode="outlined">
-            <Card.Title title={`${c.level?.code ?? ''} · ${c.name}`} subtitle={`${c.teacher?.full_name ?? '–'} · ${c.room ?? ''}`} />
+            <Card.Title title={`${c.level?.code ?? ''} · ${c.name}`} subtitle={`${c.teacher?.full_name ?? '–'} · ${c.room ?? ''} · ${formatSchedule(c.schedule)}`} />
             <Card.Content>
-              <List.Item title={t('classes.schedule')} description={formatSchedule(c.schedule)} left={(p) => <List.Icon {...p} icon="clock-outline" />} />
-              <List.Item title={`${formatDate(c.start_date)} → ${formatDate(c.end_date)}`} left={(p) => <List.Icon {...p} icon="calendar-range" />} />
+              <Text>
+                {formatDate(c.start_date)} → {formatDate(c.end_date)}
+              </Text>
             </Card.Content>
+            <Card.Actions>
+              <Button icon="table" testID="open-gradebook" onPress={() => router.push(`/gradebook/${c.id}`)}>
+                {t('gradebook.title')}
+              </Button>
+            </Card.Actions>
           </Card>
         )}
       </AsyncView>
-      <SectionTitle>{t('classes.students')}</SectionTitle>
-      <AsyncView state={students}>
-        {(rows) => (
-          <>
-            {rows.map((e) => (
-              <List.Item
-                key={e.id}
-                title={e.student.full_name}
-                description={e.student.phone ?? ''}
-                left={(p) => <List.Icon {...p} icon="account" />}
-                onPress={role === 'owner' || role === 'front_desk' ? () => router.push(`/student/${e.student.id}`) : undefined}
-              />
-            ))}
-          </>
-        )}
-      </AsyncView>
+      <SegmentedButtons
+        value={view}
+        onValueChange={(v) => setView(v as typeof view)}
+        buttons={[
+          { value: 'sessions', label: t('sessions.title'), testID: 'class-tab-sessions' },
+          { value: 'students', label: t('classes.students'), testID: 'class-tab-students' },
+          { value: 'assignments', label: t('assignments.title'), testID: 'class-tab-assignments' },
+        ]}
+      />
+      {view === 'sessions' ? (
+        <AsyncView state={sessions}>
+          {(rows) => (
+            <>
+              {rows.length === 0 ? <EmptyState title={t('sessions.none')} /> : null}
+              {(isStaff || canTeach) && rows.length === 0 ? (
+                <Button
+                  mode="outlined"
+                  icon="calendar-sync"
+                  onPress={async () => {
+                    const n = await generateSessions(id);
+                    setInfo(t('sessions.generated', { count: n }));
+                    void sessions.reload();
+                  }}
+                >
+                  {t('sessions.generate')}
+                </Button>
+              ) : null}
+              {info ? <Text>{info}</Text> : null}
+              {rows.map((s) => (
+                <List.Item
+                  key={s.id}
+                  testID={`session-row-${s.id}`}
+                  title={`${formatDate(s.date)} · ${formatTime(s.start_time)}–${formatTime(s.end_time)}`}
+                  description={`${s.topic ?? ''} · ${t('teacher.marked', { count: s.attendance?.[0]?.count ?? 0 })}`}
+                  left={(p) => <List.Icon {...p} icon={s.date === today ? 'calendar-star' : s.date < today ? 'calendar-check' : 'calendar'} />}
+                  right={() =>
+                    canTeach && s.date <= today ? (
+                      <Button compact mode={s.date === today ? 'contained' : 'text'} onPress={() => router.push(`/attendance/${s.id}`)}>
+                        {t('attendance.title')}
+                      </Button>
+                    ) : null
+                  }
+                />
+              ))}
+            </>
+          )}
+        </AsyncView>
+      ) : null}
+      {view === 'students' ? (
+        <AsyncView state={students}>
+          {(rows) => (
+            <>
+              {rows.map((e) => (
+                <List.Item key={e.id} title={e.student.full_name} description={e.student.phone ?? ''} left={(p) => <List.Icon {...p} icon="account" />} onPress={isStaff ? () => router.push(`/student/${e.student.id}`) : undefined} />
+              ))}
+            </>
+          )}
+        </AsyncView>
+      ) : null}
+      {view === 'assignments' ? (
+        <AsyncView state={assignments}>
+          {(rows) => (
+            <>
+              {canTeach ? (
+                <Row>
+                  <Button testID="assignment-new" mode="contained" icon="plus" onPress={() => router.push(`/assignment/new?classId=${id}`)}>
+                    {t('assignments.new')}
+                  </Button>
+                </Row>
+              ) : null}
+              {rows.length === 0 ? <EmptyState title={t('assignments.none')} /> : null}
+              {rows.map((a) => (
+                <List.Item
+                  key={a.id}
+                  testID={`assignment-row-${a.id}`}
+                  title={a.title}
+                  description={`${a.due_at ? formatDate(a.due_at) : ''} · ${t('assignments.submissions', { count: a.submissions?.[0]?.count ?? 0 })}`}
+                  left={(p) => <List.Icon {...p} icon={a.type === 'audio' ? 'microphone' : a.type === 'photo' ? 'camera' : 'text-box-outline'} />}
+                  onPress={() => router.push(`/assignment/${a.id}`)}
+                />
+              ))}
+            </>
+          )}
+        </AsyncView>
+      ) : null}
     </Screen>
   );
 }

@@ -1,0 +1,37 @@
+import { Stack, useLocalSearchParams } from 'expo-router';
+import React from 'react';
+import { useTranslation } from 'react-i18next';
+import { Text } from 'react-native-paper';
+
+import { getSessionRoster, saveAttendance } from '@/api/teacher';
+import { AsyncView, Screen } from '@/components/ui';
+import { AttendanceSheet } from '@/features/teacher/AttendanceSheet';
+import { formatDate, formatTime } from '@/lib/format';
+import { useAsync } from '@/lib/useAsync';
+
+export default function AttendanceScreen() {
+  const { t } = useTranslation();
+  const { sessionId } = useLocalSearchParams<{ sessionId: string }>();
+  const state = useAsync(() => getSessionRoster(sessionId), [sessionId], !!sessionId);
+  return (
+    <Screen>
+      <Stack.Screen options={{ headerShown: true, title: t('attendance.title') }} />
+      <AsyncView state={state}>
+        {({ session, roster }) => (
+          <>
+            <Text variant="titleMedium">
+              {session.class?.level?.code} · {session.class?.name} — {formatDate(session.date)} {formatTime(session.start_time)}-{formatTime(session.end_time)}
+            </Text>
+            <AttendanceSheet
+              key={session.id}
+              roster={roster}
+              onSave={async (rows) => {
+                await saveAttendance(session.id, rows);
+              }}
+            />
+          </>
+        )}
+      </AsyncView>
+    </Screen>
+  );
+}
