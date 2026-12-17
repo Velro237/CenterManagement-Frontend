@@ -1,13 +1,10 @@
 import React from 'react';
-import { useTranslation } from 'react-i18next';
 
-import { EmptyState, Screen } from '@/components/ui';
+import { useActive } from '@/auth/AuthProvider';
+import { StaffClasses } from '@/features/classes/StaffClasses';
+import { TeacherClasses } from '@/features/teacher/TeacherClasses';
 
 export default function ClassesTab() {
-  const { t } = useTranslation();
-  return (
-    <Screen>
-      <EmptyState title={t('tabs.classes')} hint={t('empty.generic')} />
-    </Screen>
-  );
+  const { role } = useActive();
+  return role === 'teacher' ? <TeacherClasses /> : <StaffClasses />;
 }

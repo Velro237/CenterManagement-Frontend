@@ -4,17 +4,26 @@ import { Text } from 'react-native-paper';
 
 import { useAuth } from '@/auth/AuthProvider';
 import { Screen } from '@/components/ui';
+import { FrontDeskHome } from '@/features/frontdesk/FrontDeskHome';
+import { OwnerHome } from '@/features/owner/OwnerHome';
 
 export default function HomeTab() {
   const { t } = useTranslation();
   const { profile, active } = useAuth();
-  return (
-    <Screen testID="home-screen">
-      <Text variant="headlineSmall">{profile?.full_name}</Text>
-      <Text testID="home-role">
-        {active ? t(`roles.${active.role}`) : ''}
-        {active?.centre_name ? ` · ${active.centre_name}` : ''}
-      </Text>
-    </Screen>
-  );
+  switch (active?.role) {
+    case 'owner':
+      return <OwnerHome />;
+    case 'front_desk':
+      return <FrontDeskHome />;
+    default:
+      return (
+        <Screen testID="home-screen">
+          <Text variant="headlineSmall">{profile?.full_name}</Text>
+          <Text testID="home-role">
+            {active ? t(`roles.${active.role}`) : ''}
+            {active?.centre_name ? ` · ${active.centre_name}` : ''}
+          </Text>
+        </Screen>
+      );
+  }
 }

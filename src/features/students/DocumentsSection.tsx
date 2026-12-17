@@ -1,0 +1,112 @@
+import * as DocumentPicker from 'expo-document-picker';
+import * as ImagePicker from 'expo-image-picker';
+import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Button, HelperText, List, TextInput } from 'react-native-paper';
+
+import { signedUrl } from '@/api/finance';
+import type { DocumentRow } from '@/api/types';
+import { Row, SectionTitle } from '@/components/ui';
+import { Picker } from '@/features/common/Picker';
+import { formatDate } from '@/lib/format';
+import { openUrl } from '@/lib/open';
+import { supabase } from '@/lib/supabase';
+import { uploadFile, type PickedFile } from '@/lib/upload';
+
+const DOC_TYPES = ['id_card', 'passport', 'birth_certificate', 'photo', 'certificate', 'other'] as const;
+const DOC_LABELS: Record<string, string> = {
+  id_card: "Carte d'identité",
+  passport: 'Passeport',
+  birth_certificate: 'Acte de naissance',
+  photo: 'Photo',
+  certificate: 'Certificat',
+  other: 'Autre',
+};
+
+export function DocumentsSection({
+  centreId,
+  ownerProfileId,
+  documents,
+  onChanged,
+  visibility = 'staff',
+}: {
+  centreId: string;
+  ownerProfileId: string;
+  documents: DocumentRow[];
+  onChanged: () => void;
+  visibility?: 'staff' | 'student';
+}) {
+  const { t } = useTranslation();
+  const [title, setTitle] = useState('');
+  const [type, setType] = useState<string>('id_card');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const save = async (f: PickedFile) => {
+    setBusy(true);
+    setError(null);
+    try {
+      const path = await uploadFile('documents', `${centreId}/${ownerProfileId}`, f);
+      const { error: err } = await supabase.from('documents').insert({
+        centre_id: centreId,
+        owner_type: 'user',
+        owner_profile_id: ownerProfileId,
+        type,
+        title: title.trim() || DOC_LABELS[type],
+        storage_path: path,
+        mime_type: f.isImage ? 'image/jpeg' : f.mimeType,
+        visibility,
+      });
+      if (err) throw new Error(err.message);
+      setTitle('');
+      onChanged();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const pickPhoto = async () => {
+    const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1 });
+    if (r.canceled || !r.assets[0]) return;
+    const a = r.assets[0];
+    await save({ uri: a.uri, name: a.fileName ?? 'photo.jpg', mimeType: a.mimeType ?? 'image/jpeg', isImage: true });
+  };
+  const pickFile = async () => {
+    const r = await DocumentPicker.getDocumentAsync({ type: ['application/pdf', 'image/*'], copyToCacheDirectory: true });
+    if (r.canceled || !r.assets[0]) return;
+    const a = r.assets[0];
+    const isImage = (a.mimeType ?? '').startsWith('image/');
+    await save({ uri: a.uri, name: a.name, mimeType: a.mimeType ?? 'application/octet-stream', isImage, file: a.file });
+  };
+
+  return (
+    <>
+      <SectionTitle>{t('students.documents')}</SectionTitle>
+      {documents.length === 0 ? <List.Item title={t('students.no_documents')} left={(p) => <List.Icon {...p} icon="file-hidden" />} /> : null}
+      {documents.map((d) => (
+        <List.Item
+          key={d.id}
+          title={d.title}
+          description={`${DOC_LABELS[d.type] ?? d.type} · ${formatDate(d.created_at)}`}
+          left={(p) => <List.Icon {...p} icon={d.mime_type === 'application/pdf' ? 'file-pdf-box' : 'file-image'} />}
+          onPress={async () => openUrl(await signedUrl('document', d.id))}
+        />
+      ))}
+      <Row>
+        <Picker label={t('students.document_type')} value={type} onChange={setType} options={DOC_TYPES.map((v) => ({ value: v, label: DOC_LABELS[v] }))} />
+        <TextInput dense mode="outlined" style={{ flex: 1, minWidth: 160 }} label={t('students.document_title')} value={title} onChangeText={setTitle} />
+      </Row>
+      <Row>
+        <Button icon="camera" mode="outlined" onPress={() => void pickPhoto()} disabled={busy} loading={busy}>
+          {t('students.upload_photo')}
+        </Button>
+        <Button icon="paperclip" mode="outlined" onPress={() => void pickFile()} disabled={busy}>
+          {t('students.upload_file')}
+        </Button>
+      </Row>
+      {error ? <HelperText type="error">{error}</HelperText> : null}
+    </>
+  );
+}

@@ -1,0 +1,172 @@
+import { router, Stack, useLocalSearchParams } from 'expo-router';
+import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Button, Card, Dialog, List, Portal, Text, TextInput } from 'react-native-paper';
+
+import { listClasses } from '@/api/classes';
+import { generateReceipt } from '@/api/finance';
+import { addFee, enrolStudent, getStudent } from '@/api/students';
+import { useActive } from '@/auth/AuthProvider';
+import { FeeStatusChip } from '@/components/finance';
+import { AsyncView, Row, Screen, SectionTitle, StatCard, StatGrid } from '@/components/ui';
+import { Picker } from '@/features/common/Picker';
+import { DocumentsSection } from '@/features/students/DocumentsSection';
+import { formatDate, formatXAF, isoDate } from '@/lib/format';
+import { openUrl } from '@/lib/open';
+import { useAsync } from '@/lib/useAsync';
+
+export default function StudentDetailScreen() {
+  const { t } = useTranslation();
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { centreId, role } = useActive();
+  const state = useAsync(() => getStudent(centreId!, id), [centreId, id], !!centreId && !!id);
+  const classes = useAsync(() => listClasses(centreId!), [centreId], !!centreId);
+  const [enrolOpen, setEnrolOpen] = useState(false);
+  const [classId, setClassId] = useState<string>('');
+  const [feeOpen, setFeeOpen] = useState(false);
+  const [fee, setFee] = useState({ type: 'exam', amount: '', label: '' });
+  const isStaff = role === 'owner' || role === 'front_desk';
+
+  return (
+    <Screen refreshing={state.loading} onRefresh={state.reload} testID="student-detail">
+      <Stack.Screen options={{ headerShown: true, title: state.data?.profile.full_name ?? t('students.profile') }} />
+      <AsyncView state={state}>
+        {(d) => (
+          <>
+            <Card mode="outlined">
+              <Card.Title title={d.profile.full_name} subtitle={[d.membership?.student_number, d.profile.phone, d.profile.email].filter(Boolean).join(' · ')} />
+              {d.profile.date_of_birth ? (
+                <Card.Content>
+                  <Text>
+                    {t('students.dob').split(' (')[0]} : {formatDate(d.profile.date_of_birth)}
+                    {d.profile.place_of_birth ? ` · ${d.profile.place_of_birth}` : ''}
+                  </Text>
+                </Card.Content>
+              ) : null}
+            </Card>
+            {isStaff ? (
+              <StatGrid>
+                <StatCard label={t('students.total_due')} value={formatXAF(d.balance?.total_due ?? 0)} />
+                <StatCard label={t('students.total_paid')} value={formatXAF(d.balance?.total_paid ?? 0)} tone="good" />
+                <StatCard testID="student-balance" label={t('students.balance')} value={formatXAF(d.balance?.balance ?? 0)} tone={(d.balance?.overdue_amount ?? 0) > 0 ? 'bad' : undefined} />
+              </StatGrid>
+            ) : null}
+
+            <SectionTitle
+              right={
+                isStaff ? (
+                  <Button compact icon="plus" onPress={() => setEnrolOpen(true)} testID="student-enrol">
+                    {t('students.enrol')}
+                  </Button>
+                ) : undefined
+              }
+            >
+              {t('students.enrolments')}
+            </SectionTitle>
+            {d.enrolments.map((e) => (
+              <List.Item key={e.id} title={`${e.class?.level?.code ?? ''} · ${e.class?.name ?? ''}`} description={`${e.status} · ${formatDate(e.enrolled_at)}`} left={(p) => <List.Icon {...p} icon="google-classroom" />} onPress={() => e.class && router.push(`/class/${e.class.id}`)} />
+            ))}
+
+            {isStaff ? (
+              <>
+                <SectionTitle
+                  right={
+                    <Button compact icon="plus" onPress={() => setFeeOpen(true)}>
+                      {t('students.add_fee')}
+                    </Button>
+                  }
+                >
+                  {t('students.fees')}
+                </SectionTitle>
+                {d.fees.length === 0 ? <Text>{t('students.no_fees')}</Text> : null}
+                {d.fees.map((f) => (
+                  <List.Item
+                    key={f.fee_id}
+                    testID={`fee-row-${f.fee_id}`}
+                    title={`${f.label ?? t(`fee.${f.type}`)} · ${formatXAF(f.amount)}`}
+                    description={`${t('students.due')} ${formatDate(f.due_date)} · ${t('payment.remaining')} ${formatXAF(f.balance)}`}
+                    right={() => (
+                      <Row>
+                        <FeeStatusChip status={f.status} overdue={f.overdue} />
+                        {f.balance > 0 ? (
+                          <Button testID={`pay-fee-${f.fee_id}`} mode="contained-tonal" compact onPress={() => router.push(`/payment/new?feeId=${f.fee_id}`)}>
+                            {t('payment.record')}
+                          </Button>
+                        ) : null}
+                      </Row>
+                    )}
+                  />
+                ))}
+                <SectionTitle>{t('students.payments')}</SectionTitle>
+                {d.payments.length === 0 ? <Text>{t('students.no_payments')}</Text> : null}
+                {d.payments.map((p) => {
+                  const receipt = Array.isArray(p.receipt) ? p.receipt[0] : p.receipt;
+                  return (
+                    <List.Item
+                      key={p.id}
+                      title={`${formatXAF(p.amount)} · ${t(`payment.method_${p.method}`, { defaultValue: p.method })}`}
+                      description={`${formatDate(p.paid_at)} · ${p.fee?.label ?? ''}${receipt ? ` · ${receipt.number}` : ''}`}
+                      left={(pp) => <List.Icon {...pp} icon="cash-check" />}
+                      right={() => (
+                        <Button compact icon="file-pdf-box" onPress={async () => openUrl((await generateReceipt(p.id)).url)}>
+                          {t('payment.receipt')}
+                        </Button>
+                      )}
+                    />
+                  );
+                })}
+              </>
+            ) : null}
+
+            <DocumentsSection centreId={centreId!} ownerProfileId={d.profile.id} documents={d.documents} onChanged={state.reload} />
+
+            <Portal>
+              <Dialog visible={enrolOpen} onDismiss={() => setEnrolOpen(false)}>
+                <Dialog.Title>{t('students.enrol')}</Dialog.Title>
+                <Dialog.Content>
+                  <Picker testID="enrol-class" label={t('common.class')} value={classId} onChange={setClassId} options={(classes.data ?? []).map((c) => ({ value: c.id, label: `${c.level?.code ?? ''} · ${c.name}` }))} />
+                </Dialog.Content>
+                <Dialog.Actions>
+                  <Button onPress={() => setEnrolOpen(false)}>{t('common.cancel')}</Button>
+                  <Button
+                    testID="enrol-confirm"
+                    disabled={!classId}
+                    onPress={async () => {
+                      await enrolStudent(d.profile.id, classId);
+                      setEnrolOpen(false);
+                      void state.reload();
+                    }}
+                  >
+                    {t('common.confirm')}
+                  </Button>
+                </Dialog.Actions>
+              </Dialog>
+              <Dialog visible={feeOpen} onDismiss={() => setFeeOpen(false)}>
+                <Dialog.Title>{t('students.add_fee')}</Dialog.Title>
+                <Dialog.Content style={{ gap: 8 }}>
+                  <Picker label={t('students.document_type')} value={fee.type} onChange={(v) => setFee((f) => ({ ...f, type: v }))} options={['exam', 'registration', 'book', 'course', 'other'].map((v) => ({ value: v, label: t(`fee.${v}`) }))} />
+                  <TextInput mode="outlined" label={t('payment.amount')} keyboardType="number-pad" value={fee.amount} onChangeText={(v) => setFee((f) => ({ ...f, amount: v.replace(/\D/g, '') }))} />
+                  <TextInput mode="outlined" label="Libellé" value={fee.label} onChangeText={(v) => setFee((f) => ({ ...f, label: v }))} />
+                </Dialog.Content>
+                <Dialog.Actions>
+                  <Button onPress={() => setFeeOpen(false)}>{t('common.cancel')}</Button>
+                  <Button
+                    disabled={!fee.amount}
+                    onPress={async () => {
+                      await addFee(centreId!, d.profile.id, fee.type, Number(fee.amount), fee.label || t(`fee.${fee.type}`), isoDate());
+                      setFeeOpen(false);
+                      setFee({ type: 'exam', amount: '', label: '' });
+                      void state.reload();
+                    }}
+                  >
+                    {t('common.save')}
+                  </Button>
+                </Dialog.Actions>
+              </Dialog>
+            </Portal>
+          </>
+        )}
+      </AsyncView>
+    </Screen>
+  );
+}

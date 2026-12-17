@@ -71,6 +71,12 @@ isOneToOne: false
       foreignKeyName: "announcements_target_profile_id_fkey"
       columns: ["target_profile_id"]
 isOneToOne: false
+      referencedRelation: "centre_students"
+      referencedColumns: ["student_id"]
+    },{
+      foreignKeyName: "announcements_target_profile_id_fkey"
+      columns: ["target_profile_id"]
+isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
@@ -105,6 +111,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "payments"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "app_passes_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "centre_students"
+      referencedColumns: ["student_id"]
     },{
       foreignKeyName: "app_passes_student_id_fkey"
       columns: ["student_id"]
@@ -169,6 +181,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "sessions"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "attendance_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "centre_students"
+      referencedColumns: ["student_id"]
     },{
       foreignKeyName: "attendance_student_id_fkey"
       columns: ["student_id"]
@@ -267,6 +285,12 @@ isOneToOne: false
       foreignKeyName: "certificates_approved_by_fkey"
       columns: ["approved_by"]
 isOneToOne: false
+      referencedRelation: "centre_students"
+      referencedColumns: ["student_id"]
+    },{
+      foreignKeyName: "certificates_approved_by_fkey"
+      columns: ["approved_by"]
+isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
     },{
@@ -291,6 +315,12 @@ isOneToOne: false
       foreignKeyName: "certificates_prepared_by_fkey"
       columns: ["prepared_by"]
 isOneToOne: false
+      referencedRelation: "centre_students"
+      referencedColumns: ["student_id"]
+    },{
+      foreignKeyName: "certificates_prepared_by_fkey"
+      columns: ["prepared_by"]
+isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
     },{
@@ -299,6 +329,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "certificates"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "certificates_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "centre_students"
+      referencedColumns: ["student_id"]
     },{
       foreignKeyName: "certificates_student_id_fkey"
       columns: ["student_id"]
@@ -337,6 +373,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "levels"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "classes_teacher_id_fkey"
+      columns: ["teacher_id"]
+isOneToOne: false
+      referencedRelation: "centre_students"
+      referencedColumns: ["student_id"]
     },{
       foreignKeyName: "classes_teacher_id_fkey"
       columns: ["teacher_id"]
@@ -419,6 +461,12 @@ isOneToOne: false
       foreignKeyName: "documents_owner_profile_id_fkey"
       columns: ["owner_profile_id"]
 isOneToOne: false
+      referencedRelation: "centre_students"
+      referencedColumns: ["student_id"]
+    },{
+      foreignKeyName: "documents_owner_profile_id_fkey"
+      columns: ["owner_profile_id"]
+isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
@@ -447,6 +495,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "classes"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "enrolments_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "centre_students"
+      referencedColumns: ["student_id"]
     },{
       foreignKeyName: "enrolments_student_id_fkey"
       columns: ["student_id"]
@@ -489,6 +543,12 @@ isOneToOne: false
       foreignKeyName: "exam_registrations_student_id_fkey"
       columns: ["student_id"]
 isOneToOne: false
+      referencedRelation: "centre_students"
+      referencedColumns: ["student_id"]
+    },{
+      foreignKeyName: "exam_registrations_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
@@ -527,6 +587,12 @@ isOneToOne: false
       foreignKeyName: "exam_results_student_id_fkey"
       columns: ["student_id"]
 isOneToOne: false
+      referencedRelation: "centre_students"
+      referencedColumns: ["student_id"]
+    },{
+      foreignKeyName: "exam_results_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
@@ -559,6 +625,12 @@ isOneToOne: false
       foreignKeyName: "fees_student_id_fkey"
       columns: ["student_id"]
 isOneToOne: false
+      referencedRelation: "centre_students"
+      referencedColumns: ["student_id"]
+    },{
+      foreignKeyName: "fees_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
@@ -587,6 +659,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "classes"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "grades_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "centre_students"
+      referencedColumns: ["student_id"]
     },{
       foreignKeyName: "grades_student_id_fkey"
       columns: ["student_id"]
@@ -637,6 +715,12 @@ isOneToOne: false
       foreignKeyName: "memberships_profile_id_fkey"
       columns: ["profile_id"]
 isOneToOne: false
+      referencedRelation: "centre_students"
+      referencedColumns: ["student_id"]
+    },{
+      foreignKeyName: "memberships_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
@@ -659,6 +743,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "centres"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "notifications_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: false
+      referencedRelation: "centre_students"
+      referencedColumns: ["student_id"]
     },{
       foreignKeyName: "notifications_profile_id_fkey"
       columns: ["profile_id"]
@@ -749,14 +839,32 @@ isOneToOne: false
       foreignKeyName: "payments_fee_id_fkey"
       columns: ["fee_id"]
 isOneToOne: false
+      referencedRelation: "fee_balances"
+      referencedColumns: ["fee_id"]
+    },{
+      foreignKeyName: "payments_fee_id_fkey"
+      columns: ["fee_id"]
+isOneToOne: false
       referencedRelation: "fees"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "payments_received_by_fkey"
       columns: ["received_by"]
 isOneToOne: false
+      referencedRelation: "centre_students"
+      referencedColumns: ["student_id"]
+    },{
+      foreignKeyName: "payments_received_by_fkey"
+      columns: ["received_by"]
+isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "payments_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "centre_students"
+      referencedColumns: ["student_id"]
     },{
       foreignKeyName: "payments_student_id_fkey"
       columns: ["student_id"]
@@ -787,6 +895,12 @@ isOneToOne: false
       foreignKeyName: "payroll_entries_teacher_id_fkey"
       columns: ["teacher_id"]
 isOneToOne: false
+      referencedRelation: "centre_students"
+      referencedColumns: ["student_id"]
+    },{
+      foreignKeyName: "payroll_entries_teacher_id_fkey"
+      columns: ["teacher_id"]
+isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
@@ -804,6 +918,26 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"receipt_counters": {
+                  Row: {
+                    "centre_id": string,"last_value": number,"year": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "centre_id": string,"last_value"?: number,"year": number
+                  }
+                  Update: {
+                    "centre_id"?: string,"last_value"?: number,"year"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "receipt_counters_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"receipts": {
                   Row: {
@@ -885,8 +1019,20 @@ isOneToOne: false
       foreignKeyName: "submissions_graded_by_fkey"
       columns: ["graded_by"]
 isOneToOne: false
+      referencedRelation: "centre_students"
+      referencedColumns: ["student_id"]
+    },{
+      foreignKeyName: "submissions_graded_by_fkey"
+      columns: ["graded_by"]
+isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "submissions_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "centre_students"
+      referencedColumns: ["student_id"]
     },{
       foreignKeyName: "submissions_student_id_fkey"
       columns: ["student_id"]
@@ -931,6 +1077,12 @@ isOneToOne: false
       foreignKeyName: "target_exams_profile_id_fkey"
       columns: ["profile_id"]
 isOneToOne: true
+      referencedRelation: "centre_students"
+      referencedColumns: ["student_id"]
+    },{
+      foreignKeyName: "target_exams_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: true
       referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
@@ -957,6 +1109,12 @@ isOneToOne: false
       foreignKeyName: "teacher_rates_teacher_id_fkey"
       columns: ["teacher_id"]
 isOneToOne: false
+      referencedRelation: "centre_students"
+      referencedColumns: ["student_id"]
+    },{
+      foreignKeyName: "teacher_rates_teacher_id_fkey"
+      columns: ["teacher_id"]
+isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
@@ -964,19 +1122,120 @@ isOneToOne: false
                 }
           }
           Views: {
-            [_ in never]: never
+            "centre_students": {
+                  Row: {
+                    "centre_id": string | null,"classes": string | null,"date_of_birth": string | null,"email": string | null,"full_name": string,"member_since": string,"phone": string | null,"status": Database["public"]['Enums']["membership_status"],"student_id": string,"student_number": string | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "memberships_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"fee_balances": {
+                  Row: {
+                    "amount": number,"balance": number | null,"centre_id": string,"days_late": number | null,"due_date": string,"enrolment_id": string | null,"fee_id": string,"label": string | null,"overdue": boolean | null,"paid": number | null,"status": string | null,"student_id": string,"type": Database["public"]['Enums']["fee_type"]
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "fees_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "fees_enrolment_id_fkey"
+      columns: ["enrolment_id"]
+isOneToOne: false
+      referencedRelation: "enrolments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "fees_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "centre_students"
+      referencedColumns: ["student_id"]
+    },{
+      foreignKeyName: "fees_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"student_balances": {
+                  Row: {
+                    "balance": number | null,"centre_id": string,"oldest_overdue_date": string | null,"overdue_amount": number | null,"overdue_fees": number | null,"student_id": string,"total_due": number | null,"total_paid": number | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "fees_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "fees_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "centre_students"
+      referencedColumns: ["student_id"]
+    },{
+      foreignKeyName: "fees_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                }
           }
           Functions: {
-            "list_deleted":
+            "add_fee":
+{ Args: { "p_amount": number,"p_centre": string,"p_due_date"?: string,"p_enrolment"?: string,"p_label"?: string,"p_student": string,"p_type": Database["public"]['Enums']["fee_type"] }; Returns: string
+                           },
+"create_student":
+{ Args: { "p_centre": string,"p_class_id"?: string,"p_create_fees"?: boolean,"p_date_of_birth"?: string,"p_email"?: string,"p_full_name": string,"p_gender"?: string,"p_phone"?: string,"p_place_of_birth"?: string }; Returns: string
+                           },
+"enrol_student":
+{ Args: { "p_class": string,"p_create_fees"?: boolean,"p_student": string }; Returns: string
+                           },
+"front_desk_dashboard":
+{ Args: { "p_centre": string }; Returns: Json
+                           },
+"list_deleted":
 { Args: { "p_centre": string,"p_table": string }; Returns: {
               "data": Json,"deleted_at": string,"id": string
             }[]
+                           },
+"log_document_view":
+{ Args: { "p_actor": string,"p_centre": string,"p_kind": string,"p_record": string }; Returns: undefined
                            },
 "log_login":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
 "my_context":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"next_receipt_number_admin":
+{ Args: { "p_centre": string }; Returns: string
+                           },
+"overdue_list":
+{ Args: { "p_centre": string }; Returns: {
+              "balance": number,"classes": string,"days_overdue": number,"full_name": string,"oldest_overdue_date": string,"overdue_amount": number,"phone": string,"student_id": string,"whatsapp_url": string
+            }[]
+                           },
+"owner_dashboard":
+{ Args: { "p_centre": string }; Returns: Json
+                           },
+"record_payment":
+{ Args: { "p_amount": number,"p_fee_id": string,"p_method": Database["public"]['Enums']["payment_method"],"p_note"?: string,"p_reference"?: string }; Returns: Json
                            },
 "restore_record":
 { Args: { "p_id": string,"p_table": string }; Returns: undefined

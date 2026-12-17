@@ -1,13 +1,89 @@
-import React from 'react';
+import { router } from 'expo-router';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FlatList, StyleSheet, View } from 'react-native';
+import { Button, FAB, List, Searchbar } from 'react-native-paper';
 
-import { EmptyState, Screen } from '@/components/ui';
+import { listStudents } from '@/api/students';
+import type { StudentRow } from '@/api/types';
+import { useActive } from '@/auth/AuthProvider';
+import { EmptyState, ErrorView, Loading } from '@/components/ui';
+import { PAGE_SIZE } from '@/config';
+import { useAsync } from '@/lib/useAsync';
+import { MAX_CONTENT_WIDTH } from '@/theme';
 
 export default function StudentsTab() {
   const { t } = useTranslation();
+  const { centreId } = useActive();
+  const [search, setSearch] = useState('');
+  const [query, setQuery] = useState('');
+  const [page, setPage] = useState(0);
+  const [extra, setExtra] = useState<StudentRow[]>([]);
+  const state = useAsync(() => listStudents(centreId!, query, 0), [centreId, query], !!centreId);
+
+  const loadMore = async () => {
+    const next = page + 1;
+    const rows = await listStudents(centreId!, query, next);
+    setExtra((e) => [...e, ...rows]);
+    setPage(next);
+  };
+  const rows = [...(state.data ?? []), ...extra];
+  const hasMore = (state.data?.length ?? 0) + extra.length >= (page + 1) * PAGE_SIZE;
+
   return (
-    <Screen>
-      <EmptyState title={t('tabs.students')} hint={t('empty.generic')} />
-    </Screen>
+    <View style={styles.root}>
+      <View style={styles.inner}>
+        <Searchbar
+          testID="students-search"
+          placeholder={t('students.search_placeholder')}
+          value={search}
+          onChangeText={setSearch}
+          onSubmitEditing={() => {
+            setExtra([]);
+            setPage(0);
+            setQuery(search);
+          }}
+          onClearIconPress={() => {
+            setSearch('');
+            setQuery('');
+          }}
+        />
+        {state.error ? <ErrorView error={state.error} onRetry={state.reload} /> : null}
+        {!state.data && !state.error ? <Loading /> : null}
+        {state.data ? (
+          <FlatList
+            data={rows}
+            keyExtractor={(s) => s.student_id}
+            onRefresh={state.reload}
+            refreshing={state.loading}
+            ListEmptyComponent={<EmptyState title={t('students.empty')} hint={t('students.empty_hint')} icon="account-search" />}
+            renderItem={({ item }) => (
+              <List.Item
+                testID={`student-row-${item.student_id}`}
+                title={item.full_name}
+                description={[item.student_number, item.phone, item.classes].filter(Boolean).join(' · ')}
+                left={(p) => <List.Icon {...p} icon="account" />}
+                onPress={() => router.push(`/student/${item.student_id}`)}
+              />
+            )}
+            ListFooterComponent={
+              hasMore && rows.length > 0 ? (
+                <Button onPress={() => void loadMore()} style={styles.more}>
+                  {t('common.load_more')}
+                </Button>
+              ) : undefined
+            }
+          />
+        ) : null}
+      </View>
+      <FAB testID="students-add" icon="plus" style={styles.fab} label={t('students.new')} onPress={() => router.push('/student/new')} />
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  root: { flex: 1 },
+  inner: { flex: 1, width: '100%', maxWidth: MAX_CONTENT_WIDTH, alignSelf: 'center', padding: 12, gap: 8 },
+  fab: { position: 'absolute', right: 16, bottom: 16 },
+  more: { margin: 12 },
+});
