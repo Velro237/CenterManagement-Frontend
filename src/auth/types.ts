@@ -9,6 +9,16 @@ export interface Membership {
   status: string;
   centre_status?: 'active' | 'suspended';
   centre_status_reason?: string | null;
+  /** E3: organisation of the centre; via_org = owner rights through the organisation head role */
+  organisation_id?: string | null;
+  via_org?: string | null;
+}
+
+export interface OrganisationRef {
+  id: string;
+  name: string;
+  role: 'head';
+  centres: { id: string; name: string; city: string; status: string }[];
 }
 
 export interface Profile {
@@ -24,4 +34,5 @@ export interface Profile {
 export interface AppContext {
   profile: Profile | null;
   memberships: Membership[];
+  organisations?: OrganisationRef[];
 }

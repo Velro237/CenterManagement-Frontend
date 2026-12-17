@@ -640,7 +640,8 @@
     "assignment_due_changed": "New deadline for “{{title}}”: {{due_at}}",
     "assignment_due_soon_day_before": "Due tomorrow: “{{title}}” ({{due_at}})",
     "assignment_due_soon_today": "Due today: “{{title}}” ({{due_at}})",
-    "assignment_due_soon": "Due soon: “{{title}}” ({{due_at}})"
+    "assignment_due_soon": "Due soon: “{{title}}” ({{due_at}})",
+    "branch_manager": "You now manage the branch {{centre_name}}."
   },
   "writing": {
     "overall": "AI score: {{score}}/20",
@@ -1227,5 +1228,30 @@
     "ai_exercise_done": "AI draft added as a new exercise below. Please check and save.",
     "add_exercise": "Add exercise",
     "import": "Import (JSON)"
+  },
+  "org": {
+    "head_short": "Head office",
+    "branches_one": "{{count}} branch",
+    "branches_other": "{{count}} branches",
+    "current_branch": "current: {{name}}",
+    "overview": "Network overview",
+    "replace_managers": "Replace the current branch managers",
+    "add_manager": "Add branch manager",
+    "income_share": "{{pct}} % of income",
+    "classes_teachers": "Classes / teachers",
+    "managers": "Branch managers",
+    "no_manager": "No branch manager",
+    "open_branch": "Open branch",
+    "totals_one": "Total ({{count}} branch)",
+    "totals_other": "Total ({{count}} branches)",
+    "branches_title": "Branches",
+    "platform_title": "Branch networks",
+    "add_branch": "Add branch",
+    "heads": "Head office",
+    "add_head": "Add head office member",
+    "new": "New network",
+    "new_hint": "A network groups several centres (branches). The head office sees and manages all branches, a branch manager only their own.",
+    "create": "Create network",
+    "all": "All networks"
   }
 }

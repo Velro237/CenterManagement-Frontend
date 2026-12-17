@@ -7,6 +7,7 @@ import { getOwnerDashboard } from '@/api/finance';
 import { useActive } from '@/auth/AuthProvider';
 import { BarList } from '@/components/finance';
 import { AsyncView, Row, Screen, SectionTitle, StatCard, StatGrid } from '@/components/ui';
+import { OrgBanner } from '@/features/org/OrgBanner';
 import { formatXAF } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
 
@@ -21,6 +22,7 @@ export function OwnerHome() {
       <AsyncView state={state}>
         {(d) => (
           <>
+            <OrgBanner />
             <StatGrid>
               <StatCard testID="stat-active" icon="account-group" label={t('dashboard.active_students')} value={d.active_students} />
               <StatCard icon="account-plus" label={t('dashboard.new_signups')} value={d.new_signups_month} />

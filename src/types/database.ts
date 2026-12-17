@@ -373,17 +373,23 @@ isOneToOne: false
                   ]
                 },"centres": {
                   Row: {
-                    "city": string,"commission_settings": NonNullable<Json>,"contact": NonNullable<Json>,"created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"limits": NonNullable<Json>,"logo_path": string | null,"name": string,"settings": NonNullable<Json>,"status": string,"status_reason": string | null,"updated_at": string
+                    "city": string,"commission_settings": NonNullable<Json>,"contact": NonNullable<Json>,"created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"limits": NonNullable<Json>,"logo_path": string | null,"name": string,"organisation_id": string | null,"settings": NonNullable<Json>,"status": string,"status_reason": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "city": string,"commission_settings"?: NonNullable<Json>,"contact"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"limits"?: NonNullable<Json>,"logo_path"?: string | null,"name": string,"settings"?: NonNullable<Json>,"status"?: string,"status_reason"?: string | null,"updated_at"?: string
+                    "city": string,"commission_settings"?: NonNullable<Json>,"contact"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"limits"?: NonNullable<Json>,"logo_path"?: string | null,"name": string,"organisation_id"?: string | null,"settings"?: NonNullable<Json>,"status"?: string,"status_reason"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "city"?: string,"commission_settings"?: NonNullable<Json>,"contact"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"limits"?: NonNullable<Json>,"logo_path"?: string | null,"name"?: string,"settings"?: NonNullable<Json>,"status"?: string,"status_reason"?: string | null,"updated_at"?: string
+                    "city"?: string,"commission_settings"?: NonNullable<Json>,"contact"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"limits"?: NonNullable<Json>,"logo_path"?: string | null,"name"?: string,"organisation_id"?: string | null,"settings"?: NonNullable<Json>,"status"?: string,"status_reason"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
-                    
+                    {
+      foreignKeyName: "centres_organisation_id_fkey"
+      columns: ["organisation_id"]
+isOneToOne: false
+      referencedRelation: "organisations"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"certificate_counters": {
                   Row: {
@@ -1285,6 +1291,52 @@ isOneToOne: false
       referencedColumns: ["code"]
     }
                   ]
+                },"organisation_members": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"organisation_id": string,"profile_id": string,"role": string,"status": Database["public"]['Enums']["membership_status"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"organisation_id": string,"profile_id": string,"role"?: string,"status"?: Database["public"]['Enums']["membership_status"],"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"organisation_id"?: string,"profile_id"?: string,"role"?: string,"status"?: Database["public"]['Enums']["membership_status"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "organisation_members_organisation_id_fkey"
+      columns: ["organisation_id"]
+isOneToOne: false
+      referencedRelation: "organisations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "organisation_members_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: false
+      referencedRelation: "centre_students"
+      referencedColumns: ["student_id"]
+    },{
+      foreignKeyName: "organisation_members_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"organisations": {
+                  Row: {
+                    "contact": NonNullable<Json>,"created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"name": string,"settings": NonNullable<Json>,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "contact"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"name": string,"settings"?: NonNullable<Json>,"updated_at"?: string
+                  }
+                  Update: {
+                    "contact"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"name"?: string,"settings"?: NonNullable<Json>,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"payments": {
                   Row: {
                     "amount": number,"centre_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"fee_id": string | null,"id": string,"method": Database["public"]['Enums']["payment_method"],"note": string | null,"paid_at": string | null,"provider": string,"provider_ref": string | null,"provider_status": Database["public"]['Enums']["provider_status"],"purpose": string,"received_by": string | null,"reference": string | null,"student_id": string,"updated_at": string
@@ -1864,6 +1916,9 @@ isOneToOne: false
 "admin_add_book_media":
 { Args: { "p": Json,"p_book": string }; Returns: string
                            },
+"admin_add_org_head":
+{ Args: { "p_email"?: string,"p_full_name": string,"p_org": string,"p_phone"?: string }; Returns: string
+                           },
 "admin_add_owner":
 { Args: { "p_centre": string,"p_email"?: string,"p_full_name": string,"p_phone"?: string,"p_replace"?: boolean }; Returns: string
                            },
@@ -1897,8 +1952,14 @@ isOneToOne: false
 "admin_import_book":
 { Args: { "p_book": string,"p_data": Json }; Returns: Json
                            },
+"admin_organisations":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "admin_platform_overview":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"admin_remove_org_head":
+{ Args: { "p_member": string }; Returns: undefined
                            },
 "admin_save_book":
 { Args: { "p": Json }; Returns: string
@@ -1909,8 +1970,14 @@ isOneToOne: false
 "admin_save_book_page":
 { Args: { "p": Json,"p_book": string,"p_page": number }; Returns: string
                            },
+"admin_save_organisation":
+{ Args: { "p": Json }; Returns: string
+                           },
 "admin_search_users":
 { Args: { "p_limit"?: number,"p_query": string }; Returns: Json
+                           },
+"admin_set_centre_organisation":
+{ Args: { "p_centre": string,"p_org": string }; Returns: undefined
                            },
 "admin_set_centre_status":
 { Args: { "p_centre": string,"p_reason"?: string,"p_status": string }; Returns: undefined
@@ -2050,6 +2117,15 @@ isOneToOne: false
                            },
 "next_receipt_number_admin":
 { Args: { "p_centre": string }; Returns: string
+                           },
+"org_overview":
+{ Args: { "p_org": string }; Returns: Json
+                           },
+"org_remove_branch_manager":
+{ Args: { "p_membership": string }; Returns: undefined
+                           },
+"org_set_branch_manager":
+{ Args: { "p_centre": string,"p_email"?: string,"p_full_name": string,"p_phone"?: string,"p_replace"?: boolean }; Returns: string
                            },
 "overdue_list":
 { Args: { "p_centre": string }; Returns: {

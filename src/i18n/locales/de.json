@@ -640,7 +640,8 @@
     "assignment_due_changed": "Neue Frist für „{{title}}“: {{due_at}}",
     "assignment_due_soon_day_before": "Morgen fällig: „{{title}}“ ({{due_at}})",
     "assignment_due_soon_today": "Heute fällig: „{{title}}“ ({{due_at}})",
-    "assignment_due_soon": "Bald fällig: „{{title}}“ ({{due_at}})"
+    "assignment_due_soon": "Bald fällig: „{{title}}“ ({{due_at}})",
+    "branch_manager": "Sie leiten jetzt die Filiale {{centre_name}}."
   },
   "writing": {
     "overall": "KI-Bewertung: {{score}}/20",
@@ -1227,5 +1228,30 @@
     "ai_exercise_done": "KI-Entwurf als neue Übung unten eingefügt. Bitte prüfen und speichern.",
     "add_exercise": "Übung hinzufügen",
     "import": "Import (JSON)"
+  },
+  "org": {
+    "head_short": "Gesamtleitung",
+    "branches_one": "{{count}} Filiale",
+    "branches_other": "{{count}} Filialen",
+    "current_branch": "aktuell: {{name}}",
+    "overview": "Verbund-Übersicht",
+    "replace_managers": "Bisherige Filialleitung ersetzen",
+    "add_manager": "Filialleitung hinzufügen",
+    "income_share": "{{pct}} % der Einnahmen",
+    "classes_teachers": "Klassen / Lehrkräfte",
+    "managers": "Filialleitung",
+    "no_manager": "Keine Filialleitung",
+    "open_branch": "Filiale öffnen",
+    "totals_one": "Gesamt ({{count}} Filiale)",
+    "totals_other": "Gesamt ({{count}} Filialen)",
+    "branches_title": "Filialen",
+    "platform_title": "Filialverbünde",
+    "add_branch": "Filiale hinzufügen",
+    "heads": "Gesamtleitung",
+    "add_head": "Gesamtleitung hinzufügen",
+    "new": "Neuer Verbund",
+    "new_hint": "Ein Verbund fasst mehrere Zentren (Filialen) zusammen. Die Gesamtleitung sieht und verwaltet alle Filialen, die Filialleitung nur ihre eigene.",
+    "create": "Verbund anlegen",
+    "all": "Alle Verbünde"
   }
 }

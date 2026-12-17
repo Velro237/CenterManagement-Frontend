@@ -65,6 +65,9 @@ export function PlatformConsole() {
         <Button mode="outlined" icon="calendar-sync" onPress={() => router.push('/platform/exams')} testID="platform-exams">
           {t('platform.exam_sources')}
         </Button>
+        <Button mode="outlined" icon="domain" onPress={() => router.push('/platform/organisations')} testID="platform-orgs-open">
+          {t('org.platform_title')}
+        </Button>
         <Button mode="outlined" icon="bookshelf" onPress={() => router.push('/platform/books')} testID="platform-books-open">
           {t('books.platform_title')}
         </Button>
