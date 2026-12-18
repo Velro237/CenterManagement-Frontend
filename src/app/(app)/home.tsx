@@ -7,6 +7,7 @@ import { Screen } from '@/components/ui';
 import { FrontDeskHome } from '@/features/frontdesk/FrontDeskHome';
 import { OwnerHome } from '@/features/owner/OwnerHome';
 import { ParentHome } from '@/features/parents/ParentHome';
+import { TutorHome } from '@/features/tutors/TutorHome';
 import { PlatformOverview } from '@/features/platform/PlatformOverview';
 import { SystemHealth } from '@/features/polish/SystemHealth';
 import { StudentHome } from '@/features/student/StudentHome';
@@ -24,6 +25,8 @@ export default function HomeTab() {
       return <TeacherHome />;
     case 'student':
       return <StudentHome />;
+    case 'tutor':
+      return <TutorHome />;
     case 'parent':
       return <ParentHome />;
     case 'super_admin':

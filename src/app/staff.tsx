@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Button, Card, HelperText, SegmentedButtons, Text, TextInput } from 'react-native-paper';
 
 import { changeStaffRole, inviteStaff, listStaff, removeStaff, setStaffStatus, type StaffRole, type StaffRow } from '@/api/admin';
-import { useActive } from '@/auth/AuthProvider';
+import { useActive, useSetting } from '@/auth/AuthProvider';
 import { AsyncView, Row, Screen, SectionTitle, StatusChip } from '@/components/ui';
 import { useAction } from '@/features/platform/useAction';
 import { useAsync } from '@/lib/useAsync';
@@ -68,6 +68,7 @@ function StaffCard({ s, onChanged }: { s: StaffRow; onChanged: () => void }) {
 function InviteForm({ centreId, onDone }: { centreId: string; onDone: () => void }) {
   const { t } = useTranslation();
   const [f, setF] = useState<{ full_name: string; phone: string; email: string; role: StaffRole }>({ full_name: '', phone: '', email: '', role: 'teacher' });
+  const useTutors = useSetting<boolean>('use_tutors', false);
   const a = useAction();
   const valid = f.full_name.trim().length >= 2 && (f.phone.trim() !== '' || f.email.trim() !== '');
   return (
@@ -83,6 +84,7 @@ function InviteForm({ centreId, onDone }: { centreId: string; onDone: () => void
           buttons={[
             { value: 'teacher', label: t('roles.teacher'), testID: 'invite-role-teacher' },
             { value: 'front_desk', label: t('roles.front_desk'), testID: 'invite-role-front_desk' },
+            ...(useTutors ? [{ value: 'tutor', label: t('roles.tutor'), testID: 'invite-role-tutor' }] : []),
           ]}
         />
         {a.error ? <HelperText type="error">{a.error}</HelperText> : null}

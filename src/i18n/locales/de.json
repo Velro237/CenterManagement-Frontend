@@ -64,7 +64,8 @@
     "front_desk": "Empfang",
     "teacher": "Lehrkraft",
     "student": "Lernende(r)",
-    "parent": "Elternteil"
+    "parent": "Elternteil",
+    "tutor": "Tutor"
   },
   "tabs": {
     "home": "Start",
@@ -1010,7 +1011,8 @@
     "payslip": "Lohnzettel PDF",
     "mine": "Meine Lohnzettel",
     "none_mine": "Noch keine abgeschlossenen Lohnzettel",
-    "net": "Netto"
+    "net": "Netto",
+    "practice_rate": "Satz Übung ({{sessions}} Stunden, {{hours}} h)"
   },
   "gami": {
     "streak_days_one": "Tag in Folge",
@@ -1957,5 +1959,38 @@
     "result_label": "Notiz (z. B. Termin Dienstag 10 Uhr)",
     "result_hint": "Das Elternteil erhält diese Notiz.",
     "summary": "{{tasks}} Gesprächsanfrage(n), {{alerts}} Fehlzeiten-Warnung(en)"
+  },
+  "tutor": {
+    "unmarked": "Stunden ohne Anwesenheit",
+    "next_sessions": "Nächste Übungsstunden",
+    "no_sessions": "Keine Stunde geplant",
+    "marked": "Anwesenheit erfasst",
+    "my_courses": "Meine Kurse",
+    "students": "{{count}} Lernende",
+    "practice": "Übungsstunde",
+    "brief": "Vor der Stunde",
+    "brief_none": "Noch keine Hausaufgabe und kein Test in diesem Kurs.",
+    "brief_assignment": "Letzte Hausaufgabe",
+    "brief_test": "Letzter Test",
+    "brief_done": "Erledigt von {{done}} von {{total}}",
+    "brief_average": "Durchschnitt {{pct}} %",
+    "brief_top_wrong": "Häufigste Fehler",
+    "brief_weak_topics": "Schwächste Themen",
+    "brief_below": "Unter {{pct}} %",
+    "brief_missing": "Nicht erledigt",
+    "note": "Notiz zur Stunde",
+    "weak_topics": "Schwächen des Kurses",
+    "assignments": "Hausaufgaben",
+    "handed_in": "{{count}} abgegeben",
+    "students_title": "Lernende",
+    "presence": "Anwesenheit",
+    "tutors": "Tutoren",
+    "plan": "Übungsstunde planen",
+    "assign": "Tutor hinzufügen",
+    "planned": "Übungsstunde geplant.",
+    "start": "Beginn (HH:MM)",
+    "end": "Ende (HH:MM)",
+    "tutor": "Tutor",
+    "topic": "Thema"
   }
 }

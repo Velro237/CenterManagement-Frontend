@@ -73,6 +73,9 @@ export interface PayrollLine {
   rate: number | null;
   gross: number;
   missing_rate: boolean | null;
+  practice_sessions?: number;
+  practice_hours?: number;
+  practice_rate?: number | null;
 }
 export interface PayrollEntry {
   id: string;
@@ -102,8 +105,8 @@ export async function listPayrollEntries(centreId: string, from?: string, to?: s
   if (to) q = q.eq('period_end', to);
   return unwrap(await q) as unknown as PayrollEntry[];
 }
-export async function setTeacherRate(centreId: string, teacherId: string, rate: number, validFrom: string) {
-  unwrap(await supabase.from('teacher_rates').insert({ centre_id: centreId, teacher_id: teacherId, rate_per_hour: rate, valid_from: validFrom }).select('id'));
+export async function setTeacherRate(centreId: string, teacherId: string, rate: number, validFrom: string, kind: 'lesson' | 'practice' = 'lesson') {
+  unwrap(await supabase.from('teacher_rates').insert({ centre_id: centreId, teacher_id: teacherId, rate_per_hour: rate, valid_from: validFrom, kind }).select('id'));
 }
 export function payslipPdf(entryId: string) {
   return callFunction<{ url: string }>('generate-payslip', { entry_id: entryId });

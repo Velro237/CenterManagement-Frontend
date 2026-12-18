@@ -10,6 +10,7 @@ import { generateSessions, listSessions } from '@/api/teacher';
 import { allocatePasses } from '@/api/centreConfig';
 import { useActive, useModule, useSetting } from '@/auth/AuthProvider';
 import { MessageClassDialog } from '@/features/classes/MessageClassDialog';
+import { TutorsSection } from '@/features/tutors/TutorsSection';
 import { AsyncView, EmptyState, Row, Screen } from '@/components/ui';
 import { formatDate, formatDateTime, formatTime, formatXAF, isoDate } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
@@ -23,6 +24,7 @@ export default function ClassDetailScreen() {
   const parentsModule = useModule('parents');
   const parentsPolicy = useSetting<string>('parents', 'none');
   const parentsOn = parentsModule && parentsPolicy !== 'none';
+  const useTutors = useSetting<boolean>('use_tutors', false);
   const canAllocate = useModule('materials_pack') && membership?.materials_model === 'centre_wholesale';
   const isStaff = role === 'owner' || role === 'front_desk';
   const canTeach = role === 'teacher' || role === 'owner';
@@ -84,6 +86,7 @@ export default function ClassDetailScreen() {
           </Card>
         )}
       </AsyncView>
+      {id && useTutors && (isStaff || canTeach) ? <TutorsSection classId={id} canAssign={isStaff} onChanged={() => void sessions.reload()} /> : null}
       <SegmentedButtons
         value={view}
         onValueChange={(v) => setView(v as typeof view)}
@@ -117,12 +120,24 @@ export default function ClassDetailScreen() {
                   key={s.id}
                   testID={`session-row-${s.id}`}
                   title={`${formatDate(s.date)} · ${formatTime(s.start_time)}–${formatTime(s.end_time)}`}
-                  description={`${s.topic ?? ''} · ${t('teacher.marked', { count: s.attendance?.[0]?.count ?? 0 })}`}
-                  left={(p) => <List.Icon {...p} icon={s.date === today ? 'calendar-star' : s.date < today ? 'calendar-check' : 'calendar'} />}
-                  onPress={canTeach && s.date <= today ? () => router.push(`/attendance/${s.id}`) : () => undefined}
+                  description={`${s.kind === 'practice' ? `${t('tutor.practice')} · ` : ''}${s.topic ?? ''} · ${t('teacher.marked', { count: s.attendance?.[0]?.count ?? 0 })}`}
+                  left={(p) => (
+                    <List.Icon {...p} icon={s.kind === 'practice' ? 'account-voice' : s.date === today ? 'calendar-star' : s.date < today ? 'calendar-check' : 'calendar'} />
+                  )}
+                  onPress={
+                    s.kind === 'practice' && (isStaff || canTeach)
+                      ? () => router.push(`/practice/${s.id}`)
+                      : canTeach && s.date <= today
+                        ? () => router.push(`/attendance/${s.id}`)
+                        : () => undefined
+                  }
                   right={() =>
                     canTeach && s.date <= today ? (
-                      <Button compact mode={s.date === today ? 'contained' : 'text'} onPress={() => router.push(`/attendance/${s.id}`)}>
+                      <Button
+                        compact
+                        mode={s.date === today ? 'contained' : 'text'}
+                        onPress={() => router.push(s.kind === 'practice' ? `/practice/${s.id}` : `/attendance/${s.id}`)}
+                      >
                         {t('attendance.title')}
                       </Button>
                     ) : null

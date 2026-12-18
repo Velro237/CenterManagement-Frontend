@@ -64,7 +64,8 @@
     "front_desk": "Accueil",
     "teacher": "Enseignant",
     "student": "Étudiant",
-    "parent": "Parent"
+    "parent": "Parent",
+    "tutor": "Tuteur"
   },
   "tabs": {
     "home": "Accueil",
@@ -1010,7 +1011,8 @@
     "payslip": "Fiche de paie PDF",
     "mine": "Mes fiches de paie",
     "none_mine": "Aucune fiche de paie validée",
-    "net": "Net"
+    "net": "Net",
+    "practice_rate": "Taux pratique ({{sessions}} séances, {{hours}} h)"
   },
   "gami": {
     "streak_days_one": "jour de suite",
@@ -1957,5 +1959,38 @@
     "result_label": "Note (ex. RDV mardi 10h)",
     "result_hint": "Le parent reçoit cette note.",
     "summary": "{{tasks}} demande(s) de rendez-vous, {{alerts}} alerte(s) d'absence"
+  },
+  "tutor": {
+    "unmarked": "Séances sans présence",
+    "next_sessions": "Prochaines séances de pratique",
+    "no_sessions": "Aucune séance prévue",
+    "marked": "Présence faite",
+    "my_courses": "Mes cours",
+    "students": "{{count}} élèves",
+    "practice": "Séance de pratique",
+    "brief": "Avant la séance",
+    "brief_none": "Pas encore de devoir ni de test dans ce cours.",
+    "brief_assignment": "Dernier devoir",
+    "brief_test": "Dernier test",
+    "brief_done": "Rendu par {{done}} sur {{total}}",
+    "brief_average": "Moyenne {{pct}} %",
+    "brief_top_wrong": "Questions les plus ratées",
+    "brief_weak_topics": "Points faibles",
+    "brief_below": "Sous {{pct}} %",
+    "brief_missing": "Pas rendu",
+    "note": "Note de séance",
+    "weak_topics": "Points faibles du cours",
+    "assignments": "Devoirs",
+    "handed_in": "{{count}} rendus",
+    "students_title": "Élèves",
+    "presence": "Présence",
+    "tutors": "Tuteurs",
+    "plan": "Planifier une pratique",
+    "assign": "Ajouter un tuteur",
+    "planned": "Séance de pratique planifiée.",
+    "start": "Début (HH:MM)",
+    "end": "Fin (HH:MM)",
+    "tutor": "Tuteur",
+    "topic": "Thème"
   }
 }

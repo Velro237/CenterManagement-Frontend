@@ -1,4 +1,4 @@
-export type Role = 'super_admin' | 'owner' | 'front_desk' | 'teacher' | 'student' | 'parent';
+export type Role = 'super_admin' | 'owner' | 'front_desk' | 'teacher' | 'tutor' | 'student' | 'parent';
 
 /** Every tab route under src/app/(app)/. */
 export const ALL_TABS = ['home', 'students', 'finance', 'classes', 'grading', 'learn', 'exams', 'admin', 'more'] as const;
@@ -14,6 +14,7 @@ export const TABS_BY_ROLE: Record<Role, TabKey[]> = {
   front_desk: ['home', 'students', 'finance', 'classes', 'exams', 'more'],
   teacher: ['home', 'classes', 'grading', 'exams', 'more'],
   student: ['home', 'learn', 'exams', 'more'],
+  tutor: ['home', 'more'],
   parent: ['home', 'more'],
 };
 
