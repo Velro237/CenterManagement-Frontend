@@ -1,15 +1,7 @@
-import { Stack } from "expo-router";
-import React, { useState } from "react";
-import { useTranslation } from "react-i18next";
-import {
-  Button,
-  Card,
-  Chip,
-  HelperText,
-  List,
-  Text,
-  TextInput,
-} from "react-native-paper";
+import { Stack } from 'expo-router';
+import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Button, Card, Chip, HelperText, List, Text, TextInput } from 'react-native-paper';
 
 import {
   TEMPLATE_KEYS,
@@ -24,48 +16,36 @@ import {
   type PlanPreview,
   type RetakeRule,
   type TemplateKey,
-} from "@/api/assessments";
-import { listLevels } from "@/api/classes";
-import { useActive } from "@/auth/AuthProvider";
-import {
-  AsyncView,
-  EmptyState,
-  Row,
-  Screen,
-  SectionTitle,
-} from "@/components/ui";
-import { Picker } from "@/features/common/Picker";
-import { formatDate } from "@/lib/format";
-import { useAsync } from "@/lib/useAsync";
+} from '@/api/assessments';
+import { listLevels } from '@/api/classes';
+import { useActive } from '@/auth/AuthProvider';
+import { AsyncView, EmptyState, Row, Screen, SectionTitle } from '@/components/ui';
+import { Picker } from '@/features/common/Picker';
+import { formatDate } from '@/lib/format';
+import { useAsync } from '@/lib/useAsync';
 
-const RULES: RetakeRule[] = ["retake_or_repeat", "retake", "repeat"];
+const RULES: RetakeRule[] = ['retake_or_repeat', 'retake', 'repeat'];
 
 /** Owner: assessment plan per level. Pick a template, adjust pass mark, lessons and weights, preview, save (forward only). */
 export default function AssessmentPlanScreen() {
   const { t } = useTranslation();
   const { centreId } = useActive();
   const levels = useAsync(() => listLevels(centreId!), [centreId], !!centreId);
-  const [picked, setPicked] = useState("");
-  const levelId = picked || levels.data?.[0]?.id || "";
-  const plan = useAsync(
-    () => levelAssessmentPlan(levelId),
-    [levelId],
-    !!levelId,
-  );
+  const [picked, setPicked] = useState('');
+  const levelId = picked || levels.data?.[0]?.id || '';
+  const plan = useAsync(() => levelAssessmentPlan(levelId), [levelId], !!levelId);
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
   return (
     <Screen testID="assessment-plan-screen">
-      <Stack.Screen
-        options={{ headerShown: true, title: t("assess.plan_title") }}
-      />
+      <Stack.Screen options={{ headerShown: true, title: t('assess.plan_title') }} />
       <AsyncView state={levels}>
         {(ls) =>
           ls.length === 0 ? (
-            <EmptyState title={t("assess.no_levels")} />
+            <EmptyState title={t('assess.no_levels')} />
           ) : (
             <Picker
               testID="plan-level"
-              label={t("assess.level")}
+              label={t('assess.level')}
               value={levelId}
               options={ls.map((l) => ({ value: l.id, label: l.name }))}
               onChange={(v) => {
@@ -76,9 +56,7 @@ export default function AssessmentPlanScreen() {
           )
         }
       </AsyncView>
-      {plan.data && !plan.data.enabled ? (
-        <EmptyState title={t("assess.disabled")} />
-      ) : null}
+      {plan.data && !plan.data.enabled ? <EmptyState title={t('assess.disabled')} /> : null}
       {plan.data?.enabled && plan.data.level_id === levelId ? (
         <PlanEditor
           key={`${levelId}:${plan.data.plan?.version ?? 0}`}
@@ -109,22 +87,14 @@ function initialForm(d: LevelPlan): PlanInput {
         items: d.plan.items,
       }
     : {
-        template: d.default_template ?? "final_only",
+        template: d.default_template ?? 'final_only',
         lessons: null,
         pass_mark: d.default_pass_mark ?? 60,
-        retake_rule: "retake_or_repeat",
+        retake_rule: 'retake_or_repeat',
       };
 }
 
-function PlanEditor({
-  levelId,
-  data,
-  onSaved,
-}: {
-  levelId: string;
-  data: LevelPlan;
-  onSaved: (msg: string) => void;
-}) {
+function PlanEditor({ levelId, data, onSaved }: { levelId: string; data: LevelPlan; onSaved: (msg: string) => void }) {
   const { t } = useTranslation();
   const [form, setForm] = useState<PlanInput>(() => initialForm(data));
   const [preview, setPreview] = useState<PlanPreview | null>(null);
@@ -143,10 +113,8 @@ function PlanEditor({
   };
   const setWeight = (i: number, w: string) => {
     const base = form.items ?? preview?.items ?? [];
-    const items: PlanItem[] = base.map((it, j) =>
-      j === i ? { ...it, weight: Number(w.replace(",", ".")) || 0 } : it,
-    );
-    setForm({ ...form, template: "custom", items });
+    const items: PlanItem[] = base.map((it, j) => (j === i ? { ...it, weight: Number(w.replace(',', '.')) || 0 } : it));
+    setForm({ ...form, template: 'custom', items });
     setPreview(null);
   };
   const items = form.items ?? preview?.items ?? [];
@@ -157,21 +125,16 @@ function PlanEditor({
 
   return (
     <>
-      <SectionTitle>{t("assess.template")}</SectionTitle>
-      <Row style={{ flexWrap: "wrap", gap: 6 }}>
+      <SectionTitle>{t('assess.template')}</SectionTitle>
+      <Row style={{ flexWrap: 'wrap', gap: 6 }}>
         {TEMPLATE_KEYS.map((k) => (
-          <Chip
-            key={k}
-            testID={`tpl-${k}`}
-            selected={form.template === k}
-            onPress={() => pickTemplate(k)}
-          >
+          <Chip key={k} testID={`tpl-${k}`} selected={form.template === k} onPress={() => pickTemplate(k)}>
             {t(`assess.tpl.${k}`)}
           </Chip>
         ))}
-        {form.template === "custom" ? (
+        {form.template === 'custom' ? (
           <Chip selected testID="tpl-custom">
-            {t("assess.tpl.custom")}
+            {t('assess.tpl.custom')}
           </Chip>
         ) : null}
       </Row>
@@ -180,51 +143,42 @@ function PlanEditor({
           style={{ flex: 1 }}
           testID="plan-pass-mark"
           keyboardType="numeric"
-          label={t("assess.pass_mark")}
-          value={String(form.pass_mark ?? "")}
+          label={t('assess.pass_mark')}
+          value={String(form.pass_mark ?? '')}
           onChangeText={(v) => setForm({ ...form, pass_mark: Number(v) || 0 })}
         />
         <TextInput
           style={{ flex: 1 }}
           testID="plan-lessons"
           keyboardType="numeric"
-          label={t("assess.lessons")}
-          placeholder={String(data.lessons ?? "")}
-          value={form.lessons ? String(form.lessons) : ""}
+          label={t('assess.lessons')}
+          placeholder={String(data.lessons ?? '')}
+          value={form.lessons ? String(form.lessons) : ''}
           onChangeText={(v) => {
             setPreview(null);
             setForm({
               ...form,
               lessons: Number(v) || null,
-              items: form.template === "custom" ? form.items : undefined,
+              items: form.template === 'custom' ? form.items : undefined,
             });
           }}
         />
       </Row>
       <Picker
         testID="plan-retake"
-        label={t("assess.retake_rule")}
+        label={t('assess.retake_rule')}
         value={form.retake_rule}
         options={RULES.map((r) => ({ value: r, label: t(`assess.rule.${r}`) }))}
         onChange={(v) => setForm({ ...form, retake_rule: v })}
       />
       {items.length ? (
         <Card mode="outlined">
-          <Card.Title
-            title={t("assess.items")}
-            subtitle={t("assess.weight_sum", { sum: weightSum(items) })}
-          />
+          <Card.Title title={t('assess.items')} subtitle={t('assess.weight_sum', { sum: weightSum(items) })} />
           {items.map((it, i) => (
-            <Row
-              key={`${it.kind}-${i}`}
-              style={{ paddingHorizontal: 12, alignItems: "center" }}
-            >
+            <Row key={`${it.kind}-${i}`} style={{ paddingHorizontal: 12, alignItems: 'center' }}>
               <Text style={{ flex: 1 }}>
-                {it.label} ·{" "}
-                {it.trigger === "every"
-                  ? t("assess.every", { n: it.every_n })
-                  : t("assess.after", { n: it.after_lesson })}
-                {it.modules.length ? ` · ${it.modules.join(", ")}` : ""}
+                {it.label} · {it.trigger === 'every' ? t('assess.every', { n: it.every_n }) : t('assess.after', { n: it.after_lesson })}
+                {it.modules.length ? ` · ${it.modules.join(', ')}` : ''}
               </Text>
               <TextInput
                 testID={`plan-weight-${i}`}
@@ -241,7 +195,7 @@ function PlanEditor({
       ) : null}
       {!planValid(items) ? (
         <HelperText type="error" testID="plan-invalid">
-          {t("assess.weights_invalid")}
+          {t('assess.weights_invalid')}
         </HelperText>
       ) : null}
       <Row>
@@ -249,13 +203,9 @@ function PlanEditor({
           testID="plan-preview"
           mode="outlined"
           icon="eye"
-          onPress={() =>
-            void run(async () =>
-              setPreview(await previewAssessmentPlan(levelId, input(form))),
-            )
-          }
+          onPress={() => void run(async () => setPreview(await previewAssessmentPlan(levelId, input(form))))}
         >
-          {t("assess.preview")}
+          {t('assess.preview')}
         </Button>
         <Button
           testID="plan-save"
@@ -268,33 +218,31 @@ function PlanEditor({
                 levelId,
                 input({
                   ...form,
-                  items: form.template === "custom" ? form.items : undefined,
+                  items: form.template === 'custom' ? form.items : undefined,
                 }),
               );
-              onSaved(t("assess.saved", { kept: r.kept }));
+              onSaved(t('assess.saved', { kept: r.kept }));
             })
           }
         >
-          {t("common.save")}
+          {t('common.save')}
         </Button>
       </Row>
       {preview ? (
         <Card mode="contained" testID="plan-preview-card">
           <Card.Title
-            title={t("assess.preview_title", { lessons: preview.lessons })}
-            subtitle={t("assess.forward", {
+            title={t('assess.preview_title', { lessons: preview.lessons })}
+            subtitle={t('assess.forward', {
               kept: preview.kept,
               replaceable: preview.replaceable,
             })}
           />
-          {preview.schedule.length === 0 ? (
-            <List.Item title={t("assess.tpl.none")} />
-          ) : null}
+          {preview.schedule.length === 0 ? <List.Item title={t('assess.tpl.none')} /> : null}
           {preview.schedule.map((s) => (
             <List.Item
               key={`${s.kind}-${s.seq}`}
               title={s.label}
-              description={`${t("assess.lesson_n", { n: s.lesson_no })} · ${s.weight} %${s.date ? ` · ${formatDate(s.date)}` : ""}`}
+              description={`${t('assess.lesson_n', { n: s.lesson_no })} · ${s.weight} %${s.date ? ` · ${formatDate(s.date)}` : ''}`}
             />
           ))}
         </Card>

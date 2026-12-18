@@ -668,7 +668,9 @@
     "assessment_result": "{{class_name}} : {{outcome}} ({{pct}} %)",
     "promotion_pending": "{{class_name}} : passage de {{student}} à confirmer",
     "promotion_confirmed": "{{class_name}} : passage au niveau suivant confirmé",
-    "retake_scheduled": "{{class_name}} : rattrapage le {{date}}"
+    "retake_scheduled": "{{class_name}} : rattrapage le {{date}}",
+    "reports_to_sign": "{{class_name}} : {{count}} bulletins à signer",
+    "report_available": "{{class_name}} : bulletin « {{period}} » disponible"
   },
   "writing": {
     "overall": "Note IA : {{score}}/20",
@@ -1585,7 +1587,8 @@
       "fees": "Frais et paiements",
       "attendance": "Présences",
       "communication": "Parents et communication",
-      "services": "Services"
+      "services": "Services",
+      "reports": "Bulletins"
     },
     "key": {
       "schedule_type": "Organisation des classes",
@@ -1617,7 +1620,10 @@
       "students_without_phone": "Élèves sans smartphone",
       "sender_name": "Nom d'expéditeur",
       "quiet_hours_start": "Envois à partir de (heure)",
-      "quiet_hours_end": "Envois jusqu'à (heure)"
+      "quiet_hours_end": "Envois jusqu'à (heure)",
+      "report_fields": "Contenu des bulletins",
+      "report_schedule": "Quand créer les bulletins",
+      "report_language": "Langue des bulletins"
     },
     "effect": {
       "schedule_type": "Une classe par niveau, ou plusieurs groupes (batches) en parallèle.",
@@ -1649,7 +1655,10 @@
       "students_without_phone": "Le personnel saisit pour eux ; impressions au lieu de l'application.",
       "sender_name": "Nom affiché dans les SMS, WhatsApp et e-mails (vide = nom du centre).",
       "quiet_hours_start": "Aucun message avant cette heure (heure de Douala).",
-      "quiet_hours_end": "Aucun message après cette heure ; ils partent le lendemain matin."
+      "quiet_hours_end": "Aucun message après cette heure ; ils partent le lendemain matin.",
+      "report_fields": "Rubriques imprimées. S’applique aux prochains bulletins.",
+      "report_schedule": "Vide = jamais automatiquement. Les brouillons attendent la signature du directeur.",
+      "report_language": "Français ou anglais."
     },
     "opt": {
       "schedule_type": {
@@ -1731,6 +1740,26 @@
         "visa": "Visa",
         "accommodation": "Logement",
         "translations": "Traductions"
+      },
+      "report_fields": {
+        "attendance": "Présence",
+        "assessments": "Évaluations",
+        "modules": "Compétences",
+        "grades": "Notes",
+        "homework": "Devoirs",
+        "teacher_comment": "Appréciation",
+        "result": "Résultat",
+        "balance": "Situation financière"
+      },
+      "report_schedule": {
+        "after_test": "Après chaque test",
+        "after_mid": "Après le mi-parcours",
+        "after_final": "Après le final",
+        "monthly": "Chaque mois"
+      },
+      "report_language": {
+        "fr": "Français",
+        "en": "Anglais"
       }
     }
   },
@@ -2103,5 +2132,24 @@
     "my_title": "Évaluations · {{name}}",
     "running_of": "Moyenne actuelle {{pct}} % (passage {{pass}} %)",
     "risk_hint": "Attention : vous êtes sous {{pass}} %. Parlez à votre enseignant."
+  },
+  "reports": {
+    "title": "Bulletins",
+    "disabled": "Module bulletins désactivé",
+    "settings_line": "Contenu : {{fields}} · Langue : {{language}} (Réglages)",
+    "label": "Titre (facultatif)",
+    "generate": "Créer pour le cours",
+    "generated": "{{count}} bulletins en brouillon.",
+    "drafts": "{{count}} brouillons sur {{total}}",
+    "all_signed": "{{count}} signés et envoyés",
+    "print": "Imprimer (PDF)",
+    "sign_send": "Signer et envoyer",
+    "signed": "{{count}} bulletins signés et envoyés.",
+    "signed_on": "Signé le {{date}} par {{name}}",
+    "no_comment": "Sans appréciation",
+    "issued": "Envoyé",
+    "comment": "Appréciation",
+    "discard": "Retirer",
+    "mine": "Mes bulletins"
   }
 }

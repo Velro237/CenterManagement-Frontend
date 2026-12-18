@@ -2267,6 +2267,62 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
+                },"reports": {
+                  Row: {
+                    "centre_id": string,"class_id": string,"created_at": string,"created_by": string | null,"data": NonNullable<Json>,"deleted_at": string | null,"enrolment_id": string,"fields": (string)[],"id": string,"issued_at": string | null,"language": string,"pdf_path": string | null,"period_key": string,"period_label": string,"signed_by": string | null,"signer_name": string | null,"status": string,"student_id": string,"teacher_comment": string | null,"trigger": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "centre_id": string,"class_id": string,"created_at"?: string,"created_by"?: string | null,"data": NonNullable<Json>,"deleted_at"?: string | null,"enrolment_id": string,"fields": (string)[],"id"?: string,"issued_at"?: string | null,"language"?: string,"pdf_path"?: string | null,"period_key": string,"period_label": string,"signed_by"?: string | null,"signer_name"?: string | null,"status"?: string,"student_id": string,"teacher_comment"?: string | null,"trigger"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "centre_id"?: string,"class_id"?: string,"created_at"?: string,"created_by"?: string | null,"data"?: NonNullable<Json>,"deleted_at"?: string | null,"enrolment_id"?: string,"fields"?: (string)[],"id"?: string,"issued_at"?: string | null,"language"?: string,"pdf_path"?: string | null,"period_key"?: string,"period_label"?: string,"signed_by"?: string | null,"signer_name"?: string | null,"status"?: string,"student_id"?: string,"teacher_comment"?: string | null,"trigger"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "reports_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reports_class_id_fkey"
+      columns: ["class_id"]
+isOneToOne: false
+      referencedRelation: "classes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reports_enrolment_id_fkey"
+      columns: ["enrolment_id"]
+isOneToOne: false
+      referencedRelation: "enrolments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reports_signed_by_fkey"
+      columns: ["signed_by"]
+isOneToOne: false
+      referencedRelation: "centre_students"
+      referencedColumns: ["student_id"]
+    },{
+      foreignKeyName: "reports_signed_by_fkey"
+      columns: ["signed_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reports_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "centre_students"
+      referencedColumns: ["student_id"]
+    },{
+      foreignKeyName: "reports_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"review_cards": {
                   Row: {
                     "back": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"ease": number,"front": string,"hint": string | null,"id": string,"interval_days": number,"kind": string,"level": Database["public"]['Enums']["level_code"] | null,"next_review_at": string,"profile_id": string,"reps": number,"updated_at": string
@@ -2921,6 +2977,9 @@ isOneToOne: false
 "bundle_book_exercises":
 { Args: { "p_class": string,"p_items": (string)[],"p_title": string }; Returns: string
                            },
+"can_print_report":
+{ Args: { "p_report": string }; Returns: boolean
+                           },
 "centre_config":
 { Args: { "p_centre": string }; Returns: Json
                            },
@@ -3009,6 +3068,9 @@ isOneToOne: false
 "decide_after_fail":
 { Args: { "p_choice": string,"p_class"?: string,"p_date"?: string,"p_enrolment": string }; Returns: Json
                            },
+"discard_report":
+{ Args: { "p_report": string }; Returns: undefined
+                           },
 "enrol_student":
 { Args: { "p_class": string,"p_create_fees"?: boolean,"p_student": string }; Returns: string
                            },
@@ -3026,6 +3088,9 @@ isOneToOne: false
                            },
 "generate_class_assessments":
 { Args: { "p_class": string }; Returns: Json
+                           },
+"generate_class_reports":
+{ Args: { "p_class": string,"p_label"?: string }; Returns: Json
                            },
 "generate_sessions":
 { Args: { "p_class": string,"p_from"?: string,"p_to"?: string }; Returns: number
@@ -3054,6 +3119,12 @@ isOneToOne: false
 "issue_class_certificates":
 { Args: { "p_class": string }; Returns: Json
                            },
+"issue_class_reports":
+{ Args: { "p_class": string,"p_period_key"?: string }; Returns: Json
+                           },
+"issue_reports":
+{ Args: { "p_ids": (string)[] }; Returns: Json
+                           },
 "learning_catalogue":
 { Args: { "p_centre"?: string,"p_language"?: string,"p_level": Database["public"]['Enums']["level_code"] }; Returns: Json
                            },
@@ -3062,6 +3133,9 @@ isOneToOne: false
                            },
 "list_absence_alerts":
 { Args: { "p_centre": string,"p_limit"?: number,"p_offset"?: number,"p_status"?: string }; Returns: Json
+                           },
+"list_class_reports":
+{ Args: { "p_class": string }; Returns: Json
                            },
 "list_deleted":
 { Args: { "p_centre": string,"p_table": string }; Returns: {
@@ -3118,6 +3192,9 @@ isOneToOne: false
                            },
 "my_rep_sessions":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"my_reports":
+{ Args: { "p_centre": string,"p_student"?: string }; Returns: Json
                            },
 "my_target_exam":
 { Args: Record<PropertyKey, never>; Returns: Json
@@ -3199,6 +3276,9 @@ isOneToOne: false
 "rep_roster":
 { Args: { "p_session": string }; Returns: Json
                            },
+"report_print_data":
+{ Args: { "p_id": string }; Returns: Json
+                           },
 "request_meeting":
 { Args: { "p_alert"?: string,"p_centre": string,"p_note"?: string,"p_student": string }; Returns: string
                            },
@@ -3233,6 +3313,9 @@ isOneToOne: false
 { Args: { "p_now"?: string }; Returns: Json
                            },
 "run_exam_reminders":
+{ Args: { "p_today"?: string }; Returns: Json
+                           },
+"run_monthly_reports":
 { Args: { "p_today"?: string }; Returns: Json
                            },
 "run_payment_reminders":
@@ -3300,6 +3383,9 @@ isOneToOne: false
                            },
 "set_payment_policy":
 { Args: { "p_centre": string,"p_policy": Json }; Returns: Json
+                           },
+"set_report_comment":
+{ Args: { "p_comment": string,"p_report": string }; Returns: undefined
                            },
 "set_staff_status":
 { Args: { "p_membership": string,"p_status": string }; Returns: undefined

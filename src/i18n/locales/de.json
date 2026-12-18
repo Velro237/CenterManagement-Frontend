@@ -668,7 +668,9 @@
     "assessment_result": "{{class_name}}: {{outcome}} ({{pct}} %)",
     "promotion_pending": "{{class_name}}: Versetzung von {{student}} bestätigen",
     "promotion_confirmed": "{{class_name}}: Versetzung ins nächste Niveau bestätigt",
-    "retake_scheduled": "{{class_name}}: Nachprüfung am {{date}}"
+    "retake_scheduled": "{{class_name}}: Nachprüfung am {{date}}",
+    "reports_to_sign": "{{class_name}}: {{count}} Berichte zu unterschreiben",
+    "report_available": "{{class_name}}: Bericht „{{period}}“ verfügbar"
   },
   "writing": {
     "overall": "KI-Bewertung: {{score}}/20",
@@ -1585,7 +1587,8 @@
       "fees": "Gebühren & Zahlungen",
       "attendance": "Anwesenheit",
       "communication": "Eltern & Kommunikation",
-      "services": "Dienste"
+      "services": "Dienste",
+      "reports": "Berichte"
     },
     "key": {
       "schedule_type": "Klassenorganisation",
@@ -1617,7 +1620,10 @@
       "students_without_phone": "Lernende ohne Smartphone",
       "sender_name": "Absendername",
       "quiet_hours_start": "Versand ab (Uhr)",
-      "quiet_hours_end": "Versand bis (Uhr)"
+      "quiet_hours_end": "Versand bis (Uhr)",
+      "report_fields": "Inhalt der Berichte",
+      "report_schedule": "Wann Berichte entstehen",
+      "report_language": "Sprache der Berichte"
     },
     "effect": {
       "schedule_type": "Eine Klasse pro Niveau oder mehrere parallele Gruppen.",
@@ -1649,7 +1655,10 @@
       "students_without_phone": "Das Personal erfasst für sie; Ausdrucke statt App.",
       "sender_name": "Name in SMS, WhatsApp und E-Mail (leer = Name des Zentrums).",
       "quiet_hours_start": "Keine Nachrichten vor dieser Uhrzeit (Ortszeit Douala).",
-      "quiet_hours_end": "Keine Nachrichten nach dieser Uhrzeit; sie gehen am nächsten Morgen raus."
+      "quiet_hours_end": "Keine Nachrichten nach dieser Uhrzeit; sie gehen am nächsten Morgen raus.",
+      "report_fields": "Gedruckte Abschnitte. Gilt für die nächsten Berichte.",
+      "report_schedule": "Leer = nie automatisch. Entwürfe warten auf die Unterschrift der Leitung.",
+      "report_language": "Französisch oder Englisch."
     },
     "opt": {
       "schedule_type": {
@@ -1731,6 +1740,26 @@
         "visa": "Visum",
         "accommodation": "Unterkunft",
         "translations": "Übersetzungen"
+      },
+      "report_fields": {
+        "attendance": "Anwesenheit",
+        "assessments": "Prüfungen",
+        "modules": "Fertigkeiten",
+        "grades": "Noten",
+        "homework": "Hausaufgaben",
+        "teacher_comment": "Bemerkung der Lehrkraft",
+        "result": "Ergebnis",
+        "balance": "Finanzen"
+      },
+      "report_schedule": {
+        "after_test": "Nach jedem Test",
+        "after_mid": "Nach der Zwischenprüfung",
+        "after_final": "Nach der Abschlussprüfung",
+        "monthly": "Monatlich"
+      },
+      "report_language": {
+        "fr": "Französisch",
+        "en": "Englisch"
       }
     }
   },
@@ -2103,5 +2132,24 @@
     "my_title": "Prüfungen · {{name}}",
     "running_of": "Aktueller Schnitt {{pct}} % (Bestehen {{pass}} %)",
     "risk_hint": "Achtung: Sie liegen unter {{pass}} %. Sprechen Sie mit Ihrer Lehrkraft."
+  },
+  "reports": {
+    "title": "Berichte",
+    "disabled": "Modul Berichte ist aus",
+    "settings_line": "Inhalt: {{fields}} · Sprache: {{language}} (Einstellungen)",
+    "label": "Titel (optional)",
+    "generate": "Für den Kurs erstellen",
+    "generated": "{{count}} Berichte als Entwurf.",
+    "drafts": "{{count}} Entwürfe von {{total}}",
+    "all_signed": "{{count}} unterschrieben und versendet",
+    "print": "Drucken (PDF)",
+    "sign_send": "Unterschreiben und senden",
+    "signed": "{{count}} Berichte unterschrieben und versendet.",
+    "signed_on": "Unterschrieben am {{date}} von {{name}}",
+    "no_comment": "Ohne Bemerkung",
+    "issued": "Versendet",
+    "comment": "Bemerkung",
+    "discard": "Entfernen",
+    "mine": "Meine Berichte"
   }
 }

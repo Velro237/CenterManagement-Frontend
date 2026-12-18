@@ -29,6 +29,7 @@ export default function ClassDetailScreen() {
   const useTutors = useSetting<boolean>('use_tutors', false);
   const useReps = useSetting<boolean>('use_class_reps', false);
   const assessOn = useModule('assessment_plan');
+  const reportsOn = useModule('reports');
   const canAllocate = useModule('materials_pack') && membership?.materials_model === 'centre_wholesale';
   const isStaff = role === 'owner' || role === 'front_desk';
   const canTeach = role === 'teacher' || role === 'owner';
@@ -85,6 +86,11 @@ export default function ClassDetailScreen() {
               <Button icon="table" testID="open-gradebook" onPress={() => router.push(`/gradebook/${c.id}`)}>
                 {t('gradebook.title')}
               </Button>
+              {reportsOn && (isStaff || canTeach) ? (
+                <Button icon="file-document-multiple-outline" testID="open-reports" onPress={() => router.push(`/reports/${c.id}`)}>
+                  {t('reports.title')}
+                </Button>
+              ) : null}
             </Card.Actions>
             {allocMsg ? <HelperText type="info" testID="allocate-result">{allocMsg}</HelperText> : null}
           </Card>
