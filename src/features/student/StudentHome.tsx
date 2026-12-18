@@ -3,7 +3,6 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Card, List, Text } from 'react-native-paper';
 
-
 import { STATE_COLORS, type SubmissionState } from '@/api/assignments';
 import { formatSchedule } from '@/api/classes';
 import { getStudentHome, type StudentHomeData } from '@/api/student';
@@ -11,6 +10,7 @@ import { useActive, useAuth, useModule } from '@/auth/AuthProvider';
 import { AsyncView, EmptyState, Screen, SectionTitle, StatCard, StatGrid, StatusChip } from '@/components/ui';
 import { formatDate, formatDateTime, formatTime, formatXAF } from '@/lib/format';
 import { useAsync, useReloadOnFocus } from '@/lib/useAsync';
+import { MyCasesCard } from '@/features/cases/MyCasesCard';
 import { TargetExamCard } from '@/features/exams/TargetExamCard';
 import { getGamification } from '@/api/polish';
 import { getReadiness } from '@/api/practice';
@@ -33,7 +33,10 @@ export function PassCard({ data }: { data: StudentHomeData }) {
   const pass = data.passes.find((p) => p.level_id === enr.level_id && p.status === 'active');
   return (
     <Card mode="contained" testID="pass-card">
-      <Card.Title title={t('pass.title', { level: enr.level_label ?? enr.level })} subtitle={pass ? t('pass.active_until', { date: formatDate(pass.expires_at) }) : t('pass.pitch')} />
+      <Card.Title
+        title={t('pass.title', { level: enr.level_label ?? enr.level })}
+        subtitle={pass ? t('pass.active_until', { date: formatDate(pass.expires_at) }) : t('pass.pitch')}
+      />
       <Card.Actions>
         {pass ? (
           <StatusChip label={t('pass.active')} color="#0F9D58" />
@@ -53,6 +56,7 @@ export function StudentHome() {
   const { t } = useTranslation();
   const { profile } = useAuth();
   const { centreId, membership } = useActive();
+  const casesOn = useModule('contracts');
   const home = useAsync(() => getStudentHome(centreId!), [centreId], !!centreId);
   useReloadOnFocus(home.reload, useFocusEffect);
   const level = home.data?.target_exam?.level ?? home.data?.enrolments[0]?.level ?? null;
@@ -99,6 +103,7 @@ export function StudentHome() {
               ))
             )}
             {gami.data ? <GamificationCard g={gami.data} classId={d.enrolments[0]?.class_id ?? null} /> : null}
+            {casesOn ? <MyCasesCard /> : null}
             <PassCard data={d} />
             {readiness.data ? <ReadinessCard r={readiness.data} /> : null}
             {d.target_exam ? (
@@ -116,8 +121,18 @@ export function StudentHome() {
                 value={formatXAF(d.balance?.balance ?? 0)}
                 tone={(d.balance?.overdue_amount ?? 0) > 0 ? 'bad' : (d.balance?.balance ?? 0) > 0 ? 'warn' : 'good'}
               />
-              <StatCard testID="stat-attendance" icon="calendar-check" label={t('student.attendance')} value={d.attendance.rate != null ? `${d.attendance.rate} %` : '–'} />
-              <StatCard testID="stat-todo" icon="clipboard-text" label={t('student.todo')} value={d.assignments.filter((a) => (a.state ?? (a.submission_status ? 'submitted' : 'open')) === 'open').length} />
+              <StatCard
+                testID="stat-attendance"
+                icon="calendar-check"
+                label={t('student.attendance')}
+                value={d.attendance.rate != null ? `${d.attendance.rate} %` : '–'}
+              />
+              <StatCard
+                testID="stat-todo"
+                icon="clipboard-text"
+                label={t('student.todo')}
+                value={d.assignments.filter((a) => (a.state ?? (a.submission_status ? 'submitted' : 'open')) === 'open').length}
+              />
             </StatGrid>
 
             <SectionTitle>{t('student.timetable')}</SectionTitle>
@@ -143,7 +158,13 @@ export function StudentHome() {
                   testID={`student-assignment-row-${a.id}`}
                   title={a.title}
                   description={`${a.due_at ? `${t('student.due')} ${formatDateTime(a.due_at)}` : ''}${a.score != null ? ` · ${a.score}/${a.max_score}` : ''}${a.late ? ` · ${t('assignments.late_one')}` : ''}`}
-                  left={(p) => <List.Icon {...p} color={STATE_COLORS[state]} icon={state === 'missing' ? 'alert-circle' : a.score != null ? 'check-circle' : state === 'open' ? 'clipboard-text-outline' : 'upload'} />}
+                  left={(p) => (
+                    <List.Icon
+                      {...p}
+                      color={STATE_COLORS[state]}
+                      icon={state === 'missing' ? 'alert-circle' : a.score != null ? 'check-circle' : state === 'open' ? 'clipboard-text-outline' : 'upload'}
+                    />
+                  )}
                   right={() => <StatusChip label={t(`assignments.state.${state}`)} color={STATE_COLORS[state]} />}
                   onPress={() => router.push(`/assignment/${a.id}`)}
                 />

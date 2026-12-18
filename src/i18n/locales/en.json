@@ -161,7 +161,8 @@
       "partial": "Partial",
       "unpaid": "Unpaid",
       "overdue": "Overdue"
-    }
+    },
+    "contract": "Contract / visa"
   },
   "payment": {
     "title": "Record a payment",
@@ -674,7 +675,11 @@
     "retake_scheduled": "{{class_name}}: retake on {{date}}",
     "reports_to_sign": "{{class_name}}: {{count}} reports to sign",
     "report_available": "{{class_name}}: report “{{period}}” available",
-    "daily_summary": "{{centre_name}}, {{date}}: collected {{collected}}, attendance {{attendance}} %, {{absent}} absent, overdue {{overdue}}"
+    "daily_summary": "{{centre_name}}, {{date}}: collected {{collected}}, attendance {{attendance}} %, {{absent}} absent, overdue {{overdue}}",
+    "case_opened": "File opened: {{title}}",
+    "case_stage": "{{title}}: stage “{{stage}}”",
+    "case_appointment": "Appointment: {{title}}, {{at}}",
+    "case_document_rejected": "{{title}}: “{{label}}” to redo ({{note}})"
   },
   "writing": {
     "overall": "AI score: {{score}}/20",
@@ -2272,5 +2277,110 @@
     "class_line_one": "{{count}} student",
     "class_line_other": "{{count}} students",
     "invite_hint": "Read only: sees the centre’s figures and gets the daily summary. Cannot change anything or open student files."
+  },
+  "cases": {
+    "title": "Contracts and visa files",
+    "my_title": "My files",
+    "search": "Name or file",
+    "all": "All",
+    "kind": {
+      "contract": "Contract",
+      "visa": "Visa"
+    },
+    "closed": "Closed",
+    "prev": "Previous",
+    "products_title": "Offers and stages",
+    "products_hint": "Price, instalments and documents to provide. Changes apply to new files; open files keep their amounts.",
+    "none": "No files",
+    "none_hint": "Open a file from the student’s page.",
+    "none_student": "No file for this student",
+    "docs_missing_one": "{{count}} document missing",
+    "docs_missing_other": "{{count}} documents missing",
+    "docs_complete": "Documents complete",
+    "next_appointment": "Appointment {{date}}",
+    "balance": "{{amount}} due",
+    "since": "since {{date}}",
+    "status": {
+      "open": "Open",
+      "closed": "Closed"
+    },
+    "current_stage": "Stage: {{stage}}",
+    "progress": "Required documents: {{done}} / {{total}}",
+    "checklist": "Documents to provide",
+    "stages": "Stages",
+    "appointments": "Appointments",
+    "no_appointments": "No appointments",
+    "appt_status": {
+      "done": "done",
+      "cancelled": "cancelled"
+    },
+    "appt_done": "Done",
+    "fees": "Payments",
+    "move_to": "Move to “{{stage}}”",
+    "stage_note": "Note (optional)",
+    "move": "Move",
+    "optional": "optional",
+    "doc_status": {
+      "missing": "Missing",
+      "received": "Received",
+      "checked": "Checked",
+      "rejected": "To redo"
+    },
+    "view_doc": "View",
+    "check": "Checked",
+    "reject": "Reject",
+    "send_photo": "Photo",
+    "send_file": "File",
+    "reject_reason": "Reason (the student sees it)",
+    "add_doc": "Add a document",
+    "new_appointment": "New appointment",
+    "appt_title": "Subject",
+    "appt_date": "Date (YYYY-MM-DD)",
+    "appt_time": "Time",
+    "appt_place": "Place",
+    "notes": "Internal notes",
+    "notes_hint": "Seen by the owner and front desk only.",
+    "new_note": "New note",
+    "stage_changed": "Stage: {{stage}}",
+    "stage": {
+      "documents": "Documents",
+      "review": "Review",
+      "signed": "Signed",
+      "appointment": "Appointment",
+      "submitted": "Submitted",
+      "decision": "Decision",
+      "closed": "Closed"
+    },
+    "err": {
+      "sum": "Instalments add up to {{sum}} instead of {{price}}.",
+      "stage_in_use": "This stage has files: move them first.",
+      "closing_stage": "One stage must close the file.",
+      "reason": "Give a reason.",
+      "not_student": "This person is not a student of the centre."
+    },
+    "no_products": "No offers",
+    "n_instalments_one": "{{count}} payment",
+    "n_instalments_other": "{{count}} instalments",
+    "n_docs_one": "{{count}} document",
+    "n_docs_other": "{{count}} documents",
+    "inactive": "inactive",
+    "new_product": "New offer",
+    "pipeline": "File stages",
+    "forward_hint_one": "{{count}} open file keeps its amounts and documents list.",
+    "forward_hint_other": "{{count}} open files keep their amounts and documents list.",
+    "product_name": "Offer name",
+    "price": "Price (FCFA)",
+    "instalments": "Instalment plan",
+    "bad_lines": "Unreadable lines: {{lines}}",
+    "instalments_hint": "One line per instalment: label; amount; days after the start. Empty = one payment.",
+    "checklist_hint": "One document per line; “(optional)” at the end for an optional one.",
+    "active": "Offered",
+    "stage_name": "Stage name",
+    "new_stage": "New stage",
+    "pipeline_saved": "Stages saved.",
+    "open_file": "Open a file",
+    "product": "Offer",
+    "one_payment": "One payment of {{amount}}",
+    "start_date": "Start (YYYY-MM-DD)"
   }
 }
