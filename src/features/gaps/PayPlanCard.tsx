@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Button, Card, HelperText, SegmentedButtons, TextInput } from 'react-native-paper';
 
 import { paidPlans, PLAN_MONTHS, type PlanMonths, startPlanCheckout, waitForCheckout } from '@/api/gaps';
+import { openPaymentPage } from '@/lib/paymentPage';
 import { Picker } from '@/features/common/Picker';
 import { useAction } from '@/features/platform/useAction';
 import { formatDate, formatXAF } from '@/lib/format';
@@ -60,6 +61,7 @@ export function PayPlanCard({ centreId, currentCode, onPaid }: { centreId: strin
             void a.run(async () => {
               const s = await startPlanCheckout(centreId, chosen!.id, months, phone);
               setState({ status: 'pending', until: null, instructions: s.instructions });
+              await openPaymentPage(s.redirect_url);
               const r = await waitForCheckout(s.checkout_id);
               setState({ status: r.status, until: r.plan_until });
               if (r.status === 'paid') onPaid();

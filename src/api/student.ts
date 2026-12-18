@@ -115,6 +115,7 @@ export interface StartPassResult {
   provider: string;
   status: string;
   instructions?: string;
+  redirect_url?: string | null;
 }
 
 export function startLevelPass(levelId: string, phone?: string, method?: 'mock' | 'momo' | 'orange'): Promise<StartPassResult> {
@@ -134,7 +135,7 @@ export function getPassStatus(paymentId: string): Promise<PassStatus> {
 /** Poll the payment until it leaves `pending` (mock provider confirms within seconds). */
 export async function waitForPass(paymentId: string, opts: { intervalMs?: number; timeoutMs?: number; sleep?: (ms: number) => Promise<void> } = {}): Promise<PassStatus> {
   const interval = opts.intervalMs ?? 1500;
-  const timeout = opts.timeoutMs ?? 60000;
+  const timeout = opts.timeoutMs ?? 120000;
   const sleep = opts.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
   let waited = 0;
   for (;;) {

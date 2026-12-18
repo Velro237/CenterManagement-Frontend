@@ -1,0 +1,106 @@
+# Frontend CI.
+#  checks: tsc, eslint, jest, web export, bundle budget (every push / PR, no secrets)
+#  e2e:    Playwright against a local backend checked out from the backend repo.
+#          Needs the repository secret BACKEND_REPO_TOKEN (read access to the backend repo); skipped without it.
+name: ci
+
+on:
+  push:
+    branches: [main, "claude/**"]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 3 * * *"
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  EXPO_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+  # local demo anon key printed by `supabase start` (public by design, local only)
+  EXPO_PUBLIC_SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0
+  EXPO_PUBLIC_FUNCTIONS_URL: http://127.0.0.1:54331/functions/v1
+  EXPO_PUBLIC_APP_URL: http://localhost:8081
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm test --ci
+      - name: Web export
+        run: EXPO_OFFLINE=1 CI=1 npx expo export -p web
+      - name: Bundle budget (low-end Android)
+        run: node scripts/bundle-budget.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-dist
+          path: dist
+          retention-days: 3
+
+  e2e:
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      HAS_BACKEND_TOKEN: ${{ secrets.BACKEND_REPO_TOKEN != '' }}
+    steps:
+      - name: Backend token present?
+        if: env.HAS_BACKEND_TOKEN != 'true'
+        run: echo "::notice::BACKEND_REPO_TOKEN not set, e2e skipped"
+      - uses: actions/checkout@v4
+        if: env.HAS_BACKEND_TOKEN == 'true'
+      - uses: actions/checkout@v4
+        if: env.HAS_BACKEND_TOKEN == 'true'
+        with:
+          repository: velro237/centermanagement-backend
+          ref: ${{ github.base_ref || github.ref_name }}
+          token: ${{ secrets.BACKEND_REPO_TOKEN }}
+          path: backend
+      - uses: supabase/setup-cli@v1
+        if: env.HAS_BACKEND_TOKEN == 'true'
+        with:
+          version: 3.7.0
+      - uses: denoland/setup-deno@v2
+        if: env.HAS_BACKEND_TOKEN == 'true'
+        with:
+          deno-version: v2.9.9
+      - uses: pnpm/action-setup@v4
+        if: env.HAS_BACKEND_TOKEN == 'true'
+      - uses: actions/setup-node@v4
+        if: env.HAS_BACKEND_TOKEN == 'true'
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Backend (Supabase + seed + Edge Functions)
+        if: env.HAS_BACKEND_TOKEN == 'true'
+        working-directory: backend
+        run: |
+          supabase start -x studio,imgproxy,mailpit,logflare,vector,supavisor,edge-runtime
+          nohup deno run -A scripts/dev-functions.ts > /tmp/devfn.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:54331/functions/v1/health && break; sleep 2; done
+      - name: Install, export, browsers
+        if: env.HAS_BACKEND_TOKEN == 'true'
+        run: |
+          pnpm install --frozen-lockfile
+          EXPO_OFFLINE=1 CI=1 npx expo export -p web
+          npx playwright install --with-deps chromium
+      - name: Playwright
+        if: env.HAS_BACKEND_TOKEN == 'true'
+        run: npx playwright test --trace off
+      - name: Logs on failure
+        if: failure() && env.HAS_BACKEND_TOKEN == 'true'
+        run: tail -100 /tmp/devfn.log || true

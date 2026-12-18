@@ -12,3 +12,10 @@ jest.mock('expo-speech-recognition', () => ({
     stop: () => undefined,
   },
 }));
+
+// English and German are loaded on demand in the app (dynamic import); Jest has no dynamic import, so preload them here.
+{
+  const i18n = require('./src/i18n').default;
+  i18n.addResourceBundle('en', 'translation', require('./src/i18n/locales/en.json'));
+  i18n.addResourceBundle('de', 'translation', require('./src/i18n/locales/de.json'));
+}
