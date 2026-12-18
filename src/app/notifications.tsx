@@ -37,6 +37,8 @@ const ICONS: Record<string, string> = {
   promotion_pending: 'account-arrow-up-outline',
   promotion_confirmed: 'account-arrow-up',
   retake_scheduled: 'restore',
+  reports_to_sign: 'draw-pen',
+  report_available: 'file-document-outline',
   assignment_new: 'clipboard-plus-outline',
   assignment_due_changed: 'calendar-edit',
   assignment_due_soon: 'clock-alert-outline',

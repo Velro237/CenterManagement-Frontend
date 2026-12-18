@@ -31,6 +31,7 @@ export function notificationTarget(type: string, centreId: string | null, payloa
   if (typeof p.child_id === 'string' && centreId) return `/child/${centreId}/${p.child_id}`;
   if (type === 'attendance_draft' && typeof p.session_id === 'string') return `/attendance/${p.session_id}`;
   if ((type === 'assessment_at_risk_staff' || type === 'promotion_pending') && typeof p.class_id === 'string') return `/class-results/${p.class_id}`;
-  if (type === 'parent_invited') return '/home';
+  if (type === 'reports_to_sign' && typeof p.class_id === 'string') return `/reports/${p.class_id}`;
+  if (type === 'parent_invited' || type === 'report_available') return '/home';
   return null;
 }

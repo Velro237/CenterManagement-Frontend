@@ -18,6 +18,7 @@ import { GamificationCard } from '@/features/polish/GamificationCard';
 import { ReadinessCard } from '@/features/practice/ReadinessCard';
 import { RepSessionsCard } from '@/features/classReps/RepSessionsCard';
 import { MyAssessmentsCard } from '@/features/assessments/MyAssessmentsCard';
+import { MyReportsCard } from '@/features/reports/MyReportsCard';
 
 export function PassCard({ data }: { data: StudentHomeData }) {
   const { t } = useTranslation();
@@ -78,6 +79,7 @@ export function StudentHome() {
       </Text>
       <RepSessionsCard />
       <MyAssessmentsCard />
+      {centreId ? <MyReportsCard centreId={centreId} /> : null}
       <AsyncView state={home}>
         {(d) => (
           <>

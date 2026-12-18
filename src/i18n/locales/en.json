@@ -668,7 +668,9 @@
     "assessment_result": "{{class_name}}: {{outcome}} ({{pct}} %)",
     "promotion_pending": "{{class_name}}: confirm the promotion of {{student}}",
     "promotion_confirmed": "{{class_name}}: promotion to the next level confirmed",
-    "retake_scheduled": "{{class_name}}: retake on {{date}}"
+    "retake_scheduled": "{{class_name}}: retake on {{date}}",
+    "reports_to_sign": "{{class_name}}: {{count}} reports to sign",
+    "report_available": "{{class_name}}: report “{{period}}” available"
   },
   "writing": {
     "overall": "AI score: {{score}}/20",
@@ -1585,7 +1587,8 @@
       "fees": "Fees & payments",
       "attendance": "Attendance",
       "communication": "Parents & communication",
-      "services": "Services"
+      "services": "Services",
+      "reports": "Reports"
     },
     "key": {
       "schedule_type": "Class organisation",
@@ -1617,7 +1620,10 @@
       "students_without_phone": "Students without smartphone",
       "sender_name": "Sender name",
       "quiet_hours_start": "Send from (hour)",
-      "quiet_hours_end": "Send until (hour)"
+      "quiet_hours_end": "Send until (hour)",
+      "report_fields": "Report content",
+      "report_schedule": "When to create reports",
+      "report_language": "Report language"
     },
     "effect": {
       "schedule_type": "One class per level, or several parallel batches.",
@@ -1649,7 +1655,10 @@
       "students_without_phone": "Staff enter for them; printouts instead of the app.",
       "sender_name": "Name shown in SMS, WhatsApp and email (empty = centre name).",
       "quiet_hours_start": "No messages before this hour (Douala time).",
-      "quiet_hours_end": "No messages after this hour; they go out the next morning."
+      "quiet_hours_end": "No messages after this hour; they go out the next morning.",
+      "report_fields": "Sections printed. Applies to the next reports.",
+      "report_schedule": "Empty = never automatically. Drafts wait for the owner’s signature.",
+      "report_language": "French or English."
     },
     "opt": {
       "schedule_type": {
@@ -1731,6 +1740,26 @@
         "visa": "Visa",
         "accommodation": "Accommodation",
         "translations": "Translations"
+      },
+      "report_fields": {
+        "attendance": "Attendance",
+        "assessments": "Assessments",
+        "modules": "Skills",
+        "grades": "Grades",
+        "homework": "Homework",
+        "teacher_comment": "Teacher comment",
+        "result": "Result",
+        "balance": "Fees"
+      },
+      "report_schedule": {
+        "after_test": "After each test",
+        "after_mid": "After the mid",
+        "after_final": "After the final",
+        "monthly": "Monthly"
+      },
+      "report_language": {
+        "fr": "French",
+        "en": "English"
       }
     }
   },
@@ -2103,5 +2132,24 @@
     "my_title": "Assessments · {{name}}",
     "running_of": "Current average {{pct}} % (pass {{pass}} %)",
     "risk_hint": "Careful: you are below {{pass}} %. Talk to your teacher."
+  },
+  "reports": {
+    "title": "Reports",
+    "disabled": "Reports module is off",
+    "settings_line": "Content: {{fields}} · Language: {{language}} (Settings)",
+    "label": "Title (optional)",
+    "generate": "Create for the course",
+    "generated": "{{count}} draft reports.",
+    "drafts": "{{count}} drafts of {{total}}",
+    "all_signed": "{{count}} signed and sent",
+    "print": "Print (PDF)",
+    "sign_send": "Sign and send",
+    "signed": "{{count}} reports signed and sent.",
+    "signed_on": "Signed on {{date}} by {{name}}",
+    "no_comment": "No comment",
+    "issued": "Sent",
+    "comment": "Comment",
+    "discard": "Remove",
+    "mine": "My reports"
   }
 }
