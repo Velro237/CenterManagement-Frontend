@@ -49,6 +49,10 @@ const ICONS: Record<string, string> = {
   receipt_issued: 'receipt',
   class_message: 'message-text-outline',
   daily_summary: 'monitor-dashboard',
+  case_opened: 'folder-plus-outline',
+  case_stage: 'swap-horizontal',
+  case_appointment: 'calendar-clock',
+  case_document_rejected: 'file-alert-outline',
   pass_allocated: 'ticket-confirmation-outline',
 };
 

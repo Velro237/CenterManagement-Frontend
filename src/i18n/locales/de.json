@@ -161,7 +161,8 @@
       "partial": "Teilweise",
       "unpaid": "Unbezahlt",
       "overdue": "Überfällig"
-    }
+    },
+    "contract": "Vertrag / Visum"
   },
   "payment": {
     "title": "Zahlung erfassen",
@@ -674,7 +675,11 @@
     "retake_scheduled": "{{class_name}}: Nachprüfung am {{date}}",
     "reports_to_sign": "{{class_name}}: {{count}} Berichte zu unterschreiben",
     "report_available": "{{class_name}}: Bericht „{{period}}“ verfügbar",
-    "daily_summary": "{{centre_name}}, {{date}}: eingenommen {{collected}}, Anwesenheit {{attendance}} %, {{absent}} abwesend, überfällig {{overdue}}"
+    "daily_summary": "{{centre_name}}, {{date}}: eingenommen {{collected}}, Anwesenheit {{attendance}} %, {{absent}} abwesend, überfällig {{overdue}}",
+    "case_opened": "Akte eröffnet: {{title}}",
+    "case_stage": "{{title}}: Phase „{{stage}}“",
+    "case_appointment": "Termin: {{title}}, {{at}}",
+    "case_document_rejected": "{{title}}: „{{label}}“ nachreichen ({{note}})"
   },
   "writing": {
     "overall": "KI-Bewertung: {{score}}/20",
@@ -2272,5 +2277,110 @@
     "class_line_one": "{{count}} Schüler:in",
     "class_line_other": "{{count}} Schüler:innen",
     "invite_hint": "Nur lesen: sieht die Zahlen des Zentrums und erhält die tägliche Zusammenfassung. Kann nichts ändern und keine Schülerakten öffnen."
+  },
+  "cases": {
+    "title": "Verträge und Visa-Akten",
+    "my_title": "Meine Akten",
+    "search": "Name oder Akte",
+    "all": "Alle",
+    "kind": {
+      "contract": "Vertrag",
+      "visa": "Visum"
+    },
+    "closed": "Abgeschlossen",
+    "prev": "Zurück",
+    "products_title": "Angebote und Phasen",
+    "products_hint": "Preis, Raten und einzureichende Unterlagen. Änderungen gelten für neue Akten; offene Akten behalten ihre Beträge.",
+    "none": "Keine Akten",
+    "none_hint": "Akte auf der Seite der Schülerin / des Schülers eröffnen.",
+    "none_student": "Keine Akte für diese Person",
+    "docs_missing_one": "{{count}} Unterlage fehlt",
+    "docs_missing_other": "{{count}} Unterlagen fehlen",
+    "docs_complete": "Unterlagen vollständig",
+    "next_appointment": "Termin am {{date}}",
+    "balance": "offen {{amount}}",
+    "since": "seit {{date}}",
+    "status": {
+      "open": "Offen",
+      "closed": "Abgeschlossen"
+    },
+    "current_stage": "Phase: {{stage}}",
+    "progress": "Pflichtunterlagen: {{done}} / {{total}}",
+    "checklist": "Einzureichende Unterlagen",
+    "stages": "Phasen",
+    "appointments": "Termine",
+    "no_appointments": "Keine Termine",
+    "appt_status": {
+      "done": "erledigt",
+      "cancelled": "abgesagt"
+    },
+    "appt_done": "Erledigt",
+    "fees": "Zahlungen",
+    "move_to": "Weiter zu „{{stage}}“",
+    "stage_note": "Bemerkung (optional)",
+    "move": "Verschieben",
+    "optional": "optional",
+    "doc_status": {
+      "missing": "Fehlt",
+      "received": "Eingegangen",
+      "checked": "Geprüft",
+      "rejected": "Nachreichen"
+    },
+    "view_doc": "Ansehen",
+    "check": "Geprüft",
+    "reject": "Ablehnen",
+    "send_photo": "Foto",
+    "send_file": "Datei",
+    "reject_reason": "Grund (für die Person sichtbar)",
+    "add_doc": "Unterlage hinzufügen",
+    "new_appointment": "Neuer Termin",
+    "appt_title": "Betreff",
+    "appt_date": "Datum (JJJJ-MM-TT)",
+    "appt_time": "Uhrzeit",
+    "appt_place": "Ort",
+    "notes": "Interne Notizen",
+    "notes_hint": "Nur für Leitung und Empfang sichtbar.",
+    "new_note": "Neue Notiz",
+    "stage_changed": "Phase: {{stage}}",
+    "stage": {
+      "documents": "Unterlagen",
+      "review": "Prüfung",
+      "signed": "Unterschrieben",
+      "appointment": "Termin",
+      "submitted": "Eingereicht",
+      "decision": "Entscheidung",
+      "closed": "Abgeschlossen"
+    },
+    "err": {
+      "sum": "Die Raten ergeben {{sum}} statt {{price}}.",
+      "stage_in_use": "In dieser Phase liegen Akten: zuerst verschieben.",
+      "closing_stage": "Eine Phase muss die Akte abschließen.",
+      "reason": "Bitte einen Grund angeben.",
+      "not_student": "Diese Person ist keine Schülerin / kein Schüler des Zentrums."
+    },
+    "no_products": "Keine Angebote",
+    "n_instalments_one": "{{count}} Zahlung",
+    "n_instalments_other": "{{count}} Raten",
+    "n_docs_one": "{{count}} Unterlage",
+    "n_docs_other": "{{count}} Unterlagen",
+    "inactive": "inaktiv",
+    "new_product": "Neues Angebot",
+    "pipeline": "Phasen der Akten",
+    "forward_hint_one": "{{count}} offene Akte behält Beträge und Unterlagenliste.",
+    "forward_hint_other": "{{count}} offene Akten behalten Beträge und Unterlagenliste.",
+    "product_name": "Name des Angebots",
+    "price": "Preis (FCFA)",
+    "instalments": "Ratenplan",
+    "bad_lines": "Nicht lesbare Zeilen: {{lines}}",
+    "instalments_hint": "Eine Zeile pro Rate: Bezeichnung; Betrag; Tage nach Beginn. Leer = eine Zahlung.",
+    "checklist_hint": "Eine Unterlage pro Zeile; „(optional)“ am Ende für eine freiwillige.",
+    "active": "Angeboten",
+    "stage_name": "Name der Phase",
+    "new_stage": "Neue Phase",
+    "pipeline_saved": "Phasen gespeichert.",
+    "open_file": "Akte eröffnen",
+    "product": "Angebot",
+    "one_payment": "Eine Zahlung über {{amount}}",
+    "start_date": "Beginn (JJJJ-MM-TT)"
   }
 }

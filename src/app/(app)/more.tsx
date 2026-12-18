@@ -20,6 +20,7 @@ export default function MoreTab() {
   const absenceThreshold = useSetting<number | null>('absence_alert_count', null);
   const assessOn = useModule('assessment_plan');
   const textbooksOn = useModule('textbooks');
+  const casesOn = useModule('contracts');
   const useRooms = useSetting<boolean>('use_rooms', false);
   const scheduleType = useSetting<string>('schedule_type', 'single_class');
   const planning = useRooms || scheduleType === 'batches';
@@ -69,6 +70,14 @@ export default function MoreTab() {
           title={t('content.title_centre')}
           left={(p) => <List.Icon {...p} icon="bookshelf" />}
           onPress={() => router.push('/content')}
+        />
+      ) : null}
+      {casesOn && (active?.role === 'owner' || active?.role === 'front_desk') ? (
+        <List.Item
+          testID="more-cases"
+          title={t('cases.title')}
+          left={(p) => <List.Icon {...p} icon="briefcase-outline" />}
+          onPress={() => router.push('/cases')}
         />
       ) : null}
       {textbooksOn && active && ['owner', 'front_desk', 'teacher'].includes(active.role) ? (

@@ -521,6 +521,186 @@ isOneToOne: false
       referencedColumns: ["code"]
     }
                   ]
+                },"case_appointments": {
+                  Row: {
+                    "at": string,"case_id": string,"centre_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"place": string | null,"status": string,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "at": string,"case_id": string,"centre_id": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"place"?: string | null,"status"?: string,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "at"?: string,"case_id"?: string,"centre_id"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"place"?: string | null,"status"?: string,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "case_appointments_case_id_fkey"
+      columns: ["case_id"]
+isOneToOne: false
+      referencedRelation: "case_files"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "case_appointments_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"case_documents": {
+                  Row: {
+                    "case_id": string,"centre_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"document_id": string | null,"id": string,"label": string,"note": string | null,"required": boolean,"sort": number,"status": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "case_id": string,"centre_id": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"document_id"?: string | null,"id"?: string,"label": string,"note"?: string | null,"required"?: boolean,"sort"?: number,"status"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "case_id"?: string,"centre_id"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"document_id"?: string | null,"id"?: string,"label"?: string,"note"?: string | null,"required"?: boolean,"sort"?: number,"status"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "case_documents_case_id_fkey"
+      columns: ["case_id"]
+isOneToOne: false
+      referencedRelation: "case_files"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "case_documents_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "case_documents_document_id_fkey"
+      columns: ["document_id"]
+isOneToOne: false
+      referencedRelation: "documents"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"case_files": {
+                  Row: {
+                    "centre_id": string,"closed_at": string | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"kind": string,"price": number,"product_id": string | null,"stage_changed_at": string,"stage_id": string,"start_date": string,"status": string,"student_id": string,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "centre_id": string,"closed_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"kind": string,"price"?: number,"product_id"?: string | null,"stage_changed_at"?: string,"stage_id": string,"start_date"?: string,"status"?: string,"student_id": string,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "centre_id"?: string,"closed_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"kind"?: string,"price"?: number,"product_id"?: string | null,"stage_changed_at"?: string,"stage_id"?: string,"start_date"?: string,"status"?: string,"student_id"?: string,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "case_files_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "case_files_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: false
+      referencedRelation: "case_products"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "case_files_stage_id_fkey"
+      columns: ["stage_id"]
+isOneToOne: false
+      referencedRelation: "case_stages"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "case_files_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "centre_students"
+      referencedColumns: ["student_id"]
+    },{
+      foreignKeyName: "case_files_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"case_notes": {
+                  Row: {
+                    "author_id": string | null,"body": string,"case_id": string,"centre_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"kind": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "author_id"?: string | null,"body": string,"case_id": string,"centre_id": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"kind"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "author_id"?: string | null,"body"?: string,"case_id"?: string,"centre_id"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"kind"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "case_notes_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "centre_students"
+      referencedColumns: ["student_id"]
+    },{
+      foreignKeyName: "case_notes_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "case_notes_case_id_fkey"
+      columns: ["case_id"]
+isOneToOne: false
+      referencedRelation: "case_files"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "case_notes_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"case_products": {
+                  Row: {
+                    "active": boolean,"centre_id": string,"checklist": NonNullable<Json>,"created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"instalments": NonNullable<Json>,"kind": string,"name": string,"price": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"centre_id": string,"checklist"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"instalments"?: NonNullable<Json>,"kind": string,"name": string,"price": number,"updated_at"?: string
+                  }
+                  Update: {
+                    "active"?: boolean,"centre_id"?: string,"checklist"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"instalments"?: NonNullable<Json>,"kind"?: string,"name"?: string,"price"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "case_products_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"case_stages": {
+                  Row: {
+                    "centre_id": string,"closes": boolean,"code": string | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"kind": string,"name": string | null,"sort": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "centre_id": string,"closes"?: boolean,"code"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"kind": string,"name"?: string | null,"sort"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "centre_id"?: string,"closes"?: boolean,"code"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"kind"?: string,"name"?: string | null,"sort"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "case_stages_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"centre_books": {
                   Row: {
                     "active": boolean,"book_id": string,"centre_id": string,"created_at": string,"created_by": string | null,"id": string,"level_id": string,"updated_at": string
@@ -1339,17 +1519,23 @@ isOneToOne: false
                   ]
                 },"fees": {
                   Row: {
-                    "adjust_reason": string | null,"amount": number,"centre_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"discount_code": string | null,"due_date": string,"enrolment_id": string | null,"id": string,"instalment_no": number | null,"label": string | null,"original_amount": number | null,"plan_id": string | null,"student_id": string,"type": Database["public"]['Enums']["fee_type"],"updated_at": string
+                    "adjust_reason": string | null,"amount": number,"case_file_id": string | null,"centre_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"discount_code": string | null,"due_date": string,"enrolment_id": string | null,"id": string,"instalment_no": number | null,"label": string | null,"original_amount": number | null,"plan_id": string | null,"student_id": string,"type": Database["public"]['Enums']["fee_type"],"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "adjust_reason"?: string | null,"amount": number,"centre_id": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"discount_code"?: string | null,"due_date"?: string,"enrolment_id"?: string | null,"id"?: string,"instalment_no"?: number | null,"label"?: string | null,"original_amount"?: number | null,"plan_id"?: string | null,"student_id": string,"type": Database["public"]['Enums']["fee_type"],"updated_at"?: string
+                    "adjust_reason"?: string | null,"amount": number,"case_file_id"?: string | null,"centre_id": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"discount_code"?: string | null,"due_date"?: string,"enrolment_id"?: string | null,"id"?: string,"instalment_no"?: number | null,"label"?: string | null,"original_amount"?: number | null,"plan_id"?: string | null,"student_id": string,"type": Database["public"]['Enums']["fee_type"],"updated_at"?: string
                   }
                   Update: {
-                    "adjust_reason"?: string | null,"amount"?: number,"centre_id"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"discount_code"?: string | null,"due_date"?: string,"enrolment_id"?: string | null,"id"?: string,"instalment_no"?: number | null,"label"?: string | null,"original_amount"?: number | null,"plan_id"?: string | null,"student_id"?: string,"type"?: Database["public"]['Enums']["fee_type"],"updated_at"?: string
+                    "adjust_reason"?: string | null,"amount"?: number,"case_file_id"?: string | null,"centre_id"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"discount_code"?: string | null,"due_date"?: string,"enrolment_id"?: string | null,"id"?: string,"instalment_no"?: number | null,"label"?: string | null,"original_amount"?: number | null,"plan_id"?: string | null,"student_id"?: string,"type"?: Database["public"]['Enums']["fee_type"],"updated_at"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "fees_case_file_id_fkey"
+      columns: ["case_file_id"]
+isOneToOne: false
+      referencedRelation: "case_files"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "fees_centre_id_fkey"
       columns: ["centre_id"]
 isOneToOne: false
@@ -3059,7 +3245,13 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "add_fee":
+            "add_case_document":
+{ Args: { "p_case": string,"p_label": string,"p_required"?: boolean }; Returns: string
+                           },
+"add_case_note":
+{ Args: { "p_body": string,"p_case": string }; Returns: string
+                           },
+"add_fee":
 { Args: { "p_amount": number,"p_centre": string,"p_due_date"?: string,"p_enrolment"?: string,"p_label"?: string,"p_student": string,"p_type": Database["public"]['Enums']["fee_type"] }; Returns: string
                            },
 "add_mistakes":
@@ -3220,6 +3412,12 @@ isOneToOne: false
                            },
 "can_print_report":
 { Args: { "p_report": string }; Returns: boolean
+                           },
+"case_file":
+{ Args: { "p_case": string }; Returns: Json
+                           },
+"case_stages_list":
+{ Args: { "p_centre": string,"p_kind": string }; Returns: Json
                            },
 "centre_config":
 { Args: { "p_centre": string }; Returns: Json
@@ -3390,6 +3588,12 @@ isOneToOne: false
 "list_absence_alerts":
 { Args: { "p_centre": string,"p_limit"?: number,"p_offset"?: number,"p_status"?: string }; Returns: Json
                            },
+"list_case_products":
+{ Args: { "p_centre": string }; Returns: Json
+                           },
+"list_cases":
+{ Args: { "p_centre": string,"p_kind"?: string,"p_limit"?: number,"p_offset"?: number,"p_search"?: string,"p_stage"?: string,"p_status"?: string }; Returns: Json
+                           },
 "list_class_reports":
 { Args: { "p_class": string }; Returns: Json
                            },
@@ -3437,6 +3641,9 @@ isOneToOne: false
 "my_books":
 { Args: { "p_centre": string }; Returns: Json[]
                            },
+"my_cases":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "my_children":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
@@ -3469,6 +3676,9 @@ isOneToOne: false
                            },
 "notification_log":
 { Args: { "p_centre": string,"p_limit"?: number,"p_offset"?: number,"p_status"?: string }; Returns: Json
+                           },
+"open_case":
+{ Args: { "p_centre": string,"p_product": string,"p_start"?: string,"p_student": string,"p_title"?: string }; Returns: string
                            },
 "org_overview":
 { Args: { "p_org": string }; Returns: Json
@@ -3607,6 +3817,15 @@ isOneToOne: false
 "save_attendance":
 { Args: { "p_rows": Json,"p_session": string }; Returns: number
                            },
+"save_case_appointment":
+{ Args: { "p_at": string,"p_case": string,"p_id"?: string,"p_place"?: string,"p_status"?: string,"p_title": string }; Returns: string
+                           },
+"save_case_product":
+{ Args: { "p_active"?: boolean,"p_centre": string,"p_checklist"?: Json,"p_id"?: string,"p_instalments"?: Json,"p_kind": string,"p_name": string,"p_price": number }; Returns: string
+                           },
+"save_case_stages":
+{ Args: { "p_centre": string,"p_kind": string,"p_reason"?: string,"p_stages": Json }; Returns: Json
+                           },
 "save_centre_config":
 { Args: { "p_centre": string,"p_patch": Json,"p_preview"?: boolean }; Returns: Json
                            },
@@ -3648,6 +3867,12 @@ isOneToOne: false
                            },
 "session_draft":
 { Args: { "p_session": string }; Returns: Json
+                           },
+"set_case_document":
+{ Args: { "p_document"?: string,"p_item": string,"p_note"?: string,"p_status": string }; Returns: undefined
+                           },
+"set_case_stage":
+{ Args: { "p_case": string,"p_note"?: string,"p_stage": string }; Returns: undefined
                            },
 "set_class_reps":
 { Args: { "p_class": string,"p_students": (string)[] }; Returns: number
@@ -3730,6 +3955,9 @@ isOneToOne: false
 "submit_book_homework":
 { Args: { "p_answers": Json,"p_assignment": string }; Returns: Json
                            },
+"submit_case_document":
+{ Args: { "p_document": string,"p_item": string }; Returns: undefined
+                           },
 "submit_exercise":
 { Args: { "p_answers": Json,"p_centre"?: string,"p_item": string }; Returns: Json
                            },
@@ -3783,7 +4011,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "app_role": "super_admin"|"owner"|"front_desk"|"teacher"|"student"|"parent"|"tutor"|"director_viewer","attendance_status": "present"|"absent"|"late"|"excused","fee_type": "course"|"book"|"app_pass"|"exam"|"registration"|"other","level_code": "A1"|"A2"|"B1"|"B2"|"C1"|"C2","membership_status": "active"|"invited"|"suspended","pass_status": "pending"|"active"|"expired"|"cancelled","payment_method": "cash"|"momo"|"orange"|"mock"|"other","provider_status": "pending"|"paid"|"failed"|"cancelled","skill": "horen"|"lesen"|"schreiben"|"sprechen"|"grammar"|"vocab"|"game"|"mixed"
+            "app_role": "super_admin"|"owner"|"front_desk"|"teacher"|"student"|"parent"|"tutor"|"director_viewer","attendance_status": "present"|"absent"|"late"|"excused","fee_type": "course"|"book"|"app_pass"|"exam"|"registration"|"other"|"contract","level_code": "A1"|"A2"|"B1"|"B2"|"C1"|"C2","membership_status": "active"|"invited"|"suspended","pass_status": "pending"|"active"|"expired"|"cancelled","payment_method": "cash"|"momo"|"orange"|"mock"|"other","provider_status": "pending"|"paid"|"failed"|"cancelled","skill": "horen"|"lesen"|"schreiben"|"sprechen"|"grammar"|"vocab"|"game"|"mixed"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -3903,7 +4131,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "app_role": ["super_admin", "owner", "front_desk", "teacher", "student", "parent", "tutor", "director_viewer"],"attendance_status": ["present", "absent", "late", "excused"],"fee_type": ["course", "book", "app_pass", "exam", "registration", "other"],"level_code": ["A1", "A2", "B1", "B2", "C1", "C2"],"membership_status": ["active", "invited", "suspended"],"pass_status": ["pending", "active", "expired", "cancelled"],"payment_method": ["cash", "momo", "orange", "mock", "other"],"provider_status": ["pending", "paid", "failed", "cancelled"],"skill": ["horen", "lesen", "schreiben", "sprechen", "grammar", "vocab", "game", "mixed"]
+            "app_role": ["super_admin", "owner", "front_desk", "teacher", "student", "parent", "tutor", "director_viewer"],"attendance_status": ["present", "absent", "late", "excused"],"fee_type": ["course", "book", "app_pass", "exam", "registration", "other", "contract"],"level_code": ["A1", "A2", "B1", "B2", "C1", "C2"],"membership_status": ["active", "invited", "suspended"],"pass_status": ["pending", "active", "expired", "cancelled"],"payment_method": ["cash", "momo", "orange", "mock", "other"],"provider_status": ["pending", "paid", "failed", "cancelled"],"skill": ["horen", "lesen", "schreiben", "sprechen", "grammar", "vocab", "game", "mixed"]
           }
         }
 } as const

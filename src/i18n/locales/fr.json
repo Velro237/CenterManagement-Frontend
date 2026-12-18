@@ -161,7 +161,8 @@
       "partial": "Partiel",
       "unpaid": "Impayé",
       "overdue": "En retard"
-    }
+    },
+    "contract": "Contrat / visa"
   },
   "payment": {
     "title": "Encaisser un paiement",
@@ -674,7 +675,11 @@
     "retake_scheduled": "{{class_name}} : rattrapage le {{date}}",
     "reports_to_sign": "{{class_name}} : {{count}} bulletins à signer",
     "report_available": "{{class_name}} : bulletin « {{period}} » disponible",
-    "daily_summary": "{{centre_name}}, {{date}} : encaissé {{collected}}, présence {{attendance}} %, {{absent}} absents, impayés en retard {{overdue}}"
+    "daily_summary": "{{centre_name}}, {{date}} : encaissé {{collected}}, présence {{attendance}} %, {{absent}} absents, impayés en retard {{overdue}}",
+    "case_opened": "Dossier ouvert : {{title}}",
+    "case_stage": "{{title}} : étape « {{stage}} »",
+    "case_appointment": "Rendez-vous : {{title}}, le {{at}}",
+    "case_document_rejected": "{{title}} : « {{label}} » à refaire ({{note}})"
   },
   "writing": {
     "overall": "Note IA : {{score}}/20",
@@ -2272,5 +2277,110 @@
     "class_line_one": "{{count}} élève",
     "class_line_other": "{{count}} élèves",
     "invite_hint": "Lecture seule : voit les chiffres du centre et reçoit le résumé quotidien. Ne peut rien modifier, ni voir les dossiers des élèves."
+  },
+  "cases": {
+    "title": "Contrats et dossiers visa",
+    "my_title": "Mes dossiers",
+    "search": "Nom ou dossier",
+    "all": "Tous",
+    "kind": {
+      "contract": "Contrat",
+      "visa": "Visa"
+    },
+    "closed": "Clôturés",
+    "prev": "Précédent",
+    "products_title": "Offres et étapes",
+    "products_hint": "Prix, échéancier et pièces à fournir. Les changements valent pour les nouveaux dossiers ; les dossiers ouverts gardent leurs montants.",
+    "none": "Aucun dossier",
+    "none_hint": "Ouvrez un dossier depuis la fiche de l’élève.",
+    "none_student": "Aucun dossier pour cet élève",
+    "docs_missing_one": "{{count}} pièce manquante",
+    "docs_missing_other": "{{count}} pièces manquantes",
+    "docs_complete": "Pièces complètes",
+    "next_appointment": "RDV le {{date}}",
+    "balance": "reste {{amount}}",
+    "since": "depuis le {{date}}",
+    "status": {
+      "open": "Ouvert",
+      "closed": "Clôturé"
+    },
+    "current_stage": "Étape : {{stage}}",
+    "progress": "Pièces obligatoires : {{done}} / {{total}}",
+    "checklist": "Pièces à fournir",
+    "stages": "Étapes",
+    "appointments": "Rendez-vous",
+    "no_appointments": "Aucun rendez-vous",
+    "appt_status": {
+      "done": "effectué",
+      "cancelled": "annulé"
+    },
+    "appt_done": "Effectué",
+    "fees": "Paiements",
+    "move_to": "Passer à « {{stage}} »",
+    "stage_note": "Remarque (facultatif)",
+    "move": "Valider",
+    "optional": "facultatif",
+    "doc_status": {
+      "missing": "Manquant",
+      "received": "Reçu",
+      "checked": "Vérifié",
+      "rejected": "À refaire"
+    },
+    "view_doc": "Voir",
+    "check": "Vérifié",
+    "reject": "Refuser",
+    "send_photo": "Photo",
+    "send_file": "Fichier",
+    "reject_reason": "Motif (visible par l’élève)",
+    "add_doc": "Ajouter une pièce",
+    "new_appointment": "Nouveau rendez-vous",
+    "appt_title": "Objet",
+    "appt_date": "Date (AAAA-MM-JJ)",
+    "appt_time": "Heure",
+    "appt_place": "Lieu",
+    "notes": "Notes internes",
+    "notes_hint": "Visibles par la direction et l’accueil uniquement.",
+    "new_note": "Nouvelle note",
+    "stage_changed": "Étape : {{stage}}",
+    "stage": {
+      "documents": "Pièces",
+      "review": "Vérification",
+      "signed": "Signé",
+      "appointment": "Rendez-vous",
+      "submitted": "Dossier déposé",
+      "decision": "Décision",
+      "closed": "Clôturé"
+    },
+    "err": {
+      "sum": "Les échéances font {{sum}} au lieu de {{price}}.",
+      "stage_in_use": "Cette étape contient des dossiers : déplacez-les d’abord.",
+      "closing_stage": "Une étape doit clôturer le dossier.",
+      "reason": "Indiquez un motif.",
+      "not_student": "Cette personne n’est pas élève du centre."
+    },
+    "no_products": "Aucune offre",
+    "n_instalments_one": "{{count}} paiement",
+    "n_instalments_other": "{{count}} échéances",
+    "n_docs_one": "{{count}} pièce",
+    "n_docs_other": "{{count}} pièces",
+    "inactive": "inactive",
+    "new_product": "Nouvelle offre",
+    "pipeline": "Étapes des dossiers",
+    "forward_hint_one": "{{count}} dossier ouvert garde ses montants et sa liste de pièces.",
+    "forward_hint_other": "{{count}} dossiers ouverts gardent leurs montants et leur liste de pièces.",
+    "product_name": "Nom de l’offre",
+    "price": "Prix (FCFA)",
+    "instalments": "Échéancier",
+    "bad_lines": "Lignes illisibles : {{lines}}",
+    "instalments_hint": "Une ligne par échéance : libellé; montant; jours après le début. Vide = un seul paiement.",
+    "checklist_hint": "Une pièce par ligne ; « (optional) » à la fin pour une pièce facultative.",
+    "active": "Proposée",
+    "stage_name": "Nom de l’étape",
+    "new_stage": "Nouvelle étape",
+    "pipeline_saved": "Étapes enregistrées.",
+    "open_file": "Ouvrir un dossier",
+    "product": "Offre",
+    "one_payment": "Un paiement de {{amount}}",
+    "start_date": "Début (AAAA-MM-JJ)"
   }
 }
