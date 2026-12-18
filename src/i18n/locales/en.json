@@ -679,7 +679,8 @@
     "case_opened": "File opened: {{title}}",
     "case_stage": "{{title}}: stage “{{stage}}”",
     "case_appointment": "Appointment: {{title}}, {{at}}",
-    "case_document_rejected": "{{title}}: “{{label}}” to redo ({{note}})"
+    "case_document_rejected": "{{title}}: “{{label}}” to redo ({{note}})",
+    "student_transferred": "You moved from {{from}} to {{to}}."
   },
   "writing": {
     "overall": "AI score: {{score}}/20",
@@ -2382,5 +2383,82 @@
     "product": "Offer",
     "one_payment": "One payment of {{amount}}",
     "start_date": "Start (YYYY-MM-DD)"
+  },
+  "restore": {
+    "title": "Recycle bin",
+    "hint": "Deleted items stay here. Restoring asks for a reason, kept in the log.",
+    "empty": "Nothing to restore",
+    "count_one": "{{count}} deleted item",
+    "count_other": "{{count}} deleted items",
+    "back": "Back",
+    "by": "by {{name}}",
+    "reason": "Reason for restoring",
+    "restore": "Restore",
+    "table": {
+      "memberships": "Members",
+      "levels": "Levels",
+      "classes": "Courses",
+      "enrolments": "Enrolments",
+      "sessions": "Sessions",
+      "attendance": "Attendance",
+      "fees": "Fees",
+      "payments": "Payments",
+      "documents": "Documents",
+      "assignments": "Assignments",
+      "grades": "Grades",
+      "announcements": "Announcements",
+      "fee_plans": "Price plans",
+      "desk_tasks": "Front desk tasks",
+      "case_files": "Files",
+      "case_notes": "File notes",
+      "case_documents": "File documents",
+      "rooms": "Rooms",
+      "textbooks": "Textbooks",
+      "reports": "Reports",
+      "notification_templates": "Message templates"
+    }
+  },
+  "transfer": {
+    "title": "Move to another branch",
+    "hint": "Current courses end here; fees and payments stay in this branch.",
+    "to": "New branch",
+    "class": "Course in the new branch",
+    "no_class": "No course yet",
+    "reason": "Reason",
+    "confirm": "Move",
+    "done": "Moved to {{centre}}",
+    "closed_one": "{{count}} course closed here",
+    "closed_other": "{{count}} courses closed here",
+    "balance_stays": "Balance left here: {{amount}}"
+  },
+  "share": {
+    "title": "Share across the network",
+    "hint": "Copies price plans or messages from one branch to others. Preview first.",
+    "fee_plans": "Price plans",
+    "templates": "Messages",
+    "source": "Source branch",
+    "preview": "Preview",
+    "new_one": "{{count}} new",
+    "new_other": "{{count}} new",
+    "replaced_one": "{{count}} replaced",
+    "replaced_other": "{{count}} replaced",
+    "unmatched": "no matching level: {{names}}",
+    "forward_hint": "Old plans are archived; existing enrolments keep their fees.",
+    "reason": "Reason",
+    "apply": "Apply",
+    "done": "Shared."
+  },
+  "pay": {
+    "title": "Pay the subscription",
+    "hint": "Mobile money; the subscription is extended as soon as it is confirmed.",
+    "plan": "Plan",
+    "months_one": "{{count}} month",
+    "months_other": "{{count}} months",
+    "phone": "Mobile money number",
+    "total": "Total: {{amount}}",
+    "start": "Pay",
+    "pending": "Waiting for confirmation…",
+    "paid": "Paid. Subscription valid until {{date}}.",
+    "failed": "Payment refused. Nothing was charged."
   }
 }

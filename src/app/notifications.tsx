@@ -50,6 +50,7 @@ const ICONS: Record<string, string> = {
   class_message: 'message-text-outline',
   daily_summary: 'monitor-dashboard',
   case_opened: 'folder-plus-outline',
+  student_transferred: 'swap-horizontal',
   case_stage: 'swap-horizontal',
   case_appointment: 'calendar-clock',
   case_document_rejected: 'file-alert-outline',

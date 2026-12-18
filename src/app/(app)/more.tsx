@@ -176,6 +176,12 @@ export default function MoreTab() {
           ) : null}
           <List.Item testID="more-plan" title={t('plan.title')} left={(p) => <List.Icon {...p} icon="tag-outline" />} onPress={() => router.push('/plan')} />
           <List.Item testID="more-audit" title={t('audit.title')} left={(p) => <List.Icon {...p} icon="history" />} onPress={() => router.push('/audit')} />
+          <List.Item
+            testID="more-restore"
+            title={t('restore.title')}
+            left={(p) => <List.Icon {...p} icon="delete-restore" />}
+            onPress={() => router.push('/restore')}
+          />
         </>
       ) : null}
       {active?.role === 'teacher' ? (

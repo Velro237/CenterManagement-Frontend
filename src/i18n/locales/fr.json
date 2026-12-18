@@ -679,7 +679,8 @@
     "case_opened": "Dossier ouvert : {{title}}",
     "case_stage": "{{title}} : étape « {{stage}} »",
     "case_appointment": "Rendez-vous : {{title}}, le {{at}}",
-    "case_document_rejected": "{{title}} : « {{label}} » à refaire ({{note}})"
+    "case_document_rejected": "{{title}} : « {{label}} » à refaire ({{note}})",
+    "student_transferred": "Vous êtes transféré(e) de {{from}} vers {{to}}."
   },
   "writing": {
     "overall": "Note IA : {{score}}/20",
@@ -2382,5 +2383,82 @@
     "product": "Offre",
     "one_payment": "Un paiement de {{amount}}",
     "start_date": "Début (AAAA-MM-JJ)"
+  },
+  "restore": {
+    "title": "Corbeille",
+    "hint": "Les éléments supprimés restent ici. Restaurer demande un motif, conservé dans le journal.",
+    "empty": "Rien à restaurer",
+    "count_one": "{{count}} élément supprimé",
+    "count_other": "{{count}} éléments supprimés",
+    "back": "Retour",
+    "by": "par {{name}}",
+    "reason": "Motif de la restauration",
+    "restore": "Restaurer",
+    "table": {
+      "memberships": "Membres",
+      "levels": "Niveaux",
+      "classes": "Cours",
+      "enrolments": "Inscriptions",
+      "sessions": "Séances",
+      "attendance": "Présences",
+      "fees": "Frais",
+      "payments": "Paiements",
+      "documents": "Documents",
+      "assignments": "Devoirs",
+      "grades": "Notes",
+      "announcements": "Annonces",
+      "fee_plans": "Tarifs",
+      "desk_tasks": "Tâches de l’accueil",
+      "case_files": "Dossiers",
+      "case_notes": "Notes de dossier",
+      "case_documents": "Pièces de dossier",
+      "rooms": "Salles",
+      "textbooks": "Manuels",
+      "reports": "Bulletins",
+      "notification_templates": "Modèles de messages"
+    }
+  },
+  "transfer": {
+    "title": "Transférer vers une autre agence",
+    "hint": "Les cours en cours s’arrêtent ici ; frais et paiements restent dans cette agence.",
+    "to": "Nouvelle agence",
+    "class": "Cours dans la nouvelle agence",
+    "no_class": "Pas encore de cours",
+    "reason": "Motif",
+    "confirm": "Transférer",
+    "done": "Transféré vers {{centre}}",
+    "closed_one": "{{count}} cours clôturé ici",
+    "closed_other": "{{count}} cours clôturés ici",
+    "balance_stays": "Solde restant ici : {{amount}}"
+  },
+  "share": {
+    "title": "Partager dans le réseau",
+    "hint": "Copie les tarifs ou les messages d’une agence vers d’autres. Aperçu d’abord.",
+    "fee_plans": "Tarifs",
+    "templates": "Messages",
+    "source": "Agence modèle",
+    "preview": "Aperçu",
+    "new_one": "{{count}} nouveau",
+    "new_other": "{{count}} nouveaux",
+    "replaced_one": "{{count}} remplacé",
+    "replaced_other": "{{count}} remplacés",
+    "unmatched": "sans niveau correspondant : {{names}}",
+    "forward_hint": "Les anciens tarifs sont archivés ; les inscriptions existantes gardent leurs frais.",
+    "reason": "Motif",
+    "apply": "Appliquer",
+    "done": "Partagé."
+  },
+  "pay": {
+    "title": "Payer l’abonnement",
+    "hint": "Mobile Money ; l’abonnement est prolongé dès la confirmation.",
+    "plan": "Offre",
+    "months_one": "{{count}} mois",
+    "months_other": "{{count}} mois",
+    "phone": "Numéro Mobile Money",
+    "total": "Total : {{amount}}",
+    "start": "Payer",
+    "pending": "En attente de confirmation…",
+    "paid": "Payé. Abonnement valable jusqu’au {{date}}.",
+    "failed": "Paiement refusé. Rien n’a été débité."
   }
 }

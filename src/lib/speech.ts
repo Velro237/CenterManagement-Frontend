@@ -1,10 +1,21 @@
 import * as Speech from 'expo-speech';
+import { ExpoSpeechRecognitionModule } from 'expo-speech-recognition';
 import { useCallback, useRef, useState } from 'react';
 import { Platform } from 'react-native';
 
 /** BCP-47 locale for TTS / speech recognition per course language. */
 export const SPEECH_LOCALES: Record<string, string> = {
-  de: 'de-DE', en: 'en-GB', fr: 'fr-FR', es: 'es-ES', it: 'it-IT', pt: 'pt-PT', ar: 'ar-SA', ru: 'ru-RU', zh: 'zh-CN', ja: 'ja-JP', ko: 'ko-KR',
+  de: 'de-DE',
+  en: 'en-GB',
+  fr: 'fr-FR',
+  es: 'es-ES',
+  it: 'it-IT',
+  pt: 'pt-PT',
+  ar: 'ar-SA',
+  ru: 'ru-RU',
+  zh: 'zh-CN',
+  ja: 'ja-JP',
+  ko: 'ko-KR',
 };
 export const speechLocale = (language: string | null | undefined) => SPEECH_LOCALES[language ?? 'de'] ?? 'de-DE';
 
@@ -40,19 +51,63 @@ function recognitionCtor(): (new () => RecognitionLike) | null {
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
 }
 
+/** Native recognition (expo-speech-recognition, P2-13); false in Expo Go or on devices without a recognition service. */
+export function nativeRecognitionAvailable(): boolean {
+  if (Platform.OS === 'web') return false;
+  try {
+    return ExpoSpeechRecognitionModule.isRecognitionAvailable();
+  } catch {
+    return false;
+  }
+}
+
 /**
- * On-device speech-to-text. Web: Web Speech API (Chrome/Edge/Safari). Where it is not available
- * (native builds without a recognition module, Firefox) `supported` is false and the UI offers typing instead.
+ * Speech-to-text. Web: Web Speech API (Chrome/Edge/Safari). Android/iOS: expo-speech-recognition (on-device where the
+ * phone offers it, which also works offline on most Android phones). Where neither is available (Firefox, Expo Go)
+ * `supported` is false and the UI offers typing instead.
  */
 export function useSpeechToText(onFinal: (text: string) => void, language: string | null | undefined = 'de') {
-  const [supported] = useState(() => recognitionCtor() !== null);
+  const [supported] = useState(() => recognitionCtor() !== null || nativeRecognitionAvailable());
   const [listening, setListening] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const rec = useRef<RecognitionLike | null>(null);
+  const subs = useRef<{ remove: () => void }[]>([]);
+
+  const cleanup = useCallback(() => {
+    subs.current.forEach((x) => x.remove());
+    subs.current = [];
+  }, []);
+
+  const startNative = useCallback(async () => {
+    const perm = await ExpoSpeechRecognitionModule.requestPermissionsAsync();
+    if (!perm.granted) {
+      setError('not-allowed');
+      return;
+    }
+    cleanup();
+    subs.current = [
+      ExpoSpeechRecognitionModule.addListener('result', (e) => {
+        if (!e.isFinal) return;
+        const text = (e.results[0]?.transcript ?? '').trim();
+        if (text) onFinal(text);
+      }),
+      ExpoSpeechRecognitionModule.addListener('error', (e) => setError(e.error)),
+      ExpoSpeechRecognitionModule.addListener('end', () => {
+        setListening(false);
+        cleanup();
+      }),
+    ];
+    setError(null);
+    setListening(true);
+    ExpoSpeechRecognitionModule.start({ lang: speechLocale(language), interimResults: false, continuous: false, requiresOnDeviceRecognition: false });
+  }, [onFinal, language, cleanup]);
 
   const start = useCallback(() => {
     const Ctor = recognitionCtor();
-    if (!Ctor) return;
+    if (!Ctor) {
+      if (nativeRecognitionAvailable()) void startNative();
+      return;
+    }
     const r = new Ctor();
     r.lang = speechLocale(language);
     r.interimResults = false;
@@ -70,10 +125,11 @@ export function useSpeechToText(onFinal: (text: string) => void, language: strin
     setError(null);
     setListening(true);
     r.start();
-  }, [onFinal, language]);
+  }, [onFinal, language, startNative]);
 
   const stop = useCallback(() => {
-    rec.current?.stop();
+    if (rec.current) rec.current.stop();
+    else if (nativeRecognitionAvailable()) ExpoSpeechRecognitionModule.stop();
     setListening(false);
   }, []);
 

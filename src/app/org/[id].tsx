@@ -4,9 +4,20 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet } from 'react-native';
 import { Button, Card, Checkbox, HelperText, IconButton, List, Text, TextInput } from 'react-native-paper';
 
-import { type BranchKpis, branchMembershipId, growthPct, orgOverview, type PersonInput, personValid, removeBranchManager, setBranchManager, shareOf } from '@/api/orgs';
+import {
+  type BranchKpis,
+  branchMembershipId,
+  growthPct,
+  orgOverview,
+  type PersonInput,
+  personValid,
+  removeBranchManager,
+  setBranchManager,
+  shareOf,
+} from '@/api/orgs';
 import { useAuth } from '@/auth/AuthProvider';
 import { AsyncView, Row, Screen, SectionTitle, StatCard, StatGrid, StatusChip } from '@/components/ui';
+import { NetworkShareCard } from '@/features/gaps/NetworkShareCard';
 import { useAction } from '@/features/platform/useAction';
 import { formatXAF } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
@@ -18,12 +29,42 @@ function ManagerForm({ centreId, onSaved }: { centreId: string; onSaved: () => v
   const a = useAction();
   return (
     <>
-      <TextInput mode="outlined" dense label={t('common.name')} value={f.full_name} onChangeText={(v) => setF((x) => ({ ...x, full_name: v }))} testID={`mgr-name-${centreId}`} />
+      <TextInput
+        mode="outlined"
+        dense
+        label={t('common.name')}
+        value={f.full_name}
+        onChangeText={(v) => setF((x) => ({ ...x, full_name: v }))}
+        testID={`mgr-name-${centreId}`}
+      />
       <Row>
-        <TextInput style={styles.flex} mode="outlined" dense label={t('common.phone')} value={f.phone} onChangeText={(v) => setF((x) => ({ ...x, phone: v }))} keyboardType="phone-pad" testID={`mgr-phone-${centreId}`} />
-        <TextInput style={styles.flex} mode="outlined" dense label={t('common.email')} value={f.email} onChangeText={(v) => setF((x) => ({ ...x, email: v }))} autoCapitalize="none" testID={`mgr-email-${centreId}`} />
+        <TextInput
+          style={styles.flex}
+          mode="outlined"
+          dense
+          label={t('common.phone')}
+          value={f.phone}
+          onChangeText={(v) => setF((x) => ({ ...x, phone: v }))}
+          keyboardType="phone-pad"
+          testID={`mgr-phone-${centreId}`}
+        />
+        <TextInput
+          style={styles.flex}
+          mode="outlined"
+          dense
+          label={t('common.email')}
+          value={f.email}
+          onChangeText={(v) => setF((x) => ({ ...x, email: v }))}
+          autoCapitalize="none"
+          testID={`mgr-email-${centreId}`}
+        />
       </Row>
-      <Checkbox.Item label={t('org.replace_managers')} status={replace ? 'checked' : 'unchecked'} onPress={() => setReplace(!replace)} testID={`mgr-replace-${centreId}`} />
+      <Checkbox.Item
+        label={t('org.replace_managers')}
+        status={replace ? 'checked' : 'unchecked'}
+        onPress={() => setReplace(!replace)}
+        testID={`mgr-replace-${centreId}`}
+      />
       {a.error ? <HelperText type="error">{a.error}</HelperText> : null}
       <Button
         mode="contained-tonal"
@@ -32,11 +73,13 @@ function ManagerForm({ centreId, onSaved }: { centreId: string; onSaved: () => v
         loading={a.busy}
         testID={`mgr-save-${centreId}`}
         onPress={() =>
-          void a.run(() => setBranchManager(centreId, f, replace)).then((id) => {
-            if (!id) return;
-            setF({ full_name: '', phone: '', email: '' });
-            onSaved();
-          })
+          void a
+            .run(() => setBranchManager(centreId, f, replace))
+            .then((id) => {
+              if (!id) return;
+              setF({ full_name: '', phone: '', email: '' });
+              onSaved();
+            })
         }
       >
         {t('org.add_manager')}
@@ -85,13 +128,25 @@ function BranchCard({ b, total, onSaved }: { b: BranchKpis; total: number; onSav
             testID={`manager-${m.membership_id}`}
             right={() =>
               b.managers.length > 1 ? (
-                <IconButton icon="account-remove" onPress={() => void a.run(() => removeBranchManager(m.membership_id)).then(onSaved)} testID={`manager-remove-${m.membership_id}`} />
+                <IconButton
+                  icon="account-remove"
+                  onPress={() => void a.run(() => removeBranchManager(m.membership_id)).then(onSaved)}
+                  testID={`manager-remove-${m.membership_id}`}
+                />
               ) : null
             }
           />
         ))}
         {a.error ? <HelperText type="error">{a.error}</HelperText> : null}
-        {adding ? <ManagerForm centreId={b.id} onSaved={() => { setAdding(false); onSaved(); }} /> : null}
+        {adding ? (
+          <ManagerForm
+            centreId={b.id}
+            onSaved={() => {
+              setAdding(false);
+              onSaved();
+            }}
+          />
+        ) : null}
       </Card.Content>
       <Card.Actions>
         {!adding ? (
@@ -142,7 +197,12 @@ export default function OrgOverviewScreen() {
                   testID="org-total-income"
                 />
                 <StatCard icon="cash-clock" tone="warn" label={t('dashboard.unpaid')} value={formatXAF(o.totals.unpaid_total)} />
-                <StatCard icon="alert-circle" tone="bad" label={t('dashboard.overdue')} value={`${formatXAF(o.totals.overdue_total)} (${o.totals.overdue_students})`} />
+                <StatCard
+                  icon="alert-circle"
+                  tone="bad"
+                  label={t('dashboard.overdue')}
+                  value={`${formatXAF(o.totals.overdue_total)} (${o.totals.overdue_students})`}
+                />
                 <StatCard icon="account-plus" label={t('dashboard.new_enrolments')} value={o.totals.new_enrolments_month} />
                 <StatCard icon="google-classroom" label={t('org.classes_teachers')} value={`${o.totals.active_classes} / ${o.totals.teachers}`} />
               </StatGrid>
@@ -150,6 +210,7 @@ export default function OrgOverviewScreen() {
               {o.branches.map((b) => (
                 <BranchCard key={b.id} b={b} total={Number(o.totals.income_month)} onSaved={state.reload} />
               ))}
+              {o.branches.length > 1 ? <NetworkShareCard orgId={id!} branches={o.branches.map((b) => ({ id: b.id, name: b.name }))} /> : null}
             </>
           );
         }}

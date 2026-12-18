@@ -6,6 +6,7 @@ import { Card, DataTable, HelperText, Icon, List, ProgressBar, Text } from 'reac
 
 import { enabledFeatures, FEATURE_KEYS, LIMIT_KEYS, LIMIT_USAGE, type MyPlan, myPlan, TERM_COLORS, termState, usageRatio } from '@/api/plans';
 import { useActive } from '@/auth/AuthProvider';
+import { PayPlanCard } from '@/features/gaps/PayPlanCard';
 import { AsyncView, Screen, SectionTitle, StatusChip } from '@/components/ui';
 import { formatDate, formatXAF } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
@@ -43,15 +44,29 @@ function PlanView({ d }: { d: MyPlan }) {
           )}
         />
         <Card.Content style={styles.gap}>
-          {d.plan_until ? <Text variant="bodyMedium" testID="plan-until">{t('plan.until', { date: formatDate(d.plan_until) })}</Text> : null}
+          {d.plan_until ? (
+            <Text variant="bodyMedium" testID="plan-until">
+              {t('plan.until', { date: formatDate(d.plan_until) })}
+            </Text>
+          ) : null}
           {d.expired && d.assigned_plan ? (
             <HelperText type="error" testID="plan-expired">
               {t('plan.expired_hint', { plan: d.assigned_plan.name, fallback: d.plan.name })}
             </HelperText>
           ) : null}
-          {term === 'soon' ? <HelperText type="info" testID="plan-soon">{t('plan.renew_hint')}</HelperText> : null}
+          {term === 'soon' ? (
+            <HelperText type="info" testID="plan-soon">
+              {t('plan.renew_hint')}
+            </HelperText>
+          ) : null}
           {LIMIT_KEYS.map((k) => (
-            <UsageRow key={k} label={t(`plan.limit.${k}`)} used={d.usage[LIMIT_USAGE[k]] ?? 0} limit={d.limits[k] ?? null} testID={`plan-usage-${LIMIT_USAGE[k]}`} />
+            <UsageRow
+              key={k}
+              label={t(`plan.limit.${k}`)}
+              used={d.usage[LIMIT_USAGE[k]] ?? 0}
+              limit={d.limits[k] ?? null}
+              testID={`plan-usage-${LIMIT_USAGE[k]}`}
+            />
           ))}
         </Card.Content>
       </Card>
@@ -138,12 +153,19 @@ function PlanView({ d }: { d: MyPlan }) {
 /** Owner / front desk: "My plan" with term, limits, features, comparison and payments. */
 export default function PlanScreen() {
   const { t } = useTranslation();
-  const { centreId } = useActive();
+  const { centreId, role } = useActive();
   const plan = useAsync(() => myPlan(centreId!), [centreId], !!centreId);
   return (
     <Screen testID="plan-screen" refreshing={plan.loading} onRefresh={plan.reload}>
       <Stack.Screen options={{ headerShown: true, title: t('plan.title') }} />
-      <AsyncView state={plan}>{(d) => <PlanView d={d} />}</AsyncView>
+      <AsyncView state={plan}>
+        {(d) => (
+          <>
+            {role === 'owner' && centreId ? <PayPlanCard centreId={centreId} currentCode={d.plan.code} onPaid={() => void plan.reload()} /> : null}
+            <PlanView d={d} />
+          </>
+        )}
+      </AsyncView>
     </Screen>
   );
 }
