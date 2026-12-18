@@ -1,19 +1,31 @@
 import * as Clipboard from 'expo-clipboard';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Dialog, HelperText, Portal, Text, TextInput } from 'react-native-paper';
+import { Button, Dialog, HelperText, Portal, Switch, Text, TextInput } from 'react-native-paper';
 
 import { messageClass, whatsappShareUrl } from '@/api/notify';
 import { openUrl } from '@/lib/open';
 
 /** "Message to the class": app + channels of the centre, plus a ready-to-paste text for the class WhatsApp group. */
-export function MessageClassDialog({ classId, visible, onDismiss }: { classId: string; visible: boolean; onDismiss: () => void }) {
+export function MessageClassDialog({
+  classId,
+  visible,
+  onDismiss,
+  parents = false,
+}: {
+  classId: string;
+  visible: boolean;
+  onDismiss: () => void;
+  /** the centre links parents: offer to send a copy to them */
+  parents?: boolean;
+}) {
   const { t } = useTranslation();
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<{ sent: number; whatsapp_text: string } | null>(null);
+  const [result, setResult] = useState<{ sent: number; parents?: number; whatsapp_text: string } | null>(null);
+  const [toParents, setToParents] = useState(false);
   const [copied, setCopied] = useState(false);
   const close = () => {
     setTitle('');
@@ -30,7 +42,10 @@ export function MessageClassDialog({ classId, visible, onDismiss }: { classId: s
         <Dialog.Content style={{ gap: 8 }}>
           {result ? (
             <>
-              <Text testID="class-message-sent">{t('notify.class_message_sent', { count: result.sent })}</Text>
+              <Text testID="class-message-sent">
+                {t('notify.class_message_sent', { count: result.sent })}
+                {result.parents ? ` ${t('notify.class_message_parents', { count: result.parents })}` : ''}
+              </Text>
               <Text variant="labelMedium">{t('notify.whatsapp_group_text')}</Text>
               <Text testID="class-message-text" selectable variant="bodySmall">
                 {result.whatsapp_text}
@@ -40,6 +55,11 @@ export function MessageClassDialog({ classId, visible, onDismiss }: { classId: s
             <>
               <TextInput testID="class-message-title" mode="outlined" label={t('notify.msg_title')} value={title} onChangeText={setTitle} maxLength={80} />
               <TextInput testID="class-message-body" mode="outlined" label={t('notify.msg_body')} value={body} onChangeText={setBody} multiline numberOfLines={4} maxLength={1000} />
+              {parents ? (
+                <Text>
+                  <Switch testID="class-message-parents" value={toParents} onValueChange={setToParents} /> {t('notify.include_parents')}
+                </Text>
+              ) : null}
             </>
           )}
           {error ? <HelperText type="error">{error}</HelperText> : null}
@@ -74,7 +94,7 @@ export function MessageClassDialog({ classId, visible, onDismiss }: { classId: s
                   setBusy(true);
                   setError(null);
                   try {
-                    setResult(await messageClass(classId, title.trim(), body.trim()));
+                    setResult(await messageClass(classId, title.trim(), body.trim(), parents && toParents));
                   } catch (e) {
                     setError((e as Error).message);
                   } finally {

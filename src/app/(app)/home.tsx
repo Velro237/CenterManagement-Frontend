@@ -6,6 +6,7 @@ import { useAuth } from '@/auth/AuthProvider';
 import { Screen } from '@/components/ui';
 import { FrontDeskHome } from '@/features/frontdesk/FrontDeskHome';
 import { OwnerHome } from '@/features/owner/OwnerHome';
+import { ParentHome } from '@/features/parents/ParentHome';
 import { PlatformOverview } from '@/features/platform/PlatformOverview';
 import { SystemHealth } from '@/features/polish/SystemHealth';
 import { StudentHome } from '@/features/student/StudentHome';
@@ -23,6 +24,8 @@ export default function HomeTab() {
       return <TeacherHome />;
     case 'student':
       return <StudentHome />;
+    case 'parent':
+      return <ParentHome />;
     case 'super_admin':
       return <SystemHealth header={<PlatformOverview />} />;
     default:
@@ -30,7 +33,7 @@ export default function HomeTab() {
         <Screen testID="home-screen">
           <Text variant="headlineSmall">{profile?.full_name}</Text>
           <Text testID="home-role">
-            {active ? t(`roles.${active.role}`) : ''}
+            {active ? t(`roles.${String(active.role)}` as const) : ''}
             {active?.centre_name ? ` · ${active.centre_name}` : ''}
           </Text>
         </Screen>

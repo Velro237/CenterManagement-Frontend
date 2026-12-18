@@ -8,7 +8,7 @@ import { formatSchedule, getClass, listClassStudents } from '@/api/classes';
 import { assignmentStats } from '@/api/assignments';
 import { generateSessions, listSessions } from '@/api/teacher';
 import { allocatePasses } from '@/api/centreConfig';
-import { useActive, useModule } from '@/auth/AuthProvider';
+import { useActive, useModule, useSetting } from '@/auth/AuthProvider';
 import { MessageClassDialog } from '@/features/classes/MessageClassDialog';
 import { AsyncView, EmptyState, Row, Screen } from '@/components/ui';
 import { formatDate, formatDateTime, formatTime, formatXAF, isoDate } from '@/lib/format';
@@ -20,6 +20,9 @@ export default function ClassDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { role, membership } = useActive();
   const homework = useModule('homework');
+  const parentsModule = useModule('parents');
+  const parentsPolicy = useSetting<string>('parents', 'none');
+  const parentsOn = parentsModule && parentsPolicy !== 'none';
   const canAllocate = useModule('materials_pack') && membership?.materials_model === 'centre_wholesale';
   const isStaff = role === 'owner' || role === 'front_desk';
   const canTeach = role === 'teacher' || role === 'owner';
@@ -201,7 +204,7 @@ export default function ClassDetailScreen() {
           )}
         </AsyncView>
       ) : null}
-      {id ? <MessageClassDialog classId={id} visible={msgOpen} onDismiss={() => setMsgOpen(false)} /> : null}
+      {id ? <MessageClassDialog classId={id} visible={msgOpen} parents={parentsOn} onDismiss={() => setMsgOpen(false)} /> : null}
     </Screen>
   );
 }

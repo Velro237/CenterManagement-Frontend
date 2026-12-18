@@ -6,7 +6,7 @@ import { Button, List } from 'react-native-paper';
 import { listNotifications, markNotificationsRead } from '@/api/exams';
 import { useActive } from '@/auth/AuthProvider';
 import { AsyncView, EmptyState, Screen } from '@/components/ui';
-import { notificationText } from '@/features/common/notificationText';
+import { notificationTarget, notificationText } from '@/features/common/notificationText';
 import { formatDate } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
 
@@ -24,6 +24,12 @@ const ICONS: Record<string, string> = {
   centre_suspended: 'lock-outline',
   centre_active: 'lock-open-variant-outline',
   staff_invited: 'account-plus-outline',
+  parent_invited: 'account-child-outline',
+  guardian_consent_request: 'account-question-outline',
+  absence_alert: 'calendar-alert',
+  absence_alert_staff: 'calendar-alert',
+  meeting_requested: 'account-voice',
+  meeting_answered: 'calendar-check-outline',
   assignment_new: 'clipboard-plus-outline',
   assignment_due_changed: 'calendar-edit',
   assignment_due_soon: 'clock-alert-outline',
@@ -80,7 +86,8 @@ export default function NotificationsScreen() {
                       await markNotificationsRead([n.id]);
                       await state.reload();
                     }
-                    if (typeof n.payload?.assignment_id === 'string') router.push(`/assignment/${n.payload.assignment_id}`);
+                    const target = notificationTarget(n.type, n.centre_id ?? null, n.payload ?? {});
+                    if (target) router.push(target as never);
                   }}
                 />
               ))}

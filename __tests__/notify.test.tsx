@@ -65,7 +65,7 @@ describe('message to a class', () => {
     await fireEvent.changeText(screen.getByTestId('class-message-body'), 'Pas de cours demain.');
     await fireEvent.press(screen.getByTestId('class-message-send'));
     await waitFor(() => expect(screen.getByTestId('class-message-text')).toBeTruthy());
-    expect(messageClass).toHaveBeenCalledWith('k1', 'Cours annulé', 'Pas de cours demain.');
+    expect(messageClass).toHaveBeenCalledWith('k1', 'Cours annulé', 'Pas de cours demain.', false);
     expect(screen.getByTestId('class-message-sent')).toBeTruthy();
   });
 });

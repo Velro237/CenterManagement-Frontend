@@ -229,11 +229,12 @@ export interface AppNotification {
   payload: Record<string, unknown>;
   read_at: string | null;
   created_at: string;
+  centre_id?: string | null;
 }
 
 export async function listNotifications(profileId: string): Promise<AppNotification[]> {
   return unwrap(
-    await supabase.from('notifications').select('id, type, payload, read_at, created_at').eq('profile_id', profileId).eq('channel', 'inapp').order('created_at', { ascending: false }).limit(100),
+    await supabase.from('notifications').select('id, type, payload, read_at, created_at, centre_id').eq('profile_id', profileId).eq('channel', 'inapp').order('created_at', { ascending: false }).limit(100),
   ) as AppNotification[];
 }
 
