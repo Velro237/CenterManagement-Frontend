@@ -41,4 +41,4 @@ Phase 2 continues with P2-9 (scheduling); P2-1 to P2-8 are done. See backend PRO
 ## Latest `pnpm test:all`
 2026-12-18 00:15 UTC (P2-5 tutors, after `supabase db reset`): tsc ok · eslint ok · jest 185 passed · web export ok · e2e 69 passed
 2026-12-18 00:50 UTC (P2-7 assessment plan, after `supabase db reset`): tsc ok · eslint ok · jest 197 passed · web export ok · e2e 75 passed
-2026-12-18 01:20 UTC (P2-8 reports, after `supabase db reset`): tsc ok · eslint ok · jest 201 passed · web export ok · e2e 77 passed
+2026-12-18 01:12 UTC (P2-8 reports, after `supabase db reset`): tsc ok · eslint ok · jest 201 passed · web export ok · e2e 77 passed
