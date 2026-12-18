@@ -7,13 +7,14 @@ import { formatDate, formatDateTime, formatXAF } from '@/lib/format';
 export function notificationText(t: TFunction, type: string, payload: Record<string, unknown>): string {
   const p = payload ?? {};
   const vars: Record<string, unknown> = { ...p };
-  for (const k of ['exam_date', 'registration_end', 'expires_at', 'valid_until', 'until']) if (typeof p[k] === 'string') vars[k] = formatDate(p[k] as string);
+  for (const k of ['exam_date', 'registration_end', 'expires_at', 'valid_until', 'until', 'date']) if (typeof p[k] === 'string') vars[k] = formatDate(p[k] as string);
   if (typeof p.due_date === 'string') vars.due_date = formatDate(p.due_date);
   if (typeof p.amount === 'number') vars.amount = formatXAF(p.amount);
   if (typeof p.due_at === 'string') vars.due_at = formatDateTime(p.due_at);
   if (typeof p.role === 'string') vars.role = t(`roles.${p.role}`);
   if (typeof p.provider === 'string') vars.provider = PROVIDER_LABELS[p.provider] ?? p.provider;
   if (type === 'assignment_due_soon' && typeof p.stage === 'string') vars.context = p.stage;
+  if (type === 'assessment_result') vars.outcome = t(p.passed ? 'assess.result_passed' : 'assess.result_failed');
   const text = t(`notif.${type}`, { ...vars, defaultValue: type });
   // copy for a parent: name the child first (the own-type texts stay unchanged)
   if (typeof p.child_id === 'string' && typeof p.student === 'string' && !CHILD_TYPES.has(type)) return `${p.student} · ${text}`;
@@ -29,6 +30,7 @@ export function notificationTarget(type: string, centreId: string | null, payloa
   if (type === 'absence_alert_staff' || type === 'meeting_requested') return '/desk-tasks';
   if (typeof p.child_id === 'string' && centreId) return `/child/${centreId}/${p.child_id}`;
   if (type === 'attendance_draft' && typeof p.session_id === 'string') return `/attendance/${p.session_id}`;
+  if ((type === 'assessment_at_risk_staff' || type === 'promotion_pending') && typeof p.class_id === 'string') return `/class-results/${p.class_id}`;
   if (type === 'parent_invited') return '/home';
   return null;
 }

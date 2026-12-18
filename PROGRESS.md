@@ -3,7 +3,7 @@
 Master copy with NEXT STEP: backend repo `PROGRESS.md`.
 
 ## NEXT STEP
-Phase 2 continues with P2-7 (assessment plan); P2-1 to P2-6 are done. See backend PROGRESS.md for the full order.
+Phase 2 continues with P2-8 (reports); P2-1 to P2-7 are done. See backend PROGRESS.md for the full order.
 
 ## Done
 - M1: Expo SDK 58 app (web/Android/iOS), React Native Paper theme, Supabase client, Edge Function client, i18n (fr/en/de), auth (email + phone OTP), memberships context + role switcher, role-based tabs (sidebar on web), placeholder screens, public `/verify/[token]` route, Jest + RNTL + Playwright set up.
@@ -30,6 +30,7 @@ Phase 2 continues with P2-7 (assessment plan); P2-1 to P2-6 are done. See backen
 - P2-4 Parents: parent home (children across centres with open alerts), child overview `/child/[centre]/[id]` (attendance 60 days, last absences, grades, assignments, exam results, upcoming exams, certificates, balance and next instalment only when the link allows finance, absence alerts with "request a meeting"), parents section on the student page for owner/front desk (link by phone, relation, finance switch, remove with reason, consent hint for adults), `/my-guardians` for students (accept, decline, withdraw; minors cannot withdraw), front-desk tasks `/desk-tasks` (meeting requests with guardians' phones, call, done with a note to the parent; open absence alerts) and a card on the owner/front-desk home, class message with "also to parents", notification texts and targets for the new types (a parent's copy names the child). Everything hidden when the module is off or the policy is `none`. Jest parents (6), e2e m20 (3) on A, B, C.
 - P2-5 Tutors: role `tutor` (tabs home + more, no finance), tutor home (unmarked and next practice sessions, assigned courses), practice screen `/practice/[id]` (brief: last assignment or test with done/total, average, most missed questions or weakest topics, students below 50 %, missing; one-tap attendance; session note), course view `/practice/class/[id]` (students with attendance, average, hand-ins, weak modules; assignments with averages; weak topics), class page: tutors (assign/remove by staff) and "plan practice" (staff and class teacher), practice sessions marked in the session list, staff invitation with the tutor role when `use_tutors` is on, payroll with a practice rate per person. Jest tutors (4), e2e m21 (3) on A and B.
 - P2-6 Class representatives (setting `use_class_reps`): student home card "Class representative" with today's and yesterday's sessions, `/rep/[sessionId]` (names only, one tap per student, send to the teacher), attendance and practice screens pre-filled from an open draft with "confirm as sent" / "reject" and save = confirm with corrections, reps on the class page (max 2), notification `attendance_draft` opens the sheet. Off → nothing fetched, nothing shown. Jest `classReps` (6), e2e `m22-class-reps` (3).
+- P2-7 Assessment plan (module `assessment_plan`): owner screen `/assessment-plan` (level, five templates, pass mark, lessons, retake rule, weights → custom, preview with what stays and what changes, save), class page section with the course calendar (generate / update to the new plan, move with reason), score sheet `/assessment/[id]` (per module or total, take scores from an app test), results `/class-results/[id]` (running and final totals, at risk, result; desk confirms promotion with next course and shows the first instalment, or decides retake / repeat), student home card with the next dates and a risk hint, notifications for risk, result, promotion and retake. Off → no menu entry, no section, no card. Jest `assessments` (6), e2e `m23-assessment-plan` (3).
 
 ## Partial / known issues
 - On web, photos/audio of a queued offline submission live as blob URLs, so they survive only until the tab is closed; on Android/iOS they are file URIs in the app cache and normally survive restarts (the OS may clear the cache under storage pressure).
@@ -38,3 +39,4 @@ Phase 2 continues with P2-7 (assessment plan); P2-1 to P2-6 are done. See backen
 
 ## Latest `pnpm test:all`
 2026-12-18 00:15 UTC (P2-5 tutors, after `supabase db reset`): tsc ok · eslint ok · jest 185 passed · web export ok · e2e 69 passed
+2026-12-18 00:50 UTC (P2-7 assessment plan, after `supabase db reset`): tsc ok · eslint ok · jest 197 passed · web export ok · e2e 75 passed

@@ -12,6 +12,7 @@ import { useActive, useModule, useSetting } from '@/auth/AuthProvider';
 import { MessageClassDialog } from '@/features/classes/MessageClassDialog';
 import { TutorsSection } from '@/features/tutors/TutorsSection';
 import { ClassRepsSection } from '@/features/classReps/ClassRepsSection';
+import { AssessmentsSection } from '@/features/assessments/AssessmentsSection';
 import { AsyncView, EmptyState, Row, Screen } from '@/components/ui';
 import { formatDate, formatDateTime, formatTime, formatXAF, isoDate } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
@@ -27,6 +28,7 @@ export default function ClassDetailScreen() {
   const parentsOn = parentsModule && parentsPolicy !== 'none';
   const useTutors = useSetting<boolean>('use_tutors', false);
   const useReps = useSetting<boolean>('use_class_reps', false);
+  const assessOn = useModule('assessment_plan');
   const canAllocate = useModule('materials_pack') && membership?.materials_model === 'centre_wholesale';
   const isStaff = role === 'owner' || role === 'front_desk';
   const canTeach = role === 'teacher' || role === 'owner';
@@ -90,6 +92,7 @@ export default function ClassDetailScreen() {
       </AsyncView>
       {id && useTutors && (isStaff || canTeach) ? <TutorsSection classId={id} canAssign={isStaff} onChanged={() => void sessions.reload()} /> : null}
       {id && useReps && (isStaff || role === 'teacher') ? <ClassRepsSection classId={id} /> : null}
+      {id && assessOn && (isStaff || canTeach || role === 'tutor') ? <AssessmentsSection classId={id} canManage={isStaff || canTeach} /> : null}
       <SegmentedButtons
         value={view}
         onValueChange={(v) => setView(v as typeof view)}
