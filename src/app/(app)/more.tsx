@@ -18,6 +18,7 @@ export default function MoreTab() {
   const parents = useModule('parents');
   const parentsPolicy = useSetting<string>('parents', 'none');
   const absenceThreshold = useSetting<number | null>('absence_alert_count', null);
+  const assessOn = useModule('assessment_plan');
   return (
     <Screen testID="more-screen">
       <List.Item
@@ -55,6 +56,9 @@ export default function MoreTab() {
       ) : null}
       {active?.role === 'owner' || active?.role === 'teacher' ? (
         <List.Item testID="more-content" title={t('content.title_centre')} left={(p) => <List.Icon {...p} icon="bookshelf" />} onPress={() => router.push('/content')} />
+      ) : null}
+      {active?.role === 'owner' && assessOn ? (
+        <List.Item testID="more-assessment-plan" title={t('assess.plan_title')} left={(p) => <List.Icon {...p} icon="clipboard-list-outline" />} onPress={() => router.push('/assessment-plan')} />
       ) : null}
       {(active?.role === 'owner' || active?.role === 'front_desk') && (parents || absenceThreshold != null) ? (
         <List.Item testID="more-desk-tasks" title={t('desk.title')} left={(p) => <List.Icon {...p} icon="clipboard-account-outline" />} onPress={() => router.push('/desk-tasks')} />

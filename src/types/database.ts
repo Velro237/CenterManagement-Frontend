@@ -207,6 +207,76 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"assessment_outcomes": {
+                  Row: {
+                    "at_risk": boolean,"at_risk_at": string | null,"centre_id": string,"created_at": string,"created_by": string | null,"decided_at": string | null,"decided_by": string | null,"decision": string,"deleted_at": string | null,"enrolment_id": string,"final_pct": number | null,"id": string,"mid_pct": number | null,"modules": NonNullable<Json>,"next_enrolment_id": string | null,"result": string | null,"result_at": string | null,"retakes": number,"running_pct": number | null,"total_pct": number | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "at_risk"?: boolean,"at_risk_at"?: string | null,"centre_id": string,"created_at"?: string,"created_by"?: string | null,"decided_at"?: string | null,"decided_by"?: string | null,"decision"?: string,"deleted_at"?: string | null,"enrolment_id": string,"final_pct"?: number | null,"id"?: string,"mid_pct"?: number | null,"modules"?: NonNullable<Json>,"next_enrolment_id"?: string | null,"result"?: string | null,"result_at"?: string | null,"retakes"?: number,"running_pct"?: number | null,"total_pct"?: number | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "at_risk"?: boolean,"at_risk_at"?: string | null,"centre_id"?: string,"created_at"?: string,"created_by"?: string | null,"decided_at"?: string | null,"decided_by"?: string | null,"decision"?: string,"deleted_at"?: string | null,"enrolment_id"?: string,"final_pct"?: number | null,"id"?: string,"mid_pct"?: number | null,"modules"?: NonNullable<Json>,"next_enrolment_id"?: string | null,"result"?: string | null,"result_at"?: string | null,"retakes"?: number,"running_pct"?: number | null,"total_pct"?: number | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "assessment_outcomes_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "assessment_outcomes_decided_by_fkey"
+      columns: ["decided_by"]
+isOneToOne: false
+      referencedRelation: "centre_students"
+      referencedColumns: ["student_id"]
+    },{
+      foreignKeyName: "assessment_outcomes_decided_by_fkey"
+      columns: ["decided_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "assessment_outcomes_enrolment_id_fkey"
+      columns: ["enrolment_id"]
+isOneToOne: false
+      referencedRelation: "enrolments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "assessment_outcomes_next_enrolment_id_fkey"
+      columns: ["next_enrolment_id"]
+isOneToOne: false
+      referencedRelation: "enrolments"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"assessment_plans": {
+                  Row: {
+                    "centre_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"items": NonNullable<Json>,"lessons": number | null,"level_id": string,"max_retakes": number,"module_min_pct": number | null,"pass_mark": number,"retake_rule": string,"template": string,"updated_at": string,"version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "centre_id": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"items"?: NonNullable<Json>,"lessons"?: number | null,"level_id": string,"max_retakes"?: number,"module_min_pct"?: number | null,"pass_mark"?: number,"retake_rule"?: string,"template": string,"updated_at"?: string,"version"?: number
+                  }
+                  Update: {
+                    "centre_id"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"items"?: NonNullable<Json>,"lessons"?: number | null,"level_id"?: string,"max_retakes"?: number,"module_min_pct"?: number | null,"pass_mark"?: number,"retake_rule"?: string,"template"?: string,"updated_at"?: string,"version"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "assessment_plans_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "assessment_plans_level_id_fkey"
+      columns: ["level_id"]
+isOneToOne: false
+      referencedRelation: "levels"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"assignments": {
                   Row: {
                     "attempts_allowed": number,"centre_id": string,"class_id": string,"content_item_id": string | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"due_at": string | null,"id": string,"instructions": string | null,"late_policy": string,"max_score": number,"title": string,"type": string,"updated_at": string
@@ -389,14 +459,14 @@ isOneToOne: false
                   ]
                 },"books": {
                   Row: {
-                    "cover_path": string | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"description": string | null,"edition": string | null,"id": string,"isbn": string | null,"language": string,"level_key": string,"publisher": string | null,"scheme": string,"status": string,"subtitle": string | null,"title": string,"updated_at": string
+                    "cover_path": string | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"description": string | null,"edition": string | null,"id": string,"isbn": string | null,"language": string,"lesson_count": number | null,"level_key": string,"publisher": string | null,"scheme": string,"status": string,"subtitle": string | null,"title": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "cover_path"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"description"?: string | null,"edition"?: string | null,"id"?: string,"isbn"?: string | null,"language": string,"level_key": string,"publisher"?: string | null,"scheme"?: string,"status"?: string,"subtitle"?: string | null,"title": string,"updated_at"?: string
+                    "cover_path"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"description"?: string | null,"edition"?: string | null,"id"?: string,"isbn"?: string | null,"language": string,"lesson_count"?: number | null,"level_key": string,"publisher"?: string | null,"scheme"?: string,"status"?: string,"subtitle"?: string | null,"title": string,"updated_at"?: string
                   }
                   Update: {
-                    "cover_path"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"description"?: string | null,"edition"?: string | null,"id"?: string,"isbn"?: string | null,"language"?: string,"level_key"?: string,"publisher"?: string | null,"scheme"?: string,"status"?: string,"subtitle"?: string | null,"title"?: string,"updated_at"?: string
+                    "cover_path"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"description"?: string | null,"edition"?: string | null,"id"?: string,"isbn"?: string | null,"language"?: string,"lesson_count"?: number | null,"level_key"?: string,"publisher"?: string | null,"scheme"?: string,"status"?: string,"subtitle"?: string | null,"title"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -629,6 +699,62 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"class_assessments": {
+                  Row: {
+                    "assignment_id": string | null,"centre_id": string,"class_id": string,"created_at": string,"created_by": string | null,"date": string | null,"deleted_at": string | null,"for_student": string | null,"id": string,"kind": string,"label": string,"lesson_no": number | null,"max_score": number,"mode": string,"modules": (Database["public"]['Enums']["skill"])[],"move_reason": string | null,"moved": boolean,"plan_id": string | null,"plan_version": number | null,"seq": number,"session_id": string | null,"status": string,"updated_at": string,"weight": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "assignment_id"?: string | null,"centre_id": string,"class_id": string,"created_at"?: string,"created_by"?: string | null,"date"?: string | null,"deleted_at"?: string | null,"for_student"?: string | null,"id"?: string,"kind": string,"label": string,"lesson_no"?: number | null,"max_score"?: number,"mode"?: string,"modules"?: (Database["public"]['Enums']["skill"])[],"move_reason"?: string | null,"moved"?: boolean,"plan_id"?: string | null,"plan_version"?: number | null,"seq"?: number,"session_id"?: string | null,"status"?: string,"updated_at"?: string,"weight"?: number
+                  }
+                  Update: {
+                    "assignment_id"?: string | null,"centre_id"?: string,"class_id"?: string,"created_at"?: string,"created_by"?: string | null,"date"?: string | null,"deleted_at"?: string | null,"for_student"?: string | null,"id"?: string,"kind"?: string,"label"?: string,"lesson_no"?: number | null,"max_score"?: number,"mode"?: string,"modules"?: (Database["public"]['Enums']["skill"])[],"move_reason"?: string | null,"moved"?: boolean,"plan_id"?: string | null,"plan_version"?: number | null,"seq"?: number,"session_id"?: string | null,"status"?: string,"updated_at"?: string,"weight"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "class_assessments_assignment_id_fkey"
+      columns: ["assignment_id"]
+isOneToOne: false
+      referencedRelation: "assignments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "class_assessments_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "class_assessments_class_id_fkey"
+      columns: ["class_id"]
+isOneToOne: false
+      referencedRelation: "classes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "class_assessments_for_student_fkey"
+      columns: ["for_student"]
+isOneToOne: false
+      referencedRelation: "centre_students"
+      referencedColumns: ["student_id"]
+    },{
+      foreignKeyName: "class_assessments_for_student_fkey"
+      columns: ["for_student"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "class_assessments_plan_id_fkey"
+      columns: ["plan_id"]
+isOneToOne: false
+      referencedRelation: "assessment_plans"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "class_assessments_session_id_fkey"
+      columns: ["session_id"]
+isOneToOne: false
+      referencedRelation: "sessions"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"class_reps": {
                   Row: {
                     "centre_id": string,"class_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"student_id": string,"updated_at": string
@@ -707,14 +833,14 @@ isOneToOne: false
                   ]
                 },"classes": {
                   Row: {
-                    "capacity": number | null,"centre_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"end_date": string,"id": string,"level_id": string,"name": string,"room": string | null,"schedule": NonNullable<Json>,"start_date": string,"status": string,"teacher_id": string | null,"updated_at": string
+                    "capacity": number | null,"centre_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"end_date": string,"id": string,"lesson_count": number | null,"level_id": string,"name": string,"room": string | null,"schedule": NonNullable<Json>,"start_date": string,"status": string,"teacher_id": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "capacity"?: number | null,"centre_id": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"end_date": string,"id"?: string,"level_id": string,"name": string,"room"?: string | null,"schedule"?: NonNullable<Json>,"start_date": string,"status"?: string,"teacher_id"?: string | null,"updated_at"?: string
+                    "capacity"?: number | null,"centre_id": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"end_date": string,"id"?: string,"lesson_count"?: number | null,"level_id": string,"name": string,"room"?: string | null,"schedule"?: NonNullable<Json>,"start_date": string,"status"?: string,"teacher_id"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "capacity"?: number | null,"centre_id"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"end_date"?: string,"id"?: string,"level_id"?: string,"name"?: string,"room"?: string | null,"schedule"?: NonNullable<Json>,"start_date"?: string,"status"?: string,"teacher_id"?: string | null,"updated_at"?: string
+                    "capacity"?: number | null,"centre_id"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"end_date"?: string,"id"?: string,"lesson_count"?: number | null,"level_id"?: string,"name"?: string,"room"?: string | null,"schedule"?: NonNullable<Json>,"start_date"?: string,"status"?: string,"teacher_id"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -1239,14 +1365,14 @@ isOneToOne: false
                   ]
                 },"grades": {
                   Row: {
-                    "assessment": string,"centre_id": string,"class_id": string,"created_at": string,"created_by": string | null,"date": string,"deleted_at": string | null,"id": string,"max_score": number,"module": Database["public"]['Enums']["skill"] | null,"score": number,"student_id": string,"updated_at": string
+                    "assessment": string,"centre_id": string,"class_assessment_id": string | null,"class_id": string,"created_at": string,"created_by": string | null,"date": string,"deleted_at": string | null,"id": string,"max_score": number,"module": Database["public"]['Enums']["skill"] | null,"score": number,"student_id": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "assessment": string,"centre_id": string,"class_id": string,"created_at"?: string,"created_by"?: string | null,"date"?: string,"deleted_at"?: string | null,"id"?: string,"max_score"?: number,"module"?: Database["public"]['Enums']["skill"] | null,"score": number,"student_id": string,"updated_at"?: string
+                    "assessment": string,"centre_id": string,"class_assessment_id"?: string | null,"class_id": string,"created_at"?: string,"created_by"?: string | null,"date"?: string,"deleted_at"?: string | null,"id"?: string,"max_score"?: number,"module"?: Database["public"]['Enums']["skill"] | null,"score": number,"student_id": string,"updated_at"?: string
                   }
                   Update: {
-                    "assessment"?: string,"centre_id"?: string,"class_id"?: string,"created_at"?: string,"created_by"?: string | null,"date"?: string,"deleted_at"?: string | null,"id"?: string,"max_score"?: number,"module"?: Database["public"]['Enums']["skill"] | null,"score"?: number,"student_id"?: string,"updated_at"?: string
+                    "assessment"?: string,"centre_id"?: string,"class_assessment_id"?: string | null,"class_id"?: string,"created_at"?: string,"created_by"?: string | null,"date"?: string,"deleted_at"?: string | null,"id"?: string,"max_score"?: number,"module"?: Database["public"]['Enums']["skill"] | null,"score"?: number,"student_id"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -1254,6 +1380,12 @@ isOneToOne: false
       columns: ["centre_id"]
 isOneToOne: false
       referencedRelation: "centres"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "grades_class_assessment_id_fkey"
+      columns: ["class_assessment_id"]
+isOneToOne: false
+      referencedRelation: "class_assessments"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "grades_class_id_fkey"
@@ -2756,6 +2888,12 @@ isOneToOne: false
 "approve_certificates":
 { Args: { "p_ids": (string)[] }; Returns: Json
                            },
+"assessment_sheet":
+{ Args: { "p_id": string }; Returns: Json
+                           },
+"assessment_templates":
+{ Args: { "p_lessons"?: number }; Returns: Json
+                           },
 "assign_tutor":
 { Args: { "p_class": string,"p_tutor": string }; Returns: string
                            },
@@ -2812,6 +2950,9 @@ isOneToOne: false
               "attempts": number,"body": string,"centre_id": string,"channel": string,"id": string,"profile_id": string,"push_tokens": (string)[],"sender": string,"to_address": string
             }[]
                            },
+"class_assessments_list":
+{ Args: { "p_class": string }; Returns: Json
+                           },
 "class_books":
 { Args: { "p_class": string }; Returns: Json[]
                            },
@@ -2827,6 +2968,9 @@ isOneToOne: false
 { Args: { "p_class": string }; Returns: Json
                            },
 "class_reps_list":
+{ Args: { "p_class": string }; Returns: Json
+                           },
+"class_results":
 { Args: { "p_class": string }; Returns: Json
                            },
 "class_tutors_list":
@@ -2853,11 +2997,17 @@ isOneToOne: false
 "confirm_auto_scores":
 { Args: { "p_assignment": string }; Returns: number
                            },
+"confirm_promotion":
+{ Args: { "p_enrolment": string,"p_next_class"?: string }; Returns: Json
+                           },
 "create_payroll":
 { Args: { "p_centre": string,"p_deductions"?: Json,"p_from": string,"p_to": string }; Returns: Json
                            },
 "create_student":
 { Args: { "p_centre": string,"p_class_id"?: string,"p_create_fees"?: boolean,"p_date_of_birth"?: string,"p_email"?: string,"p_full_name": string,"p_gender"?: string,"p_phone"?: string,"p_place_of_birth"?: string }; Returns: string
+                           },
+"decide_after_fail":
+{ Args: { "p_choice": string,"p_class"?: string,"p_date"?: string,"p_enrolment": string }; Returns: Json
                            },
 "enrol_student":
 { Args: { "p_class": string,"p_create_fees"?: boolean,"p_student": string }; Returns: string
@@ -2874,6 +3024,9 @@ isOneToOne: false
 "front_desk_dashboard":
 { Args: { "p_centre": string }; Returns: Json
                            },
+"generate_class_assessments":
+{ Args: { "p_class": string }; Returns: Json
+                           },
 "generate_sessions":
 { Args: { "p_class": string,"p_from"?: string,"p_to"?: string }; Returns: number
                            },
@@ -2882,6 +3035,9 @@ isOneToOne: false
                            },
 "grade_submission":
 { Args: { "p_audio_path"?: string,"p_feedback"?: string,"p_score": number,"p_submission": string }; Returns: undefined
+                           },
+"import_assessment_scores":
+{ Args: { "p_assignment": string,"p_id": string }; Returns: Json
                            },
 "import_rows":
 { Args: { "p_centre": string,"p_dry_run"?: boolean,"p_kind": string,"p_rows": Json }; Returns: Json
@@ -2900,6 +3056,9 @@ isOneToOne: false
                            },
 "learning_catalogue":
 { Args: { "p_centre"?: string,"p_language"?: string,"p_level": Database["public"]['Enums']["level_code"] }; Returns: Json
+                           },
+"level_assessment_plan":
+{ Args: { "p_level": string }; Returns: Json
                            },
 "list_absence_alerts":
 { Args: { "p_centre": string,"p_limit"?: number,"p_offset"?: number,"p_status"?: string }; Returns: Json
@@ -2932,6 +3091,12 @@ isOneToOne: false
                            },
 "message_class":
 { Args: { "p_body": string,"p_class": string,"p_include_parents"?: boolean,"p_title": string }; Returns: Json
+                           },
+"move_class_assessment":
+{ Args: { "p_date": string,"p_id": string,"p_reason": string }; Returns: undefined
+                           },
+"my_assessments":
+{ Args: { "p_centre": string }; Returns: Json
                            },
 "my_books":
 { Args: { "p_centre": string }; Returns: Json[]
@@ -3075,6 +3240,12 @@ isOneToOne: false
                            },
 "run_plan_reminders":
 { Args: { "p_today"?: string }; Returns: Json
+                           },
+"save_assessment_plan":
+{ Args: { "p_level": string,"p_plan": Json,"p_preview"?: boolean }; Returns: Json
+                           },
+"save_assessment_scores":
+{ Args: { "p_id": string,"p_reason"?: string,"p_rows": Json }; Returns: Json
                            },
 "save_assignment_exercise":
 { Args: { "p_answers": Json,"p_body": Json,"p_class": string,"p_item"?: string,"p_title": string }; Returns: string
