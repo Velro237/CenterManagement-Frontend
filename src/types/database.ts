@@ -579,6 +579,44 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"class_tutors": {
+                  Row: {
+                    "centre_id": string,"class_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"tutor_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "centre_id": string,"class_id": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"tutor_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "centre_id"?: string,"class_id"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"tutor_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "class_tutors_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "class_tutors_class_id_fkey"
+      columns: ["class_id"]
+isOneToOne: false
+      referencedRelation: "classes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "class_tutors_tutor_id_fkey"
+      columns: ["tutor_id"]
+isOneToOne: false
+      referencedRelation: "centre_students"
+      referencedColumns: ["student_id"]
+    },{
+      foreignKeyName: "class_tutors_tutor_id_fkey"
+      columns: ["tutor_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"classes": {
                   Row: {
                     "capacity": number | null,"centre_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"end_date": string,"id": string,"level_id": string,"name": string,"room": string | null,"schedule": NonNullable<Json>,"start_date": string,"status": string,"teacher_id": string | null,"updated_at": string
@@ -2037,14 +2075,14 @@ isOneToOne: false
                   ]
                 },"sessions": {
                   Row: {
-                    "centre_id": string,"class_id": string,"created_at": string,"created_by": string | null,"date": string,"deleted_at": string | null,"end_time": string,"id": string,"start_time": string,"status": string,"topic": string | null,"updated_at": string
+                    "centre_id": string,"class_id": string,"created_at": string,"created_by": string | null,"date": string,"deleted_at": string | null,"end_time": string,"id": string,"kind": string,"note": string | null,"start_time": string,"status": string,"topic": string | null,"tutor_id": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "centre_id": string,"class_id": string,"created_at"?: string,"created_by"?: string | null,"date": string,"deleted_at"?: string | null,"end_time"?: string,"id"?: string,"start_time"?: string,"status"?: string,"topic"?: string | null,"updated_at"?: string
+                    "centre_id": string,"class_id": string,"created_at"?: string,"created_by"?: string | null,"date": string,"deleted_at"?: string | null,"end_time"?: string,"id"?: string,"kind"?: string,"note"?: string | null,"start_time"?: string,"status"?: string,"topic"?: string | null,"tutor_id"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "centre_id"?: string,"class_id"?: string,"created_at"?: string,"created_by"?: string | null,"date"?: string,"deleted_at"?: string | null,"end_time"?: string,"id"?: string,"start_time"?: string,"status"?: string,"topic"?: string | null,"updated_at"?: string
+                    "centre_id"?: string,"class_id"?: string,"created_at"?: string,"created_by"?: string | null,"date"?: string,"deleted_at"?: string | null,"end_time"?: string,"id"?: string,"kind"?: string,"note"?: string | null,"start_time"?: string,"status"?: string,"topic"?: string | null,"tutor_id"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -2058,6 +2096,18 @@ isOneToOne: false
       columns: ["class_id"]
 isOneToOne: false
       referencedRelation: "classes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "sessions_tutor_id_fkey"
+      columns: ["tutor_id"]
+isOneToOne: false
+      referencedRelation: "centre_students"
+      referencedColumns: ["student_id"]
+    },{
+      foreignKeyName: "sessions_tutor_id_fkey"
+      columns: ["tutor_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
                   ]
@@ -2241,14 +2291,14 @@ isOneToOne: true
                   ]
                 },"teacher_rates": {
                   Row: {
-                    "centre_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"rate_per_hour": number,"teacher_id": string,"updated_at": string,"valid_from": string
+                    "centre_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"kind": string,"rate_per_hour": number,"teacher_id": string,"updated_at": string,"valid_from": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "centre_id": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"rate_per_hour": number,"teacher_id": string,"updated_at"?: string,"valid_from"?: string
+                    "centre_id": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"kind"?: string,"rate_per_hour": number,"teacher_id": string,"updated_at"?: string,"valid_from"?: string
                   }
                   Update: {
-                    "centre_id"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"rate_per_hour"?: number,"teacher_id"?: string,"updated_at"?: string,"valid_from"?: string
+                    "centre_id"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"kind"?: string,"rate_per_hour"?: number,"teacher_id"?: string,"updated_at"?: string,"valid_from"?: string
                   }
                   Relationships: [
                     {
@@ -2618,6 +2668,9 @@ isOneToOne: false
 "approve_certificates":
 { Args: { "p_ids": (string)[] }; Returns: Json
                            },
+"assign_tutor":
+{ Args: { "p_class": string,"p_tutor": string }; Returns: string
+                           },
 "assignable_exercises":
 { Args: { "p_class": string }; Returns: Json[]
                            },
@@ -2683,6 +2736,9 @@ isOneToOne: false
 { Args: { "p_class": string,"p_period"?: string }; Returns: Json
                            },
 "class_readiness":
+{ Args: { "p_class": string }; Returns: Json
+                           },
+"class_tutors_list":
 { Args: { "p_class": string }; Returns: Json
                            },
 "close_absence_alert":
@@ -2842,6 +2898,9 @@ isOneToOne: false
 "payslip_data":
 { Args: { "p_id": string }; Returns: Json
                            },
+"practice_sheet":
+{ Args: { "p_session": string,"p_threshold"?: number }; Returns: Json
+                           },
 "prepare_class_certificates":
 { Args: { "p_class": string }; Returns: Json
                            },
@@ -2935,6 +2994,12 @@ isOneToOne: false
 "save_notification_template":
 { Args: { "p_body": string,"p_centre": string,"p_kind": string,"p_lang": string }; Returns: undefined
                            },
+"save_practice_note":
+{ Args: { "p_note": string,"p_session": string }; Returns: undefined
+                           },
+"schedule_practice":
+{ Args: { "p_class": string,"p_date": string,"p_end": string,"p_start": string,"p_topic"?: string,"p_tutor"?: string }; Returns: string
+                           },
 "set_enrolment_result":
 { Args: { "p_enrolment": string,"p_status": string }; Returns: Json
                            },
@@ -3022,6 +3087,15 @@ isOneToOne: false
 "till_report":
 { Args: { "p_centre": string,"p_day"?: string }; Returns: Json
                            },
+"tutor_class":
+{ Args: { "p_class": string }; Returns: Json
+                           },
+"tutor_home":
+{ Args: { "p_centre": string }; Returns: Json
+                           },
+"unassign_tutor":
+{ Args: { "p_class": string,"p_tutor": string }; Returns: undefined
+                           },
 "unregister_push_token":
 { Args: { "p_token": string }; Returns: undefined
                            },
@@ -3039,7 +3113,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "app_role": "super_admin"|"owner"|"front_desk"|"teacher"|"student"|"parent","attendance_status": "present"|"absent"|"late"|"excused","fee_type": "course"|"book"|"app_pass"|"exam"|"registration"|"other","level_code": "A1"|"A2"|"B1"|"B2"|"C1"|"C2","membership_status": "active"|"invited"|"suspended","pass_status": "pending"|"active"|"expired"|"cancelled","payment_method": "cash"|"momo"|"orange"|"mock"|"other","provider_status": "pending"|"paid"|"failed"|"cancelled","skill": "horen"|"lesen"|"schreiben"|"sprechen"|"grammar"|"vocab"|"game"|"mixed"
+            "app_role": "super_admin"|"owner"|"front_desk"|"teacher"|"student"|"parent"|"tutor","attendance_status": "present"|"absent"|"late"|"excused","fee_type": "course"|"book"|"app_pass"|"exam"|"registration"|"other","level_code": "A1"|"A2"|"B1"|"B2"|"C1"|"C2","membership_status": "active"|"invited"|"suspended","pass_status": "pending"|"active"|"expired"|"cancelled","payment_method": "cash"|"momo"|"orange"|"mock"|"other","provider_status": "pending"|"paid"|"failed"|"cancelled","skill": "horen"|"lesen"|"schreiben"|"sprechen"|"grammar"|"vocab"|"game"|"mixed"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -3159,7 +3233,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "app_role": ["super_admin", "owner", "front_desk", "teacher", "student", "parent"],"attendance_status": ["present", "absent", "late", "excused"],"fee_type": ["course", "book", "app_pass", "exam", "registration", "other"],"level_code": ["A1", "A2", "B1", "B2", "C1", "C2"],"membership_status": ["active", "invited", "suspended"],"pass_status": ["pending", "active", "expired", "cancelled"],"payment_method": ["cash", "momo", "orange", "mock", "other"],"provider_status": ["pending", "paid", "failed", "cancelled"],"skill": ["horen", "lesen", "schreiben", "sprechen", "grammar", "vocab", "game", "mixed"]
+            "app_role": ["super_admin", "owner", "front_desk", "teacher", "student", "parent", "tutor"],"attendance_status": ["present", "absent", "late", "excused"],"fee_type": ["course", "book", "app_pass", "exam", "registration", "other"],"level_code": ["A1", "A2", "B1", "B2", "C1", "C2"],"membership_status": ["active", "invited", "suspended"],"pass_status": ["pending", "active", "expired", "cancelled"],"payment_method": ["cash", "momo", "orange", "mock", "other"],"provider_status": ["pending", "paid", "failed", "cancelled"],"skill": ["horen", "lesen", "schreiben", "sprechen", "grammar", "vocab", "game", "mixed"]
           }
         }
 } as const

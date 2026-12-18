@@ -64,7 +64,8 @@
     "front_desk": "Front desk",
     "teacher": "Teacher",
     "student": "Student",
-    "parent": "Parent"
+    "parent": "Parent",
+    "tutor": "Tutor"
   },
   "tabs": {
     "home": "Home",
@@ -1010,7 +1011,8 @@
     "payslip": "Payslip PDF",
     "mine": "My payslips",
     "none_mine": "No final payslips yet",
-    "net": "Net"
+    "net": "Net",
+    "practice_rate": "Practice rate ({{sessions}} sessions, {{hours}} h)"
   },
   "gami": {
     "streak_days_one": "day in a row",
@@ -1957,5 +1959,38 @@
     "result_label": "Note (e.g. meeting Tuesday 10am)",
     "result_hint": "The parent receives this note.",
     "summary": "{{tasks}} meeting request(s), {{alerts}} absence alert(s)"
+  },
+  "tutor": {
+    "unmarked": "Sessions without attendance",
+    "next_sessions": "Next practice sessions",
+    "no_sessions": "No session planned",
+    "marked": "Attendance done",
+    "my_courses": "My courses",
+    "students": "{{count}} students",
+    "practice": "Practice session",
+    "brief": "Before the session",
+    "brief_none": "No assignment or test in this course yet.",
+    "brief_assignment": "Last assignment",
+    "brief_test": "Last test",
+    "brief_done": "Done by {{done}} of {{total}}",
+    "brief_average": "Average {{pct}} %",
+    "brief_top_wrong": "Most missed questions",
+    "brief_weak_topics": "Weak topics",
+    "brief_below": "Below {{pct}} %",
+    "brief_missing": "Not done",
+    "note": "Session note",
+    "weak_topics": "Weak topics of the course",
+    "assignments": "Assignments",
+    "handed_in": "{{count}} handed in",
+    "students_title": "Students",
+    "presence": "Attendance",
+    "tutors": "Tutors",
+    "plan": "Plan practice",
+    "assign": "Add a tutor",
+    "planned": "Practice session planned.",
+    "start": "Start (HH:MM)",
+    "end": "End (HH:MM)",
+    "tutor": "Tutor",
+    "topic": "Topic"
   }
 }

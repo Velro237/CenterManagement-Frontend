@@ -23,12 +23,13 @@ export interface SessionRow {
   end_time: string;
   topic: string | null;
   status: string;
+  kind?: 'lesson' | 'practice';
   attendance?: { count: number }[];
 }
 
 export async function listSessions(classId: string): Promise<SessionRow[]> {
   return unwrap(
-    await supabase.from('sessions').select('id, class_id, date, start_time, end_time, topic, status, attendance(count)').eq('class_id', classId).order('date', { ascending: false }).order('start_time').limit(60),
+    await supabase.from('sessions').select('id, class_id, date, start_time, end_time, topic, status, kind, attendance(count)').eq('class_id', classId).order('date', { ascending: false }).order('start_time').limit(60),
   ) as unknown as SessionRow[];
 }
 

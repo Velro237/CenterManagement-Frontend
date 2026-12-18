@@ -44,9 +44,10 @@ test('super admin blocks a feature for one centre and records a payment', async 
   await page.getByTestId(`sub-ref-${C3}`).fill('E2E-PLAN');
   await page.getByTestId(`sub-pay-${C3}`).click();
   await expect(page.getByTestId(`sub-msg-${C3}`)).toBeVisible();
+  // the message of the override save is still shown: wait for the payment itself
+  await expect.poll(async () => (await adminRest(`centres?id=eq.${C3}&select=plan_until`))[0].plan_until > inDays(70)).toBe(true);
   const [c] = await adminRest(`centres?id=eq.${C3}&select=plan_until,feature_overrides`);
   expect(c.feature_overrides).toEqual({ import: false });
-  expect(c.plan_until > inDays(70)).toBe(true);
 });
 
 test('super admin creates a plan with all limits, renames it and deletes it', async ({ page }) => {

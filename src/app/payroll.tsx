@@ -23,6 +23,7 @@ export function buildDeductions(amounts: Record<string, string>, label: string):
 function TeacherLine({ l, from, centreId, deduction, onDeduction, onRateSaved }: { l: PayrollLine; from: string; centreId: string; deduction: string; onDeduction: (v: string) => void; onRateSaved: () => void }) {
   const { t } = useTranslation();
   const [rate, setRate] = useState(l.rate != null ? String(l.rate) : '');
+  const [prate, setPrate] = useState(l.practice_rate != null ? String(l.practice_rate) : '');
   const [busy, setBusy] = useState(false);
   const rateNum = Number(rate);
   return (
@@ -49,6 +50,36 @@ function TeacherLine({ l, from, centreId, deduction, onDeduction, onRateSaved }:
             {t('payroll.save_rate')}
           </Button>
         </Row>
+        {l.practice_sessions || l.practice_rate != null ? (
+          <Row>
+            <TextInput
+              dense
+              mode="outlined"
+              style={{ flex: 1 }}
+              keyboardType="number-pad"
+              label={t('payroll.practice_rate', { sessions: l.practice_sessions ?? 0, hours: l.practice_hours ?? 0 })}
+              value={prate}
+              onChangeText={(v) => setPrate(v.replace(/\D/g, ''))}
+              testID="payroll-practice-rate"
+            />
+            <Button
+              compact
+              disabled={busy || !prate || Number(prate) === l.practice_rate}
+              onPress={async () => {
+                setBusy(true);
+                try {
+                  await setTeacherRate(centreId, l.teacher_id, Number(prate), from, 'practice');
+                  onRateSaved();
+                } finally {
+                  setBusy(false);
+                }
+              }}
+              testID="payroll-practice-rate-save"
+            >
+              {t('payroll.save_rate')}
+            </Button>
+          </Row>
+        ) : null}
         <TextInput dense mode="outlined" keyboardType="number-pad" label={t('payroll.deduction')} value={deduction} onChangeText={(v) => onDeduction(v.replace(/\D/g, ''))} testID="payroll-deduction" />
       </Card.Content>
     </Card>
