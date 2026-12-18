@@ -4,6 +4,7 @@ import { Text } from 'react-native-paper';
 
 import { useAuth } from '@/auth/AuthProvider';
 import { Screen } from '@/components/ui';
+import { DirectorDashboard } from '@/features/director/DirectorDashboard';
 import { FrontDeskHome } from '@/features/frontdesk/FrontDeskHome';
 import { OwnerHome } from '@/features/owner/OwnerHome';
 import { ParentHome } from '@/features/parents/ParentHome';
@@ -29,6 +30,8 @@ export default function HomeTab() {
       return <TutorHome />;
     case 'parent':
       return <ParentHome />;
+    case 'director_viewer':
+      return <DirectorDashboard />;
     case 'super_admin':
       return <SystemHealth header={<PlatformOverview />} />;
     default:

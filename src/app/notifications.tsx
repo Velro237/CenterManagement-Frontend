@@ -48,6 +48,7 @@ const ICONS: Record<string, string> = {
   payment_blocked: 'lock-outline',
   receipt_issued: 'receipt',
   class_message: 'message-text-outline',
+  daily_summary: 'monitor-dashboard',
   pass_allocated: 'ticket-confirmation-outline',
 };
 

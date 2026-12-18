@@ -65,7 +65,9 @@
     "teacher": "Teacher",
     "student": "Student",
     "parent": "Parent",
-    "tutor": "Tutor"
+    "tutor": "Tutor",
+    "director_viewer": "Remote director (read-only)",
+    "director_viewer_short": "Director"
   },
   "tabs": {
     "home": "Home",
@@ -671,7 +673,8 @@
     "promotion_confirmed": "{{class_name}}: promotion to the next level confirmed",
     "retake_scheduled": "{{class_name}}: retake on {{date}}",
     "reports_to_sign": "{{class_name}}: {{count}} reports to sign",
-    "report_available": "{{class_name}}: report “{{period}}” available"
+    "report_available": "{{class_name}}: report “{{period}}” available",
+    "daily_summary": "{{centre_name}}, {{date}}: collected {{collected}}, attendance {{attendance}} %, {{absent}} absent, overdue {{overdue}}"
   },
   "writing": {
     "overall": "AI score: {{score}}/20",
@@ -1892,7 +1895,8 @@
       "deadline_reminder": "Deadline reminder",
       "exam_reminder": "Exam reminder",
       "invitation": "Invitation",
-      "class_message": "Message to the class"
+      "class_message": "Message to the class",
+      "daily_summary": "Daily summary"
     },
     "status": {
       "queued": "Queued",
@@ -2235,5 +2239,38 @@
     "open_items_one": "{{count}} item without an answer",
     "open_items_other": "{{count}} items without an answer",
     "key_shown": "The key is shown."
+  },
+  "director": {
+    "title": "Director view",
+    "prev": "Previous day",
+    "next": "Next day",
+    "summary_on": "Daily summary sent every evening at 7 pm.",
+    "summary_off": "No daily summary (turn on “director abroad” or invite a remote director).",
+    "money": "Income",
+    "collected_day_one": "Collected that day ({{count}} payment)",
+    "collected_day_other": "Collected that day ({{count}} payments)",
+    "collected_month": "Collected this month",
+    "expected_month": "Expected this month",
+    "overdue_one": "Overdue ({{count}} student)",
+    "overdue_other": "Overdue ({{count}} students)",
+    "attendance": "Attendance",
+    "attendance_day": "Attendance that day",
+    "absent": "Absent",
+    "sessions": "Sessions marked / planned",
+    "active_students": "Active students",
+    "open_points": "Open points",
+    "new_enrolments": "Enrolments (day · 7 days)",
+    "open_tasks": "Front desk tasks",
+    "reports_to_sign": "Reports to sign",
+    "overrides": "Schedule conflicts overridden (7 days)",
+    "week_income": "Income over 7 days",
+    "week_attendance": "Attendance over 7 days",
+    "top_overdue": "Largest overdue balances",
+    "days_late_one": "{{count}} day late",
+    "days_late_other": "{{count}} days late",
+    "classes": "Running courses (attendance 14 days)",
+    "class_line_one": "{{count}} student",
+    "class_line_other": "{{count}} students",
+    "invite_hint": "Read only: sees the centre’s figures and gets the daily summary. Cannot change anything or open student files."
   }
 }

@@ -91,7 +91,7 @@ export interface UserHit {
   memberships: UserMembership[];
 }
 export type Audience = 'owners' | 'staff' | 'all';
-export type StaffRole = 'front_desk' | 'teacher' | 'tutor';
+export type StaffRole = 'front_desk' | 'teacher' | 'tutor' | 'director_viewer';
 export interface StaffRow {
   membership_id: string;
   profile_id: string;
