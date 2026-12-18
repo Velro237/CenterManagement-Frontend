@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Button, Card, HelperText, SegmentedButtons, Text, TextInput } from 'react-native-paper';
 
 import { getLevel, startLevelPass, waitForPass, type PassStatus } from '@/api/student';
+import { openPaymentPage } from '@/lib/paymentPage';
 import { AsyncView, Screen } from '@/components/ui';
 import { formatDate, formatXAF, normalizePhone } from '@/lib/format';
 import { ApiError } from '@/lib/functions';
@@ -31,6 +32,7 @@ export function LevelPass({ levelId, pollMs }: { levelId: string; pollMs?: numbe
     setPhase('waiting');
     try {
       const started = await startLevelPass(levelId, p || undefined);
+      await openPaymentPage(started.redirect_url);
       const s = await waitForPass(started.payment_id, { intervalMs: pollMs });
       setResult(s);
       setPhase(s.status === 'paid' ? 'paid' : 'failed');

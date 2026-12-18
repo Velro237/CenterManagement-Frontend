@@ -2311,14 +2311,14 @@ isOneToOne: false
                   ]
                 },"payments": {
                   Row: {
-                    "amount": number,"batch_id": string | null,"centre_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"fee_id": string | null,"id": string,"method": Database["public"]['Enums']["payment_method"],"note": string | null,"paid_at": string | null,"provider": string,"provider_ref": string | null,"provider_status": Database["public"]['Enums']["provider_status"],"purpose": string,"received_by": string | null,"reference": string | null,"student_id": string,"updated_at": string
+                    "amount": number,"batch_id": string | null,"centre_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"fee_id": string | null,"id": string,"method": Database["public"]['Enums']["payment_method"],"note": string | null,"paid_at": string | null,"provider": string,"provider_ref": string | null,"provider_status": Database["public"]['Enums']["provider_status"],"provider_txn": string | null,"purpose": string,"received_by": string | null,"reference": string | null,"student_id": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount": number,"batch_id"?: string | null,"centre_id": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"fee_id"?: string | null,"id"?: string,"method": Database["public"]['Enums']["payment_method"],"note"?: string | null,"paid_at"?: string | null,"provider"?: string,"provider_ref"?: string | null,"provider_status"?: Database["public"]['Enums']["provider_status"],"purpose"?: string,"received_by"?: string | null,"reference"?: string | null,"student_id": string,"updated_at"?: string
+                    "amount": number,"batch_id"?: string | null,"centre_id": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"fee_id"?: string | null,"id"?: string,"method": Database["public"]['Enums']["payment_method"],"note"?: string | null,"paid_at"?: string | null,"provider"?: string,"provider_ref"?: string | null,"provider_status"?: Database["public"]['Enums']["provider_status"],"provider_txn"?: string | null,"purpose"?: string,"received_by"?: string | null,"reference"?: string | null,"student_id": string,"updated_at"?: string
                   }
                   Update: {
-                    "amount"?: number,"batch_id"?: string | null,"centre_id"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"fee_id"?: string | null,"id"?: string,"method"?: Database["public"]['Enums']["payment_method"],"note"?: string | null,"paid_at"?: string | null,"provider"?: string,"provider_ref"?: string | null,"provider_status"?: Database["public"]['Enums']["provider_status"],"purpose"?: string,"received_by"?: string | null,"reference"?: string | null,"student_id"?: string,"updated_at"?: string
+                    "amount"?: number,"batch_id"?: string | null,"centre_id"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"fee_id"?: string | null,"id"?: string,"method"?: Database["public"]['Enums']["payment_method"],"note"?: string | null,"paid_at"?: string | null,"provider"?: string,"provider_ref"?: string | null,"provider_status"?: Database["public"]['Enums']["provider_status"],"provider_txn"?: string | null,"purpose"?: string,"received_by"?: string | null,"reference"?: string | null,"student_id"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -2405,14 +2405,14 @@ isOneToOne: false
                   ]
                 },"plan_checkouts": {
                   Row: {
-                    "amount": number,"centre_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"months": number,"paid_at": string | null,"plan_id": string,"provider": string,"provider_ref": string,"status": string,"subscription_payment_id": string | null,"updated_at": string
+                    "amount": number,"centre_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"months": number,"paid_at": string | null,"plan_id": string,"provider": string,"provider_ref": string,"provider_txn": string | null,"status": string,"subscription_payment_id": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount": number,"centre_id": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"months": number,"paid_at"?: string | null,"plan_id": string,"provider": string,"provider_ref": string,"status"?: string,"subscription_payment_id"?: string | null,"updated_at"?: string
+                    "amount": number,"centre_id": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"months": number,"paid_at"?: string | null,"plan_id": string,"provider": string,"provider_ref": string,"provider_txn"?: string | null,"status"?: string,"subscription_payment_id"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "amount"?: number,"centre_id"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"months"?: number,"paid_at"?: string | null,"plan_id"?: string,"provider"?: string,"provider_ref"?: string,"status"?: string,"subscription_payment_id"?: string | null,"updated_at"?: string
+                    "amount"?: number,"centre_id"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"months"?: number,"paid_at"?: string | null,"plan_id"?: string,"provider"?: string,"provider_ref"?: string,"provider_txn"?: string | null,"status"?: string,"subscription_payment_id"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -3800,6 +3800,9 @@ isOneToOne: false
 "payslip_data":
 { Args: { "p_id": string }; Returns: Json
                            },
+"pending_provider_payments":
+{ Args: { "p_limit"?: number,"p_min_age_minutes"?: number }; Returns: Json
+                           },
 "practice_sheet":
 { Args: { "p_session": string,"p_threshold"?: number }; Returns: Json
                            },
@@ -3851,6 +3854,9 @@ isOneToOne: false
 "request_meeting":
 { Args: { "p_alert"?: string,"p_centre": string,"p_note"?: string,"p_student": string }; Returns: string
                            },
+"resolve_provider_payment":
+{ Args: { "p_provider": string,"p_ref"?: string,"p_txn"?: string }; Returns: Json
+                           },
 "resolve_system_event":
 { Args: { "p_id": number }; Returns: undefined
                            },
@@ -3890,14 +3896,23 @@ isOneToOne: false
 "run_daily_summaries":
 { Args: { "p_day"?: string }; Returns: Json
                            },
+"run_exam_fetch_daily":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "run_exam_reminders":
 { Args: { "p_today"?: string }; Returns: Json
                            },
 "run_monthly_reports":
 { Args: { "p_today"?: string }; Returns: Json
                            },
+"run_notify_dispatch":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "run_payment_reminders":
 { Args: { "p_today"?: string }; Returns: Json
+                           },
+"run_payments_reconcile":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "run_plan_reminders":
 { Args: { "p_today"?: string }; Returns: Json
@@ -3997,6 +4012,9 @@ isOneToOne: false
                            },
 "set_payment_policy":
 { Args: { "p_centre": string,"p_policy": Json }; Returns: Json
+                           },
+"set_provider_txn":
+{ Args: { "p_provider": string,"p_provider_ref": string,"p_txn": string }; Returns: boolean
                            },
 "set_report_comment":
 { Args: { "p_comment": string,"p_report": string }; Returns: undefined

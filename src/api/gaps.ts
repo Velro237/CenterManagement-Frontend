@@ -81,6 +81,8 @@ export interface CheckoutStart {
   provider: string;
   status: string;
   instructions?: string;
+  /** hosted payment page (CinetPay); absent for USSD-push providers */
+  redirect_url?: string | null;
 }
 export async function startPlanCheckout(centreId: string, planId: string, months: PlanMonths, phone?: string): Promise<CheckoutStart> {
   return callFunction<CheckoutStart>('plan-checkout', { action: 'start', centre_id: centreId, plan_id: planId, months, phone: phone?.trim() || undefined });
@@ -89,8 +91,8 @@ export async function planCheckoutStatus(checkoutId: string): Promise<{ status: 
   return callFunction('plan-checkout', { action: 'status', checkout_id: checkoutId });
 }
 
-/** Wait for the provider's confirmation (mobile money takes a few seconds). */
-export async function waitForCheckout(checkoutId: string, tries = 20, delayMs = 1500, sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))) {
+/** Wait for the provider's confirmation (the payer confirms on the phone: up to about two minutes). */
+export async function waitForCheckout(checkoutId: string, tries = 80, delayMs = 1500, sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))) {
   for (let i = 0; i < tries; i++) {
     const s = await planCheckoutStatus(checkoutId);
     if (s.status !== 'pending') return s;

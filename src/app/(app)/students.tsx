@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FlatList, StyleSheet, View } from 'react-native';
+import { FlatList, Platform, StyleSheet, View } from 'react-native';
 import { Button, FAB, List, Searchbar } from 'react-native-paper';
 
 import { listStudents } from '@/api/students';
@@ -54,6 +54,11 @@ export default function StudentsTab() {
           <FlatList
             data={rows}
             keyExtractor={(s) => s.student_id}
+            // low-end Android: render little up front, recycle off-screen rows
+            initialNumToRender={12}
+            maxToRenderPerBatch={10}
+            windowSize={7}
+            removeClippedSubviews={Platform.OS === 'android'}
             onRefresh={state.reload}
             refreshing={state.loading}
             ListEmptyComponent={<EmptyState title={t('students.empty')} hint={t('students.empty_hint')} icon="account-search" />}
