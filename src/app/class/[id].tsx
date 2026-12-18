@@ -1,7 +1,7 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Card, HelperText, List, SegmentedButtons, Text } from 'react-native-paper';
+import { Button, Card, HelperText, IconButton, List, SegmentedButtons, Text } from 'react-native-paper';
 
 import { setEnrolmentResult } from '@/api/certificates';
 import { formatSchedule, getClass, listClassStudents } from '@/api/classes';
@@ -13,6 +13,7 @@ import { MessageClassDialog } from '@/features/classes/MessageClassDialog';
 import { TutorsSection } from '@/features/tutors/TutorsSection';
 import { ClassRepsSection } from '@/features/classReps/ClassRepsSection';
 import { AssessmentsSection } from '@/features/assessments/AssessmentsSection';
+import { ClassScheduleDialog, MoveSessionDialog } from '@/features/scheduling/ScheduleDialogs';
 import { AsyncView, EmptyState, Row, Screen } from '@/components/ui';
 import { formatDate, formatDateTime, formatTime, formatXAF, isoDate } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
@@ -42,6 +43,11 @@ export default function ClassDetailScreen() {
   const [allocMsg, setAllocMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [msgOpen, setMsgOpen] = useState(false);
+  const useRooms = useSetting<boolean>('use_rooms', false);
+  const useSlots = useSetting<string>('schedule_type', 'single_class') === 'batches';
+  const planning = useRooms || useSlots;
+  const [schedOpen, setSchedOpen] = useState(false);
+  const [moving, setMoving] = useState<{ id: string; date: string; start_time: string; end_time: string } | null>(null);
   const today = isoDate();
 
   return (
@@ -50,7 +56,10 @@ export default function ClassDetailScreen() {
       <AsyncView state={cls}>
         {(c) => (
           <Card mode="outlined">
-            <Card.Title title={`${levelLabel(t, c.level)} · ${c.name}`} subtitle={`${c.teacher?.full_name ?? '–'} · ${c.room ?? ''} · ${formatSchedule(c.schedule)}`} />
+            <Card.Title
+              title={`${levelLabel(t, c.level)} · ${c.name}`}
+              subtitle={`${c.teacher?.full_name ?? '–'} · ${c.room ?? ''} · ${formatSchedule(c.schedule)}`}
+            />
             <Card.Content>
               <Text>
                 {formatDate(c.start_date)} → {formatDate(c.end_date)}
@@ -86,13 +95,22 @@ export default function ClassDetailScreen() {
               <Button icon="table" testID="open-gradebook" onPress={() => router.push(`/gradebook/${c.id}`)}>
                 {t('gradebook.title')}
               </Button>
+              {planning && isStaff ? (
+                <Button icon="calendar-edit" testID="change-schedule" onPress={() => setSchedOpen(true)}>
+                  {t('sched.change_title')}
+                </Button>
+              ) : null}
               {reportsOn && (isStaff || canTeach) ? (
                 <Button icon="file-document-multiple-outline" testID="open-reports" onPress={() => router.push(`/reports/${c.id}`)}>
                   {t('reports.title')}
                 </Button>
               ) : null}
             </Card.Actions>
-            {allocMsg ? <HelperText type="info" testID="allocate-result">{allocMsg}</HelperText> : null}
+            {allocMsg ? (
+              <HelperText type="info" testID="allocate-result">
+                {allocMsg}
+              </HelperText>
+            ) : null}
           </Card>
         )}
       </AsyncView>
@@ -134,7 +152,10 @@ export default function ClassDetailScreen() {
                   title={`${formatDate(s.date)} · ${formatTime(s.start_time)}–${formatTime(s.end_time)}`}
                   description={`${s.kind === 'practice' ? `${t('tutor.practice')} · ` : ''}${s.topic ?? ''} · ${t('teacher.marked', { count: s.attendance?.[0]?.count ?? 0 })}`}
                   left={(p) => (
-                    <List.Icon {...p} icon={s.kind === 'practice' ? 'account-voice' : s.date === today ? 'calendar-star' : s.date < today ? 'calendar-check' : 'calendar'} />
+                    <List.Icon
+                      {...p}
+                      icon={s.kind === 'practice' ? 'account-voice' : s.date === today ? 'calendar-star' : s.date < today ? 'calendar-check' : 'calendar'}
+                    />
                   )}
                   onPress={
                     s.kind === 'practice' && (isStaff || canTeach)
@@ -152,6 +173,8 @@ export default function ClassDetailScreen() {
                       >
                         {t('attendance.title')}
                       </Button>
+                    ) : planning && (isStaff || canTeach) && s.date > today && s.status === 'scheduled' ? (
+                      <IconButton icon="calendar-arrow-right" testID={`move-session-${s.id}`} onPress={() => setMoving(s)} />
                     ) : null
                   }
                 />
@@ -165,7 +188,13 @@ export default function ClassDetailScreen() {
           {(rows) => (
             <>
               {isStaff ? (
-                <Button icon="certificate-outline" mode="outlined" style={{ alignSelf: 'flex-start' }} testID="class-certificates" onPress={() => router.push({ pathname: '/certificates', params: { classId: id, className: cls.data?.name ?? '' } })}>
+                <Button
+                  icon="certificate-outline"
+                  mode="outlined"
+                  style={{ alignSelf: 'flex-start' }}
+                  testID="class-certificates"
+                  onPress={() => router.push({ pathname: '/certificates', params: { classId: id, className: cls.data?.name ?? '' } })}
+                >
                   {t('certs.title')}
                 </Button>
               ) : null}
@@ -223,13 +252,45 @@ export default function ClassDetailScreen() {
                   ]
                     .filter(Boolean)
                     .join(' · ')}
-                  left={(p) => <List.Icon {...p} icon={a.type === 'audio' ? 'microphone' : a.type === 'photo' ? 'camera' : a.type === 'exercise' ? 'check-decagram' : 'text-box-outline'} />}
+                  left={(p) => (
+                    <List.Icon
+                      {...p}
+                      icon={a.type === 'audio' ? 'microphone' : a.type === 'photo' ? 'camera' : a.type === 'exercise' ? 'check-decagram' : 'text-box-outline'}
+                    />
+                  )}
                   onPress={() => router.push(`/assignment/${a.id}`)}
                 />
               ))}
             </>
           )}
         </AsyncView>
+      ) : null}
+      {cls.data && planning && isStaff ? (
+        <ClassScheduleDialog
+          key={`${cls.data.room_id}:${cls.data.time_slot_id}:${cls.data.teacher_id}`}
+          cls={cls.data}
+          visible={schedOpen}
+          useRooms={useRooms}
+          useSlots={useSlots}
+          onDismiss={() => setSchedOpen(false)}
+          onSaved={() => {
+            setSchedOpen(false);
+            void cls.reload();
+            void sessions.reload();
+          }}
+        />
+      ) : null}
+      {cls.data && planning ? (
+        <MoveSessionDialog
+          session={moving}
+          centreId={cls.data.centre_id}
+          useRooms={useRooms}
+          onDismiss={() => setMoving(null)}
+          onSaved={() => {
+            setMoving(null);
+            void sessions.reload();
+          }}
+        />
       ) : null}
       {id ? <MessageClassDialog classId={id} visible={msgOpen} parents={parentsOn} onDismiss={() => setMsgOpen(false)} /> : null}
     </Screen>

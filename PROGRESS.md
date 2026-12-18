@@ -3,7 +3,7 @@
 Master copy with NEXT STEP: backend repo `PROGRESS.md`.
 
 ## NEXT STEP
-Phase 2 continues with P2-9 (scheduling); P2-1 to P2-8 are done. See backend PROGRESS.md for the full order.
+Phase 2 continues with P2-10 (book-linked daily exercises); P2-1 to P2-9 are done. See backend PROGRESS.md for the full order.
 
 ## Done
 - M1: Expo SDK 58 app (web/Android/iOS), React Native Paper theme, Supabase client, Edge Function client, i18n (fr/en/de), auth (email + phone OTP), memberships context + role switcher, role-based tabs (sidebar on web), placeholder screens, public `/verify/[token]` route, Jest + RNTL + Playwright set up.
@@ -32,6 +32,7 @@ Phase 2 continues with P2-9 (scheduling); P2-1 to P2-8 are done. See backend PRO
 - P2-6 Class representatives (setting `use_class_reps`): student home card "Class representative" with today's and yesterday's sessions, `/rep/[sessionId]` (names only, one tap per student, send to the teacher), attendance and practice screens pre-filled from an open draft with "confirm as sent" / "reject" and save = confirm with corrections, reps on the class page (max 2), notification `attendance_draft` opens the sheet. Off → nothing fetched, nothing shown. Jest `classReps` (6), e2e `m22-class-reps` (3).
 - P2-7 Assessment plan (module `assessment_plan`): owner screen `/assessment-plan` (level, five templates, pass mark, lessons, retake rule, weights → custom, preview with what stays and what changes, save), class page section with the course calendar (generate / update to the new plan, move with reason), score sheet `/assessment/[id]` (per module or total, take scores from an app test), results `/class-results/[id]` (running and final totals, at risk, result; desk confirms promotion with next course and shows the first instalment, or decides retake / repeat), student home card with the next dates and a risk hint, notifications for risk, result, promotion and retake. Off → no menu entry, no section, no card. Jest `assessments` (6), e2e `m23-assessment-plan` (3).
 - P2-8 Reports (module `reports`): class page button "Reports" → `/reports/[classId]` (create drafts for the course with an optional title, teacher comment, remove a draft, owner signs and sends per period, print the period as one PDF), student home and parent child screen list signed reports (tap = PDF), settings for content, schedule and language (catalogue group `reports`), notifications `reports_to_sign` (owner → course reports) and `report_available`. Off → no button, no card. Jest `reports` (4), e2e `m24-reports` (2). `parents.test` mock gained `useModule` because the child screen now shows the reports card.
+- P2-9 Scheduling (settings `use_rooms`, `schedule_type = batches`): More → "Timetable" `/timetable` (week view, previous/next week, filter by room and teacher for staff, conflict marker, teachers and tutors see their own sessions) and "Rooms and time slots" `/rooms` (owner, front desk: rooms with seats, batches with weekdays and times). New course: room picker and batch picker instead of free text, saved through `create_class`; a conflict opens a dialog that lists room, teacher and capacity problems and saves only with a reason. Class page: "Room and times" (staff, future lessons follow) and a move button on future sessions (staff, class teacher). B: no menu items, free-text room as before. Jest `scheduling` (5), e2e `m25-scheduling` (4: A override, A timetable + move, B nothing, D batches without rooms).
 
 ## Partial / known issues
 - On web, photos/audio of a queued offline submission live as blob URLs, so they survive only until the tab is closed; on Android/iOS they are file URIs in the app cache and normally survive restarts (the OS may clear the cache under storage pressure).
@@ -42,3 +43,4 @@ Phase 2 continues with P2-9 (scheduling); P2-1 to P2-8 are done. See backend PRO
 2026-12-18 00:15 UTC (P2-5 tutors, after `supabase db reset`): tsc ok · eslint ok · jest 185 passed · web export ok · e2e 69 passed
 2026-12-18 00:50 UTC (P2-7 assessment plan, after `supabase db reset`): tsc ok · eslint ok · jest 197 passed · web export ok · e2e 75 passed
 2026-12-18 01:12 UTC (P2-8 reports, after `supabase db reset`): tsc ok · eslint ok · jest 201 passed · web export ok · e2e 77 passed
+2026-12-18 01:33 UTC (P2-9 scheduling, after `supabase db reset`): tsc ok · eslint ok · jest 206 passed · web export ok · e2e 81 passed

@@ -833,14 +833,14 @@ isOneToOne: false
                   ]
                 },"classes": {
                   Row: {
-                    "capacity": number | null,"centre_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"end_date": string,"id": string,"lesson_count": number | null,"level_id": string,"name": string,"room": string | null,"schedule": NonNullable<Json>,"start_date": string,"status": string,"teacher_id": string | null,"updated_at": string
+                    "capacity": number | null,"centre_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"end_date": string,"id": string,"lesson_count": number | null,"level_id": string,"name": string,"room": string | null,"room_id": string | null,"schedule": NonNullable<Json>,"start_date": string,"status": string,"teacher_id": string | null,"time_slot_id": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "capacity"?: number | null,"centre_id": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"end_date": string,"id"?: string,"lesson_count"?: number | null,"level_id": string,"name": string,"room"?: string | null,"schedule"?: NonNullable<Json>,"start_date": string,"status"?: string,"teacher_id"?: string | null,"updated_at"?: string
+                    "capacity"?: number | null,"centre_id": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"end_date": string,"id"?: string,"lesson_count"?: number | null,"level_id": string,"name": string,"room"?: string | null,"room_id"?: string | null,"schedule"?: NonNullable<Json>,"start_date": string,"status"?: string,"teacher_id"?: string | null,"time_slot_id"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "capacity"?: number | null,"centre_id"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"end_date"?: string,"id"?: string,"lesson_count"?: number | null,"level_id"?: string,"name"?: string,"room"?: string | null,"schedule"?: NonNullable<Json>,"start_date"?: string,"status"?: string,"teacher_id"?: string | null,"updated_at"?: string
+                    "capacity"?: number | null,"centre_id"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"end_date"?: string,"id"?: string,"lesson_count"?: number | null,"level_id"?: string,"name"?: string,"room"?: string | null,"room_id"?: string | null,"schedule"?: NonNullable<Json>,"start_date"?: string,"status"?: string,"teacher_id"?: string | null,"time_slot_id"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -856,6 +856,12 @@ isOneToOne: false
       referencedRelation: "levels"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "classes_room_id_fkey"
+      columns: ["room_id"]
+isOneToOne: false
+      referencedRelation: "rooms"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "classes_teacher_id_fkey"
       columns: ["teacher_id"]
 isOneToOne: false
@@ -866,6 +872,12 @@ isOneToOne: false
       columns: ["teacher_id"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "classes_time_slot_id_fkey"
+      columns: ["time_slot_id"]
+isOneToOne: false
+      referencedRelation: "time_slots"
       referencedColumns: ["id"]
     }
                   ]
@@ -2349,16 +2361,68 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"sessions": {
+                },"rooms": {
                   Row: {
-                    "centre_id": string,"class_id": string,"created_at": string,"created_by": string | null,"date": string,"deleted_at": string | null,"end_time": string,"id": string,"kind": string,"note": string | null,"start_time": string,"status": string,"topic": string | null,"tutor_id": string | null,"updated_at": string
+                    "capacity": number | null,"centre_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"name": string,"note": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "centre_id": string,"class_id": string,"created_at"?: string,"created_by"?: string | null,"date": string,"deleted_at"?: string | null,"end_time"?: string,"id"?: string,"kind"?: string,"note"?: string | null,"start_time"?: string,"status"?: string,"topic"?: string | null,"tutor_id"?: string | null,"updated_at"?: string
+                    "capacity"?: number | null,"centre_id": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"name": string,"note"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "centre_id"?: string,"class_id"?: string,"created_at"?: string,"created_by"?: string | null,"date"?: string,"deleted_at"?: string | null,"end_time"?: string,"id"?: string,"kind"?: string,"note"?: string | null,"start_time"?: string,"status"?: string,"topic"?: string | null,"tutor_id"?: string | null,"updated_at"?: string
+                    "capacity"?: number | null,"centre_id"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"name"?: string,"note"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "rooms_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"schedule_overrides": {
+                  Row: {
+                    "centre_id": string,"class_id": string | null,"conflicts": NonNullable<Json>,"created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"reason": string,"session_id": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "centre_id": string,"class_id"?: string | null,"conflicts": NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"reason": string,"session_id"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "centre_id"?: string,"class_id"?: string | null,"conflicts"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"reason"?: string,"session_id"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "schedule_overrides_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "schedule_overrides_class_id_fkey"
+      columns: ["class_id"]
+isOneToOne: false
+      referencedRelation: "classes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "schedule_overrides_session_id_fkey"
+      columns: ["session_id"]
+isOneToOne: false
+      referencedRelation: "sessions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"sessions": {
+                  Row: {
+                    "centre_id": string,"class_id": string,"created_at": string,"created_by": string | null,"date": string,"deleted_at": string | null,"end_time": string,"id": string,"kind": string,"note": string | null,"room_id": string | null,"start_time": string,"status": string,"topic": string | null,"tutor_id": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "centre_id": string,"class_id": string,"created_at"?: string,"created_by"?: string | null,"date": string,"deleted_at"?: string | null,"end_time"?: string,"id"?: string,"kind"?: string,"note"?: string | null,"room_id"?: string | null,"start_time"?: string,"status"?: string,"topic"?: string | null,"tutor_id"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "centre_id"?: string,"class_id"?: string,"created_at"?: string,"created_by"?: string | null,"date"?: string,"deleted_at"?: string | null,"end_time"?: string,"id"?: string,"kind"?: string,"note"?: string | null,"room_id"?: string | null,"start_time"?: string,"status"?: string,"topic"?: string | null,"tutor_id"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -2372,6 +2436,12 @@ isOneToOne: false
       columns: ["class_id"]
 isOneToOne: false
       referencedRelation: "classes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "sessions_room_id_fkey"
+      columns: ["room_id"]
+isOneToOne: false
+      referencedRelation: "rooms"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "sessions_tutor_id_fkey"
@@ -2626,6 +2696,26 @@ isOneToOne: false
       columns: ["staff_id"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"time_slots": {
+                  Row: {
+                    "centre_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"end_time": string,"id": string,"name": string,"start_time": string,"updated_at": string,"weekdays": (number)[]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "centre_id": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"end_time": string,"id"?: string,"name": string,"start_time": string,"updated_at"?: string,"weekdays": (number)[]
+                  }
+                  Update: {
+                    "centre_id"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"end_time"?: string,"id"?: string,"name"?: string,"start_time"?: string,"updated_at"?: string,"weekdays"?: (number)[]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "time_slots_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
       referencedColumns: ["id"]
     }
                   ]
@@ -3001,6 +3091,9 @@ isOneToOne: false
 "change_staff_role":
 { Args: { "p_membership": string,"p_role": string }; Returns: undefined
                            },
+"check_class_schedule":
+{ Args: { "p_centre": string,"p_class": string,"p_end": string,"p_room": string,"p_schedule": Json,"p_start": string,"p_teacher": string }; Returns: Json
+                           },
 "child_overview":
 { Args: { "p_centre": string,"p_student": string }; Returns: Json
                            },
@@ -3058,6 +3151,9 @@ isOneToOne: false
                            },
 "confirm_promotion":
 { Args: { "p_enrolment": string,"p_next_class"?: string }; Returns: Json
+                           },
+"create_class":
+{ Args: { "p_centre": string,"p_class": Json,"p_reason"?: string }; Returns: Json
                            },
 "create_payroll":
 { Args: { "p_centre": string,"p_deductions"?: Json,"p_from": string,"p_to": string }; Returns: Json
@@ -3169,6 +3265,9 @@ isOneToOne: false
 "move_class_assessment":
 { Args: { "p_date": string,"p_id": string,"p_reason": string }; Returns: undefined
                            },
+"move_session":
+{ Args: { "p_date": string,"p_end": string,"p_reason"?: string,"p_room"?: string,"p_session": string,"p_start": string }; Returns: Json
+                           },
 "my_assessments":
 { Args: { "p_centre": string }; Returns: Json
                            },
@@ -3270,8 +3369,14 @@ isOneToOne: false
 "remove_guardian_link":
 { Args: { "p_link": string,"p_reason": string }; Returns: undefined
                            },
+"remove_room":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
 "remove_staff":
 { Args: { "p_membership": string }; Returns: undefined
+                           },
+"remove_time_slot":
+{ Args: { "p_id": string }; Returns: undefined
                            },
 "rep_roster":
 { Args: { "p_session": string }; Returns: Json
@@ -3339,6 +3444,9 @@ isOneToOne: false
 "save_centre_config":
 { Args: { "p_centre": string,"p_patch": Json,"p_preview"?: boolean }; Returns: Json
                            },
+"save_class_schedule":
+{ Args: { "p_class": string,"p_keep_teacher"?: boolean,"p_reason"?: string,"p_room"?: string,"p_schedule"?: Json,"p_slot"?: string,"p_teacher"?: string }; Returns: Json
+                           },
 "save_content_item":
 { Args: { "p_answers"?: Json,"p_item": Json }; Returns: string
                            },
@@ -3353,6 +3461,12 @@ isOneToOne: false
                            },
 "save_practice_note":
 { Args: { "p_note": string,"p_session": string }; Returns: undefined
+                           },
+"save_room":
+{ Args: { "p_capacity"?: number,"p_centre": string,"p_id"?: string,"p_name": string,"p_note"?: string }; Returns: string
+                           },
+"save_time_slot":
+{ Args: { "p_centre": string,"p_end": string,"p_id"?: string,"p_name": string,"p_start": string,"p_weekdays": (number)[] }; Returns: string
                            },
 "schedule_practice":
 { Args: { "p_class": string,"p_date": string,"p_end": string,"p_start": string,"p_topic"?: string,"p_tutor"?: string }; Returns: string
@@ -3479,6 +3593,9 @@ isOneToOne: false
                            },
 "verify_certificate":
 { Args: { "p_token": string }; Returns: Json
+                           },
+"week_timetable":
+{ Args: { "p_centre": string,"p_room"?: string,"p_teacher"?: string,"p_week_start": string }; Returns: Json
                            }
           }
           Enums: {
