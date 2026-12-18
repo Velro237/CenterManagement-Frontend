@@ -27,6 +27,7 @@ import { FeesSection } from "@/features/finance/FeesSection";
 import { NoSmartphoneToggle } from "@/features/settings/NoSmartphoneToggle";
 import { DocumentsSection } from "@/features/students/DocumentsSection";
 import { StudentCasesSection } from "@/features/cases/StudentCasesSection";
+import { TransferCard } from "@/features/gaps/TransferCard";
 import { GuardiansSection } from "@/features/students/GuardiansSection";
 import { formatDate, formatXAF, isoDate } from "@/lib/format";
 import { openUrl } from "@/lib/open";
@@ -199,6 +200,10 @@ export default function StudentDetailScreen() {
 
             {isStaff && parentsModule && parentsPolicy !== "none" ? (
               <GuardiansSection centreId={centreId!} studentId={d.profile.id} />
+            ) : null}
+
+            {role === "owner" ? (
+              <TransferCard centreId={centreId!} studentId={d.profile.id} onDone={() => void state.reload()} />
             ) : null}
 
             {isStaff && casesOn ? (

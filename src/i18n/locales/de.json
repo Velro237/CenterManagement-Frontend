@@ -679,7 +679,8 @@
     "case_opened": "Akte eröffnet: {{title}}",
     "case_stage": "{{title}}: Phase „{{stage}}“",
     "case_appointment": "Termin: {{title}}, {{at}}",
-    "case_document_rejected": "{{title}}: „{{label}}“ nachreichen ({{note}})"
+    "case_document_rejected": "{{title}}: „{{label}}“ nachreichen ({{note}})",
+    "student_transferred": "Du wurdest von {{from}} nach {{to}} versetzt."
   },
   "writing": {
     "overall": "KI-Bewertung: {{score}}/20",
@@ -2382,5 +2383,82 @@
     "product": "Angebot",
     "one_payment": "Eine Zahlung über {{amount}}",
     "start_date": "Beginn (JJJJ-MM-TT)"
+  },
+  "restore": {
+    "title": "Papierkorb",
+    "hint": "Gelöschte Einträge bleiben hier. Wiederherstellen braucht einen Grund, der im Protokoll bleibt.",
+    "empty": "Nichts wiederherzustellen",
+    "count_one": "{{count}} gelöschter Eintrag",
+    "count_other": "{{count}} gelöschte Einträge",
+    "back": "Zurück",
+    "by": "von {{name}}",
+    "reason": "Grund der Wiederherstellung",
+    "restore": "Wiederherstellen",
+    "table": {
+      "memberships": "Mitglieder",
+      "levels": "Niveaus",
+      "classes": "Kurse",
+      "enrolments": "Einschreibungen",
+      "sessions": "Stunden",
+      "attendance": "Anwesenheit",
+      "fees": "Gebühren",
+      "payments": "Zahlungen",
+      "documents": "Dokumente",
+      "assignments": "Aufgaben",
+      "grades": "Noten",
+      "announcements": "Mitteilungen",
+      "fee_plans": "Tarife",
+      "desk_tasks": "Empfangsaufgaben",
+      "case_files": "Akten",
+      "case_notes": "Aktennotizen",
+      "case_documents": "Aktenunterlagen",
+      "rooms": "Räume",
+      "textbooks": "Lehrbücher",
+      "reports": "Zeugnisse",
+      "notification_templates": "Nachrichtenvorlagen"
+    }
+  },
+  "transfer": {
+    "title": "In eine andere Filiale versetzen",
+    "hint": "Laufende Kurse enden hier; Gebühren und Zahlungen bleiben in dieser Filiale.",
+    "to": "Neue Filiale",
+    "class": "Kurs in der neuen Filiale",
+    "no_class": "Noch kein Kurs",
+    "reason": "Grund",
+    "confirm": "Versetzen",
+    "done": "Versetzt nach {{centre}}",
+    "closed_one": "{{count}} Kurs hier beendet",
+    "closed_other": "{{count}} Kurse hier beendet",
+    "balance_stays": "Hier offener Betrag: {{amount}}"
+  },
+  "share": {
+    "title": "Im Netzwerk teilen",
+    "hint": "Kopiert Tarife oder Nachrichten einer Filiale in andere. Erst Vorschau.",
+    "fee_plans": "Tarife",
+    "templates": "Nachrichten",
+    "source": "Vorlage-Filiale",
+    "preview": "Vorschau",
+    "new_one": "{{count}} neu",
+    "new_other": "{{count}} neu",
+    "replaced_one": "{{count}} ersetzt",
+    "replaced_other": "{{count}} ersetzt",
+    "unmatched": "ohne passendes Niveau: {{names}}",
+    "forward_hint": "Alte Tarife werden archiviert; bestehende Einschreibungen behalten ihre Gebühren.",
+    "reason": "Grund",
+    "apply": "Übernehmen",
+    "done": "Geteilt."
+  },
+  "pay": {
+    "title": "Abo bezahlen",
+    "hint": "Mobile Money; das Abo verlängert sich nach der Bestätigung.",
+    "plan": "Tarif",
+    "months_one": "{{count}} Monat",
+    "months_other": "{{count}} Monate",
+    "phone": "Mobile-Money-Nummer",
+    "total": "Summe: {{amount}}",
+    "start": "Bezahlen",
+    "pending": "Warte auf Bestätigung…",
+    "paid": "Bezahlt. Abo gültig bis {{date}}.",
+    "failed": "Zahlung abgelehnt. Es wurde nichts abgebucht."
   }
 }

@@ -55,6 +55,16 @@
         {
           "color": "#0B5FFF"
         }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "L'application utilise le micro pour les exercices de prononciation.",
+          "speechRecognitionPermission": "L'application transcrit votre voix pour les exercices de prononciation.",
+          "androidSpeechServicePackages": [
+            "com.google.android.googlequicksearchbox"
+          ]
+        }
       ]
     ],
     "experiments": {

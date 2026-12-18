@@ -1493,14 +1493,14 @@ isOneToOne: false
                   ]
                 },"fee_plans": {
                   Row: {
-                    "active": boolean,"book_fee": number,"book_mode": string,"centre_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"discounts": NonNullable<Json>,"hourly_rate": number | null,"hours": number | null,"id": string,"instalments": NonNullable<Json>,"is_default": boolean,"level_id": string | null,"monthly_amount": number | null,"months": number | null,"name": string,"package_level_ids": (string)[],"registration_fee": number,"scheme": string,"updated_at": string
+                    "active": boolean,"book_fee": number,"book_mode": string,"centre_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"discounts": NonNullable<Json>,"hourly_rate": number | null,"hours": number | null,"id": string,"instalments": NonNullable<Json>,"is_default": boolean,"level_id": string | null,"monthly_amount": number | null,"months": number | null,"name": string,"package_level_ids": (string)[],"registration_fee": number,"scheme": string,"shared_from": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "active"?: boolean,"book_fee"?: number,"book_mode"?: string,"centre_id": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"discounts"?: NonNullable<Json>,"hourly_rate"?: number | null,"hours"?: number | null,"id"?: string,"instalments"?: NonNullable<Json>,"is_default"?: boolean,"level_id"?: string | null,"monthly_amount"?: number | null,"months"?: number | null,"name": string,"package_level_ids"?: (string)[],"registration_fee"?: number,"scheme"?: string,"updated_at"?: string
+                    "active"?: boolean,"book_fee"?: number,"book_mode"?: string,"centre_id": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"discounts"?: NonNullable<Json>,"hourly_rate"?: number | null,"hours"?: number | null,"id"?: string,"instalments"?: NonNullable<Json>,"is_default"?: boolean,"level_id"?: string | null,"monthly_amount"?: number | null,"months"?: number | null,"name": string,"package_level_ids"?: (string)[],"registration_fee"?: number,"scheme"?: string,"shared_from"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "active"?: boolean,"book_fee"?: number,"book_mode"?: string,"centre_id"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"discounts"?: NonNullable<Json>,"hourly_rate"?: number | null,"hours"?: number | null,"id"?: string,"instalments"?: NonNullable<Json>,"is_default"?: boolean,"level_id"?: string | null,"monthly_amount"?: number | null,"months"?: number | null,"name"?: string,"package_level_ids"?: (string)[],"registration_fee"?: number,"scheme"?: string,"updated_at"?: string
+                    "active"?: boolean,"book_fee"?: number,"book_mode"?: string,"centre_id"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"discounts"?: NonNullable<Json>,"hourly_rate"?: number | null,"hours"?: number | null,"id"?: string,"instalments"?: NonNullable<Json>,"is_default"?: boolean,"level_id"?: string | null,"monthly_amount"?: number | null,"months"?: number | null,"name"?: string,"package_level_ids"?: (string)[],"registration_fee"?: number,"scheme"?: string,"shared_from"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -1514,6 +1514,12 @@ isOneToOne: false
       columns: ["level_id"]
 isOneToOne: false
       referencedRelation: "levels"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "fee_plans_shared_from_fkey"
+      columns: ["shared_from"]
+isOneToOne: false
+      referencedRelation: "fee_plans"
       referencedColumns: ["id"]
     }
                   ]
@@ -2397,6 +2403,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"plan_checkouts": {
+                  Row: {
+                    "amount": number,"centre_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"months": number,"paid_at": string | null,"plan_id": string,"provider": string,"provider_ref": string,"status": string,"subscription_payment_id": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"centre_id": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"months": number,"paid_at"?: string | null,"plan_id": string,"provider": string,"provider_ref": string,"status"?: string,"subscription_payment_id"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "amount"?: number,"centre_id"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"months"?: number,"paid_at"?: string | null,"plan_id"?: string,"provider"?: string,"provider_ref"?: string,"status"?: string,"subscription_payment_id"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "plan_checkouts_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "plan_checkouts_plan_id_fkey"
+      columns: ["plan_id"]
+isOneToOne: false
+      referencedRelation: "plans"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "plan_checkouts_subscription_payment_id_fkey"
+      columns: ["subscription_payment_id"]
+isOneToOne: false
+      referencedRelation: "subscription_payments"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"plans": {
                   Row: {
                     "active": boolean,"code": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"description": string | null,"features": NonNullable<Json>,"id": string,"is_default": boolean,"limits": NonNullable<Json>,"name": string,"price_month": number,"sort": number,"updated_at": string
@@ -2728,6 +2766,50 @@ isOneToOne: false
       columns: ["topic_item_id"]
 isOneToOne: false
       referencedRelation: "learning_content"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"student_transfers": {
+                  Row: {
+                    "centre_id": string,"closed_enrolments": (string)[],"created_at": string,"created_by": string | null,"deleted_at": string | null,"from_centre_id": string,"id": string,"open_balance": number,"reason": string,"student_id": string,"to_enrolment_id": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "centre_id": string,"closed_enrolments"?: (string)[],"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"from_centre_id": string,"id"?: string,"open_balance"?: number,"reason": string,"student_id": string,"to_enrolment_id"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "centre_id"?: string,"closed_enrolments"?: (string)[],"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"from_centre_id"?: string,"id"?: string,"open_balance"?: number,"reason"?: string,"student_id"?: string,"to_enrolment_id"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "student_transfers_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "student_transfers_from_centre_id_fkey"
+      columns: ["from_centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "student_transfers_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "centre_students"
+      referencedColumns: ["student_id"]
+    },{
+      foreignKeyName: "student_transfers_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "student_transfers_to_enrolment_id_fkey"
+      columns: ["to_enrolment_id"]
+isOneToOne: false
+      referencedRelation: "enrolments"
       referencedColumns: ["id"]
     }
                   ]
@@ -3498,6 +3580,9 @@ isOneToOne: false
 "confirm_auto_scores":
 { Args: { "p_assignment": string }; Returns: number
                            },
+"confirm_plan_checkout":
+{ Args: { "p_provider": string,"p_provider_ref": string,"p_status": string }; Returns: Json
+                           },
 "confirm_promotion":
 { Args: { "p_enrolment": string,"p_next_class"?: string }; Returns: Json
                            },
@@ -3602,6 +3687,9 @@ isOneToOne: false
               "data": Json,"deleted_at": string,"id": string
             }[]
                            },
+"list_deleted_labeled":
+{ Args: { "p_centre": string,"p_limit"?: number,"p_offset"?: number,"p_table": string }; Returns: Json
+                           },
 "list_desk_tasks":
 { Args: { "p_centre": string,"p_limit"?: number,"p_offset"?: number,"p_status"?: string }; Returns: Json
                            },
@@ -3667,6 +3755,9 @@ isOneToOne: false
                            },
 "my_target_exam":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"network_share":
+{ Args: { "p_apply"?: boolean,"p_org": string,"p_reason"?: string,"p_source": string,"p_targets": (string)[],"p_what": string }; Returns: Json
                            },
 "next_receipt_number_admin":
 { Args: { "p_centre": string }; Returns: string
@@ -3768,6 +3859,12 @@ isOneToOne: false
                            },
 "restore_record":
 { Args: { "p_id": string,"p_table": string }; Returns: undefined
+                           },
+"restore_summary":
+{ Args: { "p_centre": string }; Returns: Json
+                           },
+"restore_with_reason":
+{ Args: { "p_id": string,"p_reason": string,"p_table": string }; Returns: undefined
                            },
 "retry_notification_delivery":
 { Args: { "p_id": string }; Returns: undefined
@@ -3931,6 +4028,9 @@ isOneToOne: false
 "start_mock_exam":
 { Args: { "p_centre"?: string,"p_item": string }; Returns: Json
                            },
+"start_plan_checkout":
+{ Args: { "p_centre": string,"p_months": number,"p_plan": string,"p_provider": string,"p_provider_ref": string }; Returns: Json
+                           },
 "start_speaking_session":
 { Args: { "p_centre"?: string,"p_free_per_week"?: number,"p_language"?: string,"p_level": Database["public"]['Enums']["level_code"],"p_target_minutes"?: number,"p_topic": string,"p_topic_item"?: string }; Returns: Json
                            },
@@ -3981,6 +4081,12 @@ isOneToOne: false
                            },
 "till_report":
 { Args: { "p_centre": string,"p_day"?: string }; Returns: Json
+                           },
+"transfer_student":
+{ Args: { "p_class"?: string,"p_from": string,"p_reason": string,"p_student": string,"p_to": string }; Returns: Json
+                           },
+"transfer_targets":
+{ Args: { "p_from": string }; Returns: Json
                            },
 "tutor_class":
 { Args: { "p_class": string }; Returns: Json
