@@ -6,7 +6,7 @@ import { Button, HelperText, Text, TextInput } from 'react-native-paper';
 import { saveAttendance } from '@/api/teacher';
 import { practiceSheet, savePracticeNote } from '@/api/tutors';
 import { AsyncView, Screen, SectionTitle } from '@/components/ui';
-import { AttendanceSheet } from '@/features/teacher/AttendanceSheet';
+import { AttendanceWithDraft } from '@/features/classReps/AttendanceWithDraft';
 import { PracticeBriefCard } from '@/features/tutors/PracticeBriefCard';
 import { formatDate, formatTime } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
@@ -30,8 +30,9 @@ export default function PracticeScreen() {
             </Text>
             <PracticeBriefCard brief={d.brief} />
             <SectionTitle>{t('attendance.title')}</SectionTitle>
-            <AttendanceSheet
-              key={d.session.id}
+            <AttendanceWithDraft
+              sessionId={d.session.id}
+              onChanged={() => void state.reload()}
               roster={d.students.map((s) => ({ ...s, note: null }))}
               onSave={async (rows) => {
                 await saveAttendance(d.session.id, rows);

@@ -661,7 +661,8 @@
     "absence_alert": "{{student}} : {{count}} absences en {{days}} jours",
     "absence_alert_staff": "{{student}} : {{count}} absences en {{days}} jours",
     "meeting_requested": "Rendez-vous demandé pour {{student}}",
-    "meeting_answered": "{{student}} : l'accueil a répondu à votre demande. {{note}}"
+    "meeting_answered": "{{student}} : l'accueil a répondu à votre demande. {{note}}",
+    "attendance_draft": "{{class_name}} : brouillon de présence de {{rep}} à confirmer"
   },
   "writing": {
     "overall": "Note IA : {{score}}/20",
@@ -1992,5 +1993,28 @@
     "end": "Fin (HH:MM)",
     "tutor": "Tuteur",
     "topic": "Thème"
+  },
+  "reps": {
+    "title": "Délégué de classe",
+    "subtitle": "Faites l’appel, l’enseignant confirme.",
+    "reps": "Délégués de classe",
+    "none": "Aucun délégué",
+    "add": "Ajouter un délégué",
+    "send": "Envoyer à l’enseignant",
+    "sent": "Brouillon envoyé ({{count}} élèves). Il compte après confirmation.",
+    "send_hint": "Seule la présence confirmée par l’enseignant compte.",
+    "draft_from": "Brouillon de {{name}}",
+    "draft_hint": "Vérifiez, corrigez si besoin, puis enregistrez. Rien ne compte avant.",
+    "confirm": "Confirmer tel quel",
+    "reject": "Refuser",
+    "confirmed": "Présence confirmée.",
+    "edited": "Présence confirmée avec {{count}} correction(s).",
+    "rejected": "Brouillon refusé.",
+    "state": {
+      "confirmed": "Confirmée par l’enseignant",
+      "submitted": "Envoyé, en attente",
+      "rejected": "Refusé, à refaire",
+      "todo": "À faire"
+    }
   }
 }

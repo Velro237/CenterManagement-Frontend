@@ -30,6 +30,7 @@ const ICONS: Record<string, string> = {
   absence_alert_staff: 'calendar-alert',
   meeting_requested: 'account-voice',
   meeting_answered: 'calendar-check-outline',
+  attendance_draft: 'clipboard-check-outline',
   assignment_new: 'clipboard-plus-outline',
   assignment_due_changed: 'calendar-edit',
   assignment_due_soon: 'clock-alert-outline',
