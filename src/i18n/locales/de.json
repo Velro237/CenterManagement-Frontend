@@ -323,7 +323,8 @@
       "audio": "Audio",
       "quiz": "Quiz",
       "writing_ai": "Schreiben (KI)",
-      "exercise": "Übung (automatisch)"
+      "exercise": "Übung (automatisch)",
+      "book": "Lehrbuch"
     },
     "closed": "Abgabe geschlossen",
     "late_blocked": "Keine späte Abgabe",
@@ -1779,7 +1780,8 @@
       "assessment_plan": "Prüfungsplan",
       "parents": "Eltern",
       "reports": "Berichte",
-      "contracts": "Verträge"
+      "contracts": "Verträge",
+      "textbooks": "Lehrbücher und Lösungen"
     },
     "disabled_error": {
       "front_desk_payments": "Modul ausgeschaltet: Zahlungen am Empfang",
@@ -1790,7 +1792,8 @@
       "assessment_plan": "Modul ausgeschaltet: Prüfungsplan",
       "parents": "Modul ausgeschaltet: Eltern",
       "reports": "Modul ausgeschaltet: Berichte",
-      "contracts": "Modul ausgeschaltet: Verträge"
+      "contracts": "Modul ausgeschaltet: Verträge",
+      "textbooks": "Modul aus: Lehrbücher und Lösungen"
     }
   },
   "materials": {
@@ -2181,5 +2184,56 @@
     "reason": "Grund",
     "reason_hint": "Trotzdem speichern braucht einen Grund (Audit-Log).",
     "override": "Trotzdem speichern"
+  },
+  "textbooks": {
+    "title": "Lehrbücher und Lösungen",
+    "private_hint": "Nur Ihre Lehrkräfte sehen Ihre Lösungen. Das Buch selbst wird nicht gespeichert.",
+    "none": "Keine Lehrbücher",
+    "new": "Lehrbuch hinzufügen",
+    "book_title": "Titel des Lehrbuchs",
+    "publisher": "Verlag",
+    "book": "Lehrbuch",
+    "lesson": "Lektion",
+    "lesson_n": "Lektion {{no}}",
+    "lesson_title": "Titel der Lektion",
+    "new_lesson": "Neue Lektion",
+    "lessons_keys": "{{lessons}} Lektionen · {{keys}} Lösungen",
+    "n_exercises_one": "{{count}} Übung",
+    "n_exercises_other": "{{count}} Übungen",
+    "n_items_one": "{{count}} Aufgabe",
+    "n_items_other": "{{count}} Aufgaben",
+    "no_key": "ohne Lösung",
+    "exercise": "Übung",
+    "exercise_n": "Übung {{no}}",
+    "page": "Seite",
+    "page_n": "S. {{page}}",
+    "kind": {
+      "choice": "Auswahl",
+      "gap": "Lückentext",
+      "matching": "Zuordnung"
+    },
+    "options": "Optionen (mit Komma getrennt)",
+    "key": "Lösung",
+    "key_hint": "Eine Zeile pro Aufgabe: „1 = b“, Varianten mit „|“.",
+    "key_bad_lines": "Nicht lesbare Zeilen: {{lines}}",
+    "read_only": "Nur lesen: Lösungen bearbeiten nur Leitung und Lehrkräfte.",
+    "import": "Lösungen importieren",
+    "import_hint": "CSV oder Excel, eine Zeile pro Aufgabe. Spalten: lesson, exercise, item, answer (optional: page, kind, options, lesson_title).",
+    "import_file": "Datei wählen",
+    "import_missing": "Fehlende Spalten: {{cols}}",
+    "import_row": "Zeile {{row}}: {{error}}",
+    "imported": "{{items}} Antworten importiert ({{lessons}} Lektionen, {{exercises}} Übungen angelegt).",
+    "listen": "Audio anhören",
+    "add_audio": "Audio hinzufügen",
+    "replace_audio": "Audio ersetzen",
+    "homework_new": "Hausaufgabe aus dem Buch",
+    "tick_exercises": "Zu erledigende Übungen",
+    "deadline": "Frist (optional)",
+    "deadline_hint": "Leer = Beginn der nächsten Stunde.",
+    "give_homework": "Hausaufgabe geben",
+    "due": "Fällig bis {{date}}",
+    "open_items_one": "{{count}} Aufgabe ohne Antwort",
+    "open_items_other": "{{count}} Aufgaben ohne Antwort",
+    "key_shown": "Die Lösung wird angezeigt."
   }
 }

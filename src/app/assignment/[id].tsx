@@ -20,6 +20,8 @@ import {
 import { useActive } from '@/auth/AuthProvider';
 import { AsyncView, Row, Screen, SectionTitle, StatCard, StatGrid, StatusChip } from '@/components/ui';
 import { StudentAssignment } from '@/features/student/StudentAssignment';
+import { BookHomeworkView } from '@/features/textbooks/BookHomeworkView';
+import { getAssignment } from '@/api/teacher';
 import { formatDateTime } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
 
@@ -100,7 +102,12 @@ function TeacherView({ id }: { id: string }) {
                 </Card.Content>
               </Card>
               <StatGrid>
-                <StatCard testID="ov-handed-in" icon="inbox-arrow-down" label={t('assignments.handed_in')} value={`${d.counts.handed_in}/${d.counts.students}`} />
+                <StatCard
+                  testID="ov-handed-in"
+                  icon="inbox-arrow-down"
+                  label={t('assignments.handed_in')}
+                  value={`${d.counts.handed_in}/${d.counts.students}`}
+                />
                 <StatCard
                   testID="ov-missing"
                   icon="account-alert"
@@ -108,7 +115,13 @@ function TeacherView({ id }: { id: string }) {
                   label={a.closed ? t('assignments.missing') : t('assignments.not_yet')}
                   value={a.closed ? d.counts.missing : d.counts.open}
                 />
-                <StatCard testID="ov-late" icon="clock-alert-outline" tone={d.counts.late > 0 ? 'warn' : 'good'} label={t('assignments.late')} value={d.counts.late} />
+                <StatCard
+                  testID="ov-late"
+                  icon="clock-alert-outline"
+                  tone={d.counts.late > 0 ? 'warn' : 'good'}
+                  label={t('assignments.late')}
+                  value={d.counts.late}
+                />
                 <StatCard testID="ov-avg" icon="chart-line" label={t('assignments.avg')} value={d.counts.avg_pct != null ? `${d.counts.avg_pct} %` : '–'} />
               </StatGrid>
               {msg ? (
@@ -120,6 +133,7 @@ function TeacherView({ id }: { id: string }) {
                 <Button mode={quick ? 'contained' : 'outlined'} icon="school" onPress={() => setQuick((q) => !q)} testID="quick-grade-toggle">
                   {t('assignments.grade_in_class')}
                 </Button>
+                {a.type === 'book' ? <BookHomeworkView id={id} embedded /> : null}
                 {autoPending > 0 ? (
                   <Button
                     mode="contained-tonal"
@@ -188,12 +202,16 @@ function TeacherView({ id }: { id: string }) {
                         <List.Icon
                           {...p}
                           color={STATE_COLORS[s.state as SubmissionState]}
-                          icon={s.state === 'missing' ? 'alert-circle' : s.score != null ? 'check-circle' : s.submission_id ? 'inbox-arrow-down' : 'clock-outline'}
+                          icon={
+                            s.state === 'missing' ? 'alert-circle' : s.score != null ? 'check-circle' : s.submission_id ? 'inbox-arrow-down' : 'clock-outline'
+                          }
                         />
                       )}
                       right={() => (s.late ? <StatusChip label={t('assignments.late_one')} color="#B45309" /> : null)}
                       onPress={
-                        s.submission_id && (s.has_text || s.files > 0 || s.has_audio || s.auto_score != null) ? () => router.push(`/submission/${s.submission_id}`) : undefined
+                        s.submission_id && (s.has_text || s.files > 0 || s.has_audio || s.auto_score != null)
+                          ? () => router.push(`/submission/${s.submission_id}`)
+                          : undefined
                       }
                     />
                   ))}
@@ -210,8 +228,15 @@ function TeacherView({ id }: { id: string }) {
 export default function AssignmentScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { role } = useActive();
-  if (role === 'student') return <StudentAssignment id={id} />;
+  if (role === 'student') return <StudentAssignmentSwitch id={id} />;
   return <TeacherView id={id} />;
+}
+
+/** Book homework has its own answer sheet; every other type keeps the usual hand-in screen. */
+function StudentAssignmentSwitch({ id }: { id: string }) {
+  const a = useAsync(() => getAssignment(id), [id], !!id);
+  if (!a.data) return <Screen refreshing={a.loading}>{null}</Screen>;
+  return a.data.type === 'book' ? <BookHomeworkView id={id} /> : <StudentAssignment id={id} />;
 }
 
 const styles = StyleSheet.create({

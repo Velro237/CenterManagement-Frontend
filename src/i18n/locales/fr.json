@@ -323,7 +323,8 @@
       "audio": "Audio",
       "quiz": "Quiz",
       "writing_ai": "Rédaction (IA)",
-      "exercise": "Exercice (auto)"
+      "exercise": "Exercice (auto)",
+      "book": "Manuel"
     },
     "closed": "Remise fermée",
     "late_blocked": "Pas de remise tardive",
@@ -1779,7 +1780,8 @@
       "assessment_plan": "Plan d'évaluation",
       "parents": "Parents",
       "reports": "Rapports",
-      "contracts": "Contrats"
+      "contracts": "Contrats",
+      "textbooks": "Manuels et corrigés"
     },
     "disabled_error": {
       "front_desk_payments": "Module désactivé : Paiements à l'accueil",
@@ -1790,7 +1792,8 @@
       "assessment_plan": "Module désactivé : Plan d'évaluation",
       "parents": "Module désactivé : Parents",
       "reports": "Module désactivé : Rapports",
-      "contracts": "Module désactivé : Contrats"
+      "contracts": "Module désactivé : Contrats",
+      "textbooks": "Module désactivé : Manuels et corrigés"
     }
   },
   "materials": {
@@ -2181,5 +2184,56 @@
     "reason": "Motif",
     "reason_hint": "Enregistrer quand même nécessite un motif (journal d’audit).",
     "override": "Enregistrer quand même"
+  },
+  "textbooks": {
+    "title": "Manuels et corrigés",
+    "private_hint": "Seuls vos enseignants voient vos corrigés. Le livre lui-même n’est pas stocké.",
+    "none": "Aucun manuel",
+    "new": "Ajouter un manuel",
+    "book_title": "Titre du manuel",
+    "publisher": "Éditeur",
+    "book": "Manuel",
+    "lesson": "Leçon",
+    "lesson_n": "Leçon {{no}}",
+    "lesson_title": "Titre de la leçon",
+    "new_lesson": "Nouvelle leçon",
+    "lessons_keys": "{{lessons}} leçons · {{keys}} corrigés",
+    "n_exercises_one": "{{count}} exercice",
+    "n_exercises_other": "{{count}} exercices",
+    "n_items_one": "{{count}} question",
+    "n_items_other": "{{count}} questions",
+    "no_key": "sans corrigé",
+    "exercise": "Exercice",
+    "exercise_n": "Exercice {{no}}",
+    "page": "Page",
+    "page_n": "p. {{page}}",
+    "kind": {
+      "choice": "Choix",
+      "gap": "Texte à trous",
+      "matching": "Associer"
+    },
+    "options": "Options (séparées par des virgules)",
+    "key": "Corrigé",
+    "key_hint": "Une ligne par question : « 1 = b », variantes avec « | ».",
+    "key_bad_lines": "Lignes illisibles : {{lines}}",
+    "read_only": "Lecture seule : seuls le directeur et les enseignants modifient les corrigés.",
+    "import": "Importer des corrigés",
+    "import_hint": "CSV ou Excel, une ligne par question. Colonnes : lesson, exercise, item, answer (facultatif : page, kind, options, lesson_title).",
+    "import_file": "Choisir un fichier",
+    "import_missing": "Colonnes manquantes : {{cols}}",
+    "import_row": "Ligne {{row}} : {{error}}",
+    "imported": "{{items}} réponses importées ({{lessons}} leçons, {{exercises}} exercices créés).",
+    "listen": "Écouter l’audio",
+    "add_audio": "Ajouter l’audio",
+    "replace_audio": "Remplacer l’audio",
+    "homework_new": "Devoir du manuel",
+    "tick_exercises": "Exercices à faire",
+    "deadline": "Date limite (facultatif)",
+    "deadline_hint": "Vide = début de la prochaine séance.",
+    "give_homework": "Donner le devoir",
+    "due": "À rendre avant le {{date}}",
+    "open_items_one": "{{count}} question sans réponse",
+    "open_items_other": "{{count}} questions sans réponse",
+    "key_shown": "Le corrigé est affiché."
   }
 }
