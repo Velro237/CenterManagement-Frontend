@@ -118,6 +118,8 @@ export interface ClassRow {
   level_id: string;
   name: string;
   room: string | null;
+  room_id?: string | null;
+  time_slot_id?: string | null;
   teacher_id: string | null;
   start_date: string;
   end_date: string;

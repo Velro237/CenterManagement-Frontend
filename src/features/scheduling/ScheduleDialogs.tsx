@@ -1,0 +1,189 @@
+import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Button, Dialog, HelperText, Portal, TextInput } from 'react-native-paper';
+
+import { listTeachers } from '@/api/classes';
+import { conflictsOf, listRooms, listTimeSlots, moveSession, saveClassSchedule, type Conflict, type ScheduleResult } from '@/api/scheduling';
+import type { ClassRow } from '@/api/types';
+import { Row } from '@/components/ui';
+import { Picker } from '@/features/common/Picker';
+import { useAsync } from '@/lib/useAsync';
+import { ConflictDialog } from './ConflictDialog';
+
+const dateRe = /^\d{4}-\d{2}-\d{2}$/;
+const timeRe = /^\d{2}:\d{2}$/;
+
+/** Runs a scheduling write; on a conflict shows the dialog, and saving anyway repeats the write with the reason. */
+function useGuardedSave(onSaved: () => void) {
+  const [conflicts, setConflicts] = useState<Conflict[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [last, setLast] = useState<((reason?: string) => Promise<ScheduleResult>) | null>(null);
+  const run = async (fn: (reason?: string) => Promise<ScheduleResult>, reason?: string) => {
+    setError(null);
+    try {
+      const c = conflictsOf(await fn(reason));
+      if (c) {
+        setLast(() => fn);
+        setConflicts(c);
+        return;
+      }
+      setConflicts(null);
+      onSaved();
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  };
+  const dialog = (
+    <ConflictDialog conflicts={conflicts} onCancel={() => setConflicts(null)} onOverride={async (reason) => (last ? run(last, reason) : undefined)} />
+  );
+  return { run, error, dialog };
+}
+
+/** Staff: room, time slot and teacher of a course. Only future, unmarked sessions follow. */
+export function ClassScheduleDialog({
+  cls,
+  visible,
+  useRooms,
+  useSlots,
+  onDismiss,
+  onSaved,
+}: {
+  cls: ClassRow;
+  visible: boolean;
+  useRooms: boolean;
+  useSlots: boolean;
+  onDismiss: () => void;
+  onSaved: () => void;
+}) {
+  const { t } = useTranslation();
+  const rooms = useAsync(() => listRooms(cls.centre_id), [cls.centre_id], visible && useRooms);
+  const slots = useAsync(() => listTimeSlots(cls.centre_id), [cls.centre_id], visible && useSlots);
+  const teachers = useAsync(() => listTeachers(cls.centre_id), [cls.centre_id], visible);
+  const [room, setRoom] = useState(cls.room_id ?? '');
+  const [slot, setSlot] = useState(cls.time_slot_id ?? '');
+  const [teacher, setTeacher] = useState(cls.teacher_id ?? '');
+  const g = useGuardedSave(onSaved);
+  const save = (reason?: string) => saveClassSchedule(cls.id, { room_id: room || null, time_slot_id: slot || null, teacher_id: teacher || null }, reason);
+  return (
+    <Portal>
+      <Dialog visible={visible} onDismiss={onDismiss} style={{ maxWidth: 520, width: '92%', alignSelf: 'center' }} testID="schedule-dialog">
+        <Dialog.Title>{t('sched.change_title')}</Dialog.Title>
+        <Dialog.Content style={{ gap: 8 }}>
+          {useRooms ? (
+            <Picker
+              testID="schedule-room"
+              label={t('classes.room')}
+              value={room}
+              onChange={setRoom}
+              options={[{ value: '', label: '–' }, ...(rooms.data ?? []).map((r) => ({ value: r.id, label: r.name }))]}
+            />
+          ) : null}
+          {useSlots ? (
+            <Picker
+              testID="schedule-slot"
+              label={t('sched.slot')}
+              value={slot}
+              onChange={setSlot}
+              options={[
+                { value: '', label: t('sched.slot_keep') },
+                ...(slots.data ?? []).map((s) => ({ value: s.id, label: `${s.name} · ${s.start_time.slice(0, 5)}–${s.end_time.slice(0, 5)}` })),
+              ]}
+            />
+          ) : null}
+          <Picker
+            testID="schedule-teacher"
+            label={t('classes.teacher')}
+            value={teacher}
+            onChange={setTeacher}
+            options={(teachers.data ?? []).map((p) => ({ value: p.id, label: p.full_name }))}
+          />
+          <HelperText type={g.error ? 'error' : 'info'}>{g.error ?? t('sched.forward_hint')}</HelperText>
+        </Dialog.Content>
+        <Dialog.Actions>
+          <Button onPress={onDismiss}>{t('common.cancel')}</Button>
+          <Button testID="schedule-save" onPress={() => g.run(save)}>
+            {t('common.save')}
+          </Button>
+        </Dialog.Actions>
+      </Dialog>
+      {g.dialog}
+    </Portal>
+  );
+}
+
+/** Staff or the course teacher: move one session to another day, time or room. */
+export function MoveSessionDialog({
+  session,
+  centreId,
+  useRooms,
+  onDismiss,
+  onSaved,
+}: {
+  session: { id: string; date: string; start_time: string; end_time: string } | null;
+  centreId: string;
+  useRooms: boolean;
+  onDismiss: () => void;
+  onSaved: () => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <Portal>
+      <Dialog visible={!!session} onDismiss={onDismiss} style={{ maxWidth: 520, width: '92%', alignSelf: 'center' }} testID="move-dialog">
+        {session ? <MoveBody key={session.id} session={session} centreId={centreId} useRooms={useRooms} onDismiss={onDismiss} onSaved={onSaved} t={t} /> : null}
+      </Dialog>
+    </Portal>
+  );
+}
+
+function MoveBody({
+  session,
+  centreId,
+  useRooms,
+  onDismiss,
+  onSaved,
+  t,
+}: {
+  session: { id: string; date: string; start_time: string; end_time: string };
+  centreId: string;
+  useRooms: boolean;
+  onDismiss: () => void;
+  onSaved: () => void;
+  t: (k: string) => string;
+}) {
+  const rooms = useAsync(() => listRooms(centreId), [centreId], useRooms);
+  const [date, setDate] = useState(session.date);
+  const [start, setStart] = useState(session.start_time.slice(0, 5));
+  const [end, setEnd] = useState(session.end_time.slice(0, 5));
+  const [room, setRoom] = useState('');
+  const g = useGuardedSave(onSaved);
+  const valid = dateRe.test(date) && timeRe.test(start) && timeRe.test(end) && end > start;
+  return (
+    <>
+      <Dialog.Title>{t('sched.move_title')}</Dialog.Title>
+      <Dialog.Content style={{ gap: 8 }}>
+        <TextInput dense mode="outlined" label={t('common.date')} value={date} onChangeText={setDate} testID="move-date" />
+        <Row>
+          <TextInput dense mode="outlined" style={{ flex: 1 }} label={t('classes.start')} value={start} onChangeText={setStart} testID="move-start" />
+          <TextInput dense mode="outlined" style={{ flex: 1 }} label={t('classes.end')} value={end} onChangeText={setEnd} testID="move-end" />
+        </Row>
+        {useRooms ? (
+          <Picker
+            testID="move-room"
+            label={t('classes.room')}
+            value={room}
+            onChange={setRoom}
+            options={[{ value: '', label: t('sched.room_keep') }, ...(rooms.data ?? []).map((r) => ({ value: r.id, label: r.name }))]}
+          />
+        ) : null}
+        {g.error ? <HelperText type="error">{g.error}</HelperText> : null}
+      </Dialog.Content>
+      <Dialog.Actions>
+        <Button onPress={onDismiss}>{t('common.cancel')}</Button>
+        <Button testID="move-save" disabled={!valid} onPress={() => g.run((reason) => moveSession(session.id, date, start, end, room || null, reason))}>
+          {t('common.save')}
+        </Button>
+      </Dialog.Actions>
+      {g.dialog}
+    </>
+  );
+}

@@ -1,0 +1,91 @@
+import { router, Stack } from 'expo-router';
+import React, { useState } from 'react';
+import { View } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import { Button, Card, Icon, IconButton, Text } from 'react-native-paper';
+
+import { listTeachers, WEEKDAYS_FR } from '@/api/classes';
+import { addDays, groupByDay, mondayOf, weekTimetable } from '@/api/scheduling';
+import { useActive } from '@/auth/AuthProvider';
+import { AsyncView, EmptyState, Row, Screen, SectionTitle } from '@/components/ui';
+import { Picker } from '@/features/common/Picker';
+import { formatDate, isoDate } from '@/lib/format';
+import { useAsync } from '@/lib/useAsync';
+
+/** Week timetable: staff see the whole centre (filter by room or teacher), teachers and tutors their own sessions. */
+export default function TimetableScreen() {
+  const { t } = useTranslation();
+  const { centreId, role } = useActive();
+  const isStaff = role === 'owner' || role === 'front_desk';
+  const [week, setWeek] = useState(() => mondayOf(isoDate()));
+  const [room, setRoom] = useState('');
+  const [teacher, setTeacher] = useState('');
+  const tt = useAsync(() => weekTimetable(centreId!, week, room, teacher), [centreId, week, room, teacher], !!centreId);
+  const teachers = useAsync(() => listTeachers(centreId!), [centreId], !!centreId && isStaff);
+  return (
+    <Screen testID="timetable-screen" refreshing={tt.loading} onRefresh={tt.reload}>
+      <Stack.Screen options={{ headerShown: true, title: t('sched.timetable') }} />
+      <Row style={{ alignItems: 'center', justifyContent: 'space-between' }}>
+        <IconButton icon="chevron-left" testID="week-prev" onPress={() => setWeek((w) => addDays(w, -7))} />
+        <Text testID="week-label">{t('sched.week_of', { from: formatDate(week), to: formatDate(addDays(week, 6)) })}</Text>
+        <IconButton icon="chevron-right" testID="week-next" onPress={() => setWeek((w) => addDays(w, 7))} />
+      </Row>
+      <AsyncView state={tt}>
+        {(d) =>
+          !d.enabled ? (
+            <EmptyState title={t('sched.off')} hint={t('sched.off_hint')} />
+          ) : (
+            <>
+              {isStaff ? (
+                <Row style={{ flexWrap: 'wrap' }}>
+                  {d.rooms_enabled ? (
+                    <Picker
+                      testID="filter-room"
+                      label={t('classes.room')}
+                      value={room}
+                      onChange={setRoom}
+                      options={[{ value: '', label: t('common.all') }, ...d.rooms.map((r) => ({ value: r.id, label: r.name }))]}
+                    />
+                  ) : null}
+                  <Picker
+                    testID="filter-teacher"
+                    label={t('classes.teacher')}
+                    value={teacher}
+                    onChange={setTeacher}
+                    options={[{ value: '', label: t('common.all') }, ...(teachers.data ?? []).map((p) => ({ value: p.id, label: p.full_name }))]}
+                  />
+                  {d.can_edit ? (
+                    <Button icon="door" testID="open-rooms" onPress={() => router.push('/rooms')}>
+                      {t('sched.rooms_title')}
+                    </Button>
+                  ) : null}
+                </Row>
+              ) : null}
+              {d.sessions.length === 0 ? <EmptyState title={t('sched.empty_week')} /> : null}
+              {groupByDay(d.sessions).map((day) => (
+                <View key={day.date} style={{ gap: 6 }}>
+                  <SectionTitle>{`${WEEKDAYS_FR[new Date(`${day.date}T00:00:00Z`).getUTCDay() || 7]} ${formatDate(day.date)}`}</SectionTitle>
+                  {day.sessions.map((s) => (
+                    <Card key={s.id} mode="outlined" testID={`tt-${s.id}`} onPress={() => router.push(`/class/${s.class_id}`)}>
+                      <Card.Title
+                        title={`${s.start}–${s.end} · ${s.class_name}`}
+                        subtitle={[s.room, s.teacher, s.kind === 'practice' ? t('tutor.practice') : null].filter(Boolean).join(' · ')}
+                        right={() =>
+                          s.conflict ? (
+                            <View testID={`tt-conflict-${s.id}`} style={{ paddingRight: 12 }}>
+                              <Icon source="alert" size={20} color="#b3261e" />
+                            </View>
+                          ) : null
+                        }
+                      />
+                    </Card>
+                  ))}
+                </View>
+              ))}
+            </>
+          )
+        }
+      </AsyncView>
+    </Screen>
+  );
+}
