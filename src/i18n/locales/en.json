@@ -323,7 +323,8 @@
       "audio": "Audio",
       "quiz": "Quiz",
       "writing_ai": "Writing (AI)",
-      "exercise": "Exercise (auto)"
+      "exercise": "Exercise (auto)",
+      "book": "Textbook"
     },
     "closed": "Hand-in closed",
     "late_blocked": "No late hand-in",
@@ -1779,7 +1780,8 @@
       "assessment_plan": "Assessment plan",
       "parents": "Parents",
       "reports": "Reports",
-      "contracts": "Contracts"
+      "contracts": "Contracts",
+      "textbooks": "Textbooks and keys"
     },
     "disabled_error": {
       "front_desk_payments": "Module switched off: Front desk payments",
@@ -1790,7 +1792,8 @@
       "assessment_plan": "Module switched off: Assessment plan",
       "parents": "Module switched off: Parents",
       "reports": "Module switched off: Reports",
-      "contracts": "Module switched off: Contracts"
+      "contracts": "Module switched off: Contracts",
+      "textbooks": "Module off: Textbooks and keys"
     }
   },
   "materials": {
@@ -2181,5 +2184,56 @@
     "reason": "Reason",
     "reason_hint": "Saving anyway needs a reason (audit log).",
     "override": "Save anyway"
+  },
+  "textbooks": {
+    "title": "Textbooks and keys",
+    "private_hint": "Only your teachers see your keys. The book itself is not stored.",
+    "none": "No textbooks",
+    "new": "Add a textbook",
+    "book_title": "Textbook title",
+    "publisher": "Publisher",
+    "book": "Textbook",
+    "lesson": "Lesson",
+    "lesson_n": "Lesson {{no}}",
+    "lesson_title": "Lesson title",
+    "new_lesson": "New lesson",
+    "lessons_keys": "{{lessons}} lessons · {{keys}} keys",
+    "n_exercises_one": "{{count}} exercise",
+    "n_exercises_other": "{{count}} exercises",
+    "n_items_one": "{{count}} item",
+    "n_items_other": "{{count}} items",
+    "no_key": "no key",
+    "exercise": "Exercise",
+    "exercise_n": "Exercise {{no}}",
+    "page": "Page",
+    "page_n": "p. {{page}}",
+    "kind": {
+      "choice": "Choice",
+      "gap": "Gap fill",
+      "matching": "Matching"
+    },
+    "options": "Options (comma separated)",
+    "key": "Key",
+    "key_hint": "One line per item: “1 = b”, alternatives with “|”.",
+    "key_bad_lines": "Unreadable lines: {{lines}}",
+    "read_only": "Read only: only the owner and teachers edit keys.",
+    "import": "Import keys",
+    "import_hint": "CSV or Excel, one row per item. Columns: lesson, exercise, item, answer (optional: page, kind, options, lesson_title).",
+    "import_file": "Choose a file",
+    "import_missing": "Missing columns: {{cols}}",
+    "import_row": "Row {{row}}: {{error}}",
+    "imported": "{{items}} answers imported ({{lessons}} lessons, {{exercises}} exercises created).",
+    "listen": "Play audio",
+    "add_audio": "Add audio",
+    "replace_audio": "Replace audio",
+    "homework_new": "Homework from the book",
+    "tick_exercises": "Exercises to do",
+    "deadline": "Deadline (optional)",
+    "deadline_hint": "Empty = start of the next lesson.",
+    "give_homework": "Give homework",
+    "due": "Due {{date}}",
+    "open_items_one": "{{count}} item without an answer",
+    "open_items_other": "{{count}} items without an answer",
+    "key_shown": "The key is shown."
   }
 }

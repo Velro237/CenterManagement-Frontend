@@ -17,6 +17,7 @@ export const MODULE_KEYS = [
   'parents',
   'reports',
   'contracts',
+  'textbooks',
 ] as const;
 export type ModuleKey = (typeof MODULE_KEYS)[number];
 

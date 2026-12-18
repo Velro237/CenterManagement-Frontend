@@ -31,6 +31,7 @@ export default function ClassDetailScreen() {
   const useReps = useSetting<boolean>('use_class_reps', false);
   const assessOn = useModule('assessment_plan');
   const reportsOn = useModule('reports');
+  const textbooksOn = useModule('textbooks');
   const canAllocate = useModule('materials_pack') && membership?.materials_model === 'centre_wholesale';
   const isStaff = role === 'owner' || role === 'front_desk';
   const canTeach = role === 'teacher' || role === 'owner';
@@ -236,6 +237,16 @@ export default function ClassDetailScreen() {
                   <Button testID="assignment-new" mode="contained" icon="plus" onPress={() => router.push(`/assignment/new?classId=${id}`)}>
                     {t('assignments.new')}
                   </Button>
+                  {textbooksOn ? (
+                    <Button
+                      testID="book-homework-new"
+                      mode="outlined"
+                      icon="book-open-page-variant"
+                      onPress={() => router.push(`/book-homework/new?classId=${id}`)}
+                    >
+                      {t('textbooks.homework_new')}
+                    </Button>
+                  ) : null}
                 </Row>
               ) : null}
               {rows.length === 0 ? <EmptyState title={t('assignments.none')} /> : null}
@@ -255,7 +266,17 @@ export default function ClassDetailScreen() {
                   left={(p) => (
                     <List.Icon
                       {...p}
-                      icon={a.type === 'audio' ? 'microphone' : a.type === 'photo' ? 'camera' : a.type === 'exercise' ? 'check-decagram' : 'text-box-outline'}
+                      icon={
+                        a.type === 'audio'
+                          ? 'microphone'
+                          : a.type === 'photo'
+                            ? 'camera'
+                            : a.type === 'exercise'
+                              ? 'check-decagram'
+                              : a.type === 'book'
+                                ? 'book-open-page-variant'
+                                : 'text-box-outline'
+                      }
                     />
                   )}
                   onPress={() => router.push(`/assignment/${a.id}`)}
