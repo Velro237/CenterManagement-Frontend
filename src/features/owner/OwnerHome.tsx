@@ -31,7 +31,11 @@ export function OwnerHome() {
               <StatCard testID="stat-income" icon="cash" tone="good" label={t('dashboard.income_month')} value={formatXAF(d.income_month)} />
               <StatCard icon="cash-clock" tone="warn" label={t('dashboard.unpaid')} value={formatXAF(d.unpaid_total)} />
               <StatCard icon="alert-circle" tone="bad" label={t('dashboard.overdue')} value={formatXAF(d.overdue_total)} />
-              <StatCard icon="calendar-check" label={t('dashboard.attendance_rate')} value={d.attendance_rate_30d != null ? `${d.attendance_rate_30d} %` : '–'} />
+              <StatCard
+                icon="calendar-check"
+                label={t('dashboard.attendance_rate')}
+                value={d.attendance_rate_30d != null ? `${d.attendance_rate_30d} %` : '–'}
+              />
               <StatCard icon="trophy" label={t('dashboard.pass_rate')} value={d.pass_rate != null ? `${d.pass_rate} %` : '–'} />
               <StatCard icon="hand-coin" label={t('dashboard.commission')} value={formatXAF(d.app_pass_commission_month)} />
             </StatGrid>
@@ -41,6 +45,9 @@ export function OwnerHome() {
               </Button>
               <Button mode="outlined" icon="alert" onPress={() => router.push('/finance')}>
                 {t('finance.overdue_list')} ({d.overdue_students})
+              </Button>
+              <Button mode="outlined" icon="monitor-dashboard" testID="owner-director-view" onPress={() => router.push('/director')}>
+                {t('director.title')}
               </Button>
             </Row>
             <Card mode="outlined">

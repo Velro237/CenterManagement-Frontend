@@ -12,7 +12,13 @@ import { useAsync } from '@/lib/useAsync';
 /** Which actions the owner may take on a staff row (mirrors the DB rules). */
 export function staffActions(s: StaffRow): { toggle: boolean; changeRole: boolean; remove: boolean } {
   const manageable = !s.is_me && s.role !== 'owner';
-  return { toggle: manageable, changeRole: manageable && !(s.role === 'teacher' && s.open_classes > 0), remove: manageable && !(s.role === 'teacher' && s.open_classes > 0) };
+  const busyTeacher = s.role === 'teacher' && s.open_classes > 0;
+  // only teacher ⇄ front desk can be switched; tutors and remote directors are invited in their role
+  return {
+    toggle: manageable,
+    changeRole: manageable && (s.role === 'teacher' || s.role === 'front_desk') && !busyTeacher,
+    remove: manageable && !busyTeacher,
+  };
 }
 
 function StaffCard({ s, onChanged }: { s: StaffRow; onChanged: () => void }) {
@@ -40,7 +46,12 @@ function StaffCard({ s, onChanged }: { s: StaffRow; onChanged: () => void }) {
       </Card.Content>
       {can.toggle ? (
         <Card.Actions>
-          <Button compact testID={`staff-toggle-${s.membership_id}`} disabled={a.busy} onPress={() => void act(() => setStaffStatus(s.membership_id, s.status === 'active' ? 'suspended' : 'active'))}>
+          <Button
+            compact
+            testID={`staff-toggle-${s.membership_id}`}
+            disabled={a.busy}
+            onPress={() => void act(() => setStaffStatus(s.membership_id, s.status === 'active' ? 'suspended' : 'active'))}
+          >
             {s.status === 'active' ? t('staff.suspend') : t('staff.activate')}
           </Button>
           {can.changeRole ? (
@@ -50,7 +61,13 @@ function StaffCard({ s, onChanged }: { s: StaffRow; onChanged: () => void }) {
           ) : null}
           {can.remove ? (
             confirm ? (
-              <Button compact textColor="#C62828" testID={`staff-remove-confirm-${s.membership_id}`} disabled={a.busy} onPress={() => void act(() => removeStaff(s.membership_id))}>
+              <Button
+                compact
+                textColor="#C62828"
+                testID={`staff-remove-confirm-${s.membership_id}`}
+                disabled={a.busy}
+                onPress={() => void act(() => removeStaff(s.membership_id))}
+              >
                 {t('staff.remove_confirm')}
               </Button>
             ) : (
@@ -75,9 +92,31 @@ function InviteForm({ centreId, onDone }: { centreId: string; onDone: () => void
     <Card mode="outlined">
       <Card.Title title={t('staff.invite')} subtitle={t('staff.invite_hint')} subtitleNumberOfLines={3} />
       <Card.Content style={{ gap: 8 }}>
-        <TextInput testID="invite-name" mode="outlined" label={`${t('common.name')} *`} value={f.full_name} onChangeText={(v) => setF((x) => ({ ...x, full_name: v }))} />
-        <TextInput testID="invite-phone" mode="outlined" label={t('common.phone')} value={f.phone} onChangeText={(v) => setF((x) => ({ ...x, phone: v }))} keyboardType="phone-pad" left={<TextInput.Affix text="+237" />} />
-        <TextInput testID="invite-email" mode="outlined" label={t('common.email')} value={f.email} onChangeText={(v) => setF((x) => ({ ...x, email: v }))} keyboardType="email-address" autoCapitalize="none" />
+        <TextInput
+          testID="invite-name"
+          mode="outlined"
+          label={`${t('common.name')} *`}
+          value={f.full_name}
+          onChangeText={(v) => setF((x) => ({ ...x, full_name: v }))}
+        />
+        <TextInput
+          testID="invite-phone"
+          mode="outlined"
+          label={t('common.phone')}
+          value={f.phone}
+          onChangeText={(v) => setF((x) => ({ ...x, phone: v }))}
+          keyboardType="phone-pad"
+          left={<TextInput.Affix text="+237" />}
+        />
+        <TextInput
+          testID="invite-email"
+          mode="outlined"
+          label={t('common.email')}
+          value={f.email}
+          onChangeText={(v) => setF((x) => ({ ...x, email: v }))}
+          keyboardType="email-address"
+          autoCapitalize="none"
+        />
         <SegmentedButtons
           value={f.role}
           onValueChange={(v) => setF((x) => ({ ...x, role: v as StaffRole }))}
@@ -85,8 +124,10 @@ function InviteForm({ centreId, onDone }: { centreId: string; onDone: () => void
             { value: 'teacher', label: t('roles.teacher'), testID: 'invite-role-teacher' },
             { value: 'front_desk', label: t('roles.front_desk'), testID: 'invite-role-front_desk' },
             ...(useTutors ? [{ value: 'tutor', label: t('roles.tutor'), testID: 'invite-role-tutor' }] : []),
+            { value: 'director_viewer', label: t('roles.director_viewer_short'), testID: 'invite-role-director_viewer' },
           ]}
         />
+        {f.role === 'director_viewer' ? <HelperText type="info">{t('director.invite_hint')}</HelperText> : null}
         {a.error ? <HelperText type="error">{a.error}</HelperText> : null}
         <Button
           testID="invite-save"

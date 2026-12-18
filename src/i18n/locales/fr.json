@@ -65,7 +65,9 @@
     "teacher": "Enseignant",
     "student": "Étudiant",
     "parent": "Parent",
-    "tutor": "Tuteur"
+    "tutor": "Tuteur",
+    "director_viewer": "Direction à distance (lecture seule)",
+    "director_viewer_short": "Direction"
   },
   "tabs": {
     "home": "Accueil",
@@ -671,7 +673,8 @@
     "promotion_confirmed": "{{class_name}} : passage au niveau suivant confirmé",
     "retake_scheduled": "{{class_name}} : rattrapage le {{date}}",
     "reports_to_sign": "{{class_name}} : {{count}} bulletins à signer",
-    "report_available": "{{class_name}} : bulletin « {{period}} » disponible"
+    "report_available": "{{class_name}} : bulletin « {{period}} » disponible",
+    "daily_summary": "{{centre_name}}, {{date}} : encaissé {{collected}}, présence {{attendance}} %, {{absent}} absents, impayés en retard {{overdue}}"
   },
   "writing": {
     "overall": "Note IA : {{score}}/20",
@@ -1892,7 +1895,8 @@
       "deadline_reminder": "Rappel d'échéance",
       "exam_reminder": "Rappel d'examen",
       "invitation": "Invitation",
-      "class_message": "Message à la classe"
+      "class_message": "Message à la classe",
+      "daily_summary": "Résumé quotidien"
     },
     "status": {
       "queued": "En attente",
@@ -2235,5 +2239,38 @@
     "open_items_one": "{{count}} question sans réponse",
     "open_items_other": "{{count}} questions sans réponse",
     "key_shown": "Le corrigé est affiché."
+  },
+  "director": {
+    "title": "Vue direction",
+    "prev": "Veille",
+    "next": "Lendemain",
+    "summary_on": "Résumé quotidien envoyé chaque soir à 19 h.",
+    "summary_off": "Pas de résumé quotidien (activer « directeur à l’étranger » ou inviter un directeur à distance).",
+    "money": "Encaissements",
+    "collected_day_one": "Encaissé ce jour ({{count}} paiement)",
+    "collected_day_other": "Encaissé ce jour ({{count}} paiements)",
+    "collected_month": "Encaissé ce mois",
+    "expected_month": "Attendu ce mois",
+    "overdue_one": "En retard ({{count}} élève)",
+    "overdue_other": "En retard ({{count}} élèves)",
+    "attendance": "Présence",
+    "attendance_day": "Présence du jour",
+    "absent": "Absents",
+    "sessions": "Séances notées / prévues",
+    "active_students": "Élèves actifs",
+    "open_points": "Points ouverts",
+    "new_enrolments": "Inscriptions (jour · 7 jours)",
+    "open_tasks": "Tâches de l’accueil",
+    "reports_to_sign": "Bulletins à signer",
+    "overrides": "Conflits de planning forcés (7 jours)",
+    "week_income": "Encaissements sur 7 jours",
+    "week_attendance": "Présence sur 7 jours",
+    "top_overdue": "Plus gros retards",
+    "days_late_one": "{{count}} jour de retard",
+    "days_late_other": "{{count}} jours de retard",
+    "classes": "Cours en cours (présence 14 jours)",
+    "class_line_one": "{{count}} élève",
+    "class_line_other": "{{count}} élèves",
+    "invite_hint": "Lecture seule : voit les chiffres du centre et reçoit le résumé quotidien. Ne peut rien modifier, ni voir les dossiers des élèves."
   }
 }

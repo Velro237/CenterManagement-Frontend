@@ -3318,6 +3318,9 @@ isOneToOne: false
 "decide_after_fail":
 { Args: { "p_choice": string,"p_class"?: string,"p_date"?: string,"p_enrolment": string }; Returns: Json
                            },
+"director_dashboard":
+{ Args: { "p_centre": string,"p_day"?: string }; Returns: Json
+                           },
 "discard_report":
 { Args: { "p_report": string }; Returns: undefined
                            },
@@ -3577,6 +3580,9 @@ isOneToOne: false
 "run_assignment_reminders":
 { Args: { "p_now"?: string }; Returns: Json
                            },
+"run_daily_summaries":
+{ Args: { "p_day"?: string }; Returns: Json
+                           },
 "run_exam_reminders":
 { Args: { "p_today"?: string }; Returns: Json
                            },
@@ -3777,7 +3783,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "app_role": "super_admin"|"owner"|"front_desk"|"teacher"|"student"|"parent"|"tutor","attendance_status": "present"|"absent"|"late"|"excused","fee_type": "course"|"book"|"app_pass"|"exam"|"registration"|"other","level_code": "A1"|"A2"|"B1"|"B2"|"C1"|"C2","membership_status": "active"|"invited"|"suspended","pass_status": "pending"|"active"|"expired"|"cancelled","payment_method": "cash"|"momo"|"orange"|"mock"|"other","provider_status": "pending"|"paid"|"failed"|"cancelled","skill": "horen"|"lesen"|"schreiben"|"sprechen"|"grammar"|"vocab"|"game"|"mixed"
+            "app_role": "super_admin"|"owner"|"front_desk"|"teacher"|"student"|"parent"|"tutor"|"director_viewer","attendance_status": "present"|"absent"|"late"|"excused","fee_type": "course"|"book"|"app_pass"|"exam"|"registration"|"other","level_code": "A1"|"A2"|"B1"|"B2"|"C1"|"C2","membership_status": "active"|"invited"|"suspended","pass_status": "pending"|"active"|"expired"|"cancelled","payment_method": "cash"|"momo"|"orange"|"mock"|"other","provider_status": "pending"|"paid"|"failed"|"cancelled","skill": "horen"|"lesen"|"schreiben"|"sprechen"|"grammar"|"vocab"|"game"|"mixed"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -3897,7 +3903,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "app_role": ["super_admin", "owner", "front_desk", "teacher", "student", "parent", "tutor"],"attendance_status": ["present", "absent", "late", "excused"],"fee_type": ["course", "book", "app_pass", "exam", "registration", "other"],"level_code": ["A1", "A2", "B1", "B2", "C1", "C2"],"membership_status": ["active", "invited", "suspended"],"pass_status": ["pending", "active", "expired", "cancelled"],"payment_method": ["cash", "momo", "orange", "mock", "other"],"provider_status": ["pending", "paid", "failed", "cancelled"],"skill": ["horen", "lesen", "schreiben", "sprechen", "grammar", "vocab", "game", "mixed"]
+            "app_role": ["super_admin", "owner", "front_desk", "teacher", "student", "parent", "tutor", "director_viewer"],"attendance_status": ["present", "absent", "late", "excused"],"fee_type": ["course", "book", "app_pass", "exam", "registration", "other"],"level_code": ["A1", "A2", "B1", "B2", "C1", "C2"],"membership_status": ["active", "invited", "suspended"],"pass_status": ["pending", "active", "expired", "cancelled"],"payment_method": ["cash", "momo", "orange", "mock", "other"],"provider_status": ["pending", "paid", "failed", "cancelled"],"skill": ["horen", "lesen", "schreiben", "sprechen", "grammar", "vocab", "game", "mixed"]
           }
         }
 } as const

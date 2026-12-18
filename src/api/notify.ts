@@ -16,6 +16,7 @@ export const KINDS = [
   'exam_reminder',
   'invitation',
   'class_message',
+  'daily_summary',
 ] as const;
 export type Kind = (typeof KINDS)[number];
 export type DeliveryStatus = 'queued' | 'sending' | 'sent' | 'delivered' | 'failed' | 'skipped';

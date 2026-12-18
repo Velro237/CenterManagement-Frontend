@@ -65,7 +65,9 @@
     "teacher": "Lehrkraft",
     "student": "Lernende(r)",
     "parent": "Elternteil",
-    "tutor": "Tutor"
+    "tutor": "Tutor",
+    "director_viewer": "Fernleitung (nur lesen)",
+    "director_viewer_short": "Leitung"
   },
   "tabs": {
     "home": "Start",
@@ -671,7 +673,8 @@
     "promotion_confirmed": "{{class_name}}: Versetzung ins nächste Niveau bestätigt",
     "retake_scheduled": "{{class_name}}: Nachprüfung am {{date}}",
     "reports_to_sign": "{{class_name}}: {{count}} Berichte zu unterschreiben",
-    "report_available": "{{class_name}}: Bericht „{{period}}“ verfügbar"
+    "report_available": "{{class_name}}: Bericht „{{period}}“ verfügbar",
+    "daily_summary": "{{centre_name}}, {{date}}: eingenommen {{collected}}, Anwesenheit {{attendance}} %, {{absent}} abwesend, überfällig {{overdue}}"
   },
   "writing": {
     "overall": "KI-Bewertung: {{score}}/20",
@@ -1892,7 +1895,8 @@
       "deadline_reminder": "Fristerinnerung",
       "exam_reminder": "Prüfungserinnerung",
       "invitation": "Einladung",
-      "class_message": "Nachricht an die Klasse"
+      "class_message": "Nachricht an die Klasse",
+      "daily_summary": "Tägliche Zusammenfassung"
     },
     "status": {
       "queued": "Wartet",
@@ -2235,5 +2239,38 @@
     "open_items_one": "{{count}} Aufgabe ohne Antwort",
     "open_items_other": "{{count}} Aufgaben ohne Antwort",
     "key_shown": "Die Lösung wird angezeigt."
+  },
+  "director": {
+    "title": "Leitungsansicht",
+    "prev": "Vortag",
+    "next": "Folgetag",
+    "summary_on": "Tägliche Zusammenfassung jeden Abend um 19 Uhr.",
+    "summary_off": "Keine tägliche Zusammenfassung („Leitung im Ausland“ einschalten oder eine Fernleitung einladen).",
+    "money": "Einnahmen",
+    "collected_day_one": "An dem Tag eingenommen ({{count}} Zahlung)",
+    "collected_day_other": "An dem Tag eingenommen ({{count}} Zahlungen)",
+    "collected_month": "Diesen Monat eingenommen",
+    "expected_month": "Diesen Monat erwartet",
+    "overdue_one": "Überfällig ({{count}} Schüler:in)",
+    "overdue_other": "Überfällig ({{count}} Schüler:innen)",
+    "attendance": "Anwesenheit",
+    "attendance_day": "Anwesenheit an dem Tag",
+    "absent": "Abwesend",
+    "sessions": "Stunden erfasst / geplant",
+    "active_students": "Aktive Schüler:innen",
+    "open_points": "Offene Punkte",
+    "new_enrolments": "Anmeldungen (Tag · 7 Tage)",
+    "open_tasks": "Aufgaben am Empfang",
+    "reports_to_sign": "Zeugnisse zu unterschreiben",
+    "overrides": "Übergangene Planungskonflikte (7 Tage)",
+    "week_income": "Einnahmen über 7 Tage",
+    "week_attendance": "Anwesenheit über 7 Tage",
+    "top_overdue": "Größte Rückstände",
+    "days_late_one": "{{count}} Tag überfällig",
+    "days_late_other": "{{count}} Tage überfällig",
+    "classes": "Laufende Kurse (Anwesenheit 14 Tage)",
+    "class_line_one": "{{count}} Schüler:in",
+    "class_line_other": "{{count}} Schüler:innen",
+    "invite_hint": "Nur lesen: sieht die Zahlen des Zentrums und erhält die tägliche Zusammenfassung. Kann nichts ändern und keine Schülerakten öffnen."
   }
 }
