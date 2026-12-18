@@ -5,7 +5,7 @@ import { Text } from 'react-native-paper';
 
 import { getSessionRoster } from '@/api/teacher';
 import { AsyncView, Screen } from '@/components/ui';
-import { AttendanceSheet } from '@/features/teacher/AttendanceSheet';
+import { AttendanceWithDraft } from '@/features/classReps/AttendanceWithDraft';
 import { formatDate, formatTime } from '@/lib/format';
 import { offlineQueue } from '@/lib/offline';
 import { useAsync } from '@/lib/useAsync';
@@ -24,9 +24,10 @@ export default function AttendanceScreen() {
             <Text variant="titleMedium">
               {levelLabel(t, session.class?.level)} · {session.class?.name} — {formatDate(session.date)} {formatTime(session.start_time)}-{formatTime(session.end_time)}
             </Text>
-            <AttendanceSheet
-              key={session.id}
+            <AttendanceWithDraft
+              sessionId={session.id}
               roster={roster}
+              onChanged={() => void state.reload()}
               onSave={(rows) => offlineQueue.runOrQueue('attendance', { sessionId: session.id, rows })}
             />
           </>

@@ -661,7 +661,8 @@
     "absence_alert": "{{student}}: {{count}} absences in {{days}} days",
     "absence_alert_staff": "{{student}}: {{count}} absences in {{days}} days",
     "meeting_requested": "Meeting requested for {{student}}",
-    "meeting_answered": "{{student}}: the front desk answered your request. {{note}}"
+    "meeting_answered": "{{student}}: the front desk answered your request. {{note}}",
+    "attendance_draft": "{{class_name}}: attendance draft from {{rep}} to confirm"
   },
   "writing": {
     "overall": "AI score: {{score}}/20",
@@ -1992,5 +1993,28 @@
     "end": "End (HH:MM)",
     "tutor": "Tutor",
     "topic": "Topic"
+  },
+  "reps": {
+    "title": "Class representative",
+    "subtitle": "Take the register, the teacher confirms.",
+    "reps": "Class representatives",
+    "none": "No representative",
+    "add": "Add a representative",
+    "send": "Send to teacher",
+    "sent": "Draft sent ({{count}} students). It counts once confirmed.",
+    "send_hint": "Only attendance confirmed by the teacher counts.",
+    "draft_from": "Draft from {{name}}",
+    "draft_hint": "Check, correct if needed, then save. Nothing counts before that.",
+    "confirm": "Confirm as sent",
+    "reject": "Reject",
+    "confirmed": "Attendance confirmed.",
+    "edited": "Attendance confirmed with {{count}} correction(s).",
+    "rejected": "Draft rejected.",
+    "state": {
+      "confirmed": "Confirmed by the teacher",
+      "submitted": "Sent, waiting",
+      "rejected": "Rejected, redo",
+      "todo": "To do"
+    }
   }
 }

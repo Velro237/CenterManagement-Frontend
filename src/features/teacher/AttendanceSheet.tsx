@@ -12,8 +12,12 @@ const STATUSES: AttendanceStatus[] = ['present', 'late', 'absent', 'excused'];
 export function AttendanceSheet({
   roster,
   onSave,
+  saveLabel,
+  savedLabel,
 }: {
   roster: RosterEntry[];
+  saveLabel?: string;
+  savedLabel?: (count: number) => string;
   onSave: (rows: { student_id: string; status: AttendanceStatus }[]) => Promise<void | { queued: boolean }>;
 }) {
   const { t } = useTranslation();
@@ -68,11 +72,11 @@ export function AttendanceSheet({
         </View>
       ))}
       <Button testID="attendance-save" mode="contained" icon="content-save" onPress={() => void save()} loading={busy} disabled={busy} style={styles.save}>
-        {t('attendance.save')}
+        {saveLabel ?? t('attendance.save')}
       </Button>
       {saved !== null ? (
         <Text testID="attendance-saved" style={styles.saved}>
-          {queued ? `⏳ ${t('offline.saved_later', { count: saved })}` : `✅ ${t('attendance.saved', { count: saved })}`}
+          {queued ? `⏳ ${t('offline.saved_later', { count: saved })}` : `✅ ${savedLabel ? savedLabel(saved) : t('attendance.saved', { count: saved })}`}
         </Text>
       ) : null}
     </View>

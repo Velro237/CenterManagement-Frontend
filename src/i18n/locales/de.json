@@ -661,7 +661,8 @@
     "absence_alert": "{{student}}: {{count}} Fehlzeiten in {{days}} Tagen",
     "absence_alert_staff": "{{student}}: {{count}} Fehlzeiten in {{days}} Tagen",
     "meeting_requested": "Gespräch angefragt für {{student}}",
-    "meeting_answered": "{{student}}: Der Empfang hat Ihre Anfrage beantwortet. {{note}}"
+    "meeting_answered": "{{student}}: Der Empfang hat Ihre Anfrage beantwortet. {{note}}",
+    "attendance_draft": "{{class_name}}: Anwesenheitsentwurf von {{rep}} zu bestätigen"
   },
   "writing": {
     "overall": "KI-Bewertung: {{score}}/20",
@@ -1992,5 +1993,28 @@
     "end": "Ende (HH:MM)",
     "tutor": "Tutor",
     "topic": "Thema"
+  },
+  "reps": {
+    "title": "Klassensprecher",
+    "subtitle": "Anwesenheit erfassen, die Lehrkraft bestätigt.",
+    "reps": "Klassensprecher",
+    "none": "Kein Klassensprecher",
+    "add": "Klassensprecher hinzufügen",
+    "send": "An Lehrkraft senden",
+    "sent": "Entwurf gesendet ({{count}} Lernende). Zählt erst nach Bestätigung.",
+    "send_hint": "Nur von der Lehrkraft bestätigte Anwesenheit zählt.",
+    "draft_from": "Entwurf von {{name}}",
+    "draft_hint": "Prüfen, bei Bedarf korrigieren, dann speichern. Vorher zählt nichts.",
+    "confirm": "Unverändert bestätigen",
+    "reject": "Ablehnen",
+    "confirmed": "Anwesenheit bestätigt.",
+    "edited": "Anwesenheit mit {{count}} Korrektur(en) bestätigt.",
+    "rejected": "Entwurf abgelehnt.",
+    "state": {
+      "confirmed": "Von der Lehrkraft bestätigt",
+      "submitted": "Gesendet, wartet",
+      "rejected": "Abgelehnt, neu erfassen",
+      "todo": "Offen"
+    }
   }
 }

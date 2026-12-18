@@ -283,6 +283,56 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"attendance_drafts": {
+                  Row: {
+                    "centre_id": string,"changes": number | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"reviewed_at": string | null,"reviewed_by": string | null,"rows": NonNullable<Json>,"session_id": string,"status": string,"submitted_by": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "centre_id": string,"changes"?: number | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"rows": NonNullable<Json>,"session_id": string,"status"?: string,"submitted_by": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "centre_id"?: string,"changes"?: number | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"rows"?: NonNullable<Json>,"session_id"?: string,"status"?: string,"submitted_by"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "attendance_drafts_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "attendance_drafts_reviewed_by_fkey"
+      columns: ["reviewed_by"]
+isOneToOne: false
+      referencedRelation: "centre_students"
+      referencedColumns: ["student_id"]
+    },{
+      foreignKeyName: "attendance_drafts_reviewed_by_fkey"
+      columns: ["reviewed_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "attendance_drafts_session_id_fkey"
+      columns: ["session_id"]
+isOneToOne: false
+      referencedRelation: "sessions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "attendance_drafts_submitted_by_fkey"
+      columns: ["submitted_by"]
+isOneToOne: false
+      referencedRelation: "centre_students"
+      referencedColumns: ["student_id"]
+    },{
+      foreignKeyName: "attendance_drafts_submitted_by_fkey"
+      columns: ["submitted_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"audit_log": {
                   Row: {
                     "action": string,"actor_id": string | null,"after": Json | null,"at": string,"before": Json | null,"centre_id": string | null,"id": number,"ip": string | null,"reason": string | null,"record_id": string | null,"table_name": string | null,"user_agent": string | null
@@ -576,6 +626,44 @@ isOneToOne: false
       columns: ["template_id"]
 isOneToOne: false
       referencedRelation: "certificate_templates"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"class_reps": {
+                  Row: {
+                    "centre_id": string,"class_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"student_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "centre_id": string,"class_id": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"student_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "centre_id"?: string,"class_id"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"student_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "class_reps_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "class_reps_class_id_fkey"
+      columns: ["class_id"]
+isOneToOne: false
+      referencedRelation: "classes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "class_reps_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "centre_students"
+      referencedColumns: ["student_id"]
+    },{
+      foreignKeyName: "class_reps_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
                   ]
@@ -2738,6 +2826,9 @@ isOneToOne: false
 "class_readiness":
 { Args: { "p_class": string }; Returns: Json
                            },
+"class_reps_list":
+{ Args: { "p_class": string }; Returns: Json
+                           },
 "class_tutors_list":
 { Args: { "p_class": string }; Returns: Json
                            },
@@ -2755,6 +2846,9 @@ isOneToOne: false
                            },
 "confirm_app_pass_payment":
 { Args: { "p_provider": string,"p_provider_ref": string,"p_status": Database["public"]['Enums']["provider_status"] }; Returns: Json
+                           },
+"confirm_attendance_draft":
+{ Args: { "p_draft": string,"p_rows"?: Json }; Returns: Json
                            },
 "confirm_auto_scores":
 { Args: { "p_assignment": string }; Returns: number
@@ -2857,6 +2951,9 @@ isOneToOne: false
 "my_plan":
 { Args: { "p_centre": string }; Returns: Json
                            },
+"my_rep_sessions":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "my_target_exam":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
@@ -2925,11 +3022,17 @@ isOneToOne: false
 "reissue_certificate":
 { Args: { "p_changes"?: Json,"p_id": string,"p_reason"?: string }; Returns: Json
                            },
+"reject_attendance_draft":
+{ Args: { "p_draft": string }; Returns: undefined
+                           },
 "remove_guardian_link":
 { Args: { "p_link": string,"p_reason": string }; Returns: undefined
                            },
 "remove_staff":
 { Args: { "p_membership": string }; Returns: undefined
+                           },
+"rep_roster":
+{ Args: { "p_session": string }; Returns: Json
                            },
 "request_meeting":
 { Args: { "p_alert"?: string,"p_centre": string,"p_note"?: string,"p_student": string }; Returns: string
@@ -3000,6 +3103,12 @@ isOneToOne: false
 "schedule_practice":
 { Args: { "p_class": string,"p_date": string,"p_end": string,"p_start": string,"p_topic"?: string,"p_tutor"?: string }; Returns: string
                            },
+"session_draft":
+{ Args: { "p_session": string }; Returns: Json
+                           },
+"set_class_reps":
+{ Args: { "p_class": string,"p_students": (string)[] }; Returns: number
+                           },
 "set_enrolment_result":
 { Args: { "p_enrolment": string,"p_status": string }; Returns: Json
                            },
@@ -3065,6 +3174,9 @@ isOneToOne: false
                            },
 "submit_assignment_exercise":
 { Args: { "p_answers": Json,"p_assignment": string }; Returns: Json
+                           },
+"submit_attendance_draft":
+{ Args: { "p_rows": Json,"p_session": string }; Returns: string
                            },
 "submit_exercise":
 { Args: { "p_answers": Json,"p_centre"?: string,"p_item": string }; Returns: Json

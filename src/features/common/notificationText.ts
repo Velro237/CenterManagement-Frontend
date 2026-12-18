@@ -28,6 +28,7 @@ export function notificationTarget(type: string, centreId: string | null, payloa
   if (type === 'guardian_consent_request') return '/my-guardians';
   if (type === 'absence_alert_staff' || type === 'meeting_requested') return '/desk-tasks';
   if (typeof p.child_id === 'string' && centreId) return `/child/${centreId}/${p.child_id}`;
+  if (type === 'attendance_draft' && typeof p.session_id === 'string') return `/attendance/${p.session_id}`;
   if (type === 'parent_invited') return '/home';
   return null;
 }
