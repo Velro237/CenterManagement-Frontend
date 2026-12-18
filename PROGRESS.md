@@ -47,4 +47,4 @@ Phase 2 continues with P2-12 (contracts and visa files); P2-1 to P2-11 are done.
 2026-12-18 01:12 UTC (P2-8 reports, after `supabase db reset`): tsc ok · eslint ok · jest 201 passed · web export ok · e2e 77 passed
 2026-12-18 01:33 UTC (P2-9 scheduling, after `supabase db reset`): tsc ok · eslint ok · jest 206 passed · web export ok · e2e 81 passed
 2026-12-18 02:14 UTC (P2-10 textbook exercises, after `supabase db reset`): tsc ok · eslint ok · jest 211 passed · web export ok · e2e 84 passed (full run 83 + `m26` fixed and re-run green on a fresh and on a promoted seed)
-2026-12-18 04:58 UTC (P2-11 director view, after `supabase db reset`): tsc ok · eslint ok · jest 216 passed · web export ok · e2e 87 passed (full run)
+2026-12-18 04:46 UTC (P2-11 director view, after `supabase db reset`): tsc ok · eslint ok · jest 216 passed · web export ok · e2e 87 passed (full run)
