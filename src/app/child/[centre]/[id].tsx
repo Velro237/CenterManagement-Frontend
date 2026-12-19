@@ -6,6 +6,7 @@ import { Button, Card, Dialog, HelperText, List, Portal, Text, TextInput } from 
 import { attendanceTone, childOverview, requestMeeting } from '@/api/parents';
 import { AsyncView, Screen, SectionTitle, StatCard, StatGrid, StatusChip } from '@/components/ui';
 import { MyReportsCard } from '@/features/reports/MyReportsCard';
+import { MyScheduleCard } from '@/features/planning/MyScheduleCard';
 import { formatDate, formatXAF } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
 import { errorText } from '@/lib/errors';
@@ -46,6 +47,7 @@ export default function ChildScreen() {
             <Text variant="titleMedium">{d.student.full_name}</Text>
             <Text>{[d.centre.name, ...d.classes.map((c) => `${c.name}${c.teacher ? ` (${c.teacher})` : ''}`)].join(' · ')}</Text>
             <MyReportsCard centreId={centre} studentId={id} />
+            <MyScheduleCard centreId={centre} studentId={id} />
 
             {d.alerts.map((a) => (
               <Card key={a.id} mode="outlined" testID={`child-alert-${a.id}`} style={{ marginTop: 8, borderColor: '#C62828' }}>

@@ -55,6 +55,7 @@ const ICONS: Record<string, string> = {
   case_appointment: 'calendar-clock',
   case_document_rejected: 'file-alert-outline',
   pass_allocated: 'ticket-confirmation-outline',
+  teacher_absent: 'account-clock-outline',
 };
 
 export default function NotificationsScreen() {

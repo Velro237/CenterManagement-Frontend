@@ -17,6 +17,7 @@ export function notificationText(t: TFunction, type: string, payload: Record<str
   if (type === 'assignment_due_soon' && typeof p.stage === 'string') vars.context = p.stage;
   if (type === 'case_stage') vars.stage = p.stage_name || (p.stage_code ? t(`cases.stage.${p.stage_code}`) : '');
   if (type === 'case_appointment' && typeof p.at === 'string') vars.at = formatDateTime(p.at);
+  if (type === 'teacher_absent') for (const k of ['from', 'to']) if (typeof p[k] === 'string') vars[k] = formatDate(p[k] as string);
   if (type === 'assessment_result') vars.outcome = t(p.passed ? 'assess.result_passed' : 'assess.result_failed');
   const text = t(`notif.${type}`, { ...vars, defaultValue: type });
   // copy for a parent: name the child first (the own-type texts stay unchanged)
@@ -37,6 +38,7 @@ export function notificationTarget(type: string, centreId: string | null, payloa
   if (type === 'reports_to_sign' && typeof p.class_id === 'string') return `/reports/${p.class_id}`;
   if (type === 'parent_invited' || type === 'report_available') return '/home';
   if (type === 'daily_summary') return '/director';
+  if (type === 'teacher_absent') return '/availability';
   if (type.startsWith('case_') && typeof p.case_id === 'string') return `/case/${p.case_id}`;
   return null;
 }

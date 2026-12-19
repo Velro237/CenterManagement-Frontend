@@ -11,6 +11,7 @@ import { useActive, useAuth } from '@/auth/AuthProvider';
 import { AsyncView, Hero, IconBadge, ListCard, Panel, Screen, SectionTitle, StatCard, StatGrid } from '@/components/ui';
 import { formatDateLong, formatDateTime, formatTime } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
+import { TeachingPlanCard } from '@/features/planning/TeachingPlanCard';
 
 export function TeacherHome() {
   const { t, i18n } = useTranslation();
@@ -35,6 +36,7 @@ export function TeacherHome() {
               <StatCard icon="clipboard-check-outline" tone={d.to_grade > 0 ? 'warn' : 'good'} label={t('teacher.to_grade')} value={d.to_grade} />
               <StatCard icon="calendar-alert" tone={d.unmarked_sessions > 0 ? 'bad' : 'good'} label={t('teacher.unmarked')} value={d.unmarked_sessions} />
             </StatGrid>
+            <TeachingPlanCard />
             {digest.data?.length ? (
               <>
                 <SectionTitle>{t('assignments.digest')}</SectionTitle>

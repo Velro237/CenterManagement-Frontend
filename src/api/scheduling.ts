@@ -17,7 +17,7 @@ export interface TimeSlot {
   end_time: string;
 }
 export interface Conflict {
-  type: 'room' | 'teacher' | 'capacity';
+  type: 'room' | 'teacher' | 'capacity' | 'unavailable' | 'absent';
   class_id?: string;
   session_id?: string;
   class_name?: string;
@@ -122,6 +122,10 @@ export interface TimetableSession {
   teacher_id: string | null;
   teacher: string | null;
   conflict: boolean;
+  /** planning: active students, session topic and why the session is flagged */
+  students?: number;
+  topic?: string | null;
+  conflict_types?: Conflict['type'][];
 }
 export interface Timetable {
   enabled: boolean;

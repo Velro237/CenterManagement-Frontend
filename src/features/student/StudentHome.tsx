@@ -18,6 +18,7 @@ import { getReadiness } from '@/api/practice';
 import { GamificationCard } from '@/features/polish/GamificationCard';
 import { ReadinessCard } from '@/features/practice/ReadinessCard';
 import { RepSessionsCard } from '@/features/classReps/RepSessionsCard';
+import { MyScheduleCard } from '@/features/planning/MyScheduleCard';
 import { MyAssessmentsCard } from '@/features/assessments/MyAssessmentsCard';
 import { MyReportsCard } from '@/features/reports/MyReportsCard';
 
@@ -92,6 +93,7 @@ export function StudentHome() {
         ) : null}
       </Hero>
       <RepSessionsCard />
+      {centreId ? <MyScheduleCard centreId={centreId} /> : null}
       <MyAssessmentsCard />
       {centreId ? <MyReportsCard centreId={centreId} /> : null}
       <AsyncView state={home}>
