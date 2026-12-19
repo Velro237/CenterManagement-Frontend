@@ -2517,5 +2517,10 @@
     "phone": "Invalid number: 9 digits (e.g. 6 99 12 34 56) or international format with +.",
     "email": "Invalid e-mail address.",
     "payment_blocked": "Blocked for non-payment: settle the balance or lift the block in the student's file."
+  },
+  "ui": {
+    "group_messages": "Messages",
+    "group_teaching": "Teaching",
+    "group_admin": "Management"
   }
 }

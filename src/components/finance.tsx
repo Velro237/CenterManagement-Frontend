@@ -5,7 +5,7 @@ import { Text, useTheme } from 'react-native-paper';
 
 import { StatusChip } from '@/components/ui';
 import { formatXAF } from '@/lib/format';
-import { statusColors } from '@/theme';
+import { palette, statusColors } from '@/theme';
 
 export function FeeStatusChip({ status, overdue }: { status: string; overdue?: boolean }) {
   const { t } = useTranslation();
@@ -25,9 +25,16 @@ export function BarList({ items, format = formatXAF }: { items: { label: string;
             {i.label}
           </Text>
           <View style={styles.track}>
-            <View style={[styles.bar, { width: `${Math.max(2, (i.value / max) * 100)}%`, backgroundColor: theme.colors.primary }]} />
+            <View
+              style={[
+                styles.bar,
+                { width: `${Math.max(2, (i.value / max) * 100)}%`, backgroundColor: i.value === max && i.value > 0 ? palette.brandAccent : theme.colors.primary },
+              ]}
+            />
           </View>
-          <Text style={styles.value}>{format(i.value)}</Text>
+          <Text style={styles.value} numberOfLines={1}>
+            {format(i.value)}
+          </Text>
         </View>
       ))}
     </View>
@@ -35,10 +42,10 @@ export function BarList({ items, format = formatXAF }: { items: { label: string;
 }
 
 const styles = StyleSheet.create({
-  list: { gap: 8 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  label: { width: 70 },
-  track: { flex: 1, height: 12, backgroundColor: '#E5E7EB', borderRadius: 6, overflow: 'hidden' },
-  bar: { height: 12, borderRadius: 6 },
-  value: { width: 120, textAlign: 'right', fontVariant: ['tabular-nums'] },
+  list: { gap: 12 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  label: { width: 70, color: palette.muted, fontWeight: '500' },
+  track: { flex: 1, height: 10, backgroundColor: '#EEF1F7', borderRadius: 5, overflow: 'hidden' },
+  bar: { height: 10, borderRadius: 5 },
+  value: { width: 120, textAlign: 'right', fontVariant: ['tabular-nums'], fontWeight: '600', color: palette.ink },
 });
