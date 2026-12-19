@@ -7,6 +7,7 @@ import { respondGuardianLink, STATUS_COLORS, studentGuardians } from '@/api/pare
 import { useActive } from '@/auth/AuthProvider';
 import { AsyncView, EmptyState, Row, Screen, StatusChip } from '@/components/ui';
 import { useAsync } from '@/lib/useAsync';
+import { errorText } from '@/lib/errors';
 
 /** Student: who is linked as parent/guardian; adults accept, decline or withdraw. */
 export default function MyGuardiansScreen() {
@@ -20,7 +21,7 @@ export default function MyGuardiansScreen() {
       await respondGuardianLink(link, accept);
       await state.reload();
     } catch (e) {
-      setError((e as Error).message);
+      setError(errorText(t, e));
     }
   };
   return (

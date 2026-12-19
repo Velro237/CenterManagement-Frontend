@@ -23,6 +23,7 @@ import { AsyncView, EmptyState, Row, Screen, SectionTitle } from '@/components/u
 import { Picker } from '@/features/common/Picker';
 import { formatDate } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
+import { errorText } from '@/lib/errors';
 
 const RULES: RetakeRule[] = ['retake_or_repeat', 'retake', 'repeat'];
 
@@ -104,7 +105,7 @@ function PlanEditor({ levelId, data, onSaved }: { levelId: string; data: LevelPl
     try {
       await fn();
     } catch (e) {
-      setError((e as Error).message);
+      setError(errorText(t, e));
     }
   };
   const pickTemplate = (k: TemplateKey) => {

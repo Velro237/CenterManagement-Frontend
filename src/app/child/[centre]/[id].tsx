@@ -8,6 +8,7 @@ import { AsyncView, Screen, SectionTitle, StatCard, StatGrid, StatusChip } from 
 import { MyReportsCard } from '@/features/reports/MyReportsCard';
 import { formatDate, formatXAF } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
+import { errorText } from '@/lib/errors';
 
 /** Child overview for a parent (read-only, plus "request a meeting"). */
 export default function ChildScreen() {
@@ -30,7 +31,7 @@ export default function ChildScreen() {
       setSent(true);
       await state.reload();
     } catch (e) {
-      setError((e as Error).message);
+      setError(errorText(t, e));
     } finally {
       setBusy(false);
     }

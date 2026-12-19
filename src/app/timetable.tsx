@@ -13,6 +13,12 @@ import { formatDate, isoDate } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
 
 /** Week timetable: staff see the whole centre (filter by room or teacher), teachers and tutors their own sessions. */
+/** Tutors cannot open the class screen (no access to class data): practice → practice sheet, lesson → tutor class view. */
+function sessionHref(role: string | null, s: { id: string; class_id: string; kind: string }): string {
+  if (role === 'tutor') return s.kind === 'practice' ? `/practice/${s.id}` : `/practice/class/${s.class_id}`;
+  return `/class/${s.class_id}`;
+}
+
 export default function TimetableScreen() {
   const { t } = useTranslation();
   const { centreId, role } = useActive();
@@ -66,7 +72,7 @@ export default function TimetableScreen() {
                 <View key={day.date} style={{ gap: 6 }}>
                   <SectionTitle>{`${WEEKDAYS_FR[new Date(`${day.date}T00:00:00Z`).getUTCDay() || 7]} ${formatDate(day.date)}`}</SectionTitle>
                   {day.sessions.map((s) => (
-                    <Card key={s.id} mode="outlined" testID={`tt-${s.id}`} onPress={() => router.push(`/class/${s.class_id}`)}>
+                    <Card key={s.id} mode="outlined" testID={`tt-${s.id}`} onPress={() => router.push(sessionHref(role, s))}>
                       <Card.Title
                         title={`${s.start}–${s.end} · ${s.class_name}`}
                         subtitle={[s.room, s.teacher, s.kind === 'practice' ? t('tutor.practice') : null].filter(Boolean).join(' · ')}

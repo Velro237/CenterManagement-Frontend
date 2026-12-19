@@ -6,10 +6,11 @@ import { Button, HelperText, SegmentedButtons, Text, TextInput } from 'react-nat
 
 import { useAuth } from '@/auth/AuthProvider';
 import { Screen } from '@/components/ui';
-import { APP_NAME } from '@/config';
+import { APP_NAME, SHOW_DEMO_HINT } from '@/config';
 import { LanguagePicker } from '@/features/common/LanguagePicker';
 import { normalizePhone } from '@/lib/format';
 import { supabase } from '@/lib/supabase';
+import { errorText } from '@/lib/errors';
 
 export default function LoginScreen() {
   const { t } = useTranslation();
@@ -32,7 +33,7 @@ export default function LoginScreen() {
     try {
       await fn();
     } catch (e) {
-      setError((e as Error).message || t('auth.invalid'));
+      setError(errorText(t, e));
     } finally {
       setBusy(false);
     }
@@ -134,9 +135,11 @@ export default function LoginScreen() {
             {error}
           </HelperText>
         ) : null}
-        <Text variant="bodySmall" style={styles.hint}>
-          {t('auth.demo_hint')}
-        </Text>
+        {SHOW_DEMO_HINT ? (
+          <Text variant="bodySmall" style={styles.hint}>
+            {t('auth.demo_hint')}
+          </Text>
+        ) : null}
         <LanguagePicker />
       </Screen>
     </KeyboardAvoidingView>

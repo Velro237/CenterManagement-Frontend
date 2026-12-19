@@ -7,6 +7,7 @@ import type { GameKey } from '@/api/practice';
 
 import { Conjugation, DerDieDas, Dictation, type GameProps, type Missed, SentenceBuilder } from './Games';
 import { stars } from './logic';
+import { errorText } from '@/lib/errors';
 
 export const GAMES: { key: GameKey; icon: string }[] = [
   { key: 'der_die_das', icon: 'format-letter-case' },
@@ -40,7 +41,7 @@ export function GameRunner({ game, level, centreId, submit = practice.submitGame
       const r = await submit({ game, score, max, durationMs, level, centreId, missed });
       setResult({ score, max, best: r.best, cards: r.cards_added });
     } catch (e) {
-      setResult({ score, max, error: (e as Error).message });
+      setResult({ score, max, error: errorText(t, e) });
     }
   };
 

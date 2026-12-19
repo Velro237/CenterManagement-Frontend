@@ -26,6 +26,7 @@ import { BookExercisePicker, type BookSelection } from '@/features/books/BookExe
 import { QuestionEditor } from '@/features/teacher/QuestionEditor';
 import { isoDateFromToday } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
+import { errorText } from '@/lib/errors';
 
 type Mode = 'task' | 'exercise';
 type Source = 'own' | 'catalogue' | 'book';
@@ -107,7 +108,7 @@ export default function NewAssignmentScreen() {
       }
       setAi((a) => ({ ...a, busy: false, open: false }));
     } catch (e) {
-      setAi((a) => ({ ...a, busy: false, error: (e as Error).message }));
+      setAi((a) => ({ ...a, busy: false, error: errorText(t, e) }));
     }
   };
 
@@ -136,7 +137,7 @@ export default function NewAssignmentScreen() {
       });
       router.replace(`/assignment/${r.id}`);
     } catch (e) {
-      setError((e as Error).message);
+      setError(errorText(t, e));
     } finally {
       setBusy(false);
     }

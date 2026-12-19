@@ -5,6 +5,7 @@ import { Button, Card, Dialog, HelperText, Portal, Text, TextInput } from 'react
 import type { CertificateRow, CertStatus } from '@/api/certificates';
 import { StatusChip } from '@/components/ui';
 import { formatDate } from '@/lib/format';
+import { errorText } from '@/lib/errors';
 
 export const STATUS_COLOR: Record<CertStatus, string> = { draft: '#F9A825', issued: '#0F9D58', replaced: '#757575', revoked: '#C62828' };
 
@@ -33,7 +34,7 @@ export function CertificateCard({ c, actions, onChanged }: { c: CertificateRow; 
       setDialog(null);
       onChanged?.();
     } catch (e) {
-      setError((e as Error).message);
+      setError(errorText(t, e));
     } finally {
       setBusy(null);
     }

@@ -18,6 +18,7 @@ import {
 import { useActive } from "@/auth/AuthProvider";
 import { AsyncView, Row, Screen } from "@/components/ui";
 import { useAsync } from "@/lib/useAsync";
+import { errorText } from '@/lib/errors';
 
 const SCOPES = ["app", "pass", "certificate"] as const;
 
@@ -134,7 +135,7 @@ function PolicyForm({
             setP(await setPaymentPolicy(centreId, p));
             setMsg(t("common.saved"));
           } catch (e) {
-            setMsg((e as Error).message);
+            setMsg(errorText(t, e));
           }
         }}
       >

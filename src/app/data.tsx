@@ -11,8 +11,9 @@ import { EXPORT_DATASETS, exportCentre } from '@/api/polish';
 import { useActive, useFeature } from '@/auth/AuthProvider';
 import { EmptyState, Row, Screen, SectionTitle } from '@/components/ui';
 import { Picker } from '@/features/common/Picker';
-import { downloadText, openUrl } from '@/lib/open';
+import { downloadText, openUrlFrom } from '@/lib/open';
 import { readTable, type Table } from '@/lib/sheet';
+import { errorText } from '@/lib/errors';
 
 function ExportCard({ centreId }: { centreId: string }) {
   const { t } = useTranslation();
@@ -22,11 +23,13 @@ function ExportCard({ centreId }: { centreId: string }) {
     setBusy(true);
     setMsg(null);
     try {
-      const r = await exportCentre(centreId, format, dataset);
-      setMsg(t('stats.exported', { rows: Object.values(r.counts).reduce((a, b) => a + b, 0) }));
-      await openUrl(r.url);
+      await openUrlFrom(async () => {
+        const r = await exportCentre(centreId, format, dataset);
+        setMsg(t('stats.exported', { rows: Object.values(r.counts).reduce((a, b) => a + b, 0) }));
+        return r.url;
+      });
     } catch (e) {
-      setMsg((e as Error).message);
+      setMsg(errorText(t, e));
     } finally {
       setBusy(false);
     }
@@ -99,7 +102,7 @@ function ImportCard({ centreId, kinds }: { centreId: string; kinds: ImportKind[]
       reset(kind, f);
     } catch (e) {
       setFile(null);
-      setError(/xlsx|zip|invalid/i.test((e as Error).message) ? t('data.unreadable') : (e as Error).message);
+      setError(/xlsx|zip|invalid/i.test((e as Error).message) ? t('data.unreadable') : errorText(t, e));
     }
   };
   const send = async (dry: boolean) => {
@@ -113,7 +116,7 @@ function ImportCard({ centreId, kinds }: { centreId: string; kinds: ImportKind[]
         setCheck(null);
       }
     } catch (e) {
-      setError((e as Error).message);
+      setError(errorText(t, e));
     } finally {
       setBusy(false);
     }

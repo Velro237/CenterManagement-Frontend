@@ -7,6 +7,7 @@ import { type BookPage, bookPage, classBooks } from '@/api/books';
 import { AsyncView, Row } from '@/components/ui';
 import { BlockView, MediaButtons } from '@/features/books/BookPageView';
 import { useAsync } from '@/lib/useAsync';
+import { errorText } from '@/lib/errors';
 
 export interface BookSelection {
   bookId: string;
@@ -41,7 +42,7 @@ export function BookExercisePicker({ classId, onChange }: { classId: string; onC
       setPage(p);
       emit(p.exercises.map((e) => e.id), p);
     } catch (e) {
-      setError((e as Error).message);
+      setError(errorText(t, e));
     }
   };
 

@@ -24,6 +24,7 @@ import { BookHomeworkView } from '@/features/textbooks/BookHomeworkView';
 import { getAssignment } from '@/api/teacher';
 import { formatDateTime } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
+import { errorText } from '@/lib/errors';
 
 function describe(t: TFunction, s: OverviewStudent, max: number): string {
   const parts: string[] = [t(`assignments.state.${s.state}`)];
@@ -60,7 +61,7 @@ function TeacherView({ id }: { id: string }) {
       setQuick(false);
       await ov.reload();
     } catch (e) {
-      setError((e as Error).message);
+      setError(errorText(t, e));
     } finally {
       setBusy(false);
     }

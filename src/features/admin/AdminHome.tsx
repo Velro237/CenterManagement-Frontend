@@ -9,6 +9,7 @@ import { formatDate } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
 
 import { ChangeCard } from './ChangeReview';
+import { errorText } from '@/lib/errors';
 
 const STATUS_COLORS: Record<string, string> = { ok: '#0F9D58', error: '#C62828', empty: '#B45309', never: '#757575' };
 
@@ -27,7 +28,7 @@ export function AdminHome() {
       setResults(await runFetch(id));
       await Promise.all([sources.reload(), changes.reload()]);
     } catch (e) {
-      setError((e as Error).message);
+      setError(errorText(t, e));
     } finally {
       setBusy(false);
     }
@@ -39,7 +40,7 @@ export function AdminHome() {
       await fn();
       await changes.reload();
     } catch (e) {
-      setError((e as Error).message);
+      setError(errorText(t, e));
     } finally {
       setBusy(false);
     }

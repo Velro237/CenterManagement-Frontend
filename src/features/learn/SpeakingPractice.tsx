@@ -7,6 +7,7 @@ import { speaking as api, type ContentItem, type SpeakingCorrection, type Speaki
 import { SectionTitle } from '@/components/ui';
 import { ApiError } from '@/lib/functions';
 import { speak, stopSpeaking, useSpeechToText } from '@/lib/speech';
+import { errorText } from '@/lib/errors';
 
 interface Bubble {
   role: 'ai' | 'student';
@@ -41,12 +42,12 @@ export function SpeakingPractice({ item, centreId, client = api, tts: ttsProp }:
         });
         tts(r.reply);
       } catch (e) {
-        setError((e as Error).message);
+        setError(errorText(t, e));
       } finally {
         setBusy(false);
       }
     },
-    [sessionId, client, i18n.language, tts],
+    [sessionId, client, i18n.language, tts, t],
   );
   const stt = useSpeechToText(send, item.language);
 
@@ -60,7 +61,7 @@ export function SpeakingPractice({ item, centreId, client = api, tts: ttsProp }:
       setBubbles([{ role: 'ai', text: r.reply }]);
       tts(r.reply);
     } catch (e) {
-      setError(e instanceof ApiError && e.code === 'quota_exceeded' ? t('speaking.quota_exceeded') : (e as Error).message);
+      setError(e instanceof ApiError && e.code === 'quota_exceeded' ? t('speaking.quota_exceeded') : errorText(t, e));
     } finally {
       setBusy(false);
     }
@@ -72,7 +73,7 @@ export function SpeakingPractice({ item, centreId, client = api, tts: ttsProp }:
     try {
       setSummary((await client.finish(sessionId, i18n.language)).summary);
     } catch (e) {
-      setError((e as Error).message);
+      setError(errorText(t, e));
     } finally {
       setBusy(false);
     }

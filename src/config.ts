@@ -17,3 +17,5 @@ export const APP_PUBLIC_URL = env(process.env.EXPO_PUBLIC_APP_URL, 'http://local
 
 export const DEFAULT_LANGUAGE = 'fr' as const;
 export const PAGE_SIZE = 25;
+/** Demo login hint on the sign-in screen: local stack, or a demo deployment that sets EXPO_PUBLIC_SHOW_DEMO=1. Never on production. */
+export const SHOW_DEMO_HINT = process.env.EXPO_PUBLIC_SHOW_DEMO === '1' || /^https?:\/\/(127\.0\.0\.1|localhost)(:|\/|$)/.test(SUPABASE_URL);

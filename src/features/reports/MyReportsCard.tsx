@@ -7,6 +7,7 @@ import { useModule } from '@/auth/AuthProvider';
 import { formatDate } from '@/lib/format';
 import { openUrl } from '@/lib/open';
 import { useAsync } from '@/lib/useAsync';
+import { errorText } from '@/lib/errors';
 
 /** Signed reports of the student (or, for a parent, of the child). Hidden without the module or without reports. */
 export function MyReportsCard({ centreId, studentId }: { centreId: string; studentId?: string }) {
@@ -30,7 +31,7 @@ export function MyReportsCard({ centreId, studentId }: { centreId: string; stude
             try {
               await openUrl((await printReports([r.id])).url);
             } catch (e) {
-              setError((e as Error).message);
+              setError(errorText(t, e));
             }
           }}
         />

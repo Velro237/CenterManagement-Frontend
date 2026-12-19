@@ -30,7 +30,7 @@ import { StudentCasesSection } from "@/features/cases/StudentCasesSection";
 import { TransferCard } from "@/features/gaps/TransferCard";
 import { GuardiansSection } from "@/features/students/GuardiansSection";
 import { formatDate, formatXAF, isoDate } from "@/lib/format";
-import { openUrl } from "@/lib/open";
+import { openUrlFrom } from "@/lib/open";
 import { useAsync } from "@/lib/useAsync";
 import { levelLabel } from "@/lib/levels";
 
@@ -185,8 +185,10 @@ export default function StudentDetailScreen() {
                         <Button
                           compact
                           icon="file-pdf-box"
-                          onPress={async () =>
-                            openUrl((await generateReceipt(p.id)).url)
+                          onPress={() =>
+                            openUrlFrom(
+                              async () => (await generateReceipt(p.id)).url,
+                            )
                           }
                         >
                           {t("payment.receipt")}

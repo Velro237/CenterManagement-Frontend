@@ -19,8 +19,9 @@ import { useActive } from '@/auth/AuthProvider';
 import { AsyncView, EmptyState, Row, Screen } from '@/components/ui';
 import { APP_PUBLIC_URL } from '@/config';
 import { type CertActions, CertificateCard } from '@/features/certificates/CertificateCard';
-import { openUrl } from '@/lib/open';
+import { openUrl, openUrlFrom } from '@/lib/open';
 import { useAsync } from '@/lib/useAsync';
+import { errorText } from '@/lib/errors';
 
 export function verifyLink(token: string) {
   return `${APP_PUBLIC_URL.replace(/\/$/, '')}/verify/${token}`;
@@ -43,8 +44,7 @@ export default function CertificatesScreen() {
   );
 
   const pdf = async (c: CertificateRow) => {
-    const r = await generateCertificatePdf(c.id);
-    await openUrl(r.url);
+    await openUrlFrom(async () => (await generateCertificatePdf(c.id)).url);
   };
   const actions: CertActions = isStaff
     ? {
@@ -68,7 +68,7 @@ export default function CertificatesScreen() {
       setMsg(await fn());
       await list.reload();
     } catch (e) {
-      setMsg((e as Error).message);
+      setMsg(errorText(t, e));
     } finally {
       setBusy(false);
     }

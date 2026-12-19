@@ -81,3 +81,10 @@ export function formatDateTime(d: string | Date | null | undefined): string {
   const x = toDate(d);
   return `${formatDate(x)} ${String(x.getHours()).padStart(2, '0')}:${String(x.getMinutes()).padStart(2, '0')}`;
 }
+
+/** "YYYY-MM-DD" that is a real calendar date (rejects 2030-13-45, 2025-02-30). */
+export function isIsoDate(s: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const d = new Date(`${s}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
+}

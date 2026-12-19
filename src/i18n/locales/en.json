@@ -1174,7 +1174,9 @@
     "errors": {
       "duplicate": "This person already has this role",
       "open_classes": "The teacher still has open classes. Reassign them first."
-    }
+    },
+    "suspend_confirm": "Really suspend?",
+    "role_confirm": "Confirm: switch to {{role}}"
   },
   "languages": {
     "de": "German",
@@ -2460,5 +2462,24 @@
     "pending": "Waiting for confirmation…",
     "paid": "Paid. Subscription valid until {{date}}.",
     "failed": "Payment refused. Nothing was charged."
+  },
+  "errors": {
+    "network": "No internet connection. Check the network and try again.",
+    "forbidden": "This account is not allowed to do that.",
+    "session": "Your session has expired. Please sign in again.",
+    "duplicate": "This already exists.",
+    "not_found": "Not found (deleted or no access).",
+    "reason": "Please give a reason.",
+    "limit": "Your plan's limit has been reached.",
+    "pass_required": "An active level pass is required.",
+    "module_disabled": "This module is not enabled for your centre.",
+    "rate_limit": "Too many attempts. Wait a moment and try again.",
+    "sms": "The SMS could not be sent. Try again later or sign in by e-mail.",
+    "required": "A required field is missing.",
+    "invalid": "A value you entered is not valid.",
+    "date": "Invalid date. Expected format: YYYY-MM-DD (e.g. 2002-05-14).",
+    "number": "Please enter a valid number.",
+    "phone": "Invalid number: 9 digits (e.g. 6 99 12 34 56) or international format with +.",
+    "email": "Invalid e-mail address."
   }
 }

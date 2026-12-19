@@ -1174,7 +1174,9 @@
     "errors": {
       "duplicate": "Diese Person hat diese Rolle bereits",
       "open_classes": "Die Lehrkraft hat noch offene Kurse. Bitte zuerst neu zuweisen."
-    }
+    },
+    "suspend_confirm": "Wirklich sperren?",
+    "role_confirm": "Bestätigen: zu {{role}} wechseln"
   },
   "languages": {
     "de": "Deutsch",
@@ -2460,5 +2462,24 @@
     "pending": "Warte auf Bestätigung…",
     "paid": "Bezahlt. Abo gültig bis {{date}}.",
     "failed": "Zahlung abgelehnt. Es wurde nichts abgebucht."
+  },
+  "errors": {
+    "network": "Keine Internetverbindung. Bitte Netz prüfen und erneut versuchen.",
+    "forbidden": "Mit diesem Konto ist diese Aktion nicht erlaubt.",
+    "session": "Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.",
+    "duplicate": "Das gibt es bereits.",
+    "not_found": "Nicht gefunden (gelöscht oder kein Zugriff).",
+    "reason": "Bitte gib einen Grund an.",
+    "limit": "Das Limit deines Tarifs ist erreicht.",
+    "pass_required": "Ein aktiver Level-Pass ist nötig.",
+    "module_disabled": "Dieses Modul ist für dein Zentrum nicht aktiviert.",
+    "rate_limit": "Zu viele Versuche. Bitte kurz warten und erneut versuchen.",
+    "sms": "Die SMS konnte nicht gesendet werden. Später erneut versuchen oder per E-Mail anmelden.",
+    "required": "Ein Pflichtfeld fehlt.",
+    "invalid": "Ein eingegebener Wert ist ungültig.",
+    "date": "Ungültiges Datum. Format: JJJJ-MM-TT (z. B. 2002-05-14).",
+    "number": "Bitte eine gültige Zahl eingeben.",
+    "phone": "Ungültige Nummer: 9 Ziffern (z. B. 6 99 12 34 56) oder internationales Format mit +.",
+    "email": "Ungültige E-Mail-Adresse."
   }
 }

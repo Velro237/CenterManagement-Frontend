@@ -9,9 +9,10 @@ import type { DocumentRow } from '@/api/types';
 import { Row, SectionTitle } from '@/components/ui';
 import { Picker } from '@/features/common/Picker';
 import { formatDate } from '@/lib/format';
-import { openUrl } from '@/lib/open';
+import { openUrlFrom } from '@/lib/open';
 import { supabase } from '@/lib/supabase';
 import { uploadFile, type PickedFile } from '@/lib/upload';
+import { errorText } from '@/lib/errors';
 
 const DOC_TYPES = ['id_card', 'passport', 'birth_certificate', 'photo', 'certificate', 'other'] as const;
 const DOC_LABELS: Record<string, string> = {
@@ -61,7 +62,7 @@ export function DocumentsSection({
       setTitle('');
       onChanged();
     } catch (e) {
-      setError((e as Error).message);
+      setError(errorText(t, e));
     } finally {
       setBusy(false);
     }
@@ -91,7 +92,7 @@ export function DocumentsSection({
           title={d.title}
           description={`${DOC_LABELS[d.type] ?? d.type} · ${formatDate(d.created_at)}`}
           left={(p) => <List.Icon {...p} icon={d.mime_type === 'application/pdf' ? 'file-pdf-box' : 'file-image'} />}
-          onPress={async () => openUrl(await signedUrl('document', d.id))}
+          onPress={() => openUrlFrom(() => signedUrl('document', d.id))}
         />
       ))}
       <Row>

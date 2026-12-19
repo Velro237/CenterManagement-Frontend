@@ -1174,7 +1174,9 @@
     "errors": {
       "duplicate": "Cette personne a déjà ce rôle",
       "open_classes": "L'enseignant a encore des classes ouvertes. Réattribuez-les d'abord."
-    }
+    },
+    "suspend_confirm": "Vraiment suspendre ?",
+    "role_confirm": "Confirmer : passer {{role}}"
   },
   "languages": {
     "de": "Allemand",
@@ -2460,5 +2462,24 @@
     "pending": "En attente de confirmation…",
     "paid": "Payé. Abonnement valable jusqu’au {{date}}.",
     "failed": "Paiement refusé. Rien n’a été débité."
+  },
+  "errors": {
+    "network": "Pas de connexion internet. Vérifiez le réseau et réessayez.",
+    "forbidden": "Vous n'avez pas le droit de faire cette action avec ce compte.",
+    "session": "Votre session a expiré. Veuillez vous reconnecter.",
+    "duplicate": "Cet élément existe déjà.",
+    "not_found": "Élément introuvable (supprimé ou sans accès).",
+    "reason": "Veuillez indiquer un motif.",
+    "limit": "La limite de votre formule est atteinte.",
+    "pass_required": "Un pass niveau actif est nécessaire.",
+    "module_disabled": "Ce module n'est pas activé pour votre centre.",
+    "rate_limit": "Trop de tentatives. Patientez un instant puis réessayez.",
+    "sms": "Le SMS n'a pas pu être envoyé. Réessayez plus tard ou connectez-vous par e-mail.",
+    "required": "Un champ obligatoire manque.",
+    "invalid": "Une valeur saisie n'est pas valide.",
+    "date": "Date invalide. Format attendu : AAAA-MM-JJ (ex. 2002-05-14).",
+    "number": "Veuillez saisir un nombre valide.",
+    "phone": "Numéro invalide : 9 chiffres (ex. 6 99 12 34 56) ou format international avec +.",
+    "email": "Adresse e-mail invalide."
   }
 }

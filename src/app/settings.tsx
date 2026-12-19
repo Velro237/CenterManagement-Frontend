@@ -21,6 +21,7 @@ import { useActive, useAuth } from '@/auth/AuthProvider';
 import { AsyncView, Screen, SectionTitle, StatusChip } from '@/components/ui';
 import { SettingField } from '@/features/settings/SettingField';
 import { useAsync } from '@/lib/useAsync';
+import { errorText } from '@/lib/errors';
 
 function SettingsForm({ defs, data, centreId, onSaved }: { defs: SettingDef[]; data: CentreConfigData; centreId: string; onSaved: () => void }) {
   const { t } = useTranslation();
@@ -44,7 +45,7 @@ function SettingsForm({ defs, data, centreId, onSaved }: { defs: SettingDef[]; d
         onSaved();
       } else setPreview(r.changes);
     } catch (e) {
-      setError((e as Error).message);
+      setError(errorText(t, e));
     } finally {
       setBusy(false);
     }

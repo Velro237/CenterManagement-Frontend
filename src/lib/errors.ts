@@ -1,0 +1,48 @@
+import type { TFunction } from 'i18next';
+
+import { adminErrorKey } from '@/api/admin';
+import { isNetworkError } from '@/lib/offlineQueue';
+import { planErrorText } from '@/lib/planError';
+
+/**
+ * Generic server messages (RPC `raise exception`, PostgREST, auth) → i18n keys.
+ * Specific screens keep their own mappings; this is the fallback so nobody sees raw English
+ * database messages such as "not allowed" in a French or German UI.
+ */
+const GENERIC: [RegExp, string][] = [
+  [/^(not allowed|owner only|super admin only|organisation head only|staff only|teacher only)$/i, 'errors.forbidden'],
+  [/permission denied|row-level security|violates row-level/i, 'errors.forbidden'],
+  [/not authenticated|jwt expired|invalid jwt|session.*(missing|expired)|refresh token/i, 'errors.session'],
+  [/duplicate key|already exists|already used/i, 'errors.duplicate'],
+  [/^[a-z _]+ not found$|the result contains 0 rows|PGRST116/i, 'errors.not_found'],
+  [/^reason required$/i, 'errors.reason'],
+  [/limit reached/i, 'errors.limit'],
+  [/level pass required/i, 'errors.pass_required'],
+  [/module_disabled/i, 'errors.module_disabled'],
+  [/rate limit|too many requests|over_request_rate_limit|for security purposes/i, 'errors.rate_limit'],
+  [/sending (confirmation )?otp|sms provider|twilio|error sending/i, 'errors.sms'],
+  [/date\/time field value out of range|invalid input syntax for type (date|timestamp)/i, 'errors.date'],
+  [/invalid input syntax for type (integer|numeric|bigint)/i, 'errors.number'],
+  [/^invalid phone$/i, 'errors.phone'],
+  [/^invalid email$/i, 'errors.email'],
+  [/^invalid date of birth$/i, 'errors.date'],
+  [/^[a-z _]+ required$/i, 'errors.required'],
+  [/^invalid [a-z _]+$/i, 'errors.invalid'],
+];
+
+export function errorKey(message: string): string | null {
+  return GENERIC.find(([re]) => re.test(message.trim()))?.[1] ?? null;
+}
+
+/** User-facing text for any thrown error (network, plan gate, known server messages, else the raw message). */
+export function errorText(t: TFunction, e: unknown): string {
+  const msg = String((e as { message?: string })?.message ?? e ?? '').trim();
+  if (!msg) return t('common.error');
+  if (isNetworkError(e)) return t('errors.network');
+  const plan = planErrorText(t, msg);
+  if (plan) return plan;
+  const admin = adminErrorKey(msg);
+  if (admin) return t(admin);
+  const key = errorKey(msg);
+  return key ? t(key) : msg;
+}

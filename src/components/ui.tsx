@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, StyleSheet, View, type ViewStyle } from 'react-native';
 import { ActivityIndicator, Button, Card, Chip, Text, useTheme } from 'react-native-paper';
 
-import { planErrorText } from '@/lib/planError';
+import { errorText } from '@/lib/errors';
 import { MAX_CONTENT_WIDTH, spacing } from '@/theme';
 
 export function Screen({
@@ -104,7 +104,7 @@ export function ErrorView({ error, onRetry }: { error: Error; onRetry?: () => vo
     <View style={styles.empty} testID="error-view">
       <Text variant="titleMedium">{t('common.error')}</Text>
       <Text variant="bodySmall" style={styles.center}>
-        {planErrorText(t, error.message) ?? error.message}
+        {errorText(t, error)}
       </Text>
       {onRetry ? (
         <Button mode="outlined" onPress={onRetry}>

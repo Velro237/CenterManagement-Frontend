@@ -9,6 +9,7 @@ import { listRooms, listTimeSlots, removeRoom, removeTimeSlot, saveRoom, saveTim
 import { useActive, useSetting } from '@/auth/AuthProvider';
 import { AsyncView, EmptyState, Row, Screen, SectionTitle } from '@/components/ui';
 import { useAsync } from '@/lib/useAsync';
+import { errorText } from '@/lib/errors';
 
 const timeRe = /^\d{2}:\d{2}$/;
 
@@ -39,7 +40,7 @@ function RoomsSection({ centreId, canEdit }: { centreId: string; canEdit: boolea
       await fn();
       await rooms.reload();
     } catch (e) {
-      setError((e as Error).message);
+      setError(errorText(t, e));
     }
   };
   return (
@@ -143,7 +144,7 @@ function SlotsSection({ centreId, canEdit }: { centreId: string; canEdit: boolea
       await fn();
       await slots.reload();
     } catch (e) {
-      setError((e as Error).message);
+      setError(errorText(t, e));
     }
   };
   return (

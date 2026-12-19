@@ -24,9 +24,11 @@ export function staffActions(s: StaffRow): { toggle: boolean; changeRole: boolea
 function StaffCard({ s, onChanged }: { s: StaffRow; onChanged: () => void }) {
   const { t } = useTranslation();
   const a = useAction();
-  const [confirm, setConfirm] = useState(false);
+  // every action that cuts or changes someone's access takes a second tap (one stray click must not lock a colleague out)
+  const [confirm, setConfirm] = useState<'toggle' | 'role' | 'remove' | null>(null);
   const can = staffActions(s);
   const act = async (fn: () => Promise<void>) => {
+    setConfirm(null);
     await a.run(fn);
     onChanged();
   };
@@ -46,21 +48,38 @@ function StaffCard({ s, onChanged }: { s: StaffRow; onChanged: () => void }) {
       </Card.Content>
       {can.toggle ? (
         <Card.Actions>
-          <Button
-            compact
-            testID={`staff-toggle-${s.membership_id}`}
-            disabled={a.busy}
-            onPress={() => void act(() => setStaffStatus(s.membership_id, s.status === 'active' ? 'suspended' : 'active'))}
-          >
-            {s.status === 'active' ? t('staff.suspend') : t('staff.activate')}
-          </Button>
-          {can.changeRole ? (
-            <Button compact disabled={a.busy} onPress={() => void act(() => changeStaffRole(s.membership_id, s.role === 'teacher' ? 'front_desk' : 'teacher'))}>
-              {s.role === 'teacher' ? t('staff.make_front_desk') : t('staff.make_teacher')}
+          {s.status === 'active' && confirm === 'toggle' ? (
+            <Button compact textColor="#C62828" testID={`staff-toggle-confirm-${s.membership_id}`} disabled={a.busy} onPress={() => void act(() => setStaffStatus(s.membership_id, 'suspended'))}>
+              {t('staff.suspend_confirm')}
             </Button>
+          ) : (
+            <Button
+              compact
+              testID={`staff-toggle-${s.membership_id}`}
+              disabled={a.busy}
+              onPress={() => (s.status === 'active' ? setConfirm('toggle') : void act(() => setStaffStatus(s.membership_id, 'active')))}
+            >
+              {s.status === 'active' ? t('staff.suspend') : t('staff.activate')}
+            </Button>
+          )}
+          {can.changeRole ? (
+            confirm === 'role' ? (
+              <Button
+                compact
+                testID={`staff-role-confirm-${s.membership_id}`}
+                disabled={a.busy}
+                onPress={() => void act(() => changeStaffRole(s.membership_id, s.role === 'teacher' ? 'front_desk' : 'teacher'))}
+              >
+                {t('staff.role_confirm', { role: t(`roles.${s.role === 'teacher' ? 'front_desk' : 'teacher'}`) })}
+              </Button>
+            ) : (
+              <Button compact testID={`staff-role-${s.membership_id}`} disabled={a.busy} onPress={() => setConfirm('role')}>
+                {s.role === 'teacher' ? t('staff.make_front_desk') : t('staff.make_teacher')}
+              </Button>
+            )
           ) : null}
           {can.remove ? (
-            confirm ? (
+            confirm === 'remove' ? (
               <Button
                 compact
                 textColor="#C62828"
@@ -71,10 +90,15 @@ function StaffCard({ s, onChanged }: { s: StaffRow; onChanged: () => void }) {
                 {t('staff.remove_confirm')}
               </Button>
             ) : (
-              <Button compact testID={`staff-remove-${s.membership_id}`} onPress={() => setConfirm(true)}>
+              <Button compact testID={`staff-remove-${s.membership_id}`} onPress={() => setConfirm('remove')}>
                 {t('staff.remove')}
               </Button>
             )
+          ) : null}
+          {confirm ? (
+            <Button compact testID={`staff-cancel-${s.membership_id}`} onPress={() => setConfirm(null)}>
+              {t('common.cancel')}
+            </Button>
           ) : null}
         </Card.Actions>
       ) : null}

@@ -26,7 +26,7 @@ import { useActive } from '@/auth/AuthProvider';
 import { AsyncView, Row, Screen, SectionTitle, StatusChip } from '@/components/ui';
 import { useAction } from '@/features/platform/useAction';
 import { formatDate, formatDateTime, formatXAF } from '@/lib/format';
-import { openUrl } from '@/lib/open';
+import { openUrlFrom } from '@/lib/open';
 import { supabase } from '@/lib/supabase';
 import { type PickedFile, uploadFile } from '@/lib/upload';
 import { useAsync } from '@/lib/useAsync';
@@ -236,7 +236,7 @@ function DocItem({ c, d, onChanged }: { c: CaseFile; d: CaseDoc; onChanged: () =
       ) : null}
       <Card.Actions>
         {d.document_id ? (
-          <Button compact icon="eye" onPress={async () => openUrl(await signedUrl('document', d.document_id!))}>
+          <Button compact icon="eye" onPress={() => openUrlFrom(() => signedUrl('document', d.document_id!))}>
             {t('cases.view_doc')}
           </Button>
         ) : null}
