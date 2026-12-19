@@ -5,7 +5,7 @@ import { Pressable, RefreshControl, ScrollView, StyleSheet, View, type ViewStyle
 import { ActivityIndicator, Button, Text, useTheme } from 'react-native-paper';
 import Svg, { Circle, Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
-import { planErrorText } from '@/lib/planError';
+import { errorText } from '@/lib/errors';
 import { MAX_CONTENT_WIDTH, accentCycle, brandGradient, palette, radius, shadow, spacing } from '@/theme';
 
 export function Screen({
@@ -132,7 +132,7 @@ export function ErrorView({ error, onRetry }: { error: Error; onRetry?: () => vo
       </View>
       <Text variant="titleMedium">{t('common.error')}</Text>
       <Text variant="bodySmall" style={styles.center}>
-        {planErrorText(t, error.message) ?? error.message}
+        {errorText(t, error)}
       </Text>
       {onRetry ? (
         <Button mode="outlined" onPress={onRetry}>

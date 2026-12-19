@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { Session } from '@supabase/supabase-js';
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
 import { setLanguage } from '@/i18n';
 import { supabase } from '@/lib/supabase';
@@ -32,6 +32,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [ctx, setCtx] = useState<AppContext>({ profile: null, memberships: [] });
   const [activeId, setActiveId] = useState<string | null>(null);
+  /** true while the context of a freshly signed-in user loads (screens must not render with an unknown role). */
+  const [switching, setSwitching] = useState(false);
+  const loadedUser = useRef<string | null>(null);
 
   const loadContext = useCallback(async () => {
     const { data, error } = await supabase.rpc('my_context');
@@ -48,16 +51,27 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     supabase.auth.getSession().then(async ({ data }) => {
       if (!mounted) return;
       setSession(data.session);
-      if (data.session) await loadContext().catch(() => undefined);
+      if (data.session) {
+        loadedUser.current = data.session.user.id;
+        await loadContext().catch(() => undefined);
+      }
       setReady(true);
     });
     const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
       setSession(s);
-      if (event === 'SIGNED_IN') {
-        void loadContext().catch(() => undefined);
+      // SIGNED_IN is also emitted when a tab regains focus: only a new user reloads the context and logs a login.
+      if (event === 'SIGNED_IN' && s && loadedUser.current !== s.user.id) {
+        loadedUser.current = s.user.id;
+        setSwitching(true);
+        void loadContext()
+          .catch(() => undefined)
+          .finally(() => setSwitching(false));
         void supabase.rpc('log_login');
       }
-      if (event === 'SIGNED_OUT') setCtx({ profile: null, memberships: [] });
+      if (event === 'SIGNED_OUT') {
+        loadedUser.current = null;
+        setCtx({ profile: null, memberships: [] });
+      }
     });
     return () => {
       mounted = false;
@@ -67,7 +81,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const value = useMemo<AuthState>(
     () => ({
-      ready,
+      ready: ready && !switching,
       session,
       profile: ctx.profile,
       memberships: ctx.memberships,
@@ -84,7 +98,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setCtx({ profile: null, memberships: [] });
       },
     }),
-    [ready, session, ctx, activeId, loadContext],
+    [ready, switching, session, ctx, activeId, loadContext],
   );
 
   return <AuthCtx.Provider value={value}>{children}</AuthCtx.Provider>;

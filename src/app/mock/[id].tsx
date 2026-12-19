@@ -4,9 +4,10 @@ import { useTranslation } from 'react-i18next';
 
 import { getItem } from '@/api/learning';
 import { useActive } from '@/auth/AuthProvider';
-import { AsyncView, EmptyState, Screen } from '@/components/ui';
+import { AsyncView, Screen } from '@/components/ui';
 import { MockExam } from '@/features/practice/MockExam';
 import { useAsync } from '@/lib/useAsync';
+import { LockedNotice } from '@/features/student/LockedNotice';
 
 export default function MockExamScreen() {
   const { t } = useTranslation();
@@ -16,7 +17,7 @@ export default function MockExamScreen() {
   return (
     <Screen testID="mock-screen">
       <Stack.Screen options={{ headerShown: true, title: item.data?.title ?? t('mock.title') }} />
-      <AsyncView state={item}>{(x) => (!x ? <EmptyState icon="lock" title={t('learn.locked')} hint={t('learn.locked_hint')} /> : <MockExam item={x} centreId={centreId} />)}</AsyncView>
+      <AsyncView state={item}>{(x) => (!x ? <LockedNotice /> : <MockExam item={x} centreId={centreId} />)}</AsyncView>
     </Screen>
   );
 }

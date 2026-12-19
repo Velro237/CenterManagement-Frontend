@@ -15,6 +15,7 @@ import {
 import { Row, SectionTitle, StatusChip } from '@/components/ui';
 import { Picker } from '@/features/common/Picker';
 import { useAsync } from '@/lib/useAsync';
+import { errorText } from '@/lib/errors';
 
 /** Staff: parents/guardians of a student. Renders nothing when the centre does not link parents. */
 export function GuardiansSection({ centreId, studentId }: { centreId: string; studentId: string }) {
@@ -38,7 +39,7 @@ export function GuardiansSection({ centreId, studentId }: { centreId: string; st
       after?.();
       await state.reload();
     } catch (e) {
-      setError((e as Error).message);
+      setError(errorText(t, e));
     } finally {
       setBusy(false);
     }

@@ -6,6 +6,7 @@ import { correctWriting, type ContentItem, type WritingFeedback } from '@/api/le
 import { ApiError } from '@/lib/functions';
 
 import { WritingFeedbackView } from './WritingFeedbackView';
+import { errorText } from '@/lib/errors';
 
 export function wordCount(s: string): number {
   return s.trim() ? s.trim().split(/\s+/).length : 0;
@@ -33,7 +34,7 @@ export function WritingTask({ item, centreId, correct = correctWriting }: { item
       setFeedback(r.feedback);
       setRemaining(r.remaining_today);
     } catch (e) {
-      setError(e instanceof ApiError && e.code === 'rate_limited' ? t('writing.limit') : (e as Error).message);
+      setError(e instanceof ApiError && e.code === 'rate_limited' ? t('writing.limit') : errorText(t, e));
     } finally {
       setBusy(false);
     }

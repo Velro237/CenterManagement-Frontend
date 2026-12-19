@@ -7,6 +7,7 @@ import { listClassStudents } from '@/api/classes';
 import { Row, SectionTitle } from '@/components/ui';
 import { Picker } from '@/features/common/Picker';
 import { useAsync } from '@/lib/useAsync';
+import { errorText } from '@/lib/errors';
 
 /** Class page: up to two class representatives (staff or the class teacher). */
 export function ClassRepsSection({ classId }: { classId: string }) {
@@ -25,7 +26,7 @@ export function ClassRepsSection({ classId }: { classId: string }) {
       setPick('');
       await state.reload();
     } catch (e) {
-      setError((e as Error).message);
+      setError(errorText(t, e));
     }
   };
   const options = (enrolled.data ?? [])

@@ -6,6 +6,7 @@ import { Button, Card, Chip, HelperText, List, Switch, Text, TextInput } from 'r
 import { applyPreset, type PresetSuggestion, suggestPreset, type WizardAnswers } from '@/api/centreConfig';
 import { useActive, useAuth } from '@/auth/AuthProvider';
 import { Row, Screen } from '@/components/ui';
+import { errorText } from '@/lib/errors';
 
 type Choice<K extends keyof WizardAnswers> = { key: K; options: NonNullable<WizardAnswers[K]>[] };
 const CHOICES: [Choice<'staff'>, Choice<'payment'>, Choice<'tests'>] = [
@@ -35,7 +36,7 @@ export default function SetupScreen() {
     try {
       await fn();
     } catch (e) {
-      setError((e as Error).message);
+      setError(errorText(t, e));
     } finally {
       setBusy(false);
     }

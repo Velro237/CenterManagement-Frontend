@@ -147,7 +147,29 @@
     "document_type": "Typ",
     "due": "Fällig",
     "no_smartphone": "Ohne Smartphone",
-    "no_smartphone_hint": "Das Personal erfasst Anwesenheit und Ergebnisse; Ausdrucke statt App."
+    "no_smartphone_hint": "Das Personal erfasst Anwesenheit und Ergebnisse; Ausdrucke statt App.",
+    "doc_type": {
+      "id_card": "Personalausweis",
+      "passport": "Reisepass",
+      "birth_certificate": "Geburtsurkunde",
+      "photo": "Foto",
+      "certificate": "Zeugnis",
+      "other": "Sonstiges"
+    },
+    "doc_delete_confirm": "Wirklich löschen?",
+    "doc_too_large": "Datei zu groß (max. {{mb}} MB).",
+    "history": "Werdegang in anderen Zentren",
+    "history_transfer": "Gewechselt von {{from}} zu {{to}}",
+    "history_attendance": "Anwesenheit {{rate}} %",
+    "history_certificate": "Zertifikat {{level}} {{number}}",
+    "enrolment_status": {
+      "active": "Laufend",
+      "completed": "Abgeschlossen",
+      "passed": "Bestanden",
+      "failed": "Nicht bestanden",
+      "dropped": "Abgebrochen",
+      "transferred": "Gewechselt"
+    }
   },
   "fee": {
     "course": "Kurs",
@@ -188,7 +210,13 @@
       "amount_integer": "Ganzer FCFA-Betrag",
       "amount_exceeds": "Betrag übersteigt den Restbetrag",
       "reference_required": "Mobile-Money-Referenz erforderlich"
-    }
+    },
+    "method_mock": "In-App-Zahlung (Demo)",
+    "method_app": "In-App-Zahlung",
+    "method_campay": "In-App-Zahlung (Campay)",
+    "method_notchpay": "In-App-Zahlung (Notch Pay)",
+    "method_cinetpay": "In-App-Zahlung (CinetPay)",
+    "method_bank": "Überweisung"
   },
   "finance": {
     "title": "Finanzen",
@@ -386,7 +414,8 @@
     "digest_late": "{{count}} verspätet",
     "source_book": "Aus dem Buch",
     "paper_alternative": "Im Buch gelöst? Foto abgeben",
-    "paper_alternative_hint": "Du kannst die Übung auch im Buch oder Heft machen und ein Foto hochladen. Die Lehrkraft bewertet dann."
+    "paper_alternative_hint": "Du kannst die Übung auch im Buch oder Heft machen und ein Foto hochladen. Die Lehrkraft bewertet dann.",
+    "due_past": "Die Deadline liegt in der Vergangenheit. Bitte ein künftiges Datum wählen."
   },
   "grading": {
     "title": "Korrekturen",
@@ -1174,7 +1203,9 @@
     "errors": {
       "duplicate": "Diese Person hat diese Rolle bereits",
       "open_classes": "Die Lehrkraft hat noch offene Kurse. Bitte zuerst neu zuweisen."
-    }
+    },
+    "suspend_confirm": "Wirklich sperren?",
+    "role_confirm": "Bestätigen: zu {{role}} wechseln"
   },
   "languages": {
     "de": "Deutsch",
@@ -1577,7 +1608,12 @@
       "nothing": "Nichts zu zahlen.",
       "reason": "Ein Grund ist Pflicht.",
       "key_reuse": "Diese Zahlung wurde schon mit anderen Daten gesendet."
-    }
+    },
+    "overdue_due": "Überfällig: {{label}} · {{amount}} · fällig seit {{date}}",
+    "blocked_student_hint": "Dein Zugang ist wegen offener Zahlung gesperrt. Bitte beim Sekretariat begleichen; der Zugang kommt nach der Zahlung sofort zurück.",
+    "block_reason_auto": "automatisch: mehr als {{days}} Tage überfällig",
+    "block_impact_one": "Achtung: {{count}} Schüler ist schon mehr als {{days}} Tage im Verzug und wird beim nächsten täglichen Lauf (8 Uhr) gesperrt.",
+    "block_impact_other": "Achtung: {{count}} Schüler sind schon mehr als {{days}} Tage im Verzug und werden beim nächsten täglichen Lauf (8 Uhr) gesperrt."
   },
   "settings": {
     "title": "Einstellungen des Zentrums",
@@ -1988,7 +2024,8 @@
     "sees_no_finance": "Sieht keine Zahlungen.",
     "accept": "Zustimmen",
     "decline": "Ablehnen",
-    "withdraw": "Zustimmung zurückziehen"
+    "withdraw": "Zustimmung zurückziehen",
+    "overdue_due": "Überfällig: {{label}} {{amount}}, fällig seit {{date}}"
   },
   "desk": {
     "title": "Aufgaben Empfang",
@@ -2460,6 +2497,26 @@
     "pending": "Warte auf Bestätigung…",
     "paid": "Bezahlt. Abo gültig bis {{date}}.",
     "failed": "Zahlung abgelehnt. Es wurde nichts abgebucht."
+  },
+  "errors": {
+    "network": "Keine Internetverbindung. Bitte Netz prüfen und erneut versuchen.",
+    "forbidden": "Mit diesem Konto ist diese Aktion nicht erlaubt.",
+    "session": "Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.",
+    "duplicate": "Das gibt es bereits.",
+    "not_found": "Nicht gefunden (gelöscht oder kein Zugriff).",
+    "reason": "Bitte gib einen Grund an.",
+    "limit": "Das Limit deines Tarifs ist erreicht.",
+    "pass_required": "Ein aktiver Level-Pass ist nötig.",
+    "module_disabled": "Dieses Modul ist für dein Zentrum nicht aktiviert.",
+    "rate_limit": "Zu viele Versuche. Bitte kurz warten und erneut versuchen.",
+    "sms": "Die SMS konnte nicht gesendet werden. Später erneut versuchen oder per E-Mail anmelden.",
+    "required": "Ein Pflichtfeld fehlt.",
+    "invalid": "Ein eingegebener Wert ist ungültig.",
+    "date": "Ungültiges Datum. Format: JJJJ-MM-TT (z. B. 2002-05-14).",
+    "number": "Bitte eine gültige Zahl eingeben.",
+    "phone": "Ungültige Nummer: 9 Ziffern (z. B. 6 99 12 34 56) oder internationales Format mit +.",
+    "email": "Ungültige E-Mail-Adresse.",
+    "payment_blocked": "Wegen offener Zahlung gesperrt: Zahlung begleichen oder Sperre in der Schülerakte aufheben."
   },
   "ui": {
     "group_messages": "Nachrichten",

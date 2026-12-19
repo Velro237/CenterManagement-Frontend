@@ -8,6 +8,7 @@ import { useSetting } from '@/auth/AuthProvider';
 import { AttendanceSheet } from '@/features/teacher/AttendanceSheet';
 import { formatDateTime } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
+import { errorText } from '@/lib/errors';
 
 /**
  * Attendance sheet for the teacher or tutor. With class representatives on and an open draft,
@@ -39,7 +40,7 @@ export function AttendanceWithDraft({
       await draft.reload();
       onChanged?.();
     } catch (e) {
-      setError((e as Error).message);
+      setError(errorText(t, e));
     }
   };
 

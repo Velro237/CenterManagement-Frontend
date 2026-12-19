@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Button, Dialog, HelperText, Portal, Text, TextInput } from 'react-native-paper';
 
 import type { Conflict } from '@/api/scheduling';
+import { errorText } from '@/lib/errors';
 
 export function conflictLine(t: TFunction, c: Conflict): string {
   if (c.type === 'room') return t('sched.conflict_room', { room: c.room ?? '', class: c.class_name ?? '' });
@@ -58,7 +59,7 @@ function ConflictBody({ conflicts, onCancel, onOverride }: { conflicts: Conflict
             try {
               await onOverride(reason.trim());
             } catch (e) {
-              setError((e as Error).message);
+              setError(errorText(t, e));
             } finally {
               setBusy(false);
             }

@@ -5,6 +5,7 @@ import { HelperText, List, Switch } from 'react-native-paper';
 import { setNoSmartphone } from '@/api/centreConfig';
 import { supabase } from '@/lib/supabase';
 import { useAsync } from '@/lib/useAsync';
+import { errorText } from '@/lib/errors';
 
 /** Staff: mark a student without a smartphone (staff record attendance and results; printouts instead of the app). */
 export function NoSmartphoneToggle({ studentId, centreId }: { studentId: string; centreId: string }) {
@@ -41,7 +42,7 @@ export function NoSmartphoneToggle({ studentId, centreId }: { studentId: string;
                 await setNoSmartphone(studentId, centreId, v);
                 await state.reload();
               } catch (e) {
-                setError((e as Error).message);
+                setError(errorText(t, e));
               }
             }}
           />

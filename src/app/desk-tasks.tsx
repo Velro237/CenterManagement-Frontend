@@ -9,6 +9,7 @@ import { EmptyState, Row, Screen, SectionTitle, StatusChip } from '@/components/
 import { formatDateTime } from '@/lib/format';
 import { openUrl } from '@/lib/open';
 import { useAsync } from '@/lib/useAsync';
+import { errorText } from '@/lib/errors';
 
 /** Front desk: meeting requests (tasks) and open absence alerts. */
 export default function DeskTasksScreen() {
@@ -33,7 +34,7 @@ export default function DeskTasksScreen() {
       setNote('');
       await reload();
     } catch (e) {
-      setError((e as Error).message);
+      setError(errorText(t, e));
     }
   };
   const taskRows = tasks.data?.items ?? [];

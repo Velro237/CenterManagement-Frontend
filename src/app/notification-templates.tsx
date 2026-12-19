@@ -7,6 +7,7 @@ import { listTemplates, previewTemplate, saveTemplate, type TemplateRow, unknown
 import { useActive } from '@/auth/AuthProvider';
 import { AsyncView, Screen, StatusChip } from '@/components/ui';
 import { useAsync } from '@/lib/useAsync';
+import { errorText } from '@/lib/errors';
 
 function EditDialog({ row, centreId, onClose }: { row: TemplateRow; centreId: string; onClose: (saved: boolean) => void }) {
   const { t } = useTranslation();
@@ -19,7 +20,7 @@ function EditDialog({ row, centreId, onClose }: { row: TemplateRow; centreId: st
     try {
       await fn();
     } catch (e) {
-      setError((e as Error).message);
+      setError(errorText(t, e));
     }
   };
   return (

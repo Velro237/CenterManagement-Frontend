@@ -4,14 +4,15 @@ import { Button, HelperText, TextInput } from 'react-native-paper';
 
 import { LEVELS, PROVIDER_LABELS, PROVIDERS, providerLevels, type ExamPayload } from '@/api/exams';
 import { Picker } from '@/features/common/Picker';
+import { errorText } from '@/lib/errors';
+import { isIsoDate } from '@/lib/format';
 
-const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 /** Validation shared with tests; returns an i18n key or null. */
 export function validateExamSession(p: ExamPayload): string | null {
   if (!p.city.trim()) return 'admin.errors.city';
-  if (!DATE.test(p.exam_date)) return 'admin.errors.date';
-  for (const d of [p.registration_start, p.registration_end]) if (d && !DATE.test(d)) return 'admin.errors.date';
+  if (!isIsoDate(p.exam_date)) return 'admin.errors.date';
+  for (const d of [p.registration_start, p.registration_end]) if (d && !isIsoDate(d)) return 'admin.errors.date';
   if (p.registration_start && p.registration_end && p.registration_start > p.registration_end) return 'admin.errors.reg_order';
   if (p.registration_end && p.registration_end > p.exam_date) return 'admin.errors.reg_after_exam';
   if (p.fee != null && (!Number.isInteger(p.fee) || p.fee < 0)) return 'admin.errors.fee';
@@ -56,7 +57,7 @@ export function ExamSessionForm({ onSubmit }: { onSubmit: (p: ExamPayload & { so
     try {
       await onSubmit({ ...p, source_url: url.trim() || null });
     } catch (e) {
-      setError((e as Error).message);
+      setError(errorText(t, e));
     } finally {
       setBusy(false);
     }

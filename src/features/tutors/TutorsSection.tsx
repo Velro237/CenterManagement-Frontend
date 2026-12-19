@@ -7,6 +7,7 @@ import { Row, SectionTitle } from '@/components/ui';
 import { Picker } from '@/features/common/Picker';
 import { isoDateFromToday } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
+import { errorText } from '@/lib/errors';
 
 /** Class page: assigned tutors (staff assign/remove) and "plan a practice session" (staff and class teacher). */
 export function TutorsSection({ classId, canAssign, onChanged }: { classId: string; canAssign: boolean; onChanged: () => void }) {
@@ -26,7 +27,7 @@ export function TutorsSection({ classId, canAssign, onChanged }: { classId: stri
       await state.reload();
       return true;
     } catch (e) {
-      setError((e as Error).message);
+      setError(errorText(t, e));
       return false;
     }
   };

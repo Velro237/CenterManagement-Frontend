@@ -7,8 +7,9 @@ import { type Answers, type BookHomework, bookHomework, type HomeworkExercise, l
 import { AsyncView, Screen, StatusChip } from '@/components/ui';
 import { DeadlineBanner } from '@/features/student/StudentAssignment';
 import { formatDateTime } from '@/lib/format';
-import { openUrl } from '@/lib/open';
+import { openUrlFrom } from '@/lib/open';
 import { useAsync } from '@/lib/useAsync';
+import { errorText } from '@/lib/errors';
 
 const GOOD = '#2E7D32';
 const BAD = '#C62828';
@@ -55,7 +56,7 @@ function HomeworkBody({ hw, embedded, onDone }: { hw: BookHomework; embedded?: b
               mode="outlined"
               style={{ alignSelf: 'flex-start' }}
               testID="lesson-audio"
-              onPress={async () => openUrl(await lessonAudioUrl(hw.audio_path!))}
+              onPress={() => openUrlFrom(() => lessonAudioUrl(hw.audio_path!))}
             >
               {t('textbooks.listen')}
             </Button>
@@ -97,7 +98,7 @@ function HomeworkBody({ hw, embedded, onDone }: { hw: BookHomework; embedded?: b
                 await submitBookHomework(hw.id, answers);
                 onDone();
               } catch (e) {
-                setError((e as Error).message);
+                setError(errorText(t, e));
               } finally {
                 setBusy(false);
               }

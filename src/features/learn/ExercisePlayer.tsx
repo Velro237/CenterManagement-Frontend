@@ -6,6 +6,7 @@ import { Button, Card, Checkbox, HelperText, RadioButton, Text, TextInput } from
 import type { Answers, ContentItem, ExerciseResult } from '@/api/learning';
 import { StatusChip } from '@/components/ui';
 import { speak, stopSpeaking } from '@/lib/speech';
+import { errorText } from '@/lib/errors';
 
 function unanswered(v: Answers[string] | undefined): boolean {
   return v === undefined || v === '' || (Array.isArray(v) && v.length === 0);
@@ -46,7 +47,7 @@ export function ExercisePlayer({
       stopSpeaking();
       setResult(await onSubmit(answers));
     } catch (e) {
-      setError((e as Error).message);
+      setError(errorText(t, e));
     } finally {
       setBusy(false);
     }

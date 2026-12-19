@@ -7,6 +7,7 @@ import { classAssessments, generateClassAssessments, moveClassAssessment, type C
 import { SectionTitle, StatusChip } from '@/components/ui';
 import { formatDate } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
+import { errorText } from '@/lib/errors';
 
 export const KIND_ICON: Record<string, string> = {
   mini_test: 'clipboard-check-outline',
@@ -34,7 +35,7 @@ export function AssessmentsSection({ classId, canManage }: { classId: string; ca
       await state.reload();
       return true;
     } catch (e) {
-      setError((e as Error).message);
+      setError(errorText(t, e));
       return false;
     }
   };

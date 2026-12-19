@@ -8,7 +8,7 @@ import { signedUrl } from '@/api/finance';
 import { submitExercise } from '@/api/learning';
 import { Row, SectionTitle } from '@/components/ui';
 import { ExercisePlayer } from '@/features/learn/ExercisePlayer';
-import { openUrl } from '@/lib/open';
+import { openUrlFrom } from '@/lib/open';
 
 export function BlockView({ b }: { b: Block }) {
   const { i18n } = useTranslation();
@@ -45,7 +45,7 @@ export function MediaButtons({ media }: { media: PageMedia[] }) {
   return (
     <Row>
       {media.map((m) => (
-        <Button key={m.id} icon={m.kind === 'audio' ? 'play-circle' : 'image'} mode="outlined" testID={`media-${m.id}`} onPress={async () => openUrl(await signedUrl('book_media', m.id))}>
+        <Button key={m.id} icon={m.kind === 'audio' ? 'play-circle' : 'image'} mode="outlined" testID={`media-${m.id}`} onPress={() => openUrlFrom(() => signedUrl('book_media', m.id))}>
           {m.code ? `${t('books.track')} ${m.code}` : (m.title ?? t('books.track'))}
         </Button>
       ))}

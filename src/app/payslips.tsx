@@ -7,7 +7,7 @@ import { listPayrollEntries, payslipPdf } from '@/api/polish';
 import { useActive } from '@/auth/AuthProvider';
 import { AsyncView, EmptyState, Screen } from '@/components/ui';
 import { formatDate, formatXAF } from '@/lib/format';
-import { openUrl } from '@/lib/open';
+import { openUrlFrom } from '@/lib/open';
 import { useAsync } from '@/lib/useAsync';
 
 /** Teacher: own final payslips (RLS shows nothing else). */
@@ -28,7 +28,7 @@ export default function PayslipsScreen() {
                 <Card key={e.id} mode="outlined" testID="payslip-row">
                   <Card.Title title={`${formatDate(e.period_start)} → ${formatDate(e.period_end)}`} subtitle={`${e.hours} h · ${t('payroll.net')} ${formatXAF(e.net)}`} />
                   <Card.Actions>
-                    <Button icon="file-pdf-box" onPress={async () => openUrl((await payslipPdf(e.id)).url)}>
+                    <Button icon="file-pdf-box" onPress={() => openUrlFrom(async () => (await payslipPdf(e.id)).url)}>
                       {t('payroll.payslip')}
                     </Button>
                   </Card.Actions>

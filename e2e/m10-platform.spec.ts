@@ -69,6 +69,7 @@ test('owner invites a teacher, suspends and removes them', async ({ page }) => {
   await expect(page.getByText('Prof. E2E')).toBeVisible();
   const [m] = await adminRest(`memberships?select=id,status,profile:profiles!inner(phone)&profile.phone=eq.%2B237690777888&centre_id=eq.${CENTRE1}&deleted_at=is.null`);
   await page.getByTestId(`staff-toggle-${m.id}`).click();
+  await page.getByTestId(`staff-toggle-confirm-${m.id}`).click();
   await expect.poll(async () => (await adminRest(`memberships?id=eq.${m.id}&select=status`))[0].status).toBe('suspended');
   await page.getByTestId(`staff-remove-${m.id}`).click();
   await page.getByTestId(`staff-remove-confirm-${m.id}`).click();

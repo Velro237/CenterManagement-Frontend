@@ -8,6 +8,7 @@ import { useActive } from "@/auth/AuthProvider";
 import { AsyncView, EmptyState, Screen, StatusChip } from "@/components/ui";
 import { formatXAF } from "@/lib/format";
 import { useAsync } from "@/lib/useAsync";
+import { errorText } from '@/lib/errors';
 
 /** Closing of the till: what each staff member took today, and the counted cash. Front desk sees only their own. */
 export default function TillScreen() {
@@ -103,7 +104,7 @@ export default function TillScreen() {
                         );
                         await report.reload();
                       } catch (e) {
-                        setError((e as Error).message);
+                        setError(errorText(t, e));
                       }
                     }}
                   >

@@ -5,6 +5,7 @@ import { Button, Dialog, HelperText, Portal, Switch, Text, TextInput } from 'rea
 
 import { messageClass, whatsappShareUrl } from '@/api/notify';
 import { openUrl } from '@/lib/open';
+import { errorText } from '@/lib/errors';
 
 /** "Message to the class": app + channels of the centre, plus a ready-to-paste text for the class WhatsApp group. */
 export function MessageClassDialog({
@@ -96,7 +97,7 @@ export function MessageClassDialog({
                   try {
                     setResult(await messageClass(classId, title.trim(), body.trim(), parents && toParents));
                   } catch (e) {
-                    setError((e as Error).message);
+                    setError(errorText(t, e));
                   } finally {
                     setBusy(false);
                   }

@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { Button, Card, HelperText, Text, TextInput } from 'react-native-paper';
 
 import type { AiFeedback } from '@/api/teacher';
+import { errorText } from '@/lib/errors';
 
 export function AiFeedbackCard({ feedback, score, max }: { feedback: AiFeedback; score: number | null; max: number }) {
   const { t } = useTranslation();
@@ -71,7 +72,7 @@ export function GradingPanel({
             await onSave(n, feedback.trim());
             setSaved(true);
           } catch (e) {
-            setError((e as Error).message);
+            setError(errorText(t, e));
           } finally {
             setBusy(false);
           }
