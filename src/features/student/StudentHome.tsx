@@ -1,13 +1,14 @@
 import { router, useFocusEffect } from 'expo-router';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
+import { StyleSheet } from 'react-native';
 import { Button, Card, List, Text } from 'react-native-paper';
 
 import { STATE_COLORS, type SubmissionState } from '@/api/assignments';
 import { formatSchedule } from '@/api/classes';
 import { getStudentHome, type StudentHomeData } from '@/api/student';
 import { useActive, useAuth, useModule } from '@/auth/AuthProvider';
-import { AsyncView, EmptyState, Screen, SectionTitle, StatCard, StatGrid, StatusChip } from '@/components/ui';
+import { AsyncView, EmptyState, Hero, IconBadge, ListCard, Panel, Screen, SectionTitle, StatCard, StatGrid, StatusChip } from '@/components/ui';
 import { formatDate, formatDateTime, formatTime, formatXAF } from '@/lib/format';
 import { useAsync, useReloadOnFocus } from '@/lib/useAsync';
 import { MyCasesCard } from '@/features/cases/MyCasesCard';
@@ -70,18 +71,27 @@ export function StudentHome() {
 
   return (
     <Screen testID="student-home" refreshing={home.loading} onRefresh={home.reload}>
-      <Text variant="headlineSmall" testID="home-name">
-        {t('student.hello', { name: profile?.full_name ?? '' })}
-      </Text>
-      {home.data?.unread_notifications ? (
-        <Button icon="bell-ring" mode="text" onPress={() => router.push('/notifications')} testID="home-notifications" style={{ alignSelf: 'flex-start' }}>
-          {t('notif.unread', { count: home.data.unread_notifications })}
-        </Button>
-      ) : null}
-      <Text testID="home-role">
-        {t('roles.student')}
-        {membership?.centre_name ? ` · ${membership.centre_name}` : ''}
-      </Text>
+      <Hero
+        title={t('student.hello', { name: profile?.full_name ?? '' })}
+        titleTestID="home-name"
+        subtitle={`${t('roles.student')}${membership?.centre_name ? ` · ${membership.centre_name}` : ''}`}
+        subtitleTestID="home-role"
+        name={profile?.full_name}
+      >
+        {home.data?.unread_notifications ? (
+          <Button
+            icon="bell-ring"
+            mode="contained"
+            buttonColor="rgba(255,255,255,0.2)"
+            textColor="#FFFFFF"
+            onPress={() => router.push('/notifications')}
+            testID="home-notifications"
+            style={styles.start}
+          >
+            {t('notif.unread', { count: home.data.unread_notifications })}
+          </Button>
+        ) : null}
+      </Hero>
       <RepSessionsCard />
       {centreId ? <MyScheduleCard centreId={centreId} /> : null}
       <MyAssessmentsCard />
@@ -93,15 +103,13 @@ export function StudentHome() {
               <EmptyState title={t('student.no_class')} hint={t('student.no_class_hint')} />
             ) : (
               d.enrolments.map((e) => (
-                <Card key={e.id} mode="outlined" testID="student-class-card">
-                  <Card.Title title={`${e.level} · ${e.name}`} subtitle={`${e.teacher ?? ''} · ${e.room ?? ''}`} />
-                  <Card.Content>
-                    <Text>{formatSchedule(e.schedule)}</Text>
-                    <Text variant="bodySmall">
-                      {formatDate(e.start_date)} → {formatDate(e.end_date)}
-                    </Text>
-                  </Card.Content>
-                </Card>
+                <Panel key={e.id} testID="student-class-card" icon="google-classroom" title={`${e.level} · ${e.name}`}>
+                  <Text style={styles.muted}>{[e.teacher, e.room].filter(Boolean).join(' · ')}</Text>
+                  <Text>{formatSchedule(e.schedule)}</Text>
+                  <Text variant="bodySmall" style={styles.muted}>
+                    {formatDate(e.start_date)} → {formatDate(e.end_date)}
+                  </Text>
+                </Panel>
               ))
             )}
             {gami.data ? <GamificationCard g={gami.data} classId={d.enrolments[0]?.class_id ?? null} /> : null}
@@ -111,7 +119,7 @@ export function StudentHome() {
             {d.target_exam ? (
               <TargetExamCard target={d.target_exam} />
             ) : (
-              <Button icon="flag-outline" mode="outlined" onPress={() => router.push('/exams')} testID="home-choose-target" style={{ alignSelf: 'flex-start' }}>
+              <Button icon="flag-outline" mode="outlined" onPress={() => router.push('/exams')} testID="home-choose-target" style={styles.start}>
                 {t('exams.target.choose')}
               </Button>
             )}
@@ -138,20 +146,24 @@ export function StudentHome() {
             </StatGrid>
 
             <SectionTitle>{t('student.timetable')}</SectionTitle>
-            {d.next_sessions.length === 0 ? <List.Item title={t('student.no_sessions')} /> : null}
+            <ListCard>
+            {d.next_sessions.length === 0 ? <List.Item title={t('student.no_sessions')} style={styles.item} /> : null}
             {d.next_sessions.map((s) => (
               <List.Item
                 key={s.id}
                 testID="next-session"
                 title={`${formatDate(s.date)} · ${formatTime(s.start_time)}–${formatTime(s.end_time)}`}
                 description={`${s.class_name}${s.room ? ` · ${s.room}` : ''}${s.topic ? ` · ${s.topic}` : ''}`}
-                left={(p) => <List.Icon {...p} icon="calendar-clock" />}
+                left={() => <IconBadge icon="calendar-clock" index={1} />}
+                style={styles.item}
                 onPress={() => undefined}
               />
             ))}
+            </ListCard>
 
             <SectionTitle>{t('assignments.title')}</SectionTitle>
-            {d.assignments.length === 0 ? <List.Item title={t('student.no_assignments')} /> : null}
+            <ListCard>
+            {d.assignments.length === 0 ? <List.Item title={t('student.no_assignments')} style={styles.item} /> : null}
             {d.assignments.map((a) => {
               const state: SubmissionState = a.state ?? (a.submission_status as SubmissionState | null) ?? 'open';
               return (
@@ -160,40 +172,46 @@ export function StudentHome() {
                   testID={`student-assignment-row-${a.id}`}
                   title={a.title}
                   description={`${a.due_at ? `${t('student.due')} ${formatDateTime(a.due_at)}` : ''}${a.score != null ? ` · ${a.score}/${a.max_score}` : ''}${a.late ? ` · ${t('assignments.late_one')}` : ''}`}
-                  left={(p) => (
-                    <List.Icon
-                      {...p}
+                  left={() => (
+                    <IconBadge
                       color={STATE_COLORS[state]}
                       icon={state === 'missing' ? 'alert-circle' : a.score != null ? 'check-circle' : state === 'open' ? 'clipboard-text-outline' : 'upload'}
                     />
                   )}
+                  style={styles.item}
                   right={() => <StatusChip label={t(`assignments.state.${state}`)} color={STATE_COLORS[state]} />}
                   onPress={() => router.push(`/assignment/${a.id}`)}
                 />
               );
             })}
+            </ListCard>
 
             <SectionTitle>{t('student.grades')}</SectionTitle>
-            {d.grades.length === 0 ? <List.Item title={t('student.no_grades')} /> : null}
+            <ListCard>
+            {d.grades.length === 0 ? <List.Item title={t('student.no_grades')} style={styles.item} /> : null}
             {d.grades.map((g, i) => (
               <List.Item
                 key={`${g.assessment}-${i}`}
                 title={`${g.assessment}${g.module ? ` · ${t(`exams.module.${g.module}`, { defaultValue: g.module })}` : ''}`}
                 description={formatDate(g.date)}
-                right={() => <Text style={{ alignSelf: 'center' }}>{`${g.score}/${g.max_score}`}</Text>}
+                left={() => <IconBadge icon="star-circle-outline" index={3} />}
+                right={() => <Text style={styles.score}>{`${g.score}/${g.max_score}`}</Text>}
+                style={styles.item}
                 onPress={() => undefined}
               />
             ))}
+            </ListCard>
 
             <SectionTitle>{t('student.announcements')}</SectionTitle>
-            {d.announcements.length === 0 ? <List.Item title={t('student.no_announcements')} /> : null}
+            {d.announcements.length === 0 ? (
+              <ListCard>
+                <List.Item title={t('student.no_announcements')} style={styles.item} />
+              </ListCard>
+            ) : null}
             {d.announcements.map((a) => (
-              <Card key={a.id} mode="outlined" testID="announcement">
-                <Card.Title title={a.title} subtitle={formatDate(a.published_at)} />
-                <Card.Content>
-                  <Text>{a.body}</Text>
-                </Card.Content>
-              </Card>
+              <Panel key={a.id} testID="announcement" icon="bullhorn-outline" title={a.title} right={<Text variant="bodySmall" style={styles.muted}>{formatDate(a.published_at)}</Text>}>
+                <Text>{a.body}</Text>
+              </Panel>
             ))}
           </>
         )}
@@ -201,3 +219,10 @@ export function StudentHome() {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  item: { paddingLeft: 12 },
+  start: { alignSelf: 'flex-start' },
+  muted: { color: '#64748B' },
+  score: { alignSelf: 'center', fontWeight: '700' },
+});

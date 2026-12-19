@@ -2632,5 +2632,10 @@
     "phone": "Numéro invalide : 9 chiffres (ex. 6 99 12 34 56) ou format international avec +.",
     "email": "Adresse e-mail invalide.",
     "payment_blocked": "Bloqué pour impayé : régularisez le paiement ou levez le blocage dans la fiche de l'élève."
+  },
+  "ui": {
+    "group_messages": "Messages",
+    "group_teaching": "Enseignement",
+    "group_admin": "Gestion"
   }
 }

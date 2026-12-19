@@ -1,29 +1,31 @@
 import { router } from 'expo-router';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from 'react-native-paper';
 
 import { getFrontDeskDashboard } from '@/api/finance';
-import { useActive } from '@/auth/AuthProvider';
-import { AsyncView, Row, Screen, SectionTitle, StatCard, StatGrid } from '@/components/ui';
+import { useActive, useAuth } from '@/auth/AuthProvider';
+import { ActionTile, AsyncView, Hero, Screen, SectionTitle, StatCard, StatGrid, TileGrid } from '@/components/ui';
+import { formatDateLong } from '@/lib/format';
 import { DeskTasksCard } from '@/features/parents/DeskTasksCard';
 import { useAsync } from '@/lib/useAsync';
 
 export function FrontDeskHome() {
-  const { t } = useTranslation();
-  const { centreId } = useActive();
+  const { t, i18n } = useTranslation();
+  const { centreId, membership } = useActive();
+  const { profile } = useAuth();
   const state = useAsync(() => getFrontDeskDashboard(centreId!), [centreId], !!centreId);
   return (
     <Screen refreshing={state.loading} onRefresh={state.reload} testID="frontdesk-dashboard">
+      <Hero
+        title={t('student.hello', { name: profile?.full_name?.split(' ')[0] ?? '' })}
+        subtitle={[membership?.centre_name, formatDateLong(new Date(), i18n.language)].filter(Boolean).join(' · ')}
+        name={profile?.full_name}
+      />
       <SectionTitle>{t('dashboard.quick_actions')}</SectionTitle>
-      <Row>
-        <Button mode="contained" icon="account-plus" onPress={() => router.push('/student/new')}>
-          {t('students.new')}
-        </Button>
-        <Button mode="outlined" icon="cash-plus" onPress={() => router.push('/students')}>
-          {t('payment.title')}
-        </Button>
-      </Row>
+      <TileGrid>
+        <ActionTile primary icon="account-plus" label={t('students.new')} onPress={() => router.push('/student/new')} />
+        <ActionTile index={2} icon="cash-plus" label={t('payment.title')} onPress={() => router.push('/students')} />
+      </TileGrid>
       <DeskTasksCard />
       <AsyncView state={state}>
         {(d) => (

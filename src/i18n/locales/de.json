@@ -2632,5 +2632,10 @@
     "phone": "Ungültige Nummer: 9 Ziffern (z. B. 6 99 12 34 56) oder internationales Format mit +.",
     "email": "Ungültige E-Mail-Adresse.",
     "payment_blocked": "Wegen offener Zahlung gesperrt: Zahlung begleichen oder Sperre in der Schülerakte aufheben."
+  },
+  "ui": {
+    "group_messages": "Nachrichten",
+    "group_teaching": "Unterricht",
+    "group_admin": "Verwaltung"
   }
 }
