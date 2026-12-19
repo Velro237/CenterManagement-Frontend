@@ -79,8 +79,10 @@ export default function NewAssignmentScreen() {
   const [busy, setBusy] = useState(false);
 
   const due = dueIso(f.due, f.time);
+  // a new assignment with a deadline already passed would be overdue for the whole class at once
+  const duePast = !!due && new Date(due).getTime() <= Date.now();
   const problems = mode === 'exercise' && source === 'own' ? questionProblems(questions) : [];
-  const valid = f.title.trim().length > 1 && Number(f.max_score) > 0 && !!due && (mode === 'task' || (source === 'own' ? questions.length > 0 && problems.length === 0 : source === 'book' ? !!bookSel : !!itemId));
+  const valid = f.title.trim().length > 1 && Number(f.max_score) > 0 && !!due && !duePast && (mode === 'task' || (source === 'own' ? questions.length > 0 && problems.length === 0 : source === 'book' ? !!bookSel : !!itemId));
 
   const runAi = async () => {
     setAi((a) => ({ ...a, busy: true, error: null }));
@@ -370,6 +372,13 @@ export default function NewAssignmentScreen() {
           testID="assignment-time"
         />
       </Row>
+      {duePast ? (
+        <HelperText type="error" testID="assignment-due-past">
+          {t('assignments.due_past')}
+        </HelperText>
+      ) : !due ? (
+        <HelperText type="error">{t('errors.date')}</HelperText>
+      ) : null}
       <View style={styles.switchRow}>
         <Text style={styles.flex}>{t('assignments.block_late')}</Text>
         <Switch value={f.block} onValueChange={(v) => setF((x) => ({ ...x, block: v }))} testID="assignment-block" />

@@ -38,7 +38,7 @@ export default function CertificatesScreen() {
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const list = useAsync(
-    () => listCertificates({ centreId, classId: classId ?? null, studentId: isStaff ? null : profileId, status: filter === 'all' ? null : (filter as CertStatus) }),
+    () => listCertificates({ centreId: isStaff ? centreId : null, classId: classId ?? null, studentId: isStaff ? null : profileId, status: filter === 'all' ? null : (filter as CertStatus) }),
     [centreId, classId, filter, profileId, isStaff],
     !!centreId,
   );

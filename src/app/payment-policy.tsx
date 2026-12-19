@@ -15,6 +15,7 @@ import {
   type PaymentPolicy,
   setPaymentPolicy,
 } from "@/api/fees";
+import { getOverdueList } from "@/api/finance";
 import { useActive } from "@/auth/AuthProvider";
 import { AsyncView, Row, Screen } from "@/components/ui";
 import { useAsync } from "@/lib/useAsync";
@@ -50,6 +51,12 @@ function PolicyForm({
 }) {
   const { t } = useTranslation();
   const [p, setP] = useState<PaymentPolicy>(initial);
+  const overdue = useAsync(() => getOverdueList(centreId), [centreId], !!centreId);
+  // switching the automatic block on hits every student already that late at the next nightly run
+  const wouldBlock =
+    p.block_after_days != null && overdue.data
+      ? overdue.data.filter((r) => r.days_overdue >= (p.block_after_days ?? 0)).length
+      : 0;
   const [msg, setMsg] = useState<string | null>(null);
   return (
     <>
@@ -119,6 +126,11 @@ function PolicyForm({
             ))}
           </Row>
         </>
+      ) : null}
+      {p.block_after_days != null && wouldBlock > 0 && p.block_scopes.length > 0 ? (
+        <HelperText type="error" testID="policy-block-impact">
+          {t("fees.block_impact", { count: wouldBlock, days: p.block_after_days })}
+        </HelperText>
       ) : null}
       <HelperText type="info">{t("fees.policy_hint")}</HelperText>
       {msg ? (

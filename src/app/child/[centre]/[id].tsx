@@ -88,7 +88,7 @@ export default function ChildScreen() {
             </StatGrid>
             {d.finance?.next_due ? (
               <Text testID="child-next-due">
-                {t('parents.next_due', { label: d.finance.next_due.label ?? '', amount: formatXAF(d.finance.next_due.balance), date: formatDate(d.finance.next_due.due_date) })}
+                {t(d.finance.next_due.due_date && d.finance.next_due.due_date < new Date().toISOString().slice(0, 10) ? 'parents.overdue_due' : 'parents.next_due', { label: d.finance.next_due.label ?? '', amount: formatXAF(d.finance.next_due.balance), date: formatDate(d.finance.next_due.due_date) })}
               </Text>
             ) : null}
 

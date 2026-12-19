@@ -22,6 +22,7 @@ import { useAsync } from '@/lib/useAsync';
 
 import { AudioRecorder } from './AudioRecorder';
 import { errorText } from '@/lib/errors';
+import { LockedNotice } from '@/features/student/LockedNotice';
 
 const MAX_PHOTOS = 5;
 
@@ -91,7 +92,7 @@ function AssignmentExercise({
     <AsyncView state={content}>
       {(c) =>
         !c || c.locked ? (
-          <EmptyState icon="lock" title={t('learn.locked')} hint={t('assignments.needs_pass_hint')} />
+          <LockedNotice hintKey="assignments.needs_pass_hint" />
         ) : (
           <>
             {submission && submission.auto_score != null ? (

@@ -15,14 +15,8 @@ import { uploadFile, type PickedFile } from '@/lib/upload';
 import { errorText } from '@/lib/errors';
 
 const DOC_TYPES = ['id_card', 'passport', 'birth_certificate', 'photo', 'certificate', 'other'] as const;
-const DOC_LABELS: Record<string, string> = {
-  id_card: "Carte d'identité",
-  passport: 'Passeport',
-  birth_certificate: 'Acte de naissance',
-  photo: 'Photo',
-  certificate: 'Certificat',
-  other: 'Autre',
-};
+/** Files above the storage bucket limit (10 MB) are refused before the upload starts. */
+const MAX_BYTES = 10 * 1024 * 1024;
 
 export function DocumentsSection({
   centreId,
@@ -42,8 +36,31 @@ export function DocumentsSection({
   const [type, setType] = useState<string>('id_card');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
+  const docLabel = (type: string) => t(`students.doc_type.${type}`, { defaultValue: type });
+
+  const remove = async (id: string) => {
+    setBusy(true);
+    setError(null);
+    try {
+      // soft delete: the file stays restorable from "Corbeille / Restaurer" and the action is audited
+      const { error: err } = await supabase.rpc('soft_delete', { p_table: 'documents', p_id: id });
+      if (err) throw new Error(err.message);
+      setConfirmDelete(null);
+      onChanged();
+    } catch (e) {
+      setError(errorText(t, e));
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const save = async (f: PickedFile) => {
+    const size = f.file?.size;
+    if (size != null && size > MAX_BYTES) {
+      setError(t('students.doc_too_large', { mb: 10 }));
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
@@ -53,9 +70,10 @@ export function DocumentsSection({
         owner_type: 'user',
         owner_profile_id: ownerProfileId,
         type,
-        title: title.trim() || DOC_LABELS[type],
+        title: title.trim() || docLabel(type),
         storage_path: path,
         mime_type: f.isImage ? 'image/jpeg' : f.mimeType,
+        size_bytes: size ?? null,
         visibility,
       });
       if (err) throw new Error(err.message);
@@ -90,24 +108,43 @@ export function DocumentsSection({
         <List.Item
           key={d.id}
           title={d.title}
-          description={`${DOC_LABELS[d.type] ?? d.type} · ${formatDate(d.created_at)}`}
+          description={`${docLabel(d.type)} · ${formatDate(d.created_at)}`}
+          testID={`doc-${d.id}`}
           left={(p) => <List.Icon {...p} icon={d.mime_type === 'application/pdf' ? 'file-pdf-box' : 'file-image'} />}
-          onPress={() => openUrlFrom(() => signedUrl('document', d.id))}
+          onPress={() => openUrlFrom(() => signedUrl('document', d.id)).catch((e) => setError(errorText(t, e)))}
+          right={() =>
+            visibility === 'staff' ? (
+              confirmDelete === d.id ? (
+                <Row>
+                  <Button compact textColor="#C62828" testID={`doc-delete-confirm-${d.id}`} disabled={busy} onPress={() => void remove(d.id)}>
+                    {t('students.doc_delete_confirm')}
+                  </Button>
+                  <Button compact onPress={() => setConfirmDelete(null)}>
+                    {t('common.cancel')}
+                  </Button>
+                </Row>
+              ) : (
+                <Button compact icon="delete-outline" testID={`doc-delete-${d.id}`} onPress={() => setConfirmDelete(d.id)}>
+                  {t('common.delete')}
+                </Button>
+              )
+            ) : null
+          }
         />
       ))}
       <Row>
-        <Picker label={t('students.document_type')} value={type} onChange={setType} options={DOC_TYPES.map((v) => ({ value: v, label: DOC_LABELS[v] }))} />
+        <Picker label={t('students.document_type')} value={type} onChange={setType} options={DOC_TYPES.map((v) => ({ value: v, label: docLabel(v) }))} />
         <TextInput dense mode="outlined" style={{ flex: 1, minWidth: 160 }} label={t('students.document_title')} value={title} onChangeText={setTitle} />
       </Row>
       <Row>
-        <Button icon="camera" mode="outlined" onPress={() => void pickPhoto()} disabled={busy} loading={busy}>
+        <Button icon="camera" mode="outlined" testID="doc-upload-photo" onPress={() => void pickPhoto()} disabled={busy} loading={busy}>
           {t('students.upload_photo')}
         </Button>
-        <Button icon="paperclip" mode="outlined" onPress={() => void pickFile()} disabled={busy}>
+        <Button icon="paperclip" mode="outlined" testID="doc-upload-file" onPress={() => void pickFile()} disabled={busy}>
           {t('students.upload_file')}
         </Button>
       </Row>
-      {error ? <HelperText type="error">{error}</HelperText> : null}
+      {error ? <HelperText type="error" testID="doc-error">{error}</HelperText> : null}
     </>
   );
 }

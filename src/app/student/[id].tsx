@@ -29,6 +29,7 @@ import { DocumentsSection } from "@/features/students/DocumentsSection";
 import { StudentCasesSection } from "@/features/cases/StudentCasesSection";
 import { TransferCard } from "@/features/gaps/TransferCard";
 import { GuardiansSection } from "@/features/students/GuardiansSection";
+import { HistorySection } from "@/features/students/HistorySection";
 import { formatDate, formatXAF, isoDate } from "@/lib/format";
 import { openUrlFrom } from "@/lib/open";
 import { useAsync } from "@/lib/useAsync";
@@ -139,7 +140,7 @@ export default function StudentDetailScreen() {
               <List.Item
                 key={e.id}
                 title={`${levelLabel(t, e.class?.level)} · ${e.class?.name ?? ""}`}
-                description={`${e.status} · ${formatDate(e.enrolled_at)}`}
+                description={`${t(`students.enrolment_status.${e.status}`, { defaultValue: e.status })} · ${formatDate(e.enrolled_at)}`}
                 left={(p) => <List.Icon {...p} icon="google-classroom" />}
                 onPress={() => e.class && router.push(`/class/${e.class.id}`)}
               />
@@ -211,6 +212,8 @@ export default function StudentDetailScreen() {
             {isStaff && casesOn ? (
               <StudentCasesSection centreId={centreId!} studentId={d.profile.id} />
             ) : null}
+
+            {isStaff ? <HistorySection centreId={centreId!} studentId={d.profile.id} /> : null}
 
             <DocumentsSection
               centreId={centreId!}

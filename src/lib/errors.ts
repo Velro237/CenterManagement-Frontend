@@ -19,6 +19,7 @@ const GENERIC: [RegExp, string][] = [
   [/limit reached/i, 'errors.limit'],
   [/level pass required/i, 'errors.pass_required'],
   [/module_disabled/i, 'errors.module_disabled'],
+  [/^payment_blocked$/i, 'errors.payment_blocked'],
   [/rate limit|too many requests|over_request_rate_limit|for security purposes/i, 'errors.rate_limit'],
   [/sending (confirmation )?otp|sms provider|twilio|error sending/i, 'errors.sms'],
   [/date\/time field value out of range|invalid input syntax for type (date|timestamp)/i, 'errors.date'],
