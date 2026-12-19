@@ -9,6 +9,7 @@ import { MyReportsCard } from '@/features/reports/MyReportsCard';
 import { MyScheduleCard } from '@/features/planning/MyScheduleCard';
 import { formatDate, formatXAF } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
+import { errorText } from '@/lib/errors';
 
 /** Child overview for a parent (read-only, plus "request a meeting"). */
 export default function ChildScreen() {
@@ -31,7 +32,7 @@ export default function ChildScreen() {
       setSent(true);
       await state.reload();
     } catch (e) {
-      setError((e as Error).message);
+      setError(errorText(t, e));
     } finally {
       setBusy(false);
     }
@@ -89,7 +90,7 @@ export default function ChildScreen() {
             </StatGrid>
             {d.finance?.next_due ? (
               <Text testID="child-next-due">
-                {t('parents.next_due', { label: d.finance.next_due.label ?? '', amount: formatXAF(d.finance.next_due.balance), date: formatDate(d.finance.next_due.due_date) })}
+                {t(d.finance.next_due.due_date && d.finance.next_due.due_date < new Date().toISOString().slice(0, 10) ? 'parents.overdue_due' : 'parents.next_due', { label: d.finance.next_due.label ?? '', amount: formatXAF(d.finance.next_due.balance), date: formatDate(d.finance.next_due.due_date) })}
               </Text>
             ) : null}
 

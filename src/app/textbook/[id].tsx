@@ -22,9 +22,10 @@ import {
 } from '@/api/textbooks';
 import { useActive } from '@/auth/AuthProvider';
 import { AsyncView, Row, Screen, SectionTitle } from '@/components/ui';
-import { openUrl } from '@/lib/open';
+import { openUrlFrom } from '@/lib/open';
 import { readTable } from '@/lib/sheet';
 import { useAsync } from '@/lib/useAsync';
+import { errorText } from '@/lib/errors';
 
 const KINDS: ExerciseKind[] = ['choice', 'gap', 'matching'];
 
@@ -85,7 +86,7 @@ function ImportCard({ bookId, onDone }: { bookId: string; onDone: () => void }) 
               setMsg(t('textbooks.imported', { items: res.items, lessons: res.lessons_created, exercises: res.exercises_created }));
               onDone();
             } catch (e) {
-              setErrors([(e as Error).message]);
+              setErrors([errorText(t, e)]);
             }
           }}
         >
@@ -122,7 +123,7 @@ function LessonCard({ l, canEdit, onChanged }: { l: TreeLesson; canEdit: boolean
         <Card.Content style={{ gap: 8 }}>
           <Row>
             {l.audio_path ? (
-              <Button icon="headphones" onPress={async () => openUrl(await lessonAudioUrl(l.audio_path!))}>
+              <Button icon="headphones" onPress={() => openUrlFrom(() => lessonAudioUrl(l.audio_path!))}>
                 {t('textbooks.listen')}
               </Button>
             ) : null}
@@ -140,7 +141,7 @@ function LessonCard({ l, canEdit, onChanged }: { l: TreeLesson; canEdit: boolean
                     await uploadLessonAudio(centreId, l.id, { name: a.name, body, type: a.mimeType ?? undefined });
                     onChanged();
                   } catch (e) {
-                    setError((e as Error).message);
+                    setError(errorText(t, e));
                   }
                 }}
               >
@@ -267,7 +268,7 @@ function ExerciseEditor({ lessonId, x, canEdit, onSaved }: { lessonId: string; x
                 );
                 onSaved();
               } catch (e) {
-                setError((e as Error).message);
+                setError(errorText(t, e));
               }
             }}
           >
@@ -316,7 +317,7 @@ function NewLesson({ bookId, next, onSaved }: { bookId: string; next: number; on
               await saveLesson(bookId, Number(no), title.trim() || null);
               onSaved();
             } catch (e) {
-              setError((e as Error).message);
+              setError(errorText(t, e));
             }
           }}
         />

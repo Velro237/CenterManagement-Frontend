@@ -24,6 +24,7 @@ import { BookHomeworkView } from '@/features/textbooks/BookHomeworkView';
 import { getAssignment } from '@/api/teacher';
 import { formatDateTime } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
+import { errorText } from '@/lib/errors';
 
 function describe(t: TFunction, s: OverviewStudent, max: number): string {
   const parts: string[] = [t(`assignments.state.${s.state}`)];
@@ -60,7 +61,7 @@ function TeacherView({ id }: { id: string }) {
       setQuick(false);
       await ov.reload();
     } catch (e) {
-      setError((e as Error).message);
+      setError(errorText(t, e));
     } finally {
       setBusy(false);
     }
@@ -95,7 +96,7 @@ function TeacherView({ id }: { id: string }) {
                       })}
                       color="#1565C0"
                     />
-                    {a.closed ? <StatusChip label={t('assignments.closed')} color="#6B7280" /> : null}
+                    {a.closed ? <StatusChip label={t(a.late_policy === 'block' ? 'assignments.closed' : 'assignments.deadline_passed')} color="#6B7280" /> : null}
                     {a.late_policy === 'block' ? <StatusChip label={t('assignments.late_blocked')} color="#C62828" /> : null}
                     {a.item_title ? <StatusChip label={a.item_title} color="#0F766E" /> : null}
                   </Row>

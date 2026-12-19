@@ -12,6 +12,7 @@ import { WritingFeedbackView } from '@/features/learn/WritingFeedbackView';
 import { wordCount } from '@/features/learn/WritingTask';
 import { ApiError } from '@/lib/functions';
 import { useSpeechToText } from '@/lib/speech';
+import { errorText } from '@/lib/errors';
 
 export interface MockBody {
   format: string;
@@ -81,7 +82,7 @@ export function MockExam({ item, centreId, api = practice }: { item: ContentItem
     try {
       await fn();
     } catch (e) {
-      setError(e instanceof ApiError && e.code === 'rate_limited' ? t('writing.limit') : (e as Error).message);
+      setError(e instanceof ApiError && e.code === 'rate_limited' ? t('writing.limit') : errorText(t, e));
     } finally {
       setBusy(false);
     }

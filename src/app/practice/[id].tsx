@@ -10,6 +10,7 @@ import { AttendanceWithDraft } from '@/features/classReps/AttendanceWithDraft';
 import { PracticeBriefCard } from '@/features/tutors/PracticeBriefCard';
 import { formatDate, formatTime } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
+import { errorText } from '@/lib/errors';
 
 /** Practice session: brief, own attendance, short note. */
 export default function PracticeScreen() {
@@ -59,7 +60,7 @@ export default function PracticeScreen() {
                   await savePracticeNote(d.session.id, note ?? d.session.note ?? '');
                   setNoteSaved(true);
                 } catch (e) {
-                  setError((e as Error).message);
+                  setError(errorText(t, e));
                 }
               }}
             >

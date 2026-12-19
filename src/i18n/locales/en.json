@@ -147,7 +147,29 @@
     "document_type": "Type",
     "due": "Due",
     "no_smartphone": "No smartphone",
-    "no_smartphone_hint": "Staff enter attendance and results; printouts instead of the app."
+    "no_smartphone_hint": "Staff enter attendance and results; printouts instead of the app.",
+    "doc_type": {
+      "id_card": "ID card",
+      "passport": "Passport",
+      "birth_certificate": "Birth certificate",
+      "photo": "Photo",
+      "certificate": "Certificate",
+      "other": "Other"
+    },
+    "doc_delete_confirm": "Really delete?",
+    "doc_too_large": "File too large (max. {{mb}} MB).",
+    "history": "Path in other centres",
+    "history_transfer": "Transferred from {{from}} to {{to}}",
+    "history_attendance": "attendance {{rate}} %",
+    "history_certificate": "Certificate {{level}} {{number}}",
+    "enrolment_status": {
+      "active": "Ongoing",
+      "completed": "Completed",
+      "passed": "Passed",
+      "failed": "Failed",
+      "dropped": "Dropped",
+      "transferred": "Transferred"
+    }
   },
   "fee": {
     "course": "Course",
@@ -188,7 +210,13 @@
       "amount_integer": "Whole FCFA amount",
       "amount_exceeds": "Amount exceeds the remaining balance",
       "reference_required": "Mobile Money reference is required"
-    }
+    },
+    "method_mock": "In-app payment (demo)",
+    "method_app": "In-app payment",
+    "method_campay": "In-app payment (Campay)",
+    "method_notchpay": "In-app payment (Notch Pay)",
+    "method_cinetpay": "In-app payment (CinetPay)",
+    "method_bank": "Bank transfer"
   },
   "finance": {
     "title": "Finance",
@@ -386,7 +414,8 @@
     "digest_late": "{{count}} late",
     "source_book": "From the book",
     "paper_alternative": "Done in the book? Hand in a photo",
-    "paper_alternative_hint": "You can also do the exercise in the book or notebook and upload a photo. The teacher grades it."
+    "paper_alternative_hint": "You can also do the exercise in the book or notebook and upload a photo. The teacher grades it.",
+    "due_past": "The deadline has already passed. Choose a future date."
   },
   "grading": {
     "title": "Grading",
@@ -1175,7 +1204,9 @@
     "errors": {
       "duplicate": "This person already has this role",
       "open_classes": "The teacher still has open classes. Reassign them first."
-    }
+    },
+    "suspend_confirm": "Really suspend?",
+    "role_confirm": "Confirm: switch to {{role}}"
   },
   "languages": {
     "de": "German",
@@ -1578,7 +1609,12 @@
       "nothing": "Nothing to pay.",
       "reason": "A reason is required.",
       "key_reuse": "This payment was already sent with other data."
-    }
+    },
+    "overdue_due": "Overdue: {{label}} · {{amount}} · due since {{date}}",
+    "blocked_student_hint": "Your access is blocked for non-payment. Please see the front desk; access comes back as soon as you pay.",
+    "block_reason_auto": "automatic: more than {{days}} days overdue",
+    "block_impact_one": "Note: {{count}} student is already more than {{days}} days overdue and will be blocked at the next daily check (8 am).",
+    "block_impact_other": "Note: {{count}} students are already more than {{days}} days overdue and will be blocked at the next daily check (8 am)."
   },
   "settings": {
     "title": "Centre settings",
@@ -1989,7 +2025,8 @@
     "sees_no_finance": "Does not see payments.",
     "accept": "Accept",
     "decline": "Decline",
-    "withdraw": "Withdraw consent"
+    "withdraw": "Withdraw consent",
+    "overdue_due": "Overdue: {{label}} {{amount}}, due since {{date}}"
   },
   "desk": {
     "title": "Front desk tasks",
@@ -2575,5 +2612,25 @@
     "pending": "Waiting for confirmation…",
     "paid": "Paid. Subscription valid until {{date}}.",
     "failed": "Payment refused. Nothing was charged."
+  },
+  "errors": {
+    "network": "No internet connection. Check the network and try again.",
+    "forbidden": "This account is not allowed to do that.",
+    "session": "Your session has expired. Please sign in again.",
+    "duplicate": "This already exists.",
+    "not_found": "Not found (deleted or no access).",
+    "reason": "Please give a reason.",
+    "limit": "Your plan's limit has been reached.",
+    "pass_required": "An active level pass is required.",
+    "module_disabled": "This module is not enabled for your centre.",
+    "rate_limit": "Too many attempts. Wait a moment and try again.",
+    "sms": "The SMS could not be sent. Try again later or sign in by e-mail.",
+    "required": "A required field is missing.",
+    "invalid": "A value you entered is not valid.",
+    "date": "Invalid date. Expected format: YYYY-MM-DD (e.g. 2002-05-14).",
+    "number": "Please enter a valid number.",
+    "phone": "Invalid number: 9 digits (e.g. 6 99 12 34 56) or international format with +.",
+    "email": "Invalid e-mail address.",
+    "payment_blocked": "Blocked for non-payment: settle the balance or lift the block in the student's file."
   }
 }

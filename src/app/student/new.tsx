@@ -9,7 +9,9 @@ import { useActive } from '@/auth/AuthProvider';
 import { Screen } from '@/components/ui';
 import { Picker } from '@/features/common/Picker';
 import { useAsync } from '@/lib/useAsync';
+import { isIsoDate } from '@/lib/format';
 import { levelLabel } from '@/lib/levels';
+import { errorText } from '@/lib/errors';
 
 export default function NewStudentScreen() {
   const { t } = useTranslation();
@@ -19,7 +21,11 @@ export default function NewStudentScreen() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const set = (k: keyof typeof form) => (v: string) => setForm((f) => ({ ...f, [k]: v }));
-  const dobValid = !form.date_of_birth || /^\d{4}-\d{2}-\d{2}$/.test(form.date_of_birth);
+  const emailValid = !form.email.trim() || /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email.trim());
+  const phoneDigits = form.phone.replace(/\D/g, '');
+  // local numbers have 9 digits (+237 is shown in front); a number typed with + is international
+  const phoneValid = !phoneDigits || (form.phone.trim().startsWith('+') ? phoneDigits.length >= 8 && phoneDigits.length <= 15 : phoneDigits.length === 9 || (phoneDigits.startsWith('237') && phoneDigits.length === 12));
+  const dobValid = !form.date_of_birth || (isIsoDate(form.date_of_birth) && form.date_of_birth <= new Date().toISOString().slice(0, 10));
 
   const submit = async () => {
     if (!centreId) return;
@@ -29,7 +35,7 @@ export default function NewStudentScreen() {
       const id = await createStudent(centreId, form);
       router.replace(`/student/${id}`);
     } catch (e) {
-      setError((e as Error).message);
+      setError(errorText(t, e));
     } finally {
       setBusy(false);
     }
@@ -39,9 +45,12 @@ export default function NewStudentScreen() {
     <Screen>
       <Stack.Screen options={{ headerShown: true, title: t('students.new') }} />
       <TextInput testID="student-name" mode="outlined" label={`${t('students.full_name')} *`} value={form.full_name} onChangeText={set('full_name')} />
-      <TextInput testID="student-phone" mode="outlined" label={t('common.phone')} value={form.phone} onChangeText={set('phone')} keyboardType="phone-pad" left={<TextInput.Affix text="+237" />} />
-      <TextInput mode="outlined" label={t('common.email')} value={form.email} onChangeText={set('email')} keyboardType="email-address" autoCapitalize="none" />
+      <TextInput testID="student-phone" mode="outlined" label={t('common.phone')} value={form.phone} onChangeText={set('phone')} keyboardType="phone-pad" left={<TextInput.Affix text="+237" />} error={!phoneValid} />
+      {!phoneValid ? <HelperText type="error">{t('errors.phone')}</HelperText> : null}
+      <TextInput mode="outlined" label={t('common.email')} value={form.email} onChangeText={set('email')} keyboardType="email-address" autoCapitalize="none" error={!emailValid} />
+      {!emailValid ? <HelperText type="error">{t('errors.email')}</HelperText> : null}
       <TextInput mode="outlined" label={t('students.dob')} value={form.date_of_birth} onChangeText={set('date_of_birth')} placeholder="2002-05-14" error={!dobValid} />
+      {!dobValid ? <HelperText type="error">{t('errors.date')}</HelperText> : null}
       <TextInput mode="outlined" label={t('students.pob')} value={form.place_of_birth} onChangeText={set('place_of_birth')} />
       <SegmentedButtons
         value={form.gender}
@@ -59,7 +68,7 @@ export default function NewStudentScreen() {
         options={(classes.data ?? []).map((c) => ({ value: c.id, label: `${levelLabel(t, c.level)} · ${c.name}` }))}
       />
       {error ? <HelperText type="error">{error}</HelperText> : null}
-      <Button testID="student-save" mode="contained" onPress={() => void submit()} loading={busy} disabled={busy || form.full_name.trim().length < 2 || !dobValid}>
+      <Button testID="student-save" mode="contained" onPress={() => void submit()} loading={busy} disabled={busy || form.full_name.trim().length < 2 || !dobValid || !emailValid || !phoneValid}>
         {t('common.save')}
       </Button>
     </Screen>

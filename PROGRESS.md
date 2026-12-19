@@ -57,3 +57,8 @@ Phase 2 is complete (P2-1 to P2-14, daily routine e2e for A–E). Next work come
 2026-12-18 13:32 UTC (P2-14 production readiness, after `supabase db reset`): tsc ok · eslint ok · jest 227 passed · web export ok · bundle 649 KB gz initial · e2e 98 passed (full run)
 
 STATUS: ALL PHASE 2 MILESTONES DONE
+
+## QA 2026-12-19 (manual test as real users, every role)
+Fixed: screens outside the tab group opened without login from a link (root auth gate, waits for the user's context so no screen runs with an unknown role); tutor timetable opened the class screen they cannot read (now practice sheet / tutor class); raw English server and SMS errors shown in the UI (`src/lib/errors.ts`, FR/EN/DE); suspending staff or switching their role took one tap (now confirm/cancel like remove); new student form accepted bad e-mail, phone and impossible birth dates; demo logins shown on production login (only local stack or `EXPO_PUBLIC_SHOW_DEMO=1`); PDF receipts, payslips, certificates, documents opened with `window.open` after an await, which Safari (and Chrome after a few seconds) blocks (`openUrlFrom`).
+Latest run: tsc ok · eslint ok · jest 230 passed · web export ok · bundle 651 KB gz · e2e 98 passed
+- QA 2026-12-19 (Tiefentests als Product Owner): Unterlagen löschbar (Bestätigung), Dokumenttypen übersetzt, 10-MB-Grenze; Aufgabe mit Frist in der Vergangenheit blockiert, Chip „Remise fermée“ nur bei Sperre; gesperrte Schüler sehen den Grund statt leerer Seiten (`LockedNotice`); Warnung, wie viele Schüler eine neue Sperrregel morgen trifft; überfällige Raten klar markiert; Zentrumswechsel: Verlauf aus anderen Zentren (`HistorySection`), Schüler sieht eigene Zertifikate über Zentren hinweg; Einschreibungsstatus übersetzt; „vous“ statt „tu“.

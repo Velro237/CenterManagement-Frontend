@@ -9,6 +9,7 @@ import { AsyncView, Row, Screen } from '@/components/ui';
 import { Picker } from '@/features/common/Picker';
 import { formatDate } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
+import { errorText } from '@/lib/errors';
 
 /** Score entry: one field per student (mini test) or per module (mid / final / mock); mini tests can take the scores of an app test. */
 export default function AssessmentScreen() {
@@ -33,7 +34,7 @@ export default function AssessmentScreen() {
       await state.reload();
       setEdits({});
     } catch (e) {
-      setError((e as Error).message);
+      setError(errorText(t, e));
     }
   };
   return (

@@ -8,6 +8,7 @@ import { useActive } from '@/auth/AuthProvider';
 import { EmptyState, Row, Screen, StatusChip } from '@/components/ui';
 import { formatDateTime } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
+import { errorText } from '@/lib/errors';
 
 const PAGE = 30;
 const STATUSES: DeliveryStatus[] = ['queued', 'sent', 'delivered', 'failed', 'skipped'];
@@ -70,7 +71,7 @@ export default function NotificationLogScreen() {
                       await retryDelivery(r.id);
                       await state.reload();
                     } catch (e) {
-                      setError((e as Error).message);
+                      setError(errorText(t, e));
                     }
                   }}
                 >

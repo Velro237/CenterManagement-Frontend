@@ -9,6 +9,7 @@ import { Picker } from '@/features/common/Picker';
 import { formatXAF } from '@/lib/format';
 import { levelLabel } from '@/lib/levels';
 import { useAsync } from '@/lib/useAsync';
+import { errorText } from '@/lib/errors';
 
 function LevelCard({ level, editable, onSaved }: { level: LevelRow; editable: boolean; onSaved: () => void }) {
   const { t } = useTranslation();
@@ -123,7 +124,7 @@ export function NewLevelForm({ centreId, onSaved }: { centreId: string; onSaved:
               setPrice('');
               onSaved();
             } catch (e) {
-              const msg = (e as Error).message;
+              const msg = errorText(t, e);
               setError(/duplicate key|levels_centre_language_key/.test(msg) ? t('classes.level_exists') : msg);
             } finally {
               setBusy(false);

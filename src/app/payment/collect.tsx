@@ -19,7 +19,7 @@ import { PaymentForm } from "@/features/finance/PaymentForm";
 import { formatDate, formatXAF } from "@/lib/format";
 import { offlineQueue } from "@/lib/offline";
 import { isNetworkError } from "@/lib/offlineQueue";
-import { openUrl } from "@/lib/open";
+import { openUrl, openUrlFrom } from "@/lib/open";
 import { useAsync } from "@/lib/useAsync";
 
 /**
@@ -91,8 +91,8 @@ export default function CollectPaymentScreen() {
                   onPress={async () => {
                     setBusy(true);
                     try {
-                      await openUrl(
-                        (await receiptShare(result.payment_id)).url,
+                      await openUrlFrom(
+                        async () => (await receiptShare(result.payment_id)).url,
                       );
                     } finally {
                       setBusy(false);

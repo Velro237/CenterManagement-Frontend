@@ -2,6 +2,7 @@ import type { ExerciseResult, Question } from '@/api/learning';
 import { callFunction } from '@/lib/functions';
 import { supabase } from '@/lib/supabase';
 import { unwrap } from '@/lib/useAsync';
+import { isIsoDate } from '@/lib/format';
 
 /** open = not handed in, deadline ahead · missing = deadline passed without hand-in */
 export type SubmissionState = 'open' | 'missing' | 'draft' | 'submitted' | 'ai_graded' | 'auto_graded' | 'graded' | 'returned';
@@ -288,7 +289,7 @@ export function fromDraft(d: ExerciseDraft): EditableQuestion[] {
 
 /** "YYYY-MM-DD" + "HH:MM" (local time) → ISO timestamp, or null when invalid. */
 export function dueIso(date: string, time: string): string | null {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{1,2}:\d{2}$/.test(time)) return null;
+  if (!isIsoDate(date) || !/^\d{1,2}:\d{2}$/.test(time)) return null;
   const [h, m] = time.split(':').map(Number);
   if (h > 23 || m > 59) return null;
   const d = new Date(`${date}T${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:00`);

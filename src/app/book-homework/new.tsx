@@ -9,6 +9,7 @@ import { useActive } from '@/auth/AuthProvider';
 import { AsyncView, EmptyState, Screen, SectionTitle } from '@/components/ui';
 import { Picker } from '@/features/common/Picker';
 import { useAsync } from '@/lib/useAsync';
+import { errorText } from '@/lib/errors';
 
 const dueRe = /^\d{4}-\d{2}-\d{2}( \d{2}:\d{2})?$/;
 
@@ -105,7 +106,7 @@ function ExercisePicker({ classId, lesson }: { classId: string; lesson: { exerci
             const r = await createBookHomework(classId, picked, iso);
             router.replace(`/assignment/${r.id}`);
           } catch (e) {
-            setError((e as Error).message);
+            setError(errorText(t, e));
           } finally {
             setBusy(false);
           }

@@ -2,6 +2,7 @@ import { RecordingPresets, requestRecordingPermissionsAsync, setAudioModeAsync, 
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, HelperText } from 'react-native-paper';
+import { errorText } from '@/lib/errors';
 
 /** Record a voice answer (expo-audio). Calls onRecorded with the local file URI. */
 export function AudioRecorder({ onRecorded, disabled }: { onRecorded: (uri: string) => void; disabled?: boolean }) {
@@ -23,7 +24,7 @@ export function AudioRecorder({ onRecorded, disabled }: { onRecorded: (uri: stri
       recorder.record();
       setRecording(true);
     } catch (e) {
-      setError((e as Error).message);
+      setError(errorText(t, e));
     }
   };
   const stop = async () => {
@@ -32,7 +33,7 @@ export function AudioRecorder({ onRecorded, disabled }: { onRecorded: (uri: stri
       setRecording(false);
       if (recorder.uri) onRecorded(recorder.uri);
     } catch (e) {
-      setError((e as Error).message);
+      setError(errorText(t, e));
     }
   };
 

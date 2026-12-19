@@ -4193,6 +4193,9 @@ isOneToOne: false
 "student_guardians":
 { Args: { "p_centre": string,"p_student": string }; Returns: Json
                            },
+"student_history":
+{ Args: { "p_centre": string,"p_student": string }; Returns: Json
+                           },
 "student_home":
 { Args: { "p_centre": string }; Returns: Json
                            },

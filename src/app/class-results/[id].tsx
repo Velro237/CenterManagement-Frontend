@@ -10,6 +10,7 @@ import { AsyncView, EmptyState, Row, Screen, StatusChip } from '@/components/ui'
 import { Picker } from '@/features/common/Picker';
 import { formatDate, formatXAF, isoDateFromToday } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
+import { errorText } from '@/lib/errors';
 
 const pct = (v: number | null) => (v == null ? '–' : `${v} %`);
 
@@ -53,7 +54,7 @@ export default function ClassResultsScreen() {
       setDlg(null);
       await state.reload();
     } catch (e) {
-      setError((e as Error).message);
+      setError(errorText(t, e));
     }
   };
   const options = (classes.data ?? [])

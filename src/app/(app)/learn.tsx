@@ -14,6 +14,7 @@ import { itemIcon } from '@/features/learn/icons';
 import { PassCard } from '@/features/student/StudentHome';
 import { languagesOf } from '@/lib/levels';
 import { useAsync, useReloadOnFocus } from '@/lib/useAsync';
+import { LockedNotice } from '@/features/student/LockedNotice';
 
 /** Learning area: global + centre content for a level; locked items lead to the level pass. */
 export default function LearnTab() {
@@ -89,7 +90,7 @@ export default function LearnTab() {
           <>
             {isStudent && !c.has_pass ? (
               <>
-                <EmptyState icon="lock" title={t('learn.locked')} hint={t('learn.locked_hint')} />
+                <LockedNotice />
                 {home.data && enrInLang.some((e) => e.level === level && e.has_app_content !== false) ? <PassCard data={home.data} /> : null}
               </>
             ) : isStudent ? (
