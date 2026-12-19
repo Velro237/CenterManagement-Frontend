@@ -1,92 +1,172 @@
 import { Stack } from 'expo-router';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Card, HelperText, SegmentedButtons, Text, TextInput } from 'react-native-paper';
+import { View } from 'react-native';
+import { Button, Card, HelperText, Menu, SegmentedButtons, Switch, Text, TextInput } from 'react-native-paper';
 
-import { changeStaffRole, inviteStaff, listStaff, removeStaff, setStaffStatus, type StaffRole, type StaffRow } from '@/api/admin';
-import { useActive, useSetting } from '@/auth/AuthProvider';
-import { AsyncView, Row, Screen, SectionTitle, StatusChip } from '@/components/ui';
+import {
+  changeStaffRole,
+  type InviteRole,
+  inviteStaff,
+  listStaff,
+  removeStaff,
+  setStaffRights,
+  setStaffStatus,
+  STAFF_RIGHTS,
+  type StaffRights,
+  type StaffRole,
+  type StaffRow,
+} from '@/api/admin';
+import { useActive, useAuth, useSetting } from '@/auth/AuthProvider';
+import { AsyncView, Screen, SectionTitle, StatusChip } from '@/components/ui';
 import { useAction } from '@/features/platform/useAction';
 import { useAsync } from '@/lib/useAsync';
 
 /** Which actions the owner may take on a staff row (mirrors the DB rules). */
-export function staffActions(s: StaffRow): { toggle: boolean; changeRole: boolean; remove: boolean } {
-  const manageable = !s.is_me && s.role !== 'owner';
+export function staffActions(s: StaffRow, canManageOwners = false): { toggle: boolean; changeRole: boolean; remove: boolean; rights: boolean } {
+  const isOwnerRow = s.role === 'owner';
+  const manageable = !s.is_me && (!isOwnerRow || canManageOwners);
   const busyTeacher = s.role === 'teacher' && s.open_classes > 0;
-  // only teacher ⇄ front desk can be switched; tutors and remote directors are invited in their role
   return {
     toggle: manageable,
-    changeRole: manageable && (s.role === 'teacher' || s.role === 'front_desk') && !busyTeacher,
+    // staff roles can be switched among each other; owners are added or removed, never switched
+    changeRole: manageable && !isOwnerRow && !busyTeacher,
     remove: manageable && !busyTeacher,
+    rights: !s.is_me && s.role === 'front_desk',
   };
 }
 
-function StaffCard({ s, onChanged }: { s: StaffRow; onChanged: () => void }) {
+const SWITCHABLE: StaffRole[] = ['teacher', 'front_desk', 'tutor', 'director_viewer'];
+
+function RightsPanel({ s, onChanged }: { s: StaffRow; onChanged: () => void }) {
   const { t } = useTranslation();
   const a = useAction();
+  const [rights, setRights] = useState<StaffRights | null>(s.rights ?? null);
+  if (!rights) return null;
+  return (
+    <View style={{ gap: 2, marginTop: 8 }} testID={`staff-rights-${s.membership_id}`}>
+      <Text variant="labelLarge">{t('staff.rights.title')}</Text>
+      {STAFF_RIGHTS.map((r) => (
+        <View key={r} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+          <View style={{ flex: 1 }}>
+            <Text variant="bodyMedium">{t(`staff.rights.${r}`)}</Text>
+            <Text variant="bodySmall" style={{ opacity: 0.7 }}>{t(`staff.rights.${r}_hint`)}</Text>
+          </View>
+          <Switch
+            testID={`staff-right-${r}-${s.membership_id}`}
+            value={rights[r]}
+            disabled={a.busy}
+            onValueChange={async (v) => {
+              const next = await a.run(() => setStaffRights(s.membership_id, { [r]: v }));
+              if (next) {
+                setRights(next);
+                onChanged();
+              }
+            }}
+          />
+        </View>
+      ))}
+      {a.error ? <HelperText type="error">{a.error}</HelperText> : null}
+    </View>
+  );
+}
+
+function StaffCard({ s, canManageOwners, onChanged }: { s: StaffRow; canManageOwners: boolean; onChanged: () => void }) {
+  const { t } = useTranslation();
+  const a = useAction();
+  const useTutors = useSetting<boolean>('use_tutors', false);
   // every action that cuts or changes someone's access takes a second tap (one stray click must not lock a colleague out)
   const [confirm, setConfirm] = useState<'toggle' | 'role' | 'remove' | null>(null);
-  const can = staffActions(s);
+  const [newRole, setNewRole] = useState<StaffRole | null>(null);
+  const [menu, setMenu] = useState(false);
+  const [showRights, setShowRights] = useState(false);
+  const can = staffActions(s, canManageOwners);
+  const targets = SWITCHABLE.filter((r) => r !== s.role && (r !== 'tutor' || useTutors));
   const act = async (fn: () => Promise<void>) => {
     setConfirm(null);
+    setNewRole(null);
     await a.run(fn);
     onChanged();
   };
+  const restricted = s.rights ? STAFF_RIGHTS.filter((r) => !s.rights![r]).length : 0;
   return (
-    <Card mode="outlined" testID={`staff-${s.membership_id}`}>
+    <Card mode="outlined" testID={`staff-${s.membership_id}`} style={{ width: '100%' }}>
       <Card.Title
         title={s.full_name}
+        titleVariant="titleMedium"
         subtitle={[t(`roles.${s.role}`), s.phone, s.email].filter(Boolean).join(' · ')}
-        right={() => <StatusChip label={t(`staff.status.${s.status}`)} color={s.status === 'active' ? '#0F9D58' : '#C62828'} />}
+        subtitleNumberOfLines={2}
+        right={() => (
+          <View style={{ marginRight: 12 }}>
+            <StatusChip label={t(`staff.status.${s.status}`)} color={s.status === 'active' ? '#0F9D58' : '#C62828'} />
+          </View>
+        )}
       />
       <Card.Content>
         <Text variant="bodySmall">
           {s.has_account ? t('staff.account_linked') : t('staff.no_account')}
           {s.role === 'teacher' ? ` · ${t('staff.open_classes', { count: s.open_classes })}` : ''}
+          {restricted ? ` · ${t('staff.rights.restricted', { count: restricted })}` : ''}
         </Text>
         {a.error ? <HelperText type="error">{a.error}</HelperText> : null}
+        {showRights ? <RightsPanel s={s} onChanged={onChanged} /> : null}
       </Card.Content>
-      {can.toggle ? (
-        <Card.Actions>
-          {s.status === 'active' && confirm === 'toggle' ? (
-            <Button compact textColor="#C62828" testID={`staff-toggle-confirm-${s.membership_id}`} disabled={a.busy} onPress={() => void act(() => setStaffStatus(s.membership_id, 'suspended'))}>
-              {t('staff.suspend_confirm')}
+      {can.toggle || can.rights ? (
+        <Card.Actions style={{ flexWrap: 'wrap' }}>
+          {can.rights ? (
+            <Button compact icon="shield-account-outline" testID={`staff-rights-toggle-${s.membership_id}`} onPress={() => setShowRights((v) => !v)}>
+              {showRights ? t('staff.rights.hide') : t('staff.rights.title')}
             </Button>
-          ) : (
-            <Button
-              compact
-              testID={`staff-toggle-${s.membership_id}`}
-              disabled={a.busy}
-              onPress={() => (s.status === 'active' ? setConfirm('toggle') : void act(() => setStaffStatus(s.membership_id, 'active')))}
-            >
-              {s.status === 'active' ? t('staff.suspend') : t('staff.activate')}
-            </Button>
-          )}
-          {can.changeRole ? (
-            confirm === 'role' ? (
-              <Button
-                compact
-                testID={`staff-role-confirm-${s.membership_id}`}
-                disabled={a.busy}
-                onPress={() => void act(() => changeStaffRole(s.membership_id, s.role === 'teacher' ? 'front_desk' : 'teacher'))}
-              >
-                {t('staff.role_confirm', { role: t(`roles.${s.role === 'teacher' ? 'front_desk' : 'teacher'}`) })}
+          ) : null}
+          {can.toggle ? (
+            s.status === 'active' && confirm === 'toggle' ? (
+              <Button compact textColor="#C62828" testID={`staff-toggle-confirm-${s.membership_id}`} disabled={a.busy} onPress={() => void act(() => setStaffStatus(s.membership_id, 'suspended'))}>
+                {t('staff.suspend_confirm')}
               </Button>
             ) : (
-              <Button compact testID={`staff-role-${s.membership_id}`} disabled={a.busy} onPress={() => setConfirm('role')}>
-                {s.role === 'teacher' ? t('staff.make_front_desk') : t('staff.make_teacher')}
+              <Button
+                compact
+                testID={`staff-toggle-${s.membership_id}`}
+                disabled={a.busy}
+                onPress={() => (s.status === 'active' ? setConfirm('toggle') : void act(() => setStaffStatus(s.membership_id, 'active')))}
+              >
+                {s.status === 'active' ? t('staff.suspend') : t('staff.activate')}
               </Button>
+            )
+          ) : null}
+          {can.changeRole && targets.length ? (
+            confirm === 'role' && newRole ? (
+              <Button compact testID={`staff-role-confirm-${s.membership_id}`} disabled={a.busy} onPress={() => void act(() => changeStaffRole(s.membership_id, newRole))}>
+                {t('staff.role_confirm', { role: t(`roles.${newRole}`) })}
+              </Button>
+            ) : (
+              <Menu
+                visible={menu}
+                onDismiss={() => setMenu(false)}
+                anchor={
+                  <Button compact icon="swap-horizontal" testID={`staff-role-${s.membership_id}`} disabled={a.busy} onPress={() => setMenu(true)}>
+                    {t('staff.change_role')}
+                  </Button>
+                }
+              >
+                {targets.map((r) => (
+                  <Menu.Item
+                    key={r}
+                    testID={`staff-role-${r}-${s.membership_id}`}
+                    title={t(`roles.${r}`)}
+                    onPress={() => {
+                      setMenu(false);
+                      setNewRole(r);
+                      setConfirm('role');
+                    }}
+                  />
+                ))}
+              </Menu>
             )
           ) : null}
           {can.remove ? (
             confirm === 'remove' ? (
-              <Button
-                compact
-                textColor="#C62828"
-                testID={`staff-remove-confirm-${s.membership_id}`}
-                disabled={a.busy}
-                onPress={() => void act(() => removeStaff(s.membership_id))}
-              >
+              <Button compact textColor="#C62828" testID={`staff-remove-confirm-${s.membership_id}`} disabled={a.busy} onPress={() => void act(() => removeStaff(s.membership_id))}>
                 {t('staff.remove_confirm')}
               </Button>
             ) : (
@@ -96,7 +176,14 @@ function StaffCard({ s, onChanged }: { s: StaffRow; onChanged: () => void }) {
             )
           ) : null}
           {confirm ? (
-            <Button compact testID={`staff-cancel-${s.membership_id}`} onPress={() => setConfirm(null)}>
+            <Button
+              compact
+              testID={`staff-cancel-${s.membership_id}`}
+              onPress={() => {
+                setConfirm(null);
+                setNewRole(null);
+              }}
+            >
               {t('common.cancel')}
             </Button>
           ) : null}
@@ -106,9 +193,9 @@ function StaffCard({ s, onChanged }: { s: StaffRow; onChanged: () => void }) {
   );
 }
 
-function InviteForm({ centreId, onDone }: { centreId: string; onDone: () => void }) {
+function InviteForm({ centreId, canManageOwners, onDone }: { centreId: string; canManageOwners: boolean; onDone: () => void }) {
   const { t } = useTranslation();
-  const [f, setF] = useState<{ full_name: string; phone: string; email: string; role: StaffRole }>({ full_name: '', phone: '', email: '', role: 'teacher' });
+  const [f, setF] = useState<{ full_name: string; phone: string; email: string; role: InviteRole }>({ full_name: '', phone: '', email: '', role: 'teacher' });
   const useTutors = useSetting<boolean>('use_tutors', false);
   const a = useAction();
   const valid = f.full_name.trim().length >= 2 && (f.phone.trim() !== '' || f.email.trim() !== '');
@@ -143,14 +230,17 @@ function InviteForm({ centreId, onDone }: { centreId: string; onDone: () => void
         />
         <SegmentedButtons
           value={f.role}
-          onValueChange={(v) => setF((x) => ({ ...x, role: v as StaffRole }))}
+          onValueChange={(v) => setF((x) => ({ ...x, role: v as InviteRole }))}
           buttons={[
             { value: 'teacher', label: t('roles.teacher'), testID: 'invite-role-teacher' },
             { value: 'front_desk', label: t('roles.front_desk'), testID: 'invite-role-front_desk' },
             ...(useTutors ? [{ value: 'tutor', label: t('roles.tutor'), testID: 'invite-role-tutor' }] : []),
             { value: 'director_viewer', label: t('roles.director_viewer_short'), testID: 'invite-role-director_viewer' },
+            ...(canManageOwners ? [{ value: 'owner', label: t('staff.co_manager'), testID: 'invite-role-owner' }] : []),
           ]}
         />
+        {f.role === 'owner' ? <HelperText type="info" testID="invite-owner-hint">{t('staff.co_manager_hint')}</HelperText> : null}
+        {f.role === 'front_desk' ? <HelperText type="info">{t('staff.rights.invite_hint')}</HelperText> : null}
         {f.role === 'director_viewer' ? <HelperText type="info">{t('director.invite_hint')}</HelperText> : null}
         {a.error ? <HelperText type="error">{a.error}</HelperText> : null}
         <Button
@@ -176,20 +266,23 @@ function InviteForm({ centreId, onDone }: { centreId: string; onDone: () => void
 
 export default function StaffScreen() {
   const { t } = useTranslation();
-  const { centreId } = useActive();
+  const { centreId, membership } = useActive();
+  const { organisations } = useAuth();
+  // outside a network the owner manages co-managers; in a network only the network head does
+  const canManageOwners = !membership?.organisation_id || organisations.some((o) => o.id === membership.organisation_id);
   const staff = useAsync(() => listStaff(centreId!), [centreId], !!centreId);
   return (
     <Screen testID="staff-screen" refreshing={staff.loading} onRefresh={staff.reload}>
       <Stack.Screen options={{ headerShown: true, title: t('staff.title') }} />
-      {centreId ? <InviteForm centreId={centreId} onDone={() => void staff.reload()} /> : null}
+      {centreId ? <InviteForm centreId={centreId} canManageOwners={canManageOwners} onDone={() => void staff.reload()} /> : null}
       <SectionTitle>{t('staff.team')}</SectionTitle>
       <AsyncView state={staff}>
         {(rows) => (
-          <Row style={{ flexDirection: 'column', alignItems: 'stretch' }}>
+          <View style={{ gap: 10 }}>
             {rows.map((s) => (
-              <StaffCard key={s.membership_id} s={s} onChanged={() => void staff.reload()} />
+              <StaffCard key={s.membership_id} s={s} canManageOwners={canManageOwners} onChanged={() => void staff.reload()} />
             ))}
-          </Row>
+          </View>
         )}
       </AsyncView>
     </Screen>

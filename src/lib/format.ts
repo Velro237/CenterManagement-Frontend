@@ -88,3 +88,13 @@ export function isIsoDate(s: string): boolean {
   const d = new Date(`${s}T00:00:00Z`);
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
 }
+
+/** A date typed by a person: 2026-12-31, 31/12/2026, 31.12.2026 or 31-12-2026 → ISO date, else null. */
+export function parseDateInput(s: string): string | null {
+  const v = s.trim();
+  if (isIsoDate(v)) return v;
+  const m = /^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/.exec(v);
+  if (!m) return null;
+  const iso = `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+  return isIsoDate(iso) ? iso : null;
+}

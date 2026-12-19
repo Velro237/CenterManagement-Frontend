@@ -6,16 +6,18 @@ import { Button, HelperText, SegmentedButtons, TextInput } from 'react-native-pa
 import { listClasses } from '@/api/classes';
 import { createStudent } from '@/api/students';
 import { useActive } from '@/auth/AuthProvider';
-import { Screen } from '@/components/ui';
+import { EmptyState, Screen } from '@/components/ui';
 import { Picker } from '@/features/common/Picker';
 import { useAsync } from '@/lib/useAsync';
 import { isIsoDate } from '@/lib/format';
 import { levelLabel } from '@/lib/levels';
 import { errorText } from '@/lib/errors';
+import { useRight } from '@/features/staff/useRights';
 
 export default function NewStudentScreen() {
   const { t } = useTranslation();
   const { centreId } = useActive();
+  const allowed = useRight('students');
   const classes = useAsync(() => listClasses(centreId!), [centreId], !!centreId);
   const [form, setForm] = useState({ full_name: '', phone: '', email: '', date_of_birth: '', place_of_birth: '', gender: '', class_id: '' });
   const [busy, setBusy] = useState(false);
@@ -41,6 +43,14 @@ export default function NewStudentScreen() {
     }
   };
 
+  if (!allowed) {
+    return (
+      <Screen>
+        <Stack.Screen options={{ headerShown: true, title: t('students.new') }} />
+        <EmptyState icon="lock-outline" title={t('errors.right_missing')} />
+      </Screen>
+    );
+  }
   return (
     <Screen>
       <Stack.Screen options={{ headerShown: true, title: t('students.new') }} />

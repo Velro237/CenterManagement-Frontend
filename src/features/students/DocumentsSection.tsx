@@ -13,6 +13,7 @@ import { openUrlFrom } from '@/lib/open';
 import { supabase } from '@/lib/supabase';
 import { uploadFile, type PickedFile } from '@/lib/upload';
 import { errorText } from '@/lib/errors';
+import { useRight } from '@/features/staff/useRights';
 
 const DOC_TYPES = ['id_card', 'passport', 'birth_certificate', 'photo', 'certificate', 'other'] as const;
 /** Files above the storage bucket limit (10 MB) are refused before the upload starts. */
@@ -37,6 +38,7 @@ export function DocumentsSection({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
+  const canDelete = useRight('delete');
   const docLabel = (type: string) => t(`students.doc_type.${type}`, { defaultValue: type });
 
   const remove = async (id: string) => {
@@ -113,7 +115,7 @@ export function DocumentsSection({
           left={(p) => <List.Icon {...p} icon={d.mime_type === 'application/pdf' ? 'file-pdf-box' : 'file-image'} />}
           onPress={() => openUrlFrom(() => signedUrl('document', d.id)).catch((e) => setError(errorText(t, e)))}
           right={() =>
-            visibility === 'staff' ? (
+            visibility === 'staff' && canDelete ? (
               confirmDelete === d.id ? (
                 <Row>
                   <Button compact textColor="#C62828" testID={`doc-delete-confirm-${d.id}`} disabled={busy} onPress={() => void remove(d.id)}>

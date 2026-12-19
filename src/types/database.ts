@@ -1851,14 +1851,14 @@ isOneToOne: false
                   ]
                 },"memberships": {
                   Row: {
-                    "centre_id": string | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"no_smartphone": boolean,"profile_id": string,"role": Database["public"]['Enums']["app_role"],"status": Database["public"]['Enums']["membership_status"],"student_number": string | null,"updated_at": string
+                    "centre_id": string | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"no_smartphone": boolean,"permissions": NonNullable<Json>,"profile_id": string,"role": Database["public"]['Enums']["app_role"],"status": Database["public"]['Enums']["membership_status"],"student_number": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "centre_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"no_smartphone"?: boolean,"profile_id": string,"role": Database["public"]['Enums']["app_role"],"status"?: Database["public"]['Enums']["membership_status"],"student_number"?: string | null,"updated_at"?: string
+                    "centre_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"no_smartphone"?: boolean,"permissions"?: NonNullable<Json>,"profile_id": string,"role": Database["public"]['Enums']["app_role"],"status"?: Database["public"]['Enums']["membership_status"],"student_number"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "centre_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"no_smartphone"?: boolean,"profile_id"?: string,"role"?: Database["public"]['Enums']["app_role"],"status"?: Database["public"]['Enums']["membership_status"],"student_number"?: string | null,"updated_at"?: string
+                    "centre_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"no_smartphone"?: boolean,"permissions"?: NonNullable<Json>,"profile_id"?: string,"role"?: Database["public"]['Enums']["app_role"],"status"?: Database["public"]['Enums']["membership_status"],"student_number"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -3867,6 +3867,9 @@ isOneToOne: false
 "my_reports":
 { Args: { "p_centre": string,"p_student"?: string }; Returns: Json
                            },
+"my_rights":
+{ Args: { "p_centre": string }; Returns: Json
+                           },
 "my_schedule":
 { Args: { "p_centre": string,"p_days"?: number,"p_from"?: string,"p_student"?: string }; Returns: Json
                            },
@@ -4153,6 +4156,9 @@ isOneToOne: false
                            },
 "set_report_comment":
 { Args: { "p_comment": string,"p_report": string }; Returns: undefined
+                           },
+"set_staff_rights":
+{ Args: { "p_membership": string,"p_rights": Json }; Returns: Json
                            },
 "set_staff_status":
 { Args: { "p_membership": string,"p_status": string }; Returns: undefined

@@ -78,9 +78,12 @@ describe('platform helpers', () => {
   });
 
   it('allows staff actions only where the database allows them', () => {
-    expect(staffActions(staff())).toEqual({ toggle: true, changeRole: true, remove: true });
-    expect(staffActions(staff({ open_classes: 2 }))).toEqual({ toggle: true, changeRole: false, remove: false });
+    expect(staffActions(staff())).toMatchObject({ toggle: true, changeRole: true, remove: true });
+    expect(staffActions(staff({ open_classes: 2 }))).toMatchObject({ toggle: true, changeRole: false, remove: false });
     expect(staffActions(staff({ role: 'owner' })).toggle).toBe(false);
+    // a co-manager can be suspended or removed where the owner manages owners (outside a network), never switched
+    expect(staffActions(staff({ role: 'owner' }), true)).toEqual({ toggle: true, changeRole: false, remove: true, rights: false });
+    expect(staffActions(staff({ role: 'front_desk' })).rights).toBe(true);
     expect(staffActions(staff({ role: 'front_desk', is_me: true })).toggle).toBe(false);
   });
 

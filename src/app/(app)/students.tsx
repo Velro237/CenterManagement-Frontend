@@ -11,9 +11,11 @@ import { EmptyState, ErrorView, Loading } from '@/components/ui';
 import { PAGE_SIZE } from '@/config';
 import { useAsync } from '@/lib/useAsync';
 import { MAX_CONTENT_WIDTH } from '@/theme';
+import { useRight } from '@/features/staff/useRights';
 
 export default function StudentsTab() {
   const { t } = useTranslation();
+  const canCreate = useRight('students');
   const { centreId } = useActive();
   const [search, setSearch] = useState('');
   const [query, setQuery] = useState('');
@@ -81,7 +83,7 @@ export default function StudentsTab() {
           />
         ) : null}
       </View>
-      <FAB testID="students-add" icon="plus" style={styles.fab} label={t('students.new')} onPress={() => router.push('/student/new')} />
+      {canCreate ? <FAB testID="students-add" icon="plus" style={styles.fab} label={t('students.new')} onPress={() => router.push('/student/new')} /> : null}
     </View>
   );
 }

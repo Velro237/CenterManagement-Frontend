@@ -26,6 +26,7 @@ import {
 } from "@/api/fees";
 import { FeeStatusChip } from "@/components/finance";
 import { useModule } from "@/auth/AuthProvider";
+import { useRights } from "@/features/staff/useRights";
 import { Row, SectionTitle, StatusChip } from "@/components/ui";
 import { Picker } from "@/features/common/Picker";
 import { formatDate, formatXAF } from "@/lib/format";
@@ -62,7 +63,9 @@ export function FeesSection({
   onChanged?: () => void;
 }) {
   const { t } = useTranslation();
-  const deskPay = useModule("front_desk_payments");
+  const rights = useRights();
+  const deskPay = useModule("front_desk_payments") && rights.payments;
+  const canFees = rights.fees;
   const fees = useAsync(
     () => getStudentFees(studentId, centreId),
     [studentId, centreId],
@@ -155,6 +158,7 @@ export function FeesSection({
           />
           <Card.Actions>
             <Button
+              disabled={!canFees}
               testID="fees-unblock"
               onPress={() => setDlg({ kind: "block", lift: true })}
             >
@@ -204,13 +208,13 @@ export function FeesSection({
                   >
                     {t("payment.record")}
                   </Button> : null}
-                  <IconButton
+                  {canFees ? <IconButton
                     icon="pencil"
                     size={18}
                     testID={`fee-adjust-${f.fee_id}`}
                     accessibilityLabel={t("fees.adjust")}
                     onPress={() => setDlg({ kind: "adjust", fee: f })}
-                  />
+                  /> : null}
                 </>
               ) : null}
             </Row>
@@ -218,7 +222,7 @@ export function FeesSection({
         />
       ))}
       <Row style={{ flexWrap: "wrap", gap: 6 }}>
-        {activePlans.length > 0
+        {canFees && activePlans.length > 0
           ? enrolmentsWithoutPlan.map((e) => (
               <Button
                 key={e.id}
@@ -231,7 +235,7 @@ export function FeesSection({
               </Button>
             ))
           : null}
-        {d && !d.block && d.overdue_amount > 0 ? (
+        {canFees && d && !d.block && d.overdue_amount > 0 ? (
           <Button
             compact
             icon="lock-outline"

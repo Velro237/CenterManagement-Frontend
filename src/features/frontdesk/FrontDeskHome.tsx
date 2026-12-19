@@ -8,11 +8,13 @@ import { ActionTile, AsyncView, Hero, Screen, SectionTitle, StatCard, StatGrid, 
 import { formatDateLong } from '@/lib/format';
 import { DeskTasksCard } from '@/features/parents/DeskTasksCard';
 import { useAsync } from '@/lib/useAsync';
+import { useRights } from '@/features/staff/useRights';
 
 export function FrontDeskHome() {
   const { t, i18n } = useTranslation();
   const { centreId, membership } = useActive();
   const { profile } = useAuth();
+  const rights = useRights();
   const state = useAsync(() => getFrontDeskDashboard(centreId!), [centreId], !!centreId);
   return (
     <Screen refreshing={state.loading} onRefresh={state.reload} testID="frontdesk-dashboard">
@@ -23,8 +25,8 @@ export function FrontDeskHome() {
       />
       <SectionTitle>{t('dashboard.quick_actions')}</SectionTitle>
       <TileGrid>
-        <ActionTile primary icon="account-plus" label={t('students.new')} onPress={() => router.push('/student/new')} />
-        <ActionTile index={2} icon="cash-plus" label={t('payment.title')} onPress={() => router.push('/students')} />
+        {rights.students ? <ActionTile primary icon="account-plus" label={t('students.new')} onPress={() => router.push('/student/new')} /> : null}
+        {rights.payments ? <ActionTile index={2} icon="cash-plus" label={t('payment.title')} onPress={() => router.push('/students')} /> : null}
       </TileGrid>
       <DeskTasksCard />
       <AsyncView state={state}>

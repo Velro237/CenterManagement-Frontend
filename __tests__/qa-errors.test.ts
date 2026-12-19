@@ -1,6 +1,7 @@
 import i18n from '@/i18n';
 import { errorKey, errorText } from '@/lib/errors';
-import { isIsoDate } from '@/lib/format';
+import { certWeakness } from '@/features/certificates/CertificateCard';
+import { parseDateInput, isIsoDate } from '@/lib/format';
 
 jest.mock('@/lib/supabase', () => ({ supabase: {} }));
 
@@ -34,5 +35,21 @@ describe('isIsoDate', () => {
     expect(isIsoDate('2025-02-29')).toBe(false);
     expect(isIsoDate('2030-13-45')).toBe(false);
     expect(isIsoDate('12/06/2004')).toBe(false);
+  });
+});
+
+
+describe('QA round 3', () => {
+  it('reads dates the way people type them', () => {
+    expect(parseDateInput('2026-12-31')).toBe('2026-12-31');
+    expect(parseDateInput('31/12/2026')).toBe('2026-12-31');
+    expect(parseDateInput('1.2.2027')).toBe('2027-02-01');
+    expect(parseDateInput('31.02.2027')).toBeNull();
+    expect(parseDateInput('demain')).toBeNull();
+  });
+  it('flags certificates whose results are below the pass mark', () => {
+    expect(certWeakness({ data: { final_grade_pct: 84, modules: { lesen: 88, sprechen: 92 } } })).toBeNull();
+    expect(certWeakness({ data: { final_grade_pct: 50, modules: { lesen: 20, horen: 61.5 } } })).toEqual({ total: 50, skills: ['lesen'] });
+    expect(certWeakness({ data: { final_grade_pct: null } })).toBeNull();
   });
 });

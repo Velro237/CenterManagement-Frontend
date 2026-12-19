@@ -10,6 +10,9 @@ import { planErrorText } from '@/lib/planError';
  * database messages such as "not allowed" in a French or German UI.
  */
 const GENERIC: [RegExp, string][] = [
+  [/^right_missing/i, 'errors.right_missing'],
+  [/^network: the network head/i, 'errors.network_owner'],
+  [/^(not yourself|you cannot change your own membership)$/i, 'errors.not_yourself'],
   [/^(not allowed|owner only|super admin only|organisation head only|staff only|teacher only)$/i, 'errors.forbidden'],
   [/permission denied|row-level security|violates row-level/i, 'errors.forbidden'],
   [/not authenticated|jwt expired|invalid jwt|session.*(missing|expired)|refresh token/i, 'errors.session'],

@@ -6,7 +6,8 @@ import { Button, HelperText, List, TextInput } from 'react-native-paper';
 import { availableResources, isTime, type FreeResources } from '@/api/planning';
 import { useActive } from '@/auth/AuthProvider';
 import { Row, Screen, SectionTitle } from '@/components/ui';
-import { formatDate, isoDate } from '@/lib/format';
+import { errorText } from '@/lib/errors';
+import { formatDate, isoDate, parseDateInput } from '@/lib/format';
 
 const STATE_COLOR: Record<string, string> = { free: '#0F9D58', busy: '#B45309', absent: '#B3261E', unavailable: '#757575' };
 
@@ -20,14 +21,16 @@ export default function FreeResourcesScreen() {
   const [data, setData] = useState<FreeResources | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const valid = /^\d{4}-\d{2}-\d{2}$/.test(date) && isTime(start) && isTime(end) && end > start;
+  const dateIso = parseDateInput(date);
+  const problem = !dateIso ? t('errors.date') : !isTime(start) || !isTime(end) ? t('planning.time_format') : end <= start ? t('planning.end_after_start') : null;
+  const valid = !problem;
   const search = async () => {
     setBusy(true);
     setError(null);
     try {
-      setData(await availableResources(centreId!, date, start, end));
+      setData(await availableResources(centreId!, dateIso!, start, end));
     } catch (e) {
-      setError((e as Error).message);
+      setError(errorText(t, e));
     } finally {
       setBusy(false);
     }
@@ -43,12 +46,13 @@ export default function FreeResourcesScreen() {
           {t('planning.search')}
         </Button>
       </Row>
+      {problem ? <HelperText type="info" testID="fr-problem">{problem}</HelperText> : null}
       {error ? <HelperText type="error">{error}</HelperText> : null}
       {data ? (
         <>
           {data.rooms.length ? (
             <>
-              <SectionTitle>{`${t('planning.rooms')} · ${formatDate(date)} ${start}–${end}`}</SectionTitle>
+              <SectionTitle>{`${t('planning.rooms')} · ${formatDate(dateIso ?? date)} ${start}–${end}`}</SectionTitle>
               {data.rooms.map((r) => (
                 <List.Item
                   key={r.id}

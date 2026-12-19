@@ -67,7 +67,7 @@
     "parent": "Elternteil",
     "tutor": "Tutor",
     "director_viewer": "Fernleitung (nur lesen)",
-    "director_viewer_short": "Leitung"
+    "director_viewer_short": "Fernleitung"
   },
   "tabs": {
     "home": "Start",
@@ -929,7 +929,15 @@
       "upload_signature": "Unterschrift hochladen",
       "upload_stamp": "Stempel hochladen",
       "bad_color": "Ungültige Farbe: Format #0B5FFF verwenden."
-    }
+    },
+    "weak_total": "Gesamtergebnis {{pct}} %, unter 60 %.",
+    "weak_skills": "Unter 60 %: {{list}}.",
+    "weak_check": "Bitte prüfen: Auf dem Zertifikat steht „erfolgreich besucht“.",
+    "approve_anyway": "Trotzdem freigeben",
+    "skill_lesen": "Lesen",
+    "skill_horen": "Hören",
+    "skill_schreiben": "Schreiben",
+    "skill_sprechen": "Sprechen"
   },
   "verify": {
     "title": "{{app}} – Prüfung einer Bescheinigung",
@@ -1206,7 +1214,27 @@
       "open_classes": "Die Lehrkraft hat noch offene Kurse. Bitte zuerst neu zuweisen."
     },
     "suspend_confirm": "Wirklich sperren?",
-    "role_confirm": "Bestätigen: zu {{role}} wechseln"
+    "role_confirm": "Bestätigen: zu {{role}} wechseln",
+    "co_manager": "Co-Leitung",
+    "co_manager_hint": "Alle Rechte der Leitung in diesem Zentrum: Finanzen, Personal, Einstellungen. Nur an Vertrauenspersonen vergeben.",
+    "change_role": "Rolle ändern",
+    "rights": {
+      "title": "Rechte",
+      "hide": "Rechte ausblenden",
+      "restricted_one": "{{count}} Recht entzogen",
+      "restricted_other": "{{count}} Rechte entzogen",
+      "invite_hint": "Nach der Einladung können Sie dieser Person einzelne Rechte entziehen (Kassieren, Gebühren, Löschen …).",
+      "payments": "Zahlungen kassieren",
+      "payments_hint": "Bargeld, Mobile Money, Überweisung",
+      "fees": "Gebühren und Rabatte",
+      "fees_hint": "Gebühren anlegen oder ändern, Preisliste anwenden, wegen Zahlungsverzug sperren",
+      "students": "Schüler einschreiben",
+      "students_hint": "Schüler anlegen und in eine Klasse einschreiben",
+      "delete": "Löschen",
+      "delete_hint": "Unterlagen, Gebühren und andere Einträge löschen (die Leitung kann sie wiederherstellen)",
+      "finance": "Kasse und Rückstände",
+      "finance_hint": "Tageskasse sehen und abschließen, Liste der Zahlungsrückstände sehen"
+    }
   },
   "languages": {
     "de": "Deutsch",
@@ -2239,8 +2267,8 @@
     "add_window": "Zeit hinzufügen",
     "save_hours": "Zeiten speichern",
     "saved": "Gespeichert",
-    "date_from": "Von",
-    "date_to": "Bis",
+    "date_from": "Von (TT.MM.JJJJ)",
+    "date_to": "Bis (TT.MM.JJJJ)",
     "start": "Beginn",
     "end": "Ende",
     "absences": "Abwesenheiten",
@@ -2257,7 +2285,7 @@
     "week_hours": "{{hours}} diese Woche",
     "classes_n": "{{count}} Kurs(e)",
     "free_title": "Freie Räume und Dozenten",
-    "date": "Datum (JJJJ-MM-TT)",
+    "date": "Datum (TT.MM.JJJJ)",
     "search": "Suchen",
     "rooms": "Räume",
     "teachers": "Dozenten",
@@ -2313,7 +2341,10 @@
     "wd_4": "Do",
     "wd_5": "Fr",
     "wd_6": "Sa",
-    "wd_7": "So"
+    "wd_7": "So",
+    "time_format": "Uhrzeit als HH:MM",
+    "end_after_start": "Das Ende muss nach dem Beginn liegen",
+    "to_before_from": "Das Enddatum liegt vor dem Beginn"
   },
   "sched": {
     "timetable": "Stundenplan",
@@ -2345,7 +2376,8 @@
     "conflict_absent": "{{teacher}} ist an diesem Tag abwesend",
     "reason": "Grund",
     "reason_hint": "Trotzdem speichern braucht einen Grund (Audit-Log).",
-    "override": "Trotzdem speichern"
+    "override": "Trotzdem speichern",
+    "open_settings": "Einstellungen öffnen"
   },
   "textbooks": {
     "title": "Lehrbücher und Lösungen",
@@ -2631,7 +2663,10 @@
     "number": "Bitte eine gültige Zahl eingeben.",
     "phone": "Ungültige Nummer: 9 Ziffern (z. B. 6 99 12 34 56) oder internationales Format mit +.",
     "email": "Ungültige E-Mail-Adresse.",
-    "payment_blocked": "Wegen offener Zahlung gesperrt: Zahlung begleichen oder Sperre in der Schülerakte aufheben."
+    "payment_blocked": "Wegen offener Zahlung gesperrt: Zahlung begleichen oder Sperre in der Schülerakte aufheben.",
+    "right_missing": "Dieses Recht hat Ihnen die Leitung entzogen. Bitte wenden Sie sich an sie, wenn Sie es brauchen.",
+    "network_owner": "In einem Netzwerk ernennt nur die Netzwerkleitung Filialleiter.",
+    "not_yourself": "Ihren eigenen Zugang können Sie nicht ändern."
   },
   "ui": {
     "group_messages": "Nachrichten",

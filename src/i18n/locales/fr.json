@@ -67,7 +67,7 @@
     "parent": "Parent",
     "tutor": "Tuteur",
     "director_viewer": "Direction à distance (lecture seule)",
-    "director_viewer_short": "Direction"
+    "director_viewer_short": "Direction à distance"
   },
   "tabs": {
     "home": "Accueil",
@@ -929,7 +929,15 @@
       "upload_signature": "Importer la signature",
       "upload_stamp": "Importer le cachet",
       "bad_color": "Couleur invalide : utilisez le format #0B5FFF."
-    }
+    },
+    "weak_total": "Résultat global {{pct}} %, sous 60 %.",
+    "weak_skills": "Sous 60 % : {{list}}.",
+    "weak_check": "Vérifiez avant de valider : le certificat dit « a suivi avec succès ».",
+    "approve_anyway": "Valider quand même",
+    "skill_lesen": "compréhension écrite",
+    "skill_horen": "compréhension orale",
+    "skill_schreiben": "expression écrite",
+    "skill_sprechen": "expression orale"
   },
   "verify": {
     "title": "{{app}} – vérification de certificat",
@@ -1206,7 +1214,27 @@
       "open_classes": "L'enseignant a encore des classes ouvertes. Réattribuez-les d'abord."
     },
     "suspend_confirm": "Vraiment suspendre ?",
-    "role_confirm": "Confirmer : passer {{role}}"
+    "role_confirm": "Confirmer : passer {{role}}",
+    "co_manager": "Co-gérant",
+    "co_manager_hint": "Tous les droits du propriétaire dans ce centre : finances, personnel, réglages. Ne donnez ce rôle qu'à une personne de confiance.",
+    "change_role": "Changer de rôle",
+    "rights": {
+      "title": "Droits",
+      "hide": "Masquer les droits",
+      "restricted_one": "{{count}} droit retiré",
+      "restricted_other": "{{count}} droits retirés",
+      "invite_hint": "Après l'invitation, vous pouvez retirer des droits à cette personne (encaisser, frais, suppression …).",
+      "payments": "Encaisser des paiements",
+      "payments_hint": "Espèces, Mobile Money, virement",
+      "fees": "Frais et remises",
+      "fees_hint": "Ajouter ou modifier des frais, appliquer une grille tarifaire, bloquer pour impayé",
+      "students": "Inscrire des étudiants",
+      "students_hint": "Créer des étudiants et les inscrire dans une classe",
+      "delete": "Supprimer",
+      "delete_hint": "Supprimer des documents, frais et autres entrées (restaurables par la direction)",
+      "finance": "Caisse et impayés",
+      "finance_hint": "Voir la caisse du jour, la clôturer, voir la liste des impayés"
+    }
   },
   "languages": {
     "de": "Allemand",
@@ -2239,8 +2267,8 @@
     "add_window": "Ajouter un horaire",
     "save_hours": "Enregistrer les horaires",
     "saved": "Enregistré",
-    "date_from": "Du",
-    "date_to": "Au",
+    "date_from": "Du (JJ/MM/AAAA)",
+    "date_to": "Au (JJ/MM/AAAA)",
     "start": "Début",
     "end": "Fin",
     "absences": "Absences",
@@ -2257,7 +2285,7 @@
     "week_hours": "{{hours}} cette semaine",
     "classes_n": "{{count}} cours",
     "free_title": "Salles et enseignants libres",
-    "date": "Date (AAAA-MM-JJ)",
+    "date": "Date (JJ/MM/AAAA)",
     "search": "Chercher",
     "rooms": "Salles",
     "teachers": "Enseignants",
@@ -2313,7 +2341,10 @@
     "wd_4": "Jeu",
     "wd_5": "Ven",
     "wd_6": "Sam",
-    "wd_7": "Dim"
+    "wd_7": "Dim",
+    "time_format": "Heure au format HH:MM",
+    "end_after_start": "La fin doit suivre le début",
+    "to_before_from": "La date de fin est avant la date de début"
   },
   "sched": {
     "timetable": "Emploi du temps",
@@ -2345,7 +2376,8 @@
     "conflict_absent": "{{teacher}} est absent(e) ce jour-là",
     "reason": "Motif",
     "reason_hint": "Enregistrer quand même nécessite un motif (journal d’audit).",
-    "override": "Enregistrer quand même"
+    "override": "Enregistrer quand même",
+    "open_settings": "Ouvrir les réglages"
   },
   "textbooks": {
     "title": "Manuels et corrigés",
@@ -2631,7 +2663,10 @@
     "number": "Veuillez saisir un nombre valide.",
     "phone": "Numéro invalide : 9 chiffres (ex. 6 99 12 34 56) ou format international avec +.",
     "email": "Adresse e-mail invalide.",
-    "payment_blocked": "Bloqué pour impayé : régularisez le paiement ou levez le blocage dans la fiche de l'élève."
+    "payment_blocked": "Bloqué pour impayé : régularisez le paiement ou levez le blocage dans la fiche de l'élève.",
+    "right_missing": "Ce droit vous a été retiré par la direction. Adressez-vous à elle si vous en avez besoin.",
+    "network_owner": "Dans un réseau, seule la direction du réseau nomme les responsables de filiale.",
+    "not_yourself": "Vous ne pouvez pas modifier votre propre accès."
   },
   "ui": {
     "group_messages": "Messages",

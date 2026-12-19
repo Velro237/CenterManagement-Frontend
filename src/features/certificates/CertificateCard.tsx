@@ -9,6 +9,18 @@ import { errorText } from '@/lib/errors';
 
 export const STATUS_COLOR: Record<CertStatus, string> = { draft: '#F9A825', issued: '#0F9D58', replaced: '#757575', revoked: '#C62828' };
 
+const PASS_PCT = 60;
+const SKILLS = ['lesen', 'horen', 'schreiben', 'sprechen'] as const;
+
+/** Results below the usual pass mark (60 %) that the owner should see before signing a certificate. */
+export function certWeakness(c: Pick<CertificateRow, 'data'>): { total: number | null; skills: (typeof SKILLS)[number][] } | null {
+  const total = c.data.final_grade_pct ?? null;
+  const mods = c.data.modules ?? {};
+  const skills = SKILLS.filter((k) => mods[k] != null && Number(mods[k]) < PASS_PCT);
+  const lowTotal = total != null && total < PASS_PCT;
+  return lowTotal || skills.length ? { total: lowTotal ? total : null, skills } : null;
+}
+
 export interface CertActions {
   approve?: (c: CertificateRow) => Promise<unknown>;
   pdf?: (c: CertificateRow) => Promise<unknown>;
@@ -25,6 +37,8 @@ export function CertificateCard({ c, actions, onChanged }: { c: CertificateRow; 
   const [dialog, setDialog] = useState<'revoke' | 'reissue' | null>(null);
   const [reason, setReason] = useState('');
   const [name, setName] = useState(c.data.student_name ?? c.student_name);
+  const weak = c.status === 'draft' ? certWeakness(c) : null;
+  const [confirmWeak, setConfirmWeak] = useState(false);
 
   const run = async (key: string, fn: () => Promise<unknown>) => {
     setBusy(key);
@@ -53,6 +67,19 @@ export function CertificateCard({ c, actions, onChanged }: { c: CertificateRow; 
           <Text variant="bodySmall">{t('certs.revoked_reason', { reason: c.revoked_reason })}</Text>
         </Card.Content>
       ) : null}
+      {weak ? (
+        <Card.Content>
+          <HelperText type="error" testID="cert-weak">
+            {[
+              weak.total != null ? t('certs.weak_total', { pct: weak.total }) : null,
+              weak.skills.length ? t('certs.weak_skills', { list: weak.skills.map((k) => t(`certs.skill_${k}`)).join(', ') }) : null,
+            ]
+              .filter(Boolean)
+              .join(' ')}{' '}
+            {t('certs.weak_check')}
+          </HelperText>
+        </Card.Content>
+      ) : null}
       {error ? <HelperText type="error">{error}</HelperText> : null}
       <Card.Actions style={{ flexWrap: 'wrap' }}>
         {actions.pdf ? (
@@ -66,8 +93,16 @@ export function CertificateCard({ c, actions, onChanged }: { c: CertificateRow; 
           </Button>
         ) : null}
         {actions.approve && c.status === 'draft' ? (
-          <Button mode="contained" icon="check-decagram" onPress={() => run('approve', () => actions.approve!(c))} loading={busy === 'approve'} disabled={!!busy} testID="cert-approve">
-            {t('certs.approve')}
+          <Button
+            mode="contained"
+            icon="check-decagram"
+            buttonColor={weak && confirmWeak ? '#C62828' : undefined}
+            onPress={() => (weak && !confirmWeak ? setConfirmWeak(true) : run('approve', () => actions.approve!(c)))}
+            loading={busy === 'approve'}
+            disabled={!!busy}
+            testID={weak && confirmWeak ? 'cert-approve-confirm' : 'cert-approve'}
+          >
+            {weak && confirmWeak ? t('certs.approve_anyway') : t('certs.approve')}
           </Button>
         ) : null}
         {actions.reissue && c.status === 'issued' ? (

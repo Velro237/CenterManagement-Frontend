@@ -31,15 +31,25 @@ export default function TimetableScreen() {
   return (
     <Screen testID="timetable-screen" refreshing={tt.loading} onRefresh={tt.reload}>
       <Stack.Screen options={{ headerShown: true, title: t('sched.timetable') }} />
-      <Row style={{ alignItems: 'center', justifyContent: 'space-between' }}>
+      <Row style={{ alignItems: 'center', justifyContent: 'space-between', flexWrap: 'nowrap' }}>
         <IconButton icon="chevron-left" testID="week-prev" onPress={() => setWeek((w) => addDays(w, -7))} />
-        <Text testID="week-label">{t('sched.week_of', { from: formatDate(week), to: formatDate(addDays(week, 6)) })}</Text>
+        <Text testID="week-label" style={{ flex: 1, textAlign: 'center' }}>{t('sched.week_of', { from: formatDate(week), to: formatDate(addDays(week, 6)) })}</Text>
         <IconButton icon="chevron-right" testID="week-next" onPress={() => setWeek((w) => addDays(w, 7))} />
       </Row>
       <AsyncView state={tt}>
         {(d) =>
           !d.enabled ? (
-            <EmptyState title={t('sched.off')} hint={t('sched.off_hint')} />
+            <EmptyState
+              title={t('sched.off')}
+              hint={t('sched.off_hint')}
+              action={
+                role === 'owner' ? (
+                  <Button icon="cog-outline" testID="timetable-open-settings" onPress={() => router.push('/settings')}>
+                    {t('sched.open_settings')}
+                  </Button>
+                ) : undefined
+              }
+            />
           ) : (
             <>
               {isStaff ? (

@@ -23,9 +23,9 @@ export default function MyScheduleScreen() {
   return (
     <Screen testID="my-schedule-screen" refreshing={state.loading} onRefresh={state.reload}>
       <Stack.Screen options={{ headerShown: true, title: t('planning.my_schedule') }} />
-      <Row style={{ alignItems: 'center', justifyContent: 'space-between' }}>
+      <Row style={{ alignItems: 'center', justifyContent: 'space-between', flexWrap: 'nowrap' }}>
         <IconButton icon="chevron-left" testID="week-prev" onPress={() => setWeek((w) => addDays(w, -7))} />
-        <Text testID="week-label">{t('sched.week_of', { from: formatDate(week), to: formatDate(addDays(week, 6)) })}</Text>
+        <Text testID="week-label" style={{ flex: 1, textAlign: 'center' }}>{t('sched.week_of', { from: formatDate(week), to: formatDate(addDays(week, 6)) })}</Text>
         <IconButton icon="chevron-right" testID="week-next" onPress={() => setWeek((w) => addDays(w, 7))} />
       </Row>
       <AsyncView state={state}>
