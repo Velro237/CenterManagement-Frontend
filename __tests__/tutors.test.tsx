@@ -9,7 +9,10 @@ import { renderWithProviders } from './test-utils';
 
 jest.mock('@/lib/supabase', () => ({ supabase: {} }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn() }, Stack: { Screen: () => null }, useLocalSearchParams: () => ({}) }));
-jest.mock('@/auth/AuthProvider', () => ({ useActive: () => ({ centreId: 'c1', role: 'tutor', profileId: 'p1' }) }));
+jest.mock('@/auth/AuthProvider', () => ({
+  useActive: () => ({ centreId: 'c1', role: 'tutor', profileId: 'p1' }),
+  useAuth: () => ({ profile: { full_name: 'Tina Tutor' } }),
+}));
 jest.mock('@/api/tutors', () => ({
   ...jest.requireActual('@/api/tutors'),
   tutorHome: jest.fn(async () => ({

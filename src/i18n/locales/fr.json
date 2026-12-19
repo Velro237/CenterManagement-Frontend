@@ -2460,5 +2460,10 @@
     "pending": "En attente de confirmation…",
     "paid": "Payé. Abonnement valable jusqu’au {{date}}.",
     "failed": "Paiement refusé. Rien n’a été débité."
+  },
+  "ui": {
+    "group_messages": "Messages",
+    "group_teaching": "Enseignement",
+    "group_admin": "Gestion"
   }
 }

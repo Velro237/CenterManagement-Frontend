@@ -2460,5 +2460,10 @@
     "pending": "Waiting for confirmation…",
     "paid": "Paid. Subscription valid until {{date}}.",
     "failed": "Payment refused. Nothing was charged."
+  },
+  "ui": {
+    "group_messages": "Messages",
+    "group_teaching": "Teaching",
+    "group_admin": "Management"
   }
 }

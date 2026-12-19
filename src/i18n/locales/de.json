@@ -2460,5 +2460,10 @@
     "pending": "Warte auf Bestätigung…",
     "paid": "Bezahlt. Abo gültig bis {{date}}.",
     "failed": "Zahlung abgelehnt. Es wurde nichts abgebucht."
+  },
+  "ui": {
+    "group_messages": "Nachrichten",
+    "group_teaching": "Unterricht",
+    "group_admin": "Verwaltung"
   }
 }

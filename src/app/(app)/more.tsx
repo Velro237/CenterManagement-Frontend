@@ -2,13 +2,36 @@ import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, List } from 'react-native-paper';
+import { StyleSheet, View } from 'react-native';
+import { Button, List, Text } from 'react-native-paper';
 
 import { useAuth, useFeature, useModule, useSetting } from '@/auth/AuthProvider';
-import { Screen, SectionTitle } from '@/components/ui';
+import { Hero, IconBadge, ListCard, Screen, SectionTitle } from '@/components/ui';
 import { APP_NAME } from '@/config';
 import { LanguagePicker } from '@/features/common/LanguagePicker';
 import { RoleSwitcher } from '@/features/common/RoleSwitcher';
+
+/** One menu row: coloured icon, title, chevron. */
+function MenuItem({ title, icon, onPress, testID }: { title?: string | null; icon: string; onPress?: () => void; testID?: string }) {
+  return (
+    <List.Item
+      testID={testID}
+      title={title}
+      titleStyle={styles.itemTitle}
+      onPress={onPress}
+      style={styles.item}
+      left={() => <IconBadge icon={icon} index={iconIndex(icon)} size={18} />}
+      right={(p) => (onPress ? <List.Icon {...p} icon="chevron-right" /> : null)}
+    />
+  );
+}
+
+/** Stable colour per icon so the same entry keeps its colour across roles. */
+function iconIndex(icon: string) {
+  let h = 0;
+  for (let i = 0; i < icon.length; i++) h = (h * 31 + icon.charCodeAt(i)) >>> 0;
+  return h;
+}
 
 export default function MoreTab() {
   const { t } = useTranslation();
@@ -26,179 +49,196 @@ export default function MoreTab() {
   const planning = useRooms || scheduleType === 'batches';
   return (
     <Screen testID="more-screen">
-      <List.Item
-        title={profile?.full_name}
-        description={[profile?.phone, profile?.email].filter(Boolean).join(' · ')}
-        left={(p) => <List.Icon {...p} icon="account-circle" />}
-      />
-      <List.Item
-        title={t('more.current_role')}
-        description={`${active ? t(`roles.${active.role}`) : ''}${active?.centre_name ? ` · ${active.centre_name}` : ''}`}
-        left={(p) => <List.Icon {...p} icon="badge-account-horizontal-outline" />}
-      />
-      <List.Item
+      <Hero
+        title={profile?.full_name ?? ''}
+        subtitle={[profile?.phone, profile?.email].filter(Boolean).join(' · ')}
+        name={profile?.full_name}
+      >
+        <View style={styles.roleChip}>
+          <Text style={styles.roleLabel}>{t('more.current_role')}</Text>
+          <Text style={styles.roleText} numberOfLines={1}>
+            {`${active ? t(`roles.${active.role}`) : ''}${active?.centre_name ? ` · ${active.centre_name}` : ''}`}
+          </Text>
+        </View>
+      </Hero>
+      <ListCard title={t('ui.group_messages')}>
+      <MenuItem
         testID="more-notifications"
         title={t('notif.title')}
-        left={(p) => <List.Icon {...p} icon="bell-outline" />}
+        icon="bell-outline"
         onPress={() => router.push('/notifications')}
       />
-      <List.Item
+      <MenuItem
         testID="more-notify-settings"
         title={t('notify.settings_title')}
-        left={(p) => <List.Icon {...p} icon="bell-cog-outline" />}
+        icon="bell-cog-outline"
         onPress={() => router.push('/notification-settings')}
       />
       {active?.role === 'owner' || active?.role === 'front_desk' ? (
         <>
-          <List.Item
+          <MenuItem
             testID="more-notify-log"
             title={t('notify.log_title')}
-            left={(p) => <List.Icon {...p} icon="send-check-outline" />}
+            icon="send-check-outline"
             onPress={() => router.push('/notification-log')}
           />
-          <List.Item
+          <MenuItem
             testID="more-notify-templates"
             title={t('notify.templates_title')}
-            left={(p) => <List.Icon {...p} icon="text-box-edit-outline" />}
+            icon="text-box-edit-outline"
             onPress={() => router.push('/notification-templates')}
           />
         </>
       ) : null}
+      </ListCard>
+      <ListCard title={t('ui.group_teaching')}>
       {active?.role === 'owner' || active?.role === 'teacher' ? (
-        <List.Item
+        <MenuItem
           testID="more-content"
           title={t('content.title_centre')}
-          left={(p) => <List.Icon {...p} icon="bookshelf" />}
+          icon="bookshelf"
           onPress={() => router.push('/content')}
         />
       ) : null}
       {casesOn && (active?.role === 'owner' || active?.role === 'front_desk') ? (
-        <List.Item
+        <MenuItem
           testID="more-cases"
           title={t('cases.title')}
-          left={(p) => <List.Icon {...p} icon="briefcase-outline" />}
+          icon="briefcase-outline"
           onPress={() => router.push('/cases')}
         />
       ) : null}
       {textbooksOn && active && ['owner', 'front_desk', 'teacher'].includes(active.role) ? (
-        <List.Item
+        <MenuItem
           testID="more-textbooks"
           title={t('textbooks.title')}
-          left={(p) => <List.Icon {...p} icon="book-open-variant" />}
+          icon="book-open-variant"
           onPress={() => router.push('/textbooks')}
         />
       ) : null}
       {planning && active && ['owner', 'front_desk', 'teacher', 'tutor'].includes(active.role) ? (
-        <List.Item
+        <MenuItem
           testID="more-timetable"
           title={t('sched.timetable')}
-          left={(p) => <List.Icon {...p} icon="calendar-week" />}
+          icon="calendar-week"
           onPress={() => router.push('/timetable')}
         />
       ) : null}
       {planning && (active?.role === 'owner' || active?.role === 'front_desk') ? (
-        <List.Item testID="more-rooms" title={t('sched.rooms_title')} left={(p) => <List.Icon {...p} icon="door" />} onPress={() => router.push('/rooms')} />
+        <MenuItem testID="more-rooms" title={t('sched.rooms_title')} icon="door" onPress={() => router.push('/rooms')} />
       ) : null}
       {active?.role === 'owner' && assessOn ? (
-        <List.Item
+        <MenuItem
           testID="more-assessment-plan"
           title={t('assess.plan_title')}
-          left={(p) => <List.Icon {...p} icon="clipboard-list-outline" />}
+          icon="clipboard-list-outline"
           onPress={() => router.push('/assessment-plan')}
         />
       ) : null}
       {(active?.role === 'owner' || active?.role === 'front_desk') && (parents || absenceThreshold != null) ? (
-        <List.Item
+        <MenuItem
           testID="more-desk-tasks"
           title={t('desk.title')}
-          left={(p) => <List.Icon {...p} icon="clipboard-account-outline" />}
+          icon="clipboard-account-outline"
           onPress={() => router.push('/desk-tasks')}
         />
       ) : null}
       {active?.role === 'student' && parents && parentsPolicy !== 'none' ? (
-        <List.Item
+        <MenuItem
           testID="more-guardians"
           title={t('parents.my_guardians')}
-          left={(p) => <List.Icon {...p} icon="account-child-outline" />}
+          icon="account-child-outline"
           onPress={() => router.push('/my-guardians')}
         />
       ) : null}
       {active?.role === 'student' ? (
-        <List.Item
+        <MenuItem
           testID="more-mistakes"
           title={t('mistakes.title')}
-          left={(p) => <List.Icon {...p} icon="notebook-edit-outline" />}
+          icon="notebook-edit-outline"
           onPress={() => router.push('/mistakes')}
         />
       ) : null}
       {active?.role === 'owner' || active?.role === 'front_desk' || active?.role === 'student' ? (
-        <List.Item
+        <MenuItem
           testID="more-certificates"
           title={active.role === 'student' ? t('certs.mine') : t('certs.title')}
-          left={(p) => <List.Icon {...p} icon="certificate-outline" />}
+          icon="certificate-outline"
           onPress={() => router.push('/certificates')}
         />
       ) : null}
+      </ListCard>
+      <ListCard title={t('ui.group_admin')}>
       {active?.role === 'owner' || active?.role === 'front_desk' ? (
-        <List.Item
+        <MenuItem
           testID="more-data"
           title={t('data.title')}
-          left={(p) => <List.Icon {...p} icon="database-sync-outline" />}
+          icon="database-sync-outline"
           onPress={() => router.push('/data')}
         />
       ) : null}
       {active?.role === 'owner' || active?.role === 'front_desk' ? (
-        <List.Item
+        <MenuItem
           testID="more-settings"
           title={t('settings.title')}
-          left={(p) => <List.Icon {...p} icon="tune-variant" />}
+          icon="tune-variant"
           onPress={() => router.push('/settings')}
         />
       ) : null}
       {active?.role === 'owner' ? (
         <>
-          <List.Item
+          <MenuItem
             testID="more-staff"
             title={t('staff.title')}
-            left={(p) => <List.Icon {...p} icon="account-tie-outline" />}
+            icon="account-tie-outline"
             onPress={() => router.push('/staff')}
           />
           {hasStats ? (
-            <List.Item testID="more-stats" title={t('stats.title')} left={(p) => <List.Icon {...p} icon="chart-bar" />} onPress={() => router.push('/stats')} />
+            <MenuItem testID="more-stats" title={t('stats.title')} icon="chart-bar" onPress={() => router.push('/stats')} />
           ) : null}
           {hasPayroll ? (
-            <List.Item
+            <MenuItem
               testID="more-payroll"
               title={t('payroll.title')}
-              left={(p) => <List.Icon {...p} icon="cash-multiple" />}
+              icon="cash-multiple"
               onPress={() => router.push('/payroll')}
             />
           ) : null}
-          <List.Item testID="more-plan" title={t('plan.title')} left={(p) => <List.Icon {...p} icon="tag-outline" />} onPress={() => router.push('/plan')} />
-          <List.Item testID="more-audit" title={t('audit.title')} left={(p) => <List.Icon {...p} icon="history" />} onPress={() => router.push('/audit')} />
-          <List.Item
+          <MenuItem testID="more-plan" title={t('plan.title')} icon="tag-outline" onPress={() => router.push('/plan')} />
+          <MenuItem testID="more-audit" title={t('audit.title')} icon="history" onPress={() => router.push('/audit')} />
+          <MenuItem
             testID="more-restore"
             title={t('restore.title')}
-            left={(p) => <List.Icon {...p} icon="delete-restore" />}
+            icon="delete-restore"
             onPress={() => router.push('/restore')}
           />
         </>
       ) : null}
       {active?.role === 'teacher' ? (
-        <List.Item
+        <MenuItem
           testID="more-payslips"
           title={t('payroll.mine')}
-          left={(p) => <List.Icon {...p} icon="cash-multiple" />}
+          icon="cash-multiple"
           onPress={() => router.push('/payslips')}
         />
       ) : null}
+      </ListCard>
       <RoleSwitcher />
       <SectionTitle>{t('more.language')}</SectionTitle>
       <LanguagePicker persist />
       <Button testID="sign-out" mode="outlined" icon="logout" onPress={() => void signOut()} style={{ marginTop: 24 }}>
         {t('auth.sign_out')}
       </Button>
-      <List.Item title={APP_NAME} description={`${t('more.version')} ${Constants.expoConfig?.version ?? ''}`} />
+      <Text variant="bodySmall" style={styles.version}>{`${APP_NAME} · ${t('more.version')} ${Constants.expoConfig?.version ?? ''}`}</Text>
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  item: { paddingLeft: 12, paddingVertical: 6 },
+  itemTitle: { fontWeight: '500' },
+  roleChip: { backgroundColor: 'rgba(255,255,255,0.16)', borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8, alignSelf: 'flex-start', maxWidth: '100%' },
+  roleLabel: { color: 'rgba(255,255,255,0.75)', fontSize: 11, textTransform: 'uppercase', letterSpacing: 0.6 },
+  roleText: { color: '#FFFFFF', fontWeight: '600' },
+  version: { textAlign: 'center', color: '#64748B', marginTop: 8 },
+});

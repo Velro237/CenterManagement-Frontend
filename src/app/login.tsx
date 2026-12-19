@@ -1,19 +1,23 @@
 import { Redirect } from 'expo-router';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import { KeyboardAvoidingView, Platform, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Button, HelperText, SegmentedButtons, Text, TextInput } from 'react-native-paper';
 
 import { useAuth } from '@/auth/AuthProvider';
-import { Screen } from '@/components/ui';
+import { GradientBox, Screen } from '@/components/ui';
 import { APP_NAME } from '@/config';
 import { LanguagePicker } from '@/features/common/LanguagePicker';
 import { normalizePhone } from '@/lib/format';
 import { supabase } from '@/lib/supabase';
+import { palette, radius, shadow, spacing } from '@/theme';
 
 export default function LoginScreen() {
   const { t } = useTranslation();
   const { session, ready } = useAuth();
+  const { width, height } = useWindowDimensions();
+  const wide = width >= 900;
   const [mode, setMode] = useState<'phone' | 'email'>('email');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -59,16 +63,37 @@ export default function LoginScreen() {
       if (err) throw new Error(t('auth.invalid'));
     });
 
-  return (
+  const brand = (
+        <GradientBox style={wide ? styles.brandWide : styles.brandMobile}>
+          <View style={wide ? styles.brandInnerWide : styles.brandInner}>
+            <View style={styles.logo}>
+              <MaterialCommunityIcons name="school" size={wide ? 34 : 28} color="#FFFFFF" />
+            </View>
+            <Text variant={wide ? 'displaySmall' : 'headlineMedium'} style={styles.title}>
+              {APP_NAME}
+            </Text>
+            <Text variant={wide ? 'titleMedium' : 'bodyMedium'} style={styles.tagline}>
+              {t('app.tagline')}
+            </Text>
+            {wide ? (
+              <View style={styles.icons}>
+                {['account-group', 'cash-multiple', 'calendar-check', 'certificate-outline'].map((i) => (
+                  <View key={i} style={styles.iconBubble}>
+                    <MaterialCommunityIcons name={i as never} size={22} color="#FFFFFF" />
+                  </View>
+                ))}
+              </View>
+            ) : null}
+          </View>
+        </GradientBox>
+  );
+
+  const form = (
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <Screen style={styles.container}>
-        <View style={styles.header}>
-          <Text variant="headlineMedium" style={styles.title}>
-            {APP_NAME}
-          </Text>
-          <Text variant="bodyMedium">{t('app.tagline')}</Text>
-        </View>
-        <Text variant="titleLarge">{t('auth.title')}</Text>
+      <Screen style={wide ? styles.containerWide : styles.container}>
+        {wide ? null : brand}
+        <View style={[styles.card, shadow, !wide && styles.cardOverlap]}>
+        <Text variant="headlineSmall" style={styles.cardTitle}>{t('auth.title')}</Text>
         <SegmentedButtons
           value={mode}
           onValueChange={(v) => setMode(v as 'phone' | 'email')}
@@ -137,17 +162,38 @@ export default function LoginScreen() {
         <Text variant="bodySmall" style={styles.hint}>
           {t('auth.demo_hint')}
         </Text>
+        </View>
         <LanguagePicker />
       </Screen>
     </KeyboardAvoidingView>
   );
+
+  if (!wide) return form;
+  return (
+    <View style={[styles.flex, styles.split, { minHeight: height }]}>
+      {brand}
+      {form}
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1 },
+  flex: { flex: 1, backgroundColor: palette.canvas },
+  split: { flexDirection: 'row' },
+  brandMobile: { marginTop: spacing.md, paddingTop: 32, paddingBottom: 64 },
+  brandWide: { borderRadius: 0, flex: 1, justifyContent: 'center' },
+  brandInner: { paddingHorizontal: spacing.xl, gap: 6 },
+  brandInnerWide: { maxWidth: 520, alignSelf: 'center', padding: 48, gap: 12 },
+  logo: { width: 56, height: 56, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
+  title: { fontWeight: '800', color: '#FFFFFF' },
+  tagline: { color: 'rgba(255,255,255,0.88)' },
+  icons: { flexDirection: 'row', gap: 12, marginTop: 24 },
+  iconBubble: { width: 48, height: 48, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.16)', alignItems: 'center', justifyContent: 'center' },
   container: { maxWidth: 480 },
-  header: { marginTop: 32, marginBottom: 16, gap: 4 },
-  title: { fontWeight: '800' },
+  cardOverlap: { marginTop: -56, marginHorizontal: spacing.sm },
+  containerWide: { maxWidth: 460, justifyContent: 'center', flexGrow: 1 },
+  card: { backgroundColor: '#FFFFFF', borderRadius: radius.lg, padding: spacing.xl, gap: spacing.lg, borderWidth: StyleSheet.hairlineWidth, borderColor: palette.line },
+  cardTitle: { fontWeight: '800' },
   form: { gap: 12 },
   hint: { opacity: 0.7 },
 });

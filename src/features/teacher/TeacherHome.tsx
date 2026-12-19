@@ -1,12 +1,14 @@
 import { router } from 'expo-router';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Card, List } from 'react-native-paper';
+import { StyleSheet } from 'react-native';
+import { Button, List, Text } from 'react-native-paper';
 
 import { formatSchedule } from '@/api/classes';
 import { assignmentStats } from '@/api/assignments';
 import { getTeacherOverview } from '@/api/teacher';
-import { AsyncView, Screen, SectionTitle, StatCard, StatGrid } from '@/components/ui';
+import { useActive, useAuth } from '@/auth/AuthProvider';
+import { AsyncView, Hero, IconBadge, ListCard, Panel, Screen, SectionTitle, StatCard, StatGrid } from '@/components/ui';
 import { formatDateLong, formatDateTime, formatTime } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
 
@@ -14,11 +16,18 @@ export function TeacherHome() {
   const { t, i18n } = useTranslation();
   const state = useAsync(() => getTeacherOverview(), []);
   const digest = useAsync(() => assignmentStats(null), []);
+  const { profile } = useAuth();
+  const { membership } = useActive();
   return (
     <Screen refreshing={state.loading} onRefresh={() => {
         void state.reload();
         void digest.reload();
       }} testID="teacher-home">
+      <Hero
+        title={t('student.hello', { name: profile?.full_name?.split(' ')[0] ?? '' })}
+        subtitle={[membership?.centre_name, formatDateLong(new Date(), i18n.language)].filter(Boolean).join(' · ')}
+        name={profile?.full_name}
+      />
       <AsyncView state={state}>
         {(d) => (
           <>
@@ -29,6 +38,7 @@ export function TeacherHome() {
             {digest.data?.length ? (
               <>
                 <SectionTitle>{t('assignments.digest')}</SectionTitle>
+                <ListCard>
                 {digest.data.slice(0, 6).map((x) => (
                   <List.Item
                     key={x.id}
@@ -44,41 +54,74 @@ export function TeacherHome() {
                       .filter(Boolean)
                       .join(' · ')}
                     descriptionNumberOfLines={2}
-                    left={(p) => <List.Icon {...p} icon={x.missing > 0 ? 'alert-circle-outline' : x.to_grade > 0 ? 'clipboard-edit-outline' : 'clipboard-check-outline'} />}
+                    left={() => (
+                      <IconBadge
+                        icon={x.missing > 0 ? 'alert-circle-outline' : x.to_grade > 0 ? 'clipboard-edit-outline' : 'clipboard-check-outline'}
+                        color={x.missing > 0 ? '#DC2626' : x.to_grade > 0 ? '#D97706' : '#059669'}
+                      />
+                    )}
+                    right={(p) => <List.Icon {...p} icon="chevron-right" />}
+                    style={styles.item}
                     onPress={() => router.push(`/assignment/${x.id}`)}
                   />
                 ))}
+                </ListCard>
               </>
             ) : null}
             <SectionTitle>{t('teacher.today')}</SectionTitle>
-            {d.today.length === 0 ? <List.Item title={t('teacher.no_sessions_today')} left={(p) => <List.Icon {...p} icon="coffee" />} /> : null}
+            {d.today.length === 0 ? (
+              <ListCard>
+                <List.Item title={t('teacher.no_sessions_today')} left={() => <IconBadge icon="coffee" index={3} />} style={styles.item} />
+              </ListCard>
+            ) : null}
             {d.today.map((s) => (
-              <Card key={s.id} mode="outlined">
-                <Card.Title title={`${formatTime(s.start_time)}–${formatTime(s.end_time)} · ${s.class_name}`} subtitle={s.marked > 0 ? t('teacher.marked', { count: s.marked }) : s.topic ?? ''} />
-                <Card.Actions>
+              <Panel
+                key={s.id}
+                icon="clock-outline"
+                title={`${formatTime(s.start_time)}–${formatTime(s.end_time)} · ${s.class_name}`}
+                right={
                   <Button testID={`take-attendance-${s.id}`} mode="contained" icon="account-check" onPress={() => router.push(`/attendance/${s.id}`)}>
                     {t('teacher.take_attendance')}
                   </Button>
-                </Card.Actions>
-              </Card>
+                }
+              >
+                {s.marked > 0 || s.topic ? <Text style={styles.muted}>{s.marked > 0 ? t('teacher.marked', { count: s.marked }) : s.topic}</Text> : null}
+              </Panel>
             ))}
             <SectionTitle>{t('teacher.my_classes')}</SectionTitle>
-            {d.classes.map((c) => (
-              <List.Item
-                key={c.id}
-                title={`${c.level_label ?? c.level ?? ''} · ${c.name}`}
-                description={`${c.students} · ${formatSchedule(c.schedule)}`}
-                left={(p) => <List.Icon {...p} icon="google-classroom" />}
-                onPress={() => router.push(`/class/${c.id}`)}
-              />
-            ))}
+            <ListCard>
+              {d.classes.map((c, i) => (
+                <List.Item
+                  key={c.id}
+                  title={`${c.level_label ?? c.level ?? ''} · ${c.name}`}
+                  description={`${c.students} · ${formatSchedule(c.schedule)}`}
+                  left={() => <IconBadge icon="google-classroom" index={i} />}
+                  right={(p) => <List.Icon {...p} icon="chevron-right" />}
+                  style={styles.item}
+                  onPress={() => router.push(`/class/${c.id}`)}
+                />
+              ))}
+            </ListCard>
             <SectionTitle>{t('teacher.upcoming')}</SectionTitle>
-            {d.upcoming.slice(0, 8).map((s) => (
-              <List.Item key={s.id} title={`${formatDateLong(s.date, i18n.language)} · ${formatTime(s.start_time)}`} description={s.class_name} left={(p) => <List.Icon {...p} icon="calendar" />} />
-            ))}
+            <ListCard>
+              {d.upcoming.slice(0, 8).map((s) => (
+                <List.Item
+                  key={s.id}
+                  title={`${formatDateLong(s.date, i18n.language)} · ${formatTime(s.start_time)}`}
+                  description={s.class_name}
+                  left={() => <IconBadge icon="calendar" index={1} />}
+                  style={styles.item}
+                />
+              ))}
+            </ListCard>
           </>
         )}
       </AsyncView>
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  item: { paddingLeft: 12 },
+  muted: { color: '#64748B' },
+});

@@ -2,19 +2,21 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Redirect, Tabs } from 'expo-router';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { useWindowDimensions } from 'react-native';
-import { Button, useTheme } from 'react-native-paper';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Button, Text, useTheme } from 'react-native-paper';
 
 import { useAuth } from '@/auth/AuthProvider';
-import { EmptyState, Loading, Screen } from '@/components/ui';
+import { EmptyState, GradientBox, Initials, Loading, Screen } from '@/components/ui';
 import { RoleSwitcher } from '@/features/common/RoleSwitcher';
+import { APP_NAME } from '@/config';
 import { ALL_TABS, TAB_ICONS, tabLabelKey, tabsForRole } from '@/navigation/roles';
+import { palette } from '@/theme';
 
 export default function AppLayout() {
   const { t } = useTranslation();
   const theme = useTheme();
   const { width } = useWindowDimensions();
-  const { ready, session, active, memberships, signOut } = useAuth();
+  const { ready, session, active, memberships, profile, signOut } = useAuth();
 
   if (!ready) return <Loading />;
   if (!session) return <Redirect href="/login" />;
@@ -60,12 +62,46 @@ export default function AppLayout() {
       screenOptions={{
         headerShown: true,
         headerTitleAlign: 'left',
+        headerStyle: styles.header,
+        headerShadowVisible: false,
+        headerTitleStyle: styles.headerTitle,
+        headerTintColor: palette.ink,
+        headerRight: () => (
+          <View style={styles.headerRight}>
+            {wide && active.centre_name ? (
+              <Text variant="bodySmall" style={styles.headerCentre} numberOfLines={1}>
+                {active.centre_name}
+              </Text>
+            ) : null}
+            <Initials name={profile?.full_name} size={34} />
+          </View>
+        ),
+        sceneStyle: { backgroundColor: theme.colors.background },
         tabBarPosition: wide ? 'left' : 'bottom',
         tabBarVariant: wide ? 'material' : 'uikit',
         tabBarLabelPosition: wide ? 'beside-icon' : 'below-icon',
         tabBarActiveTintColor: theme.colors.primary,
-        tabBarStyle: wide ? { minWidth: 220 } : { height: 62, paddingBottom: 6 },
-        tabBarLabelStyle: { fontSize: 12 },
+        tabBarInactiveTintColor: palette.muted,
+        tabBarActiveBackgroundColor: wide ? theme.colors.primaryContainer : undefined,
+        tabBarItemStyle: wide ? styles.sideItem : undefined,
+        tabBarStyle: wide ? styles.sideBar : styles.bottomBar,
+        tabBarLabelStyle: wide ? styles.sideLabel : styles.bottomLabel,
+        tabBarBackground: wide
+          ? () => (
+              <View style={styles.sideBg}>
+                <GradientBox style={styles.brand}>
+                  <View style={styles.brandRow}>
+                    <View style={styles.brandIcon}>
+                      <MaterialCommunityIcons name="school" size={20} color="#FFFFFF" />
+                    </View>
+                    <Text variant="titleSmall" style={styles.brandText} numberOfLines={1}>
+                      {APP_NAME}
+                    </Text>
+                  </View>
+                </GradientBox>
+              </View>
+            )
+          : undefined,
       }}
     >
       {ALL_TABS.map((tab) => (
@@ -76,10 +112,35 @@ export default function AppLayout() {
             href: visible.includes(tab) ? undefined : null,
             title: t(tabLabelKey(active.role, tab)),
             tabBarButtonTestID: `tab-${tab}`,
-            tabBarIcon: ({ color, size }) => <MaterialCommunityIcons name={TAB_ICONS[tab] as never} color={color as string} size={size} />,
+            tabBarIcon: ({ color, size, focused }) =>
+              wide ? (
+                <MaterialCommunityIcons name={TAB_ICONS[tab] as never} color={color as string} size={size} />
+              ) : (
+                <View style={[styles.pill, focused && { backgroundColor: theme.colors.primaryContainer }]}>
+                  <MaterialCommunityIcons name={TAB_ICONS[tab] as never} color={color as string} size={22} />
+                </View>
+              ),
           }}
         />
       ))}
     </Tabs>
   );
 }
+
+const styles = StyleSheet.create({
+  header: { backgroundColor: '#FFFFFF', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: palette.line },
+  headerTitle: { fontWeight: '700', fontSize: 20, color: palette.ink },
+  headerRight: { flexDirection: 'row', alignItems: 'center', gap: 10, marginRight: 16 },
+  headerCentre: { color: palette.muted, maxWidth: 260 },
+  bottomBar: { height: 68, paddingTop: 6, paddingBottom: 8, backgroundColor: '#FFFFFF', borderTopColor: palette.line },
+  bottomLabel: { fontSize: 11, fontWeight: '600', marginTop: 2 },
+  pill: { width: 56, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
+  sideBar: { minWidth: 240, paddingTop: 84, paddingHorizontal: 12, backgroundColor: '#FFFFFF', borderRightColor: palette.line },
+  sideBg: { flex: 1, backgroundColor: '#FFFFFF', padding: 12 },
+  sideItem: { borderRadius: 12, marginVertical: 2, overflow: 'hidden' },
+  sideLabel: { fontSize: 14, fontWeight: '600' },
+  brand: { borderRadius: 14, padding: 12 },
+  brandRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  brandIcon: { width: 32, height: 32, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' },
+  brandText: { color: '#FFFFFF', fontWeight: '800', flexShrink: 1 },
+});
