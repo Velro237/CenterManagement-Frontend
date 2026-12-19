@@ -96,6 +96,11 @@ export default function ClassDetailScreen() {
               <Button icon="table" testID="open-gradebook" onPress={() => router.push(`/gradebook/${c.id}`)}>
                 {t('gradebook.title')}
               </Button>
+              {isStaff || canTeach ? (
+                <Button icon="format-list-checks" testID="open-plan" onPress={() => router.push(`/plan/${c.id}`)}>
+                  {t('planning.open_plan')}
+                </Button>
+              ) : null}
               {planning && isStaff ? (
                 <Button icon="calendar-edit" testID="change-schedule" onPress={() => setSchedOpen(true)}>
                   {t('sched.change_title')}

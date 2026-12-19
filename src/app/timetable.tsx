@@ -59,8 +59,18 @@ export default function TimetableScreen() {
                       {t('sched.rooms_title')}
                     </Button>
                   ) : null}
+                  <Button icon="account-clock" testID="open-availability" onPress={() => router.push('/availability')}>
+                    {t('planning.team')}
+                  </Button>
+                  <Button icon="magnify" testID="open-free-resources" onPress={() => router.push('/free-resources')}>
+                    {t('planning.free_title')}
+                  </Button>
                 </Row>
-              ) : null}
+              ) : (
+                <Button icon="account-clock" testID="open-my-availability" style={{ alignSelf: 'flex-start' }} onPress={() => router.push('/availability')}>
+                  {t('planning.my_availability')}
+                </Button>
+              )}
               {d.sessions.length === 0 ? <EmptyState title={t('sched.empty_week')} /> : null}
               {groupByDay(d.sessions).map((day) => (
                 <View key={day.date} style={{ gap: 6 }}>
@@ -69,7 +79,17 @@ export default function TimetableScreen() {
                     <Card key={s.id} mode="outlined" testID={`tt-${s.id}`} onPress={() => router.push(`/class/${s.class_id}`)}>
                       <Card.Title
                         title={`${s.start}–${s.end} · ${s.class_name}`}
-                        subtitle={[s.room, s.teacher, s.kind === 'practice' ? t('tutor.practice') : null].filter(Boolean).join(' · ')}
+                        subtitle={[
+                          s.room,
+                          s.teacher,
+                          s.students != null ? t('planning.students_n', { count: s.students }) : null,
+                          s.kind === 'practice' ? t('tutor.practice') : null,
+                          s.conflict_types?.includes('absent') ? t('sched.conflict_absent', { teacher: s.teacher ?? '' }) : null,
+                          s.conflict_types?.includes('unavailable') ? t('sched.conflict_unavailable', { teacher: s.teacher ?? '' }) : null,
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
+                        subtitleNumberOfLines={3}
                         right={() =>
                           s.conflict ? (
                             <View testID={`tt-conflict-${s.id}`} style={{ paddingRight: 12 }}>

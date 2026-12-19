@@ -1233,6 +1233,38 @@ isOneToOne: false
       referencedColumns: ["code"]
     }
                   ]
+                },"course_plan_items": {
+                  Row: {
+                    "centre_id": string,"class_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"done_on": string | null,"id": string,"kind": string,"minutes": number,"note": string | null,"sort": number,"textbook_lesson_id": string | null,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "centre_id": string,"class_id": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"done_on"?: string | null,"id"?: string,"kind"?: string,"minutes": number,"note"?: string | null,"sort"?: number,"textbook_lesson_id"?: string | null,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "centre_id"?: string,"class_id"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"done_on"?: string | null,"id"?: string,"kind"?: string,"minutes"?: number,"note"?: string | null,"sort"?: number,"textbook_lesson_id"?: string | null,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "course_plan_items_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "course_plan_items_class_id_fkey"
+      columns: ["class_id"]
+isOneToOne: false
+      referencedRelation: "classes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "course_plan_items_textbook_lesson_id_fkey"
+      columns: ["textbook_lesson_id"]
+isOneToOne: false
+      referencedRelation: "textbook_lessons"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"desk_tasks": {
                   Row: {
                     "alert_id": string | null,"centre_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"done_at": string | null,"done_by": string | null,"id": string,"kind": string,"note": string | null,"requested_by": string | null,"result_note": string | null,"status": string,"student_id": string,"student_membership_id": string,"updated_at": string
@@ -2769,6 +2801,70 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"staff_absences": {
+                  Row: {
+                    "centre_id": string,"created_at": string,"created_by": string | null,"date_from": string,"date_to": string,"deleted_at": string | null,"end_time": string | null,"id": string,"profile_id": string,"reason": string | null,"start_time": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "centre_id": string,"created_at"?: string,"created_by"?: string | null,"date_from": string,"date_to": string,"deleted_at"?: string | null,"end_time"?: string | null,"id"?: string,"profile_id": string,"reason"?: string | null,"start_time"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "centre_id"?: string,"created_at"?: string,"created_by"?: string | null,"date_from"?: string,"date_to"?: string,"deleted_at"?: string | null,"end_time"?: string | null,"id"?: string,"profile_id"?: string,"reason"?: string | null,"start_time"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "staff_absences_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "staff_absences_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: false
+      referencedRelation: "centre_students"
+      referencedColumns: ["student_id"]
+    },{
+      foreignKeyName: "staff_absences_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"staff_availability": {
+                  Row: {
+                    "centre_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"end_time": string,"id": string,"profile_id": string,"start_time": string,"updated_at": string,"weekday": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "centre_id": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"end_time": string,"id"?: string,"profile_id": string,"start_time": string,"updated_at"?: string,"weekday": number
+                  }
+                  Update: {
+                    "centre_id"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"end_time"?: string,"id"?: string,"profile_id"?: string,"start_time"?: string,"updated_at"?: string,"weekday"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "staff_availability_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "staff_availability_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: false
+      referencedRelation: "centre_students"
+      referencedColumns: ["student_id"]
+    },{
+      foreignKeyName: "staff_availability_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"student_transfers": {
                   Row: {
                     "centre_id": string,"closed_enrolments": (string)[],"created_at": string,"created_by": string | null,"deleted_at": string | null,"from_centre_id": string,"id": string,"open_balance": number,"reason": string,"student_id": string,"to_enrolment_id": string | null,"updated_at": string
@@ -3327,7 +3423,10 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "add_case_document":
+            "add_absence":
+{ Args: { "p_centre": string,"p_end"?: string,"p_from": string,"p_profile"?: string,"p_reason"?: string,"p_start"?: string,"p_to": string }; Returns: Json
+                           },
+"add_case_document":
 { Args: { "p_case": string,"p_label": string,"p_required"?: boolean }; Returns: string
                            },
 "add_case_note":
@@ -3480,6 +3579,12 @@ isOneToOne: false
 "audit_log_page":
 { Args: { "p_action"?: string,"p_actor"?: string,"p_centre": string,"p_from"?: string,"p_limit"?: number,"p_offset"?: number,"p_reason"?: string,"p_table"?: string,"p_to"?: string }; Returns: Json
                            },
+"availability_overview":
+{ Args: { "p_centre": string,"p_week_start"?: string }; Returns: Json
+                           },
+"available_resources":
+{ Args: { "p_centre": string,"p_date": string,"p_end": string,"p_start": string }; Returns: Json
+                           },
 "book_homework":
 { Args: { "p_assignment": string }; Returns: Json
                            },
@@ -3546,6 +3651,9 @@ isOneToOne: false
                            },
 "class_leaderboard":
 { Args: { "p_class": string,"p_period"?: string }; Returns: Json
+                           },
+"class_plan":
+{ Args: { "p_class": string }; Returns: Json
                            },
 "class_readiness":
 { Args: { "p_class": string }; Returns: Json
@@ -3646,6 +3754,9 @@ isOneToOne: false
 "import_textbook_keys":
 { Args: { "p_rows": Json,"p_textbook": string }; Returns: Json
                            },
+"import_textbook_plan":
+{ Args: { "p_class": string,"p_minutes_per_lesson": number,"p_textbook": string }; Returns: number
+                           },
 "ingest_exam_fetch":
 { Args: { "p_error"?: string,"p_sessions": Json,"p_source": string }; Returns: Json
                            },
@@ -3726,6 +3837,9 @@ isOneToOne: false
 "my_assessments":
 { Args: { "p_centre": string }; Returns: Json
                            },
+"my_availability":
+{ Args: { "p_centre": string,"p_profile"?: string }; Returns: Json
+                           },
 "my_books":
 { Args: { "p_centre": string }; Returns: Json[]
                            },
@@ -3752,6 +3866,9 @@ isOneToOne: false
                            },
 "my_reports":
 { Args: { "p_centre": string,"p_student"?: string }; Returns: Json
+                           },
+"my_schedule":
+{ Args: { "p_centre": string,"p_days"?: number,"p_from"?: string,"p_student"?: string }; Returns: Json
                            },
 "my_target_exam":
 { Args: Record<PropertyKey, never>; Returns: Json
@@ -3833,8 +3950,14 @@ isOneToOne: false
 "reject_attendance_draft":
 { Args: { "p_draft": string }; Returns: undefined
                            },
+"remove_absence":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
 "remove_guardian_link":
 { Args: { "p_link": string,"p_reason": string }; Returns: undefined
+                           },
+"remove_plan_item":
+{ Args: { "p_id": string }; Returns: undefined
                            },
 "remove_room":
 { Args: { "p_id": string }; Returns: undefined
@@ -3844,6 +3967,9 @@ isOneToOne: false
                            },
 "remove_time_slot":
 { Args: { "p_id": string }; Returns: undefined
+                           },
+"reorder_plan_items":
+{ Args: { "p_class": string,"p_ids": (string)[] }; Returns: undefined
                            },
 "rep_roster":
 { Args: { "p_session": string }; Returns: Json
@@ -3929,6 +4055,9 @@ isOneToOne: false
 "save_attendance":
 { Args: { "p_rows": Json,"p_session": string }; Returns: number
                            },
+"save_availability":
+{ Args: { "p_centre": string,"p_profile"?: string,"p_windows": Json }; Returns: number
+                           },
 "save_case_appointment":
 { Args: { "p_at": string,"p_case": string,"p_id"?: string,"p_place"?: string,"p_status"?: string,"p_title": string }; Returns: string
                            },
@@ -3955,6 +4084,9 @@ isOneToOne: false
                            },
 "save_notification_template":
 { Args: { "p_body": string,"p_centre": string,"p_kind": string,"p_lang": string }; Returns: undefined
+                           },
+"save_plan_item":
+{ Args: { "p_class": string,"p_item": Json }; Returns: string
                            },
 "save_practice_note":
 { Args: { "p_note": string,"p_session": string }; Returns: undefined
@@ -4012,6 +4144,9 @@ isOneToOne: false
                            },
 "set_payment_policy":
 { Args: { "p_centre": string,"p_policy": Json }; Returns: Json
+                           },
+"set_plan_item_done":
+{ Args: { "p_date"?: string,"p_done"?: boolean,"p_id": string }; Returns: undefined
                            },
 "set_provider_txn":
 { Args: { "p_provider": string,"p_provider_ref": string,"p_txn": string }; Returns: boolean
@@ -4093,6 +4228,9 @@ isOneToOne: false
                            },
 "teacher_overview":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"teacher_planning":
+{ Args: { "p_centre": string,"p_profile"?: string,"p_week_start"?: string }; Returns: Json
                            },
 "textbook_tree":
 { Args: { "p_textbook": string }; Returns: Json

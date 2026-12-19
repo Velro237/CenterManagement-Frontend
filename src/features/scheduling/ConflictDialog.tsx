@@ -8,6 +8,8 @@ import type { Conflict } from '@/api/scheduling';
 export function conflictLine(t: TFunction, c: Conflict): string {
   if (c.type === 'room') return t('sched.conflict_room', { room: c.room ?? '', class: c.class_name ?? '' });
   if (c.type === 'teacher') return t('sched.conflict_teacher', { teacher: c.teacher ?? '', class: c.class_name ?? '' });
+  if (c.type === 'unavailable') return t('sched.conflict_unavailable', { teacher: c.teacher ?? '' });
+  if (c.type === 'absent') return t('sched.conflict_absent', { teacher: c.teacher ?? '' });
   return t('sched.conflict_capacity', { room: c.room ?? '', capacity: c.capacity ?? 0, students: c.students ?? 0 });
 }
 
