@@ -67,7 +67,7 @@
     "parent": "Parent",
     "tutor": "Tutor",
     "director_viewer": "Remote director (read-only)",
-    "director_viewer_short": "Director"
+    "director_viewer_short": "Remote director"
   },
   "tabs": {
     "home": "Home",
@@ -929,7 +929,15 @@
       "upload_signature": "Upload signature",
       "upload_stamp": "Upload stamp",
       "bad_color": "Invalid colour: use the format #0B5FFF."
-    }
+    },
+    "weak_total": "Overall result {{pct}} %, below 60 %.",
+    "weak_skills": "Below 60 %: {{list}}.",
+    "weak_check": "Check before approving: the certificate says \"has successfully completed\".",
+    "approve_anyway": "Approve anyway",
+    "skill_lesen": "reading",
+    "skill_horen": "listening",
+    "skill_schreiben": "writing",
+    "skill_sprechen": "speaking"
   },
   "verify": {
     "title": "{{app}} – certificate verification",
@@ -1206,7 +1214,27 @@
       "open_classes": "The teacher still has open classes. Reassign them first."
     },
     "suspend_confirm": "Really suspend?",
-    "role_confirm": "Confirm: switch to {{role}}"
+    "role_confirm": "Confirm: switch to {{role}}",
+    "co_manager": "Co-manager",
+    "co_manager_hint": "All owner rights in this centre: finance, staff, settings. Only give this role to someone you trust.",
+    "change_role": "Change role",
+    "rights": {
+      "title": "Rights",
+      "hide": "Hide rights",
+      "restricted_one": "{{count}} right removed",
+      "restricted_other": "{{count}} rights removed",
+      "invite_hint": "After the invitation you can remove rights from this person (payments, fees, deleting …).",
+      "payments": "Take payments",
+      "payments_hint": "Cash, mobile money, bank transfer",
+      "fees": "Fees and discounts",
+      "fees_hint": "Add or change fees, apply a price list, block for non-payment",
+      "students": "Enrol students",
+      "students_hint": "Create students and enrol them in a class",
+      "delete": "Delete",
+      "delete_hint": "Delete documents, fees and other entries (the management can restore them)",
+      "finance": "Till and overdue list",
+      "finance_hint": "See and close today's till, see the overdue list"
+    }
   },
   "languages": {
     "de": "German",
@@ -2239,8 +2267,8 @@
     "add_window": "Add hours",
     "save_hours": "Save hours",
     "saved": "Saved",
-    "date_from": "From",
-    "date_to": "To",
+    "date_from": "From (DD/MM/YYYY)",
+    "date_to": "To (DD/MM/YYYY)",
     "start": "Start",
     "end": "End",
     "absences": "Absences",
@@ -2257,7 +2285,7 @@
     "week_hours": "{{hours}} this week",
     "classes_n": "{{count}} course(s)",
     "free_title": "Free rooms and teachers",
-    "date": "Date (YYYY-MM-DD)",
+    "date": "Date (DD/MM/YYYY)",
     "search": "Search",
     "rooms": "Rooms",
     "teachers": "Teachers",
@@ -2313,7 +2341,10 @@
     "wd_4": "Thu",
     "wd_5": "Fri",
     "wd_6": "Sat",
-    "wd_7": "Sun"
+    "wd_7": "Sun",
+    "time_format": "Time as HH:MM",
+    "end_after_start": "The end must be after the start",
+    "to_before_from": "The end date is before the start date"
   },
   "sched": {
     "timetable": "Timetable",
@@ -2345,7 +2376,8 @@
     "conflict_absent": "{{teacher}} is absent that day",
     "reason": "Reason",
     "reason_hint": "Saving anyway needs a reason (audit log).",
-    "override": "Save anyway"
+    "override": "Save anyway",
+    "open_settings": "Open settings"
   },
   "textbooks": {
     "title": "Textbooks and keys",
@@ -2631,7 +2663,10 @@
     "number": "Please enter a valid number.",
     "phone": "Invalid number: 9 digits (e.g. 6 99 12 34 56) or international format with +.",
     "email": "Invalid e-mail address.",
-    "payment_blocked": "Blocked for non-payment: settle the balance or lift the block in the student's file."
+    "payment_blocked": "Blocked for non-payment: settle the balance or lift the block in the student's file.",
+    "right_missing": "The management has removed this right from your account. Please ask them if you need it.",
+    "network_owner": "In a network only the network head appoints branch managers.",
+    "not_yourself": "You cannot change your own access."
   },
   "ui": {
     "group_messages": "Messages",

@@ -71,8 +71,9 @@ describe('director view', () => {
       is_me: false,
       open_classes: 0,
     } as unknown as StaffRow;
-    expect(staffActions(row)).toEqual({ toggle: true, changeRole: false, remove: true });
-    expect(staffActions({ ...row, role: 'tutor' } as StaffRow).changeRole).toBe(false);
+    // remote director and tutor can now be switched to another staff role (QA round 3)
+    expect(staffActions(row)).toEqual({ toggle: true, changeRole: true, remove: true, rights: false });
+    expect(staffActions({ ...row, role: 'tutor' } as StaffRow).changeRole).toBe(true);
     expect(staffActions({ ...row, role: 'teacher' } as StaffRow).changeRole).toBe(true);
   });
 

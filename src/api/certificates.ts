@@ -20,7 +20,7 @@ export interface CertificateRow {
   replaced_by: string | null;
   revoked_reason: string | null;
   created_at: string;
-  data: { student_name?: string; final_grade_pct?: number | null; hours?: number | null; start_date?: string; end_date?: string; date_of_birth?: string | null };
+  data: { student_name?: string; final_grade_pct?: number | null; modules?: Partial<Record<'lesen' | 'horen' | 'schreiben' | 'sprechen', number>> | null; hours?: number | null; start_date?: string; end_date?: string; date_of_birth?: string | null };
 }
 
 export async function listCertificates(filter: { centreId?: string | null; classId?: string | null; studentId?: string | null; status?: CertStatus | null }): Promise<CertificateRow[]> {

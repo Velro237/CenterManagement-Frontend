@@ -35,6 +35,8 @@ test('owner marks a student passed → owner approves → PDF; verify shows vali
   await expect(card).toContainText('Brouillon');
   const generated = page.waitForResponse((r) => r.url().includes('/generate-certificate'));
   await card.getByTestId('cert-approve').click();
+  // results below 60 % ask for a second, explicit confirmation
+  if (await card.getByTestId('cert-weak').isVisible()) await card.getByTestId('cert-approve-confirm').click();
   const body = await (await generated).json();
   expect(body.status).toBe('issued');
   expect(body.url).toContain('/storage/v1/object/sign/certificates/'); // opened in a new tab for download

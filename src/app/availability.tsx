@@ -18,7 +18,8 @@ import {
 import { useActive } from '@/auth/AuthProvider';
 import { AsyncView, EmptyState, Row, Screen, SectionTitle } from '@/components/ui';
 import { Picker } from '@/features/common/Picker';
-import { formatDate, isoDate } from '@/lib/format';
+import { errorText } from '@/lib/errors';
+import { formatDate, isoDate, parseDateInput } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
 
 const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7];
@@ -96,13 +97,25 @@ function TeamOverview({ centreId }: { centreId: string }) {
 function PersonAvailability({ centreId, profileId, title }: { centreId: string; profileId: string | null; title: string }) {
   const { t } = useTranslation();
   const state = useAsync(() => myAvailability(centreId, profileId), [centreId, profileId]);
+  // the hours card remounts after a save (fresh windows), so its confirmation lives here
+  const [savedNote, setSavedNote] = useState<string | null>(null);
   return (
     <Screen testID="availability-person" refreshing={state.loading} onRefresh={state.reload}>
       <Stack.Screen options={{ headerShown: true, title: state.data && profileId ? t('planning.availability_of', { name: state.data.name }) : title }} />
       <AsyncView state={state}>
         {(d) => (
           <>
-            <WeeklyHours key={JSON.stringify(d.windows)} centreId={centreId} profileId={profileId} data={d} onSaved={state.reload} />
+            <WeeklyHours
+              key={JSON.stringify(d.windows)}
+              centreId={centreId}
+              profileId={profileId}
+              data={d}
+              savedNote={savedNote}
+              onSaved={(note) => {
+                setSavedNote(note);
+                void state.reload();
+              }}
+            />
             <Absences centreId={centreId} profileId={profileId} data={d} onChanged={state.reload} />
           </>
         )}
@@ -111,10 +124,22 @@ function PersonAvailability({ centreId, profileId, title }: { centreId: string; 
   );
 }
 
-function WeeklyHours({ centreId, profileId, data, onSaved }: { centreId: string; profileId: string | null; data: MyAvailability; onSaved: () => void }) {
+function WeeklyHours({
+  centreId,
+  profileId,
+  data,
+  savedNote,
+  onSaved,
+}: {
+  centreId: string;
+  profileId: string | null;
+  data: MyAvailability;
+  savedNote: string | null;
+  onSaved: (note: string) => void;
+}) {
   const { t } = useTranslation();
   const [rows, setRows] = useState<Window[]>(data.windows);
-  const [msg, setMsg] = useState<{ type: 'error' | 'info'; text: string } | null>(null);
+  const [msg, setMsg] = useState<{ type: 'error' | 'info'; text: string } | null>(savedNote ? { type: 'info', text: savedNote } : null);
   const [busy, setBusy] = useState(false);
   const set = (i: number, patch: Partial<Window>) => setRows((r) => r.map((x, j) => (j === i ? { ...x, ...patch } : x)));
   const save = async () => {
@@ -124,10 +149,9 @@ function WeeklyHours({ centreId, profileId, data, onSaved }: { centreId: string;
     setMsg(null);
     try {
       await saveAvailability(centreId, rows, profileId);
-      setMsg({ type: 'info', text: t('planning.saved') });
-      onSaved();
+      onSaved(t('planning.saved'));
     } catch (e) {
-      setMsg({ type: 'error', text: (e as Error).message });
+      setMsg({ type: 'error', text: errorText(t, e) });
     } finally {
       setBusy(false);
     }
@@ -195,17 +219,21 @@ function Absences({ centreId, profileId, data, onChanged }: { centreId: string; 
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ type: 'error' | 'info'; text: string } | null>(null);
+  const fromIso = parseDateInput(from);
+  const toIso = to.trim() ? parseDateInput(to) : fromIso;
+  const dateError = !fromIso || !toIso ? t('errors.date') : toIso < fromIso ? t('planning.to_before_from') : null;
   const submit = async () => {
+    if (dateError || !fromIso || !toIso) return setMsg({ type: 'error', text: dateError ?? t('errors.date') });
     setBusy(true);
     setMsg(null);
     try {
-      const r = await addAbsence(centreId, { from, to: to < from ? from : to, reason, start: wholeDay ? null : start, end: wholeDay ? null : end }, profileId);
+      const r = await addAbsence(centreId, { from: fromIso, to: toIso, reason, start: wholeDay ? null : start, end: wholeDay ? null : end }, profileId);
       const n = r.affected_sessions.length;
       setMsg({ type: 'info', text: n ? t('planning.absence_saved_hit', { count: n }) : t('planning.absence_saved') });
       setReason('');
       onChanged();
     } catch (e) {
-      setMsg({ type: 'error', text: (e as Error).message });
+      setMsg({ type: 'error', text: errorText(t, e) });
     } finally {
       setBusy(false);
     }
@@ -230,7 +258,7 @@ function Absences({ centreId, profileId, data, onChanged }: { centreId: string; 
                   await removeAbsence(a.id);
                   onChanged();
                 } catch (e) {
-                  setMsg({ type: 'error', text: (e as Error).message });
+                  setMsg({ type: 'error', text: errorText(t, e) });
                 }
               }}
             />
@@ -244,6 +272,7 @@ function Absences({ centreId, profileId, data, onChanged }: { centreId: string; 
             <TextInput dense mode="outlined" label={t('planning.date_from')} value={from} onChangeText={setFrom} style={{ minWidth: 140 }} testID="abs-from" />
             <TextInput dense mode="outlined" label={t('planning.date_to')} value={to} onChangeText={setTo} style={{ minWidth: 140 }} testID="abs-to" />
           </Row>
+          {dateError && from.trim() ? <HelperText type="error" testID="abs-date-error">{dateError}</HelperText> : null}
           <Checkbox.Item label={t('planning.whole_day')} status={wholeDay ? 'checked' : 'unchecked'} onPress={() => setWholeDay((v) => !v)} testID="abs-whole-day" />
           {!wholeDay ? (
             <Row>
@@ -260,7 +289,7 @@ function Absences({ centreId, profileId, data, onChanged }: { centreId: string; 
         </Card.Content>
         <Card.Actions>
           <View />
-          <Button mode="contained" icon="calendar-remove" testID="abs-save" loading={busy} disabled={busy || !/^\d{4}-\d{2}-\d{2}$/.test(from)} onPress={submit}>
+          <Button mode="contained" icon="calendar-remove" testID="abs-save" loading={busy} disabled={busy} onPress={submit}>
             {t('planning.add_absence')}
           </Button>
         </Card.Actions>

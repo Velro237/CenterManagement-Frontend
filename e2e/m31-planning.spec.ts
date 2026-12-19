@@ -10,14 +10,17 @@ test('student: next session with time, room and teacher; full timetable', async 
   await loginEmail(page, 'student.a@demo.cm');
   const card = page.getByTestId('my-schedule-card');
   await expect(card).toBeVisible();
-  await expect(page.getByTestId('my-schedule-line')).toContainText('Salle 1');
+  // the next session depends on the time of day (student.a is in two courses); room and teacher must be named
+  await expect(page.getByTestId('my-schedule-line')).toContainText(/Salle \d.*Prof./);
   await page.screenshot({ path: 'test-results/planning-student-home.png', fullPage: false });
   await page.getByTestId('my-schedule-open').click();
   await expect(page.getByTestId('my-schedule-screen')).toBeVisible();
   // planned lessons start with the next lesson; look in this week and the next one
   const screen = page.getByTestId('my-schedule-screen');
-  if (!(await screen.getByText('Menschen A1 · L3', { exact: false }).count())) await screen.getByTestId('week-next').click();
-  await expect(screen.getByText('Menschen A1 · L3', { exact: false }).first()).toBeVisible();
+  // earlier specs may already have promoted student.a from A1 to A2 (m23), so look for any planned topic
+  await expect(screen.getByTestId('week-label')).toBeVisible();
+  if (!(await screen.getByText(/Prévu :/).count())) await screen.getByTestId('week-next').click();
+  await expect(screen.getByText(/Prévu :/).first()).toBeVisible();
   await page.screenshot({ path: 'test-results/planning-student-week.png', fullPage: true });
   await page.goBack();
   await logout(page);

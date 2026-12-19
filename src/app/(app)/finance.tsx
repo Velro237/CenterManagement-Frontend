@@ -21,19 +21,22 @@ import { offlineQueue } from "@/lib/offline";
 import type { Job } from "@/lib/offlineQueue";
 import { openUrl } from "@/lib/open";
 import { useAsync } from "@/lib/useAsync";
+import { useRightStatus } from "@/features/staff/useRights";
 
 export default function FinanceTab() {
   const { t } = useTranslation();
   const { centreId, role } = useActive();
   const deskPay = useModule("front_desk_payments");
   const isOwner = role === "owner";
+  const seeFinanceState = useRightStatus("finance");
+  const seeFinance = seeFinanceState === true;
   const [view, setView] = useState<"overdue" | "payments" | "summary">(
     "overdue",
   );
   const overdue = useAsync(
     () => getOverdueList(centreId!),
     [centreId],
-    !!centreId && view === "overdue",
+    !!centreId && view === "overdue" && seeFinance,
   );
   const payments = useAsync(
     () => listPayments(centreId!),
@@ -88,7 +91,7 @@ export default function FinanceTab() {
   return (
     <Screen testID="finance-screen">
       <Row style={{ flexWrap: "wrap", gap: 4 }}>
-        {deskPay ? (
+        {deskPay && seeFinance ? (
           <Button
             compact
             icon="cash-register"
@@ -163,7 +166,8 @@ export default function FinanceTab() {
         onValueChange={(v) => setView(v as typeof view)}
         buttons={buttons}
       />
-      {view === "overdue" ? (
+      {view === "overdue" && seeFinanceState === false ? <EmptyState icon="lock-outline" title={t("errors.right_missing")} /> : null}
+      {view === "overdue" && seeFinance ? (
         <AsyncView state={overdue}>
           {(rows) =>
             rows.length === 0 ? (
@@ -182,6 +186,8 @@ export default function FinanceTab() {
                     key={r.student_id}
                     testID="overdue-row"
                     title={`${r.full_name} · ${formatXAF(r.overdue_amount)}`}
+                    titleNumberOfLines={2}
+                    descriptionNumberOfLines={3}
                     description={`${r.classes ?? ""} · ${t("finance.days_late", { count: r.days_overdue })} · ${r.phone ?? ""}`}
                     onPress={() => router.push(`/student/${r.student_id}`)}
                     right={() =>

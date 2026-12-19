@@ -103,7 +103,14 @@ export interface StaffRow {
   has_account: boolean;
   is_me: boolean;
   open_classes: number;
+  /** front desk only: the five switchable rights */
+  rights?: StaffRights | null;
 }
+export const STAFF_RIGHTS = ['payments', 'fees', 'students', 'delete', 'finance'] as const;
+export type StaffRight = (typeof STAFF_RIGHTS)[number];
+export type StaffRights = Record<StaffRight, boolean>;
+/** roles the owner can invite: staff roles plus a co-manager (owner) outside a network */
+export type InviteRole = StaffRole | 'owner';
 
 // ---- super admin -----------------------------------------------------------------------------
 export async function getPlatformOverview(): Promise<PlatformOverview> {
@@ -171,7 +178,7 @@ export async function broadcast(title: string, body: string, audience: Audience,
 export async function listStaff(centreId: string): Promise<StaffRow[]> {
   return unwrap(await supabase.rpc('staff_list', { p_centre: centreId })) as never;
 }
-export async function inviteStaff(centreId: string, s: { full_name: string; role: StaffRole; phone?: string; email?: string }): Promise<string> {
+export async function inviteStaff(centreId: string, s: { full_name: string; role: InviteRole; phone?: string; email?: string }): Promise<string> {
   return unwrap(
     await supabase.rpc('invite_staff', {
       p_centre: centreId,
@@ -190,6 +197,12 @@ export async function changeStaffRole(id: string, role: StaffRole): Promise<void
 }
 export async function removeStaff(id: string): Promise<void> {
   unwrap(await supabase.rpc('remove_staff', { p_membership: id }));
+}
+export async function setStaffRights(id: string, rights: Partial<StaffRights>): Promise<StaffRights> {
+  return unwrap(await supabase.rpc('set_staff_rights', { p_membership: id, p_rights: rights })) as unknown as StaffRights;
+}
+export async function getMyRights(centreId: string): Promise<StaffRights> {
+  return unwrap(await supabase.rpc('my_rights', { p_centre: centreId })) as unknown as StaffRights;
 }
 
 // ---- helpers ---------------------------------------------------------------------------------

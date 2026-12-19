@@ -9,15 +9,18 @@ import { AsyncView, EmptyState, Screen, StatusChip } from "@/components/ui";
 import { formatXAF } from "@/lib/format";
 import { useAsync } from "@/lib/useAsync";
 import { errorText } from '@/lib/errors';
+import { useRightStatus } from "@/features/staff/useRights";
 
 /** Closing of the till: what each staff member took today, and the counted cash. Front desk sees only their own. */
 export default function TillScreen() {
   const { t } = useTranslation();
   const { centreId, profileId } = useActive();
+  const allowedState = useRightStatus("finance");
+  const allowed = allowedState === true;
   const report = useAsync(
     () => getTillReport(centreId!),
     [centreId],
-    !!centreId,
+    !!centreId && allowed,
   );
   const [counted, setCounted] = useState("");
   const [note, setNote] = useState("");
@@ -31,7 +34,8 @@ export default function TillScreen() {
       onRefresh={report.reload}
     >
       <Stack.Screen options={{ headerShown: true, title: t("fees.till") }} />
-      <AsyncView state={report}>
+      {allowedState === false ? <EmptyState icon="lock-outline" title={t("errors.right_missing")} /> : null}
+      {allowed ? <AsyncView state={report}>
         {(r) => (
           <>
             {r.staff.length === 0 ? (
@@ -115,7 +119,7 @@ export default function TillScreen() {
             ) : null}
           </>
         )}
-      </AsyncView>
+      </AsyncView> : null}
     </Screen>
   );
 }
