@@ -115,7 +115,7 @@ describe('teacher planning card', () => {
     expect(screen.getByTestId('tp-class-b')).toHaveTextContent(/Zeit reicht nicht · 10 h fehlen/);
     expect(screen.getByTestId('tp-no-hours')).toBeTruthy();
     fireEvent.press(screen.getByTestId('tp-class-b'));
-    expect(mockPush).toHaveBeenCalledWith('/plan/b');
+    expect(mockPush).toHaveBeenCalledWith('/class/b');
   });
 });
 

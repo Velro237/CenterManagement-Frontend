@@ -5,8 +5,8 @@ export type AttendanceStatus = 'present' | 'absent' | 'late' | 'excused';
 
 export interface TeacherOverview {
   classes: { id: string; name: string; level: string | null; level_label?: string; level_key?: string; language?: string; room: string | null; students: number; schedule: import('./types').ScheduleSlot[] }[];
-  today: { id: string; class_id: string; class_name: string; start_time: string; end_time: string; status: string; topic: string | null; marked: number }[];
-  upcoming: { id: string; class_id: string; class_name: string; date: string; start_time: string; end_time: string }[];
+  today: { id: string; class_id: string; class_name: string; start_time: string; end_time: string; status: string; topic: string | null; marked: number; substitute?: boolean }[];
+  upcoming: { id: string; class_id: string; class_name: string; date: string; start_time: string; end_time: string; substitute?: boolean }[];
   to_grade: number;
   unmarked_sessions: number;
 }
@@ -25,11 +25,12 @@ export interface SessionRow {
   status: string;
   kind?: 'lesson' | 'practice';
   attendance?: { count: number }[];
+  substitute?: { full_name: string } | null;
 }
 
 export async function listSessions(classId: string): Promise<SessionRow[]> {
   return unwrap(
-    await supabase.from('sessions').select('id, class_id, date, start_time, end_time, topic, status, kind, attendance(count)').eq('class_id', classId).order('date', { ascending: false }).order('start_time').limit(60),
+    await supabase.from('sessions').select('id, class_id, date, start_time, end_time, topic, status, kind, attendance(count), substitute:profiles!sessions_substitute_id_fkey(full_name)').eq('class_id', classId).order('date', { ascending: false }).order('start_time').limit(60),
   ) as unknown as SessionRow[];
 }
 

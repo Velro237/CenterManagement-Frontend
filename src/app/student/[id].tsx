@@ -33,7 +33,7 @@ import { HistorySection } from "@/features/students/HistorySection";
 import { formatDate, formatXAF, isoDate } from "@/lib/format";
 import { openUrlFrom } from "@/lib/open";
 import { useAsync } from "@/lib/useAsync";
-import { levelLabel } from "@/lib/levels";
+import { levelLabel, withLevel } from "@/lib/levels";
 
 export default function StudentDetailScreen() {
   const { t } = useTranslation();
@@ -233,7 +233,7 @@ export default function StudentDetailScreen() {
                     onChange={setClassId}
                     options={(classes.data ?? []).map((c) => ({
                       value: c.id,
-                      label: `${levelLabel(t, c.level)} · ${c.name}`,
+                      label: withLevel(levelLabel(t, c.level), c.name),
                     }))}
                   />
                 </Dialog.Content>

@@ -56,6 +56,8 @@ const ICONS: Record<string, string> = {
   case_document_rejected: 'file-alert-outline',
   pass_allocated: 'ticket-confirmation-outline',
   teacher_absent: 'account-clock-outline',
+  substitute_assigned: 'account-switch',
+  reports_to_comment: 'file-document-edit-outline',
 };
 
 export default function NotificationsScreen() {

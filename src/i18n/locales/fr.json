@@ -56,7 +56,23 @@
     "invalid": "Identifiants invalides",
     "code_sent": "Code envoyé au {{phone}}",
     "no_membership": "Votre compte n'est rattaché à aucun centre. Contactez l'accueil de votre centre.",
-    "demo_hint": "Démo : owner1@demo.cm / Demo1234!"
+    "demo_hint": "Démo : owner1@demo.cm / Demo1234!",
+    "back_to_login": "Retour à la connexion",
+    "continue": "Continuer",
+    "forgot": "Mot de passe oublié ? / Première connexion",
+    "forgot_need_email": "Saisissez d'abord votre adresse e-mail.",
+    "forgot_sent": "Un lien pour choisir le mot de passe a été envoyé à {{email}}.",
+    "link_checking": "Vérification du lien…",
+    "link_invalid": "Ce lien est invalide ou expiré. Demandez un nouveau lien depuis la page de connexion.",
+    "new_password": "Nouveau mot de passe",
+    "password_mismatch": "Les deux mots de passe ne sont pas identiques.",
+    "password_set": "Mot de passe enregistré. Vous êtes connecté(e).",
+    "password_short": "Au moins 8 caractères.",
+    "repeat_password": "Répéter le mot de passe",
+    "save_password": "Enregistrer le mot de passe",
+    "set_password": "Choisir un mot de passe",
+    "set_password_hint": "Compte : {{email}}. Choisissez votre mot de passe pour vous connecter.",
+    "welcome_set_password": "Bienvenue ! Choisissez votre mot de passe"
   },
   "roles": {
     "super_admin": "Super admin",
@@ -169,7 +185,11 @@
       "failed": "Échoué",
       "dropped": "Abandonné",
       "transferred": "Transféré"
-    }
+    },
+    "doc_download": "Télécharger",
+    "doc_tap_to_open": "toucher pour ouvrir",
+    "my_documents": "Mes documents",
+    "my_documents_hint": "Vos documents au centre : ouvrez-les, téléchargez-les ou ajoutez-en (pièce d'identité, diplômes…)."
   },
   "fee": {
     "course": "Cours",
@@ -254,7 +274,8 @@
     "level_key": "Code du niveau (ex. Kids 1)",
     "new_level": "Nouveau niveau",
     "new_level_hint": "Toute langue : CECR, HSK, JLPT, TOPIK ou niveaux propres au centre.",
-    "level_exists": "Ce niveau existe déjà pour cette langue"
+    "level_exists": "Ce niveau existe déjà pour cette langue",
+    "name_hint": "Sans l'horaire dans le nom : les jours et heures s'affichent automatiquement et suivent les changements. Les séances sont créées dès l'enregistrement."
   },
   "teacher": {
     "today": "Mes cours aujourd'hui",
@@ -573,7 +594,22 @@
     "failed": "Paiement échoué",
     "failed_hint": "Aucun montant n'a été débité. Réessayez.",
     "start_learning": "Commencer à apprendre",
-    "by_centre": "Votre centre vous attribue le pass."
+    "by_centre": "Votre centre vous attribue le pass.",
+    "missing": "pas de note",
+    "no_grades": "Aucune note pour ce cours : impossible de vérifier la réussite.",
+    "not_met_title": "{{name}} : conditions de réussite non remplies",
+    "not_ok_short": "sous le minimum",
+    "ok_short": "conditions remplies",
+    "override": "Valider par exception",
+    "owner_only": "Seul(e) le directeur / la directrice peut valider une exception (avec un motif).",
+    "reason": "Motif de l'exception",
+    "reason_hint": "Au moins 5 caractères, enregistré dans le journal d'audit.",
+    "rule_hint": "Réussite : moyenne ≥ {{mark}} % et chaque module ≥ {{min}} % (Lesen, Hören, Schreiben, Sprechen).",
+    "short_horen": "H",
+    "short_lesen": "L",
+    "short_schreiben": "S",
+    "short_sprechen": "Sp",
+    "total_line": "Moyenne : {{pct}} % (minimum {{mark}} %)"
   },
   "learn": {
     "locked": "Contenu verrouillé",
@@ -710,7 +746,9 @@
     "case_stage": "{{title}} : étape « {{stage}} »",
     "case_appointment": "Rendez-vous : {{title}}, le {{at}}",
     "case_document_rejected": "{{title}} : « {{label}} » à refaire ({{note}})",
-    "student_transferred": "Vous êtes transféré(e) de {{from}} vers {{to}}."
+    "student_transferred": "Vous êtes transféré(e) de {{from}} vers {{to}}.",
+    "substitute_assigned": "Vous remplacez {{sessions}} séance(s) de {{class_name}} du {{from}} au {{to}}.",
+    "reports_to_comment": "{{class_name}} est terminé : {{count}} bulletin(s) attendent votre commentaire."
   },
   "writing": {
     "overall": "Note IA : {{score}}/20",
@@ -882,7 +920,7 @@
       "failed": "Échoué",
       "dropped": "Abandon"
     },
-    "mark_passed": "Réussi",
+    "mark_passed": "Marquer réussi",
     "undo": "Annuler"
   },
   "certs": {
@@ -1093,7 +1131,8 @@
       "mock_passed": "Examen blanc réussi",
       "ddd_master": "Maître der/die/das",
       "points_1000": "1 000 points"
-    }
+    },
+    "no_class": "Ouvrez le classement depuis une classe."
   },
   "health": {
     "title": "État du système",
@@ -1234,7 +1273,13 @@
       "delete_hint": "Supprimer des documents, frais et autres entrées (restaurables par la direction)",
       "finance": "Caisse et impayés",
       "finance_hint": "Voir la caisse du jour, la clôturer, voir la liste des impayés"
-    }
+    },
+    "link_failed": "Personne ajoutée, mais l'e-mail n'est pas parti : {{error}}",
+    "send_link": "Envoyer le lien de connexion",
+    "send_reset": "Renvoyer un lien (mot de passe)",
+    "sms_login_hint": "Personne ajoutée. Elle se connecte avec son numéro (code par SMS).",
+    "link_sent": "Invitation envoyée à {{email}} : elle choisit son mot de passe via le lien.",
+    "reset_sent": "Lien pour choisir le mot de passe envoyé à {{email}}."
   },
   "languages": {
     "de": "Allemand",
@@ -2210,7 +2255,9 @@
     "decided_repeat": "{{name}} : redoublement enregistré.",
     "my_title": "Évaluations · {{name}}",
     "running_of": "Moyenne actuelle {{pct}} % (passage {{pass}} %)",
-    "risk_hint": "Attention : vous êtes sous {{pass}} %. Parlez à votre enseignant."
+    "risk_hint": "Attention : vous êtes sous {{pass}} %. Parlez à votre enseignant.",
+    "module_min": "Minimum par module (%)",
+    "module_min_hint": "Chaque module (Lesen, Hören, Schreiben, Sprechen) doit atteindre ce minimum. Vide = pas de minimum par module."
   },
   "reports": {
     "title": "Bulletins",
@@ -2377,7 +2424,9 @@
     "reason": "Motif",
     "reason_hint": "Enregistrer quand même nécessite un motif (journal d’audit).",
     "override": "Enregistrer quand même",
-    "open_settings": "Ouvrir les réglages"
+    "open_settings": "Ouvrir les réglages",
+    "change_teacher": "Changer d'enseignant",
+    "substitute_hint": "Astuce : gardez l'enseignant prévu et confiez seulement ces jours à un remplaçant (bouton « Remplaçant » de la classe)."
   },
   "textbooks": {
     "title": "Manuels et corrigés",
@@ -2666,11 +2715,62 @@
     "payment_blocked": "Bloqué pour impayé : régularisez le paiement ou levez le blocage dans la fiche de l'élève.",
     "right_missing": "Ce droit vous a été retiré par la direction. Adressez-vous à elle si vous en avez besoin.",
     "network_owner": "Dans un réseau, seule la direction du réseau nomme les responsables de filiale.",
-    "not_yourself": "Vous ne pouvez pas modifier votre propre accès."
+    "not_yourself": "Vous ne pouvez pas modifier votre propre accès.",
+    "pass_rule": "Conditions de réussite non remplies (moyenne ou un module sous le minimum).",
+    "absence_past": "Une absence passée ne peut être saisie que par l'accueil ou la direction.",
+    "substitute_teacher": "Le remplaçant doit être un enseignant actif du centre, autre que l'enseignant principal."
   },
   "ui": {
     "group_messages": "Messages",
     "group_teaching": "Enseignement",
     "group_admin": "Gestion"
+  },
+  "learner": {
+    "title": "Apprenant",
+    "attendance": "Présence",
+    "attendance_detail": "Présence et devoirs",
+    "attendance_line": "{{present}} présent(s), {{late}} retard(s), {{absent}} absence(s), {{excused}} excusée(s) sur {{total}} séances",
+    "full_profile": "Fiche complète (paiements, documents)",
+    "grades": "Notes",
+    "homework": "Devoirs rendus",
+    "homework_missing": "{{count}} devoir(s) non rendu(s)",
+    "module_min": "Minimum par module : {{min}} %",
+    "modules": "Les 4 modules",
+    "no_comment": "Pas encore de commentaire",
+    "no_grades": "Pas encore de notes",
+    "not_yet": "Pas (encore) admis : un module ou la moyenne est sous le minimum",
+    "on_track": "Conditions de réussite remplies",
+    "total": "Moyenne"
+  },
+  "substitute": {
+    "button": "Remplaçant",
+    "by": "remplacé par {{name}}",
+    "days": "Jours concernés",
+    "days_all": "Aucun jour choisi : toutes les séances de la période.",
+    "days_some": "Seules les séances de ces jours.",
+    "from": "Du (facultatif)",
+    "to": "Au (facultatif)",
+    "hint": "Un autre enseignant donne certaines séances (ex. mardi et jeudi). L'enseignant principal reste responsable du cours. Seules les séances futures non pointées changent.",
+    "none": "Aucun (rendre à l'enseignant principal)",
+    "saved_one": "{{count}} séance mise à jour.",
+    "saved_other": "{{count}} séances mises à jour.",
+    "teacher": "Remplaçant",
+    "title": "Remplaçant pour des séances"
+  },
+  "teacher_reports": {
+    "hint": "Fin de cours : ajoutez votre commentaire, puis la direction signe.",
+    "line": "{{count}} sans commentaire sur {{total}}",
+    "title": "Bulletins à compléter"
+  },
+  "teacher_week": {
+    "conflict": "Conflit",
+    "room": "{{room}}",
+    "students_one": "{{count}} apprenant",
+    "students_other": "{{count}} apprenants",
+    "substitute": "remplacement",
+    "substitute_for": "Remplacement de {{teacher}}",
+    "title": "Ma semaine",
+    "total_one": "{{count}} séance · {{hours}} h · {{classes}} classe(s)",
+    "total_other": "{{count}} séances · {{hours}} h · {{classes}} classe(s)"
   }
 }

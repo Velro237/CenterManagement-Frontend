@@ -89,7 +89,7 @@ jobs:
         if: env.HAS_BACKEND_TOKEN == 'true'
         working-directory: backend
         run: |
-          supabase start -x studio,imgproxy,mailpit,logflare,vector,supavisor,edge-runtime
+          supabase start -x studio,imgproxy,logflare,vector,supavisor,edge-runtime
           nohup deno run -A scripts/dev-functions.ts > /tmp/devfn.log 2>&1 &
           for i in $(seq 1 30); do curl -sf http://127.0.0.1:54331/functions/v1/health && break; sleep 2; done
       - name: Install, export, browsers

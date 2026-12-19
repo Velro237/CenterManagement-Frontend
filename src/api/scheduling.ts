@@ -25,6 +25,12 @@ export interface Conflict {
   teacher?: string;
   capacity?: number;
   students?: number;
+  /** one session: its date and times */
+  date?: string;
+  start?: string;
+  end?: string;
+  /** a course: the weekly slots outside the teacher's hours */
+  slots?: { weekday: number; start: string; end: string }[];
 }
 /** Result of a scheduling write: saved, or the conflicts that block it (nothing saved). */
 export type ScheduleResult = { conflicts: Conflict[] } | { id?: string; saved?: boolean; overridden?: boolean };
@@ -126,6 +132,10 @@ export interface TimetableSession {
   students?: number;
   topic?: string | null;
   conflict_types?: Conflict['type'][];
+  /** round 4: a substitute gives this lesson instead of the class teacher */
+  substitute?: boolean;
+  class_teacher?: string | null;
+  level_label?: string | null;
 }
 export interface Timetable {
   enabled: boolean;

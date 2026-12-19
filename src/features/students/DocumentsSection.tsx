@@ -2,14 +2,14 @@ import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from 'expo-image-picker';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, HelperText, List, TextInput } from 'react-native-paper';
+import { Button, HelperText, IconButton, List, TextInput } from 'react-native-paper';
 
 import { signedUrl } from '@/api/finance';
 import type { DocumentRow } from '@/api/types';
 import { Row, SectionTitle } from '@/components/ui';
 import { Picker } from '@/features/common/Picker';
 import { formatDate } from '@/lib/format';
-import { openUrlFrom } from '@/lib/open';
+import { downloadUrlFrom, openUrlFrom } from '@/lib/open';
 import { supabase } from '@/lib/supabase';
 import { uploadFile, type PickedFile } from '@/lib/upload';
 import { errorText } from '@/lib/errors';
@@ -72,7 +72,8 @@ export function DocumentsSection({
         owner_type: 'user',
         owner_profile_id: ownerProfileId,
         type,
-        title: title.trim() || docLabel(type),
+        // no title typed: the file's own name (photos: the document type)
+        title: title.trim() || (!f.isImage && f.name ? f.name.replace(/\.[^.]+$/, '').slice(0, 120) : '') || docLabel(type),
         storage_path: path,
         mime_type: f.isImage ? 'image/jpeg' : f.mimeType,
         size_bytes: size ?? null,
@@ -110,28 +111,36 @@ export function DocumentsSection({
         <List.Item
           key={d.id}
           title={d.title}
-          description={`${docLabel(d.type)} · ${formatDate(d.created_at)}`}
+          description={`${docLabel(d.type)} · ${formatDate(d.created_at)} · ${t('students.doc_tap_to_open')}`}
           testID={`doc-${d.id}`}
           left={(p) => <List.Icon {...p} icon={d.mime_type === 'application/pdf' ? 'file-pdf-box' : 'file-image'} />}
           onPress={() => openUrlFrom(() => signedUrl('document', d.id)).catch((e) => setError(errorText(t, e)))}
-          right={() =>
-            visibility === 'staff' && canDelete ? (
-              confirmDelete === d.id ? (
-                <Row>
-                  <Button compact textColor="#C62828" testID={`doc-delete-confirm-${d.id}`} disabled={busy} onPress={() => void remove(d.id)}>
-                    {t('students.doc_delete_confirm')}
+          right={() => (
+            <Row>
+              <IconButton
+                icon="download"
+                accessibilityLabel={t('students.doc_download')}
+                testID={`doc-download-${d.id}`}
+                onPress={() => downloadUrlFrom(() => signedUrl('document', d.id, undefined, true)).catch((e) => setError(errorText(t, e)))}
+              />
+              {visibility === 'staff' && canDelete ? (
+                confirmDelete === d.id ? (
+                  <>
+                    <Button compact textColor="#C62828" testID={`doc-delete-confirm-${d.id}`} disabled={busy} onPress={() => void remove(d.id)}>
+                      {t('students.doc_delete_confirm')}
+                    </Button>
+                    <Button compact onPress={() => setConfirmDelete(null)}>
+                      {t('common.cancel')}
+                    </Button>
+                  </>
+                ) : (
+                  <Button compact icon="delete-outline" testID={`doc-delete-${d.id}`} onPress={() => setConfirmDelete(d.id)}>
+                    {t('common.delete')}
                   </Button>
-                  <Button compact onPress={() => setConfirmDelete(null)}>
-                    {t('common.cancel')}
-                  </Button>
-                </Row>
-              ) : (
-                <Button compact icon="delete-outline" testID={`doc-delete-${d.id}`} onPress={() => setConfirmDelete(d.id)}>
-                  {t('common.delete')}
-                </Button>
-              )
-            ) : null
-          }
+                )
+              ) : null}
+            </Row>
+          )}
         />
       ))}
       <Row>

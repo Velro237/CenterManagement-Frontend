@@ -2709,14 +2709,14 @@ isOneToOne: false
                   ]
                 },"sessions": {
                   Row: {
-                    "centre_id": string,"class_id": string,"created_at": string,"created_by": string | null,"date": string,"deleted_at": string | null,"end_time": string,"id": string,"kind": string,"note": string | null,"room_id": string | null,"start_time": string,"status": string,"topic": string | null,"tutor_id": string | null,"updated_at": string
+                    "centre_id": string,"class_id": string,"created_at": string,"created_by": string | null,"date": string,"deleted_at": string | null,"end_time": string,"id": string,"kind": string,"note": string | null,"room_id": string | null,"start_time": string,"status": string,"substitute_id": string | null,"topic": string | null,"tutor_id": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "centre_id": string,"class_id": string,"created_at"?: string,"created_by"?: string | null,"date": string,"deleted_at"?: string | null,"end_time"?: string,"id"?: string,"kind"?: string,"note"?: string | null,"room_id"?: string | null,"start_time"?: string,"status"?: string,"topic"?: string | null,"tutor_id"?: string | null,"updated_at"?: string
+                    "centre_id": string,"class_id": string,"created_at"?: string,"created_by"?: string | null,"date": string,"deleted_at"?: string | null,"end_time"?: string,"id"?: string,"kind"?: string,"note"?: string | null,"room_id"?: string | null,"start_time"?: string,"status"?: string,"substitute_id"?: string | null,"topic"?: string | null,"tutor_id"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "centre_id"?: string,"class_id"?: string,"created_at"?: string,"created_by"?: string | null,"date"?: string,"deleted_at"?: string | null,"end_time"?: string,"id"?: string,"kind"?: string,"note"?: string | null,"room_id"?: string | null,"start_time"?: string,"status"?: string,"topic"?: string | null,"tutor_id"?: string | null,"updated_at"?: string
+                    "centre_id"?: string,"class_id"?: string,"created_at"?: string,"created_by"?: string | null,"date"?: string,"deleted_at"?: string | null,"end_time"?: string,"id"?: string,"kind"?: string,"note"?: string | null,"room_id"?: string | null,"start_time"?: string,"status"?: string,"substitute_id"?: string | null,"topic"?: string | null,"tutor_id"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -2736,6 +2736,18 @@ isOneToOne: false
       columns: ["room_id"]
 isOneToOne: false
       referencedRelation: "rooms"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "sessions_substitute_id_fkey"
+      columns: ["substitute_id"]
+isOneToOne: false
+      referencedRelation: "centre_students"
+      referencedColumns: ["student_id"]
+    },{
+      foreignKeyName: "sessions_substitute_id_fkey"
+      columns: ["substitute_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "sessions_tutor_id_fkey"
@@ -3652,6 +3664,9 @@ isOneToOne: false
 "class_leaderboard":
 { Args: { "p_class": string,"p_period"?: string }; Returns: Json
                            },
+"class_pass_overview":
+{ Args: { "p_class": string }; Returns: Json
+                           },
 "class_plan":
 { Args: { "p_class": string }; Returns: Json
                            },
@@ -3774,6 +3789,9 @@ isOneToOne: false
                            },
 "issue_reports":
 { Args: { "p_ids": (string)[] }; Returns: Json
+                           },
+"learner_stats":
+{ Args: { "p_class": string,"p_student": string }; Returns: Json
                            },
 "learning_catalogue":
 { Args: { "p_centre"?: string,"p_language"?: string,"p_level": Database["public"]['Enums']["level_code"] }; Returns: Json
@@ -3980,6 +3998,9 @@ isOneToOne: false
 "report_print_data":
 { Args: { "p_id": string }; Returns: Json
                            },
+"reports_to_comment":
+{ Args: { "p_centre": string }; Returns: Json
+                           },
 "request_meeting":
 { Args: { "p_alert"?: string,"p_centre": string,"p_note"?: string,"p_student": string }; Returns: string
                            },
@@ -4021,6 +4042,9 @@ isOneToOne: false
                            },
 "run_assignment_reminders":
 { Args: { "p_now"?: string }; Returns: Json
+                           },
+"run_course_end_reports":
+{ Args: { "p_today"?: string }; Returns: Json
                            },
 "run_daily_summaries":
 { Args: { "p_day"?: string }; Returns: Json
@@ -4125,7 +4149,7 @@ isOneToOne: false
 { Args: { "p_class": string,"p_students": (string)[] }; Returns: number
                            },
 "set_enrolment_result":
-{ Args: { "p_enrolment": string,"p_status": string }; Returns: Json
+{ Args: { "p_enrolment": string,"p_reason"?: string,"p_status": string }; Returns: Json
                            },
 "set_lesson_audio":
 { Args: { "p_lesson": string,"p_path": string }; Returns: undefined
@@ -4163,6 +4187,9 @@ isOneToOne: false
 "set_staff_status":
 { Args: { "p_membership": string,"p_status": string }; Returns: undefined
                            },
+"set_substitute":
+{ Args: { "p_class": string,"p_from"?: string,"p_reason"?: string,"p_teacher": string,"p_to"?: string,"p_weekdays"?: (number)[] }; Returns: Json
+                           },
 "set_target_exam":
 { Args: { "p_date"?: string,"p_level"?: Database["public"]['Enums']["level_code"],"p_session"?: string }; Returns: Json
                            },
@@ -4177,6 +4204,9 @@ isOneToOne: false
                            },
 "speaking_topic":
 { Args: { "p_item": string }; Returns: Json
+                           },
+"staff_invite_target":
+{ Args: { "p_membership": string }; Returns: Json
                            },
 "staff_list":
 { Args: { "p_centre": string }; Returns: Json

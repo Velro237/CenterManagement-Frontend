@@ -30,3 +30,12 @@ export function languagesOf(levels: LevelLike[]): string[] {
   const set = new Set(levels.map((l) => l.language ?? 'de'));
   return [...set].sort((a, b) => (a === 'de' ? -1 : b === 'de' ? 1 : a.localeCompare(b)));
 }
+
+/** "A2" + "A2 Classe 4" → "A2 Classe 4"; "A2" + "Soir" → "A2 · Soir" (no doubled level in titles). */
+export function withLevel(level: string | null | undefined, name: string): string {
+  const l = (level ?? '').trim();
+  if (!l) return name;
+  const n = name.trim();
+  if (n.toLowerCase() === l.toLowerCase() || n.toLowerCase().startsWith(`${l.toLowerCase()} `)) return n;
+  return `${l} · ${n}`;
+}

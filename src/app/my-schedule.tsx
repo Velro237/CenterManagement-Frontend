@@ -9,25 +9,34 @@ import { addDays, mondayOf } from '@/api/scheduling';
 import { useActive } from '@/auth/AuthProvider';
 import { AsyncView, EmptyState, Row, Screen, SectionTitle } from '@/components/ui';
 import { dayLabel, sessionLine } from '@/features/planning/MyScheduleCard';
+import { TeacherWeek } from '@/features/planning/TeacherWeek';
 import { formatDate, isoDate } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
 
-/** Week timetable of a student (own) or of a child (parent): time, room, teacher, planned topic, cancelled sessions. */
+/** Week timetable of a student (own) or of a child (parent): time, room, teacher, planned topic, cancelled sessions.
+ *  Teachers and tutors: their own teaching week (courses, rooms, students, substitutions). */
 export default function MyScheduleScreen() {
   const { t } = useTranslation();
   const params = useLocalSearchParams<{ centre?: string; student?: string }>();
-  const { centreId: activeCentre } = useActive();
+  const { centreId: activeCentre, role } = useActive();
   const centreId = params.centre || activeCentre;
+  const teaching = !params.student && (role === 'teacher' || role === 'tutor');
   const [week, setWeek] = useState(() => mondayOf(isoDate()));
-  const state = useAsync(() => mySchedule(centreId!, { from: week, days: 7, studentId: params.student }), [centreId, week, params.student], !!centreId);
+  const state = useAsync(
+    () => mySchedule(centreId!, { from: week, days: 7, studentId: params.student }),
+    [centreId, week, params.student],
+    !!centreId && !teaching,
+  );
   return (
     <Screen testID="my-schedule-screen" refreshing={state.loading} onRefresh={state.reload}>
-      <Stack.Screen options={{ headerShown: true, title: t('planning.my_schedule') }} />
+      <Stack.Screen options={{ headerShown: true, title: teaching ? t('teacher_week.title') : t('planning.my_schedule') }} />
       <Row style={{ alignItems: 'center', justifyContent: 'space-between', flexWrap: 'nowrap' }}>
         <IconButton icon="chevron-left" testID="week-prev" onPress={() => setWeek((w) => addDays(w, -7))} />
         <Text testID="week-label" style={{ flex: 1, textAlign: 'center' }}>{t('sched.week_of', { from: formatDate(week), to: formatDate(addDays(week, 6)) })}</Text>
         <IconButton icon="chevron-right" testID="week-next" onPress={() => setWeek((w) => addDays(w, 7))} />
       </Row>
+      {teaching && centreId ? <TeacherWeek centreId={centreId} week={week} /> : null}
+      {teaching ? null : (
       <AsyncView state={state}>
         {(d) => {
           if (d.sessions.length === 0) return <EmptyState title={t('sched.empty_week')} icon="calendar-blank-outline" />;
@@ -63,6 +72,7 @@ export default function MyScheduleScreen() {
           );
         }}
       </AsyncView>
+      )}
     </Screen>
   );
 }

@@ -152,6 +152,9 @@ export default function MoreTab() {
         />
       ) : null}
       {active?.role === 'student' ? (
+        <MenuItem testID="more-documents" title={t('students.my_documents')} icon="file-document-multiple-outline" onPress={() => router.push('/my-documents')} />
+      ) : null}
+      {active?.role === 'student' ? (
         <MenuItem
           testID="more-mistakes"
           title={t('mistakes.title')}

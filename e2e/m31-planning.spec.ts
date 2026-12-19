@@ -32,7 +32,8 @@ test('teacher: courses with students and plan status, course plan forecast, own 
   const b13 = page.getByTestId(`tp-class-${seedId('class:A:B1-3')}`);
   await expect(b13).toContainText('12/15');
   await page.screenshot({ path: 'test-results/planning-teacher-home.png', fullPage: true });
-  await b13.click();
+  await b13.click(); // round 4: the course page; its plan is one tap further
+  await page.getByTestId('open-plan').click();
   await expect(page.getByTestId('plan-forecast')).toBeVisible();
   await expect(page.getByTestId('plan-per-session')).toBeVisible();
   await page.screenshot({ path: 'test-results/planning-course-plan.png', fullPage: true });

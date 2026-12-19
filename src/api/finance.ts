@@ -50,8 +50,8 @@ export async function generateReceipt(paymentId: string): Promise<{ url: string;
   return callFunction('generate-receipt', { payment_id: paymentId });
 }
 
-export async function signedUrl(kind: string, id: string, index?: number): Promise<string> {
-  const r = await callFunction<{ url: string }>('signed-url', { kind, id, index });
+export async function signedUrl(kind: string, id: string, index?: number, download?: boolean): Promise<string> {
+  const r = await callFunction<{ url: string }>('signed-url', { kind, id, index, ...(download ? { download: true } : {}) });
   return r.url;
 }
 
