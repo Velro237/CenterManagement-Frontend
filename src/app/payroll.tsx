@@ -7,8 +7,9 @@ import { createPayroll, finalizePayroll, getPayrollPreview, listPayrollEntries, 
 import { useActive } from '@/auth/AuthProvider';
 import { AsyncView, Row, Screen, SectionTitle, StatusChip } from '@/components/ui';
 import { formatDate, formatXAF, monthRange } from '@/lib/format';
-import { openUrl } from '@/lib/open';
+import { openUrlFrom } from '@/lib/open';
 import { useAsync } from '@/lib/useAsync';
+import { errorText } from '@/lib/errors';
 
 /** Deductions typed per teacher → server format; empty/zero amounts are dropped. */
 export function buildDeductions(amounts: Record<string, string>, label: string): Record<string, { label: string; amount: number }[]> {
@@ -106,7 +107,7 @@ export default function PayrollScreen() {
       setMsg({ ok: true, text: await fn() });
       await entries.reload();
     } catch (e) {
-      setMsg({ ok: false, text: (e as Error).message });
+      setMsg({ ok: false, text: errorText(t, e) });
     } finally {
       setBusy(false);
     }
@@ -166,7 +167,7 @@ export default function PayrollScreen() {
                   rightStyle={{ marginRight: 12 }}
                 />
                 <Card.Actions>
-                  <Button icon="file-pdf-box" onPress={async () => openUrl((await payslipPdf(e.id)).url)} testID="payroll-payslip">
+                  <Button icon="file-pdf-box" onPress={() => openUrlFrom(async () => (await payslipPdf(e.id)).url)} testID="payroll-payslip">
                     {t('payroll.payslip')}
                   </Button>
                 </Card.Actions>

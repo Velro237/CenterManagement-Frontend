@@ -10,6 +10,7 @@ import { AsyncView, EmptyState, Screen } from '@/components/ui';
 import { Picker } from '@/features/common/Picker';
 import { useAsync } from '@/lib/useAsync';
 import { levelLabel } from '@/lib/levels';
+import { errorText } from '@/lib/errors';
 
 /** The centre's textbooks (references only) with their private keys. */
 export default function TextbooksScreen() {
@@ -75,7 +76,7 @@ function NewBook({ centreId, onSaved }: { centreId: string; onSaved: (id: string
             try {
               onSaved(await saveTextbook(centreId, { title: title.trim(), publisher, level_id: level || null }));
             } catch (e) {
-              setError((e as Error).message);
+              setError(errorText(t, e));
             }
           }}
         >

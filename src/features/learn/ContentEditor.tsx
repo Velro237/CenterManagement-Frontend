@@ -6,6 +6,7 @@ import { Button, Card, HelperText, IconButton, RadioButton, TextInput } from 're
 import { LEVELS } from '@/api/exams';
 import { LANGUAGE_CODES } from '@/lib/levels';
 import { Picker } from '@/features/common/Picker';
+import { errorText } from '@/lib/errors';
 
 interface DraftQuestion {
   prompt: string;
@@ -68,7 +69,7 @@ export function ContentEditor({ centreId, onSave }: { centreId: string; onSave: 
     try {
       await onSave(r);
     } catch (e) {
-      setError((e as Error).message);
+      setError(errorText(t, e));
     } finally {
       setBusy(false);
     }

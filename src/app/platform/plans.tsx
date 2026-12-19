@@ -28,10 +28,9 @@ import {
 import { AsyncView, Row, Screen, SectionTitle, StatusChip } from '@/components/ui';
 import { Picker } from '@/features/common/Picker';
 import { useAction } from '@/features/platform/useAction';
-import { formatDate, formatXAF } from '@/lib/format';
+import { formatDate, formatXAF, isIsoDate } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
 
-const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
 function FeatureChips({ value, onToggle, prefix }: { value: FeatureMap; onToggle: (k: PlanFeature) => void; prefix: string }) {
   const { t } = useTranslation();
@@ -231,7 +230,7 @@ function CentrePlanCard({ c, plans, open, onToggle, onSaved }: { c: Subscription
             <Button
               mode="contained-tonal"
               icon="content-save"
-              disabled={a.busy || !planId || (until.trim() !== '' && !ISO.test(until.trim()))}
+              disabled={a.busy || !planId || (until.trim() !== '' && !isIsoDate(until.trim()))}
               testID={`sub-save-${c.centre_id}`}
               onPress={() =>
                 planId &&

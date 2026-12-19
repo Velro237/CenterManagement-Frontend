@@ -4,13 +4,14 @@ import { useTranslation } from 'react-i18next';
 
 import { getItem, submitExercise, type ContentItem } from '@/api/learning';
 import { useActive } from '@/auth/AuthProvider';
-import { AsyncView, EmptyState, Screen } from '@/components/ui';
+import { AsyncView, Screen } from '@/components/ui';
 import { ExercisePlayer } from '@/features/learn/ExercisePlayer';
 import { LessonView } from '@/features/learn/LessonView';
 import { SpeakingPractice } from '@/features/learn/SpeakingPractice';
 import { WritingTask } from '@/features/learn/WritingTask';
 import { supabase } from '@/lib/supabase';
 import { useAsync, unwrap } from '@/lib/useAsync';
+import { LockedNotice } from '@/features/student/LockedNotice';
 
 /** Speaking topics stay usable on the free tier (3 sessions/week), so their title/situation is read from the catalogue. */
 async function loadItem(id: string): Promise<ContentItem | null> {
@@ -31,7 +32,7 @@ export default function LearnItemScreen() {
       <AsyncView state={item}>
         {(x) =>
           !x ? (
-            <EmptyState icon="lock" title={t('learn.locked')} hint={t('learn.locked_hint')} />
+            <LockedNotice />
           ) : x.kind === 'lesson' ? (
             <LessonView item={x} />
           ) : x.kind === 'speaking_topic' ? (

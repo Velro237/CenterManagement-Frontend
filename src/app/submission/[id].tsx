@@ -8,7 +8,7 @@ import { getSubmission, gradeSubmission } from '@/api/teacher';
 import { AsyncView, Row, Screen, SectionTitle } from '@/components/ui';
 import { AiFeedbackCard, GradingPanel } from '@/features/teacher/GradingPanel';
 import { formatDate } from '@/lib/format';
-import { openUrl } from '@/lib/open';
+import { openUrlFrom } from '@/lib/open';
 import { useAsync } from '@/lib/useAsync';
 
 export default function SubmissionScreen() {
@@ -39,12 +39,12 @@ export default function SubmissionScreen() {
             ) : null}
             <Row>
               {s.files.map((_, i) => (
-                <Button key={i} icon="image" mode="outlined" onPress={async () => openUrl(await signedUrl('submission_file', s.id, i))}>
+                <Button key={i} icon="image" mode="outlined" onPress={() => openUrlFrom(() => signedUrl('submission_file', s.id, i))}>
                   {t('grading.attachments')} {i + 1}
                 </Button>
               ))}
               {s.audio_path ? (
-                <Button icon="play" mode="outlined" onPress={async () => openUrl(await signedUrl('submission_audio', s.id))}>
+                <Button icon="play" mode="outlined" onPress={() => openUrlFrom(() => signedUrl('submission_audio', s.id))}>
                   {t('grading.listen')}
                 </Button>
               ) : null}

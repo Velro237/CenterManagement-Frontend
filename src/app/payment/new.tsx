@@ -7,7 +7,7 @@ import { generateReceipt, getFee, recordPayment, type RecordPaymentResult } from
 import { AsyncView, Screen } from '@/components/ui';
 import { PaymentForm } from '@/features/finance/PaymentForm';
 import { formatDate, formatXAF } from '@/lib/format';
-import { openUrl } from '@/lib/open';
+import { openUrlFrom } from '@/lib/open';
 import { useAsync } from '@/lib/useAsync';
 
 export default function NewPaymentScreen() {
@@ -42,8 +42,7 @@ export default function NewPaymentScreen() {
                     onPress={async () => {
                       setOpening(true);
                       try {
-                        const r = await generateReceipt(result.payment_id);
-                        await openUrl(r.url);
+                        await openUrlFrom(async () => (await generateReceipt(result.payment_id)).url);
                       } finally {
                         setOpening(false);
                       }

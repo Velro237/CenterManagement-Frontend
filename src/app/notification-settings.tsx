@@ -6,6 +6,7 @@ import { Card, Checkbox, HelperText, List, Switch, Text } from 'react-native-pap
 import { type Channel, CHANNELS, getMyPrefs, isEnabled, type Kind, type MyPrefs, setPref } from '@/api/notify';
 import { AsyncView, Screen } from '@/components/ui';
 import { useAsync } from '@/lib/useAsync';
+import { errorText } from '@/lib/errors';
 
 const ICON: Record<Channel, string> = { whatsapp: 'whatsapp', sms: 'message-text-outline', email: 'email-outline', push: 'bell-ring-outline' };
 
@@ -67,7 +68,7 @@ export default function NotificationSettingsScreen() {
                   try {
                     await setPref(c, k, v);
                   } catch (e) {
-                    setError((e as Error).message);
+                    setError(errorText(t, e));
                   }
                   await state.reload();
                 }}

@@ -6,6 +6,7 @@ import { Button, Card, Text } from 'react-native-paper';
 import * as practice from '@/api/practice';
 import type { ReviewItem } from '@/api/practice';
 import { EmptyState } from '@/components/ui';
+import { errorText } from '@/lib/errors';
 
 /** SM-2 grades: Again=1 (reset), Hard=3, Good=4, Easy=5. */
 export const GRADES = [
@@ -35,7 +36,7 @@ export function ReviewSession({ items, answer = practice.answerReview, onDone }:
       if (i + 1 >= items.length) onDone?.(items.length);
       setI(i + 1);
     } catch (e) {
-      setError((e as Error).message);
+      setError(errorText(t, e));
     } finally {
       setBusy(false);
     }

@@ -37,6 +37,7 @@ import { Picker } from "@/features/common/Picker";
 import { formatXAF } from "@/lib/format";
 import { levelLabel } from "@/lib/levels";
 import { useAsync } from "@/lib/useAsync";
+import { errorText } from '@/lib/errors';
 
 const num = (v: string) => (v === "" ? 0 : Number(v.replace(/\D/g, "")));
 
@@ -391,7 +392,7 @@ export default function FeePlansScreen() {
                   setEdit(null);
                   await plans.reload();
                 } catch (e) {
-                  setError((e as Error).message);
+                  setError(errorText(t, e));
                 } finally {
                   setBusy(false);
                 }

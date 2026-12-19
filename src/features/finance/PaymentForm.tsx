@@ -6,6 +6,7 @@ import { Button, HelperText, SegmentedButtons, Text, TextInput } from 'react-nat
 import { validatePayment } from '@/api/finance';
 import type { PaymentMethod } from '@/api/types';
 import { formatXAF } from '@/lib/format';
+import { errorText } from '@/lib/errors';
 
 export interface PaymentFormValues {
   amount: number;
@@ -31,7 +32,7 @@ export function PaymentForm({ balance, onSubmit }: { balance: number; onSubmit: 
     try {
       await onSubmit({ amount: n, method, reference, note });
     } catch (e) {
-      setServerError((e as Error).message);
+      setServerError(errorText(t, e));
     } finally {
       setBusy(false);
     }

@@ -9,6 +9,7 @@ import { useActive } from '@/auth/AuthProvider';
 import { AsyncView, Row, Screen } from '@/components/ui';
 import { uploadFile } from '@/lib/upload';
 import { useAsync } from '@/lib/useAsync';
+import { errorText } from '@/lib/errors';
 
 export function isHexColor(s: string): boolean {
   return /^#[0-9a-fA-F]{6}$/.test(s);
@@ -31,7 +32,7 @@ function Editor({ initial, centreId }: { initial: Template; centreId: string }) 
       const path = await uploadFile('branding', `${centreId}/certificates`, { uri: a.uri, name: a.fileName ?? 'image.png', mimeType: a.mimeType ?? 'image/png', isImage: true });
       setTpl((x) => ({ ...x, [field]: path }));
     } catch (e) {
-      setMsg({ ok: false, text: (e as Error).message });
+      setMsg({ ok: false, text: errorText(t, e) });
     } finally {
       setBusy(false);
     }
@@ -47,7 +48,7 @@ function Editor({ initial, centreId }: { initial: Template; centreId: string }) 
       await saveTemplate(tpl);
       setMsg({ ok: true, text: t('common.saved') });
     } catch (e) {
-      setMsg({ ok: false, text: (e as Error).message });
+      setMsg({ ok: false, text: errorText(t, e) });
     } finally {
       setBusy(false);
     }

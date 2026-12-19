@@ -10,6 +10,7 @@ import { formatDate, formatXAF, normalizePhone } from '@/lib/format';
 import { ApiError } from '@/lib/functions';
 import { useAsync } from '@/lib/useAsync';
 import { levelLabel } from '@/lib/levels';
+import { errorText } from '@/lib/errors';
 
 type Phase = 'form' | 'waiting' | 'paid' | 'failed';
 
@@ -37,7 +38,7 @@ export function LevelPass({ levelId, pollMs }: { levelId: string; pollMs?: numbe
       setResult(s);
       setPhase(s.status === 'paid' ? 'paid' : 'failed');
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : (e as Error).message);
+      setError(e instanceof ApiError ? e.message : errorText(t, e));
       setPhase('form');
     }
   };

@@ -16,8 +16,9 @@ import {
 } from '@/api/reports';
 import { AsyncView, EmptyState, Row, Screen, StatusChip } from '@/components/ui';
 import { formatDate } from '@/lib/format';
-import { openUrl } from '@/lib/open';
+import { openUrlFrom } from '@/lib/open';
 import { useAsync } from '@/lib/useAsync';
+import { errorText } from '@/lib/errors';
 
 /** Course reports: generate drafts for all students, comment, owner signs (sends), print the stack as one PDF. */
 export default function ClassReportsScreen() {
@@ -39,7 +40,7 @@ export default function ClassReportsScreen() {
       await state.reload();
       return true;
     } catch (e) {
-      setError((e as Error).message);
+      setError(errorText(t, e));
       return false;
     } finally {
       setBusy(false);
@@ -105,8 +106,7 @@ export default function ClassReportsScreen() {
                       disabled={busy}
                       onPress={() =>
                         void run(async () => {
-                          const r = await printReports(p.reports.slice(0, 60).map((x) => x.id));
-                          await openUrl(r.url);
+                          await openUrlFrom(async () => (await printReports(p.reports.slice(0, 60).map((x) => x.id))).url);
                         })
                       }
                     >

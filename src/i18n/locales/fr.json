@@ -147,7 +147,29 @@
     "document_type": "Type",
     "due": "Échéance",
     "no_smartphone": "Sans smartphone",
-    "no_smartphone_hint": "Le personnel saisit présences et résultats ; documents imprimés au lieu de l'application."
+    "no_smartphone_hint": "Le personnel saisit présences et résultats ; documents imprimés au lieu de l'application.",
+    "doc_type": {
+      "id_card": "Carte d'identité",
+      "passport": "Passeport",
+      "birth_certificate": "Acte de naissance",
+      "photo": "Photo",
+      "certificate": "Certificat",
+      "other": "Autre"
+    },
+    "doc_delete_confirm": "Vraiment supprimer ?",
+    "doc_too_large": "Fichier trop volumineux (max. {{mb}} Mo).",
+    "history": "Parcours dans d'autres centres",
+    "history_transfer": "Transféré de {{from}} vers {{to}}",
+    "history_attendance": "présence {{rate}} %",
+    "history_certificate": "Certificat {{level}} {{number}}",
+    "enrolment_status": {
+      "active": "En cours",
+      "completed": "Terminé",
+      "passed": "Réussi",
+      "failed": "Échoué",
+      "dropped": "Abandonné",
+      "transferred": "Transféré"
+    }
   },
   "fee": {
     "course": "Cours",
@@ -188,7 +210,13 @@
       "amount_integer": "Montant entier en FCFA",
       "amount_exceeds": "Le montant dépasse le reste à payer",
       "reference_required": "La référence Mobile Money est obligatoire"
-    }
+    },
+    "method_mock": "Paiement in-app (démo)",
+    "method_app": "Paiement in-app",
+    "method_campay": "Paiement in-app (Campay)",
+    "method_notchpay": "Paiement in-app (Notch Pay)",
+    "method_cinetpay": "Paiement in-app (CinetPay)",
+    "method_bank": "Virement"
   },
   "finance": {
     "title": "Finances",
@@ -371,9 +399,9 @@
     "left_minutes_one": "Encore {{count}} minute",
     "left_minutes_other": "Encore {{count}} minutes",
     "closed_hint": "L'enseignant n'accepte plus de remise après la date limite.",
-    "late_hint": "Tu peux encore rendre, mais la remise sera marquée en retard.",
+    "late_hint": "Vous pouvez encore rendre, mais la remise sera marquée en retard.",
     "block_hint": "Aucune remise possible après la date limite.",
-    "needs_pass_hint": "Cet exercice fait partie des contenus de l'app : active le pass niveau.",
+    "needs_pass_hint": "Cet exercice fait partie des contenus de l'app : activez le pass niveau.",
     "your_score": "Résultat : {{score}}/{{max}}",
     "confirmed": "Validé par l'enseignant",
     "auto_pending": "Corrigé automatiquement, en attente de validation",
@@ -386,7 +414,8 @@
     "digest_late": "{{count}} en retard",
     "source_book": "Du livre",
     "paper_alternative": "Fait dans le livre ? Envoie une photo",
-    "paper_alternative_hint": "Tu peux aussi faire l'exercice dans le livre ou le cahier et envoyer une photo. L'enseignant corrige."
+    "paper_alternative_hint": "Vous pouvez aussi faire l'exercice dans le livre ou le cahier et envoyer une photo. L'enseignant corrige.",
+    "due_past": "La date limite est déjà passée. Choisissez une date à venir."
   },
   "grading": {
     "title": "Corrections",
@@ -578,7 +607,7 @@
       "mixed": "Mixte"
     },
     "no_content_language": "Pas encore de contenu dans l’app pour : {{language}}",
-    "no_content_hint": "Ton cours a lieu normalement au centre. Les exercices en ligne arrivent bientôt pour cette langue.",
+    "no_content_hint": "Votre cours a lieu normalement au centre. Les exercices en ligne arrivent bientôt pour cette langue.",
     "several_correct": "Plusieurs réponses peuvent être correctes.",
     "teacher_grades": "Noté par l'enseignant"
   },
@@ -1174,7 +1203,9 @@
     "errors": {
       "duplicate": "Cette personne a déjà ce rôle",
       "open_classes": "L'enseignant a encore des classes ouvertes. Réattribuez-les d'abord."
-    }
+    },
+    "suspend_confirm": "Vraiment suspendre ?",
+    "role_confirm": "Confirmer : passer {{role}}"
   },
   "languages": {
     "de": "Allemand",
@@ -1577,7 +1608,12 @@
       "nothing": "Rien à payer.",
       "reason": "Un motif est obligatoire.",
       "key_reuse": "Ce paiement a déjà été envoyé avec d’autres données."
-    }
+    },
+    "overdue_due": "En retard : {{label}} · {{amount}} · dû depuis le {{date}}",
+    "blocked_student_hint": "Votre accès est bloqué pour impayé. Passez à l'accueil du centre pour régulariser ; l'accès revient dès le paiement.",
+    "block_reason_auto": "automatique : plus de {{days}} jours de retard",
+    "block_impact_one": "Attention : {{count}} élève a déjà plus de {{days}} jours de retard et sera bloqué demain matin à 8 h (contrôle quotidien).",
+    "block_impact_other": "Attention : {{count}} élèves ont déjà plus de {{days}} jours de retard et seront bloqués demain matin à 8 h (contrôle quotidien)."
   },
   "settings": {
     "title": "Paramètres du centre",
@@ -1988,7 +2024,8 @@
     "sees_no_finance": "Ne voit pas les paiements.",
     "accept": "Accepter",
     "decline": "Refuser",
-    "withdraw": "Retirer mon accord"
+    "withdraw": "Retirer mon accord",
+    "overdue_due": "En retard : {{label}} {{amount}}, dû depuis le {{date}}"
   },
   "desk": {
     "title": "Tâches de l'accueil",
@@ -2460,5 +2497,25 @@
     "pending": "En attente de confirmation…",
     "paid": "Payé. Abonnement valable jusqu’au {{date}}.",
     "failed": "Paiement refusé. Rien n’a été débité."
+  },
+  "errors": {
+    "network": "Pas de connexion internet. Vérifiez le réseau et réessayez.",
+    "forbidden": "Vous n'avez pas le droit de faire cette action avec ce compte.",
+    "session": "Votre session a expiré. Veuillez vous reconnecter.",
+    "duplicate": "Cet élément existe déjà.",
+    "not_found": "Élément introuvable (supprimé ou sans accès).",
+    "reason": "Veuillez indiquer un motif.",
+    "limit": "La limite de votre formule est atteinte.",
+    "pass_required": "Un pass niveau actif est nécessaire.",
+    "module_disabled": "Ce module n'est pas activé pour votre centre.",
+    "rate_limit": "Trop de tentatives. Patientez un instant puis réessayez.",
+    "sms": "Le SMS n'a pas pu être envoyé. Réessayez plus tard ou connectez-vous par e-mail.",
+    "required": "Un champ obligatoire manque.",
+    "invalid": "Une valeur saisie n'est pas valide.",
+    "date": "Date invalide. Format attendu : AAAA-MM-JJ (ex. 2002-05-14).",
+    "number": "Veuillez saisir un nombre valide.",
+    "phone": "Numéro invalide : 9 chiffres (ex. 6 99 12 34 56) ou format international avec +.",
+    "email": "Adresse e-mail invalide.",
+    "payment_blocked": "Bloqué pour impayé : régularisez le paiement ou levez le blocage dans la fiche de l'élève."
   }
 }

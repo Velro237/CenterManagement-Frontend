@@ -18,6 +18,7 @@ import { AsyncView, EmptyState, Row, Screen } from '@/components/ui';
 import { formatDate, formatDateTime, formatTime, formatXAF, isoDate } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
 import { levelLabel } from '@/lib/levels';
+import { errorText } from '@/lib/errors';
 
 export default function ClassDetailScreen() {
   const { t } = useTranslation();
@@ -79,7 +80,7 @@ export default function ClassDetailScreen() {
                       const r = await allocatePasses(c.level_id, c.id);
                       setAllocMsg(t('materials.allocated', { count: r.allocated, skipped: r.skipped, amount: formatXAF(r.amount) }));
                     } catch (e) {
-                      setAllocMsg((e as Error).message);
+                      setAllocMsg(errorText(t, e));
                     } finally {
                       setBusy(false);
                     }

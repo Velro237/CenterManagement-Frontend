@@ -1,3 +1,4 @@
+import type { TFunction } from "i18next";
 import { router } from "expo-router";
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -41,6 +42,12 @@ type Dlg =
  * collect, special agreements (with reason), and the reversible payment block.
  * Plan actions only appear when the centre uses fee plans.
  */
+/** Automatic blocks store "overdue N+ days" (server text); manual ones keep the staff member's own words. */
+function blockReason(t: TFunction, reason: string | null | undefined): string {
+  const m = /^overdue (\d+)\+ days$/.exec(reason ?? "");
+  return m ? t("fees.block_reason_auto", { days: Number(m[1]) }) : (reason ?? "");
+}
+
 export function FeesSection({
   studentId,
   studentName,
@@ -144,7 +151,7 @@ export function FeesSection({
             title={t("fees.blocked_since", {
               date: formatDate(d.block.blocked_at),
             })}
-            subtitle={`${d.block.scopes.map((s) => t(`fees.scope.${s}`)).join(", ")} · ${d.block.reason}`}
+            subtitle={`${d.block.scopes.map((s) => t(`fees.scope.${s}`)).join(", ")} · ${blockReason(t, d.block.reason)}`}
           />
           <Card.Actions>
             <Button
@@ -158,7 +165,7 @@ export function FeesSection({
       ) : null}
       {d?.next_due ? (
         <Text testID="fees-next">
-          {t("fees.next_due", {
+          {t(d.next_due.due_date && d.next_due.due_date < new Date().toISOString().slice(0, 10) ? "fees.overdue_due" : "fees.next_due", {
             label: d.next_due.label ?? "",
             amount: formatXAF(d.next_due.balance),
             date: formatDate(d.next_due.due_date),

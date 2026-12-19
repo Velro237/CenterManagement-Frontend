@@ -9,12 +9,14 @@ import { Row } from '@/components/ui';
 import { Picker } from '@/features/common/Picker';
 import { useAsync } from '@/lib/useAsync';
 import { ConflictDialog } from './ConflictDialog';
+import { errorText } from '@/lib/errors';
+import { isIsoDate } from '@/lib/format';
 
-const dateRe = /^\d{4}-\d{2}-\d{2}$/;
 const timeRe = /^\d{2}:\d{2}$/;
 
 /** Runs a scheduling write; on a conflict shows the dialog, and saving anyway repeats the write with the reason. */
 function useGuardedSave(onSaved: () => void) {
+  const { t } = useTranslation();
   const [conflicts, setConflicts] = useState<Conflict[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [last, setLast] = useState<((reason?: string) => Promise<ScheduleResult>) | null>(null);
@@ -30,7 +32,7 @@ function useGuardedSave(onSaved: () => void) {
       setConflicts(null);
       onSaved();
     } catch (e) {
-      setError((e as Error).message);
+      setError(errorText(t, e));
     }
   };
   const dialog = (
@@ -156,7 +158,7 @@ function MoveBody({
   const [end, setEnd] = useState(session.end_time.slice(0, 5));
   const [room, setRoom] = useState('');
   const g = useGuardedSave(onSaved);
-  const valid = dateRe.test(date) && timeRe.test(start) && timeRe.test(end) && end > start;
+  const valid = isIsoDate(date) && timeRe.test(start) && timeRe.test(end) && end > start;
   return (
     <>
       <Dialog.Title>{t('sched.move_title')}</Dialog.Title>

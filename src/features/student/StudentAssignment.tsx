@@ -16,11 +16,13 @@ import { ExercisePlayer } from '@/features/learn/ExercisePlayer';
 import { AiFeedbackCard } from '@/features/teacher/GradingPanel';
 import { formatDateTime } from '@/lib/format';
 import { offlineQueue, type SubmissionJob } from '@/lib/offline';
-import { openUrl } from '@/lib/open';
+import { openUrlFrom } from '@/lib/open';
 import { type PickedFile } from '@/lib/upload';
 import { useAsync } from '@/lib/useAsync';
 
 import { AudioRecorder } from './AudioRecorder';
+import { errorText } from '@/lib/errors';
+import { LockedNotice } from '@/features/student/LockedNotice';
 
 const MAX_PHOTOS = 5;
 
@@ -39,7 +41,7 @@ function Feedback({ s, max }: { s: MySubmission; max: number }) {
       <Card.Content>
         {s.teacher_feedback ? <Text>{s.teacher_feedback}</Text> : null}
         {s.teacher_feedback_audio_path ? (
-          <Button icon="play" mode="outlined" onPress={async () => openUrl(await signedUrl('feedback_audio', s.id))}>
+          <Button icon="play" mode="outlined" onPress={() => openUrlFrom(() => signedUrl('feedback_audio', s.id))}>
             {t('grading.listen')}
           </Button>
         ) : null}
@@ -90,7 +92,7 @@ function AssignmentExercise({
     <AsyncView state={content}>
       {(c) =>
         !c || c.locked ? (
-          <EmptyState icon="lock" title={t('learn.locked')} hint={t('assignments.needs_pass_hint')} />
+          <LockedNotice hintKey="assignments.needs_pass_hint" />
         ) : (
           <>
             {submission && submission.auto_score != null ? (
@@ -184,7 +186,7 @@ export function StudentAssignment({ id }: { id: string }) {
       setDraft({ text: '', photos: [], audio: null });
       await sub.reload();
     } catch (e) {
-      setError((e as Error).message);
+      setError(errorText(t, e));
     } finally {
       setBusy(false);
     }
@@ -227,12 +229,12 @@ export function StudentAssignment({ id }: { id: string }) {
                 {s.text ? <Text testID="my-submission-text">{s.text}</Text> : null}
                 <Row>
                   {s.files.map((_f, i) => (
-                    <Button key={i} icon="image" mode="outlined" onPress={async () => openUrl(await signedUrl('submission_file', s.id, i))}>
+                    <Button key={i} icon="image" mode="outlined" onPress={() => openUrlFrom(() => signedUrl('submission_file', s.id, i))}>
                       {t('student.photo_n', { n: i + 1 })}
                     </Button>
                   ))}
                   {s.audio_path ? (
-                    <Button icon="play" mode="outlined" onPress={async () => openUrl(await signedUrl('submission_audio', s.id))}>
+                    <Button icon="play" mode="outlined" onPress={() => openUrlFrom(() => signedUrl('submission_audio', s.id))}>
                       {t('grading.listen')}
                     </Button>
                   ) : null}

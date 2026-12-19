@@ -10,11 +10,11 @@ import { useActive, useSetting } from '@/auth/AuthProvider';
 import { Row, Screen, SectionTitle } from '@/components/ui';
 import { Picker } from '@/features/common/Picker';
 import { ConflictDialog } from '@/features/scheduling/ConflictDialog';
-import { isoDate } from '@/lib/format';
+import { isoDate, isIsoDate } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
 import { levelLabel } from '@/lib/levels';
+import { errorText } from '@/lib/errors';
 
-const dateRe = /^\d{4}-\d{2}-\d{2}$/;
 const timeRe = /^\d{2}:\d{2}$/;
 const MANUAL = '';
 
@@ -46,8 +46,8 @@ export default function NewClassScreen() {
   const valid =
     f.level_id &&
     f.name.trim() &&
-    dateRe.test(f.start_date) &&
-    dateRe.test(f.end_date) &&
+    isIsoDate(f.start_date) &&
+    isIsoDate(f.end_date) &&
     f.end_date >= f.start_date &&
     (!manual || slots.every((s) => timeRe.test(s.start) && timeRe.test(s.end) && s.end > s.start));
 
@@ -175,7 +175,7 @@ export default function NewClassScreen() {
           try {
             await save();
           } catch (e) {
-            setError((e as Error).message);
+            setError(errorText(t, e));
           }
         }}
       >
