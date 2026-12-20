@@ -6,7 +6,8 @@ import de from '../src/i18n/locales/de.json';
 import en from '../src/i18n/locales/en.json';
 import fr from '../src/i18n/locales/fr.json';
 
-const EMAIL = 'teacher1a@demo.cm';
+// an account no other spec signs in with, so earlier specs cannot leave screens open on its home
+const EMAIL = 'parent.c@demo.cm';
 
 test.afterAll(async () => {
   // leave the demo profile in French for the other specs
@@ -28,7 +29,9 @@ test('language: picked on the sign-in screen, saved on the profile, switchable f
   await expect.poll(async () => (await adminRest(`profiles?email=eq.${EMAIL}&select=language`))[0].language).toBe('de');
 
   // header menu on every tab screen: English
+  await expect(page.getByTestId('lang-menu')).toContainText('DE');
   await page.getByTestId('lang-menu').click();
+  await expect(page.getByTestId('lang-menu-en')).toBeVisible();
   await page.getByTestId('lang-menu-en').click();
   await expect(page.getByTestId('tab-home')).toContainText(en.tabs.home);
   await expect.poll(async () => (await adminRest(`profiles?email=eq.${EMAIL}&select=language`))[0].language).toBe('en');
