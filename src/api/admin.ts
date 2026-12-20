@@ -106,7 +106,7 @@ export interface StaffRow {
   /** front desk only: the five switchable rights */
   rights?: StaffRights | null;
 }
-export const STAFF_RIGHTS = ['payments', 'fees', 'students', 'delete', 'finance'] as const;
+export const STAFF_RIGHTS = ['payments', 'fees', 'students', 'delete', 'finance', 'grades'] as const;
 export type StaffRight = (typeof STAFF_RIGHTS)[number];
 export type StaffRights = Record<StaffRight, boolean>;
 /** roles the owner can invite: staff roles plus a co-manager (owner) outside a network */

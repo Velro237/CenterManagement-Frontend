@@ -1,4 +1,4 @@
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
@@ -11,6 +11,7 @@ import { AsyncView, Screen } from '@/components/ui';
 import { Picker } from '@/features/common/Picker';
 import { readinessColor } from '@/features/practice/ReadinessCard';
 import { useAsync } from '@/lib/useAsync';
+import { useRight } from '@/features/staff/useRights';
 
 export default function GradebookScreen() {
   const { t } = useTranslation();
@@ -22,7 +23,8 @@ export default function GradebookScreen() {
   const [filter, setFilter] = useState<'all' | 'struggling'>('all');
   const [open, setOpen] = useState(false);
   const [g, setG] = useState({ assessment: '', module: 'grammar', max: '20', scores: {} as Record<string, string> });
-  const canGrade = role === 'teacher' || role === 'owner';
+  const gradeRight = useRight('grades');
+  const canGrade = role === 'teacher' || role === 'owner' || (role === 'front_desk' && gradeRight);
 
   return (
     <Screen refreshing={state.loading} onRefresh={state.reload} testID="gradebook">
@@ -36,9 +38,14 @@ export default function GradebookScreen() {
         ]}
       />
       {canGrade ? (
-        <Button mode="outlined" icon="plus" onPress={() => setOpen(true)} style={{ alignSelf: 'flex-start' }}>
-          {t('gradebook.add_grade')}
-        </Button>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          <Button mode="contained" icon="clipboard-edit-outline" testID="gradebook-sheet" onPress={() => router.push(`/grades/${classId}`)}>
+            {t('grades.enter')}
+          </Button>
+          <Button mode="outlined" icon="plus" onPress={() => setOpen(true)}>
+            {t('gradebook.add_grade')}
+          </Button>
+        </View>
       ) : null}
       <AsyncView state={state}>
         {(rows) => (
