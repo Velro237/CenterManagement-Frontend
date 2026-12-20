@@ -47,18 +47,22 @@ test('super admin enters a session manually', async ({ page }) => {
   expect(rows.length).toBeGreaterThan(0);
 });
 
-test('student filters the calendar, sets a target exam and sees the countdown', async ({ page }) => {
+test('student sees only exams of their language and level, sets a target exam and sees the countdown', async ({ page }) => {
   // re-runnable: clear a target left by an earlier run
   await adminRest(`target_exams?profile_id=eq.${seedId('profile:student1:1:1')}`, { method: 'DELETE' });
   await loginEmail(page, 'student1@demo.cm');
   await page.getByTestId('tab-exams').click();
   await expect(page.getByTestId('exams-screen')).toBeVisible();
-  await page.getByTestId('flt-provider-ecl').click();
-  await page.getByTestId('flt-level-B1').click();
+  // student1 learns German A1: no language or level choice, only German A1 sessions
+  await expect(page.getByTestId('flt-provider-goethe')).toBeVisible();
+  await expect(page.getByTestId('flt-level-B1')).toHaveCount(0);
+  await expect(page.getByTestId('flt-lang-en')).toHaveCount(0);
+  await expect(page.getByTestId('flt-provider-ielts')).toHaveCount(0);
+  await page.getByTestId('flt-provider-goethe').click();
   const cards = page.getByTestId(/^exam-session-[0-9a-f-]{36}$/);
-  await expect(cards.first()).toContainText('ECL B1');
+  await expect(cards.first()).toContainText('Goethe A1');
   const count = await cards.count();
-  for (let i = 0; i < count; i++) await expect(cards.nth(i)).toContainText('ECL B1');
+  for (let i = 0; i < count; i++) await expect(cards.nth(i)).toContainText(' A1 ·');
   await page.getByTestId(/^exam-target-[0-9a-f-]{36}$/).first().click();
   await expect(page.getByTestId('target-countdown')).toContainText('J-');
   await page.getByTestId('tab-home').click();

@@ -2,9 +2,10 @@ import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { changeLanguage, t as i18nT } from 'i18next';
 import React from 'react';
 
-import { seatsText, startsIn, type Batch, type IntakeBoard as Board, type MyIntakes } from '@/api/intakes';
+import { defaultChoice, seatsText, startsIn, WAITLIST, type Batch, type IntakeBoard as Board, type MyIntakes } from '@/api/intakes';
 import { IntakeBoard } from '@/features/intakes/IntakeBoard';
 import { NextIntakeCard } from '@/features/intakes/NextIntakeCard';
+import { PromotionPanel } from '@/features/intakes/PromotionPanel';
 import { errorText } from '@/lib/errors';
 import { renderWithProviders } from './test-utils';
 
@@ -15,6 +16,8 @@ const mockRequest = jest.fn();
 const mockCancel = jest.fn();
 const mockStudents = jest.fn();
 const mockPush = jest.fn();
+const mockCands = jest.fn();
+const mockPromote = jest.fn();
 jest.mock('@/lib/supabase', () => ({ supabase: {} }));
 jest.mock('expo-router', () => ({ router: { push: (...a: unknown[]) => mockPush(...a) }, Stack: { Screen: () => null }, useFocusEffect: () => undefined }));
 jest.mock('@/api/intakes', () => ({
@@ -24,6 +27,8 @@ jest.mock('@/api/intakes', () => ({
   myIntakes: (...a: unknown[]) => mockMy(...a),
   requestIntake: (...a: unknown[]) => mockRequest(...a),
   cancelIntakeRequest: (...a: unknown[]) => mockCancel(...a),
+  promotionCandidates: (...a: unknown[]) => mockCands(...a),
+  promoteToNext: (...a: unknown[]) => mockPromote(...a),
 }));
 jest.mock('@/api/students', () => ({ listStudents: (...a: unknown[]) => mockStudents(...a), createStudent: jest.fn() }));
 
@@ -62,7 +67,10 @@ describe('intake helpers', () => {
 
 describe('IntakeBoard', () => {
   beforeAll(() => changeLanguage('de'));
-  beforeEach(() => jest.clearAllMocks());
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockCands.mockResolvedValue([]);
+  });
 
   it('front desk: next start per level, no planning, waiting list', async () => {
     mockBoard.mockResolvedValue(board());
@@ -134,5 +142,32 @@ describe('NextIntakeCard', () => {
     await renderWithProviders(<NextIntakeCard centreId="c1" />);
     await waitFor(() => expect(mockMy).toHaveBeenCalled());
     expect(screen.queryByTestId('next-intake-card')).toBeNull();
+  });
+});
+
+describe('registration and promotion', () => {
+  beforeAll(() => changeLanguage('de'));
+  beforeEach(() => jest.clearAllMocks());
+
+  it('proposes the next open rentrée, else the waiting list when nothing is planned', () => {
+    const run = { ...batch({ id: 'r1', state: 'open' }), weeks_running: 3, sessions_done: 12, sessions_total: 60 };
+    expect(defaultChoice({ today: '', upcoming: [batch({ id: 'f', state: 'full' }), batch({ id: 'o', state: 'few' })], running: [], waiting: 0 })).toBe('o');
+    expect(defaultChoice({ today: '', upcoming: [], running: [], waiting: 2 })).toBe(WAITLIST);
+    expect(defaultChoice({ today: '', upcoming: [], running: [run], waiting: 0 })).toBe('');
+  });
+
+  it('desk confirms the move up to the suggested course', async () => {
+    mockCands.mockResolvedValue([
+      { enrolment_id: 'e1', student_id: 's1', name: 'Aline Ngo', phone: null, class_id: 'k1', class_name: 'A1 Batch 1', level: 'A1', passed_on: '2027-01-28',
+        next_level_id: 'l2', next_level: 'A2', waiting: false, suggested: batch({ id: 'b2', name: 'Rentrée février (08h)', capacity: 20, enrolled: 3, free: 17, state: 'open' }) },
+    ]);
+    mockPromote.mockResolvedValue({ waitlisted: false, enrolment_id: 'n1', batch: batch(), class_id: 'b2', class_name: 'Rentrée février (08h)' });
+    const changed = jest.fn();
+    await renderWithProviders(<PromotionPanel centreId="c1" onChanged={changed} />);
+    expect(await screen.findByTestId('promo-suggested-e1')).toHaveTextContent(/Vorschlag: Rentrée février \(08h\), Start 01\/02\/2027 · 3 \/ 20/);
+    await fireEvent.press(screen.getByTestId('promo-go-e1'));
+    await waitFor(() => expect(mockPromote).toHaveBeenCalledWith('e1', undefined));
+    expect(await screen.findByTestId('promo-msg')).toHaveTextContent('Aline Ngo ist eingeschrieben: Rentrée février (08h).');
+    expect(changed).toHaveBeenCalled();
   });
 });

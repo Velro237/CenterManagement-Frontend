@@ -32,6 +32,9 @@ test('front desk creates a new student and enrols them in a class', async ({ pag
   const name = `E2E Étudiant ${Date.now()}`;
   await page.getByTestId('student-name').fill(name);
   await page.getByTestId('student-phone').fill(`6${String(Date.now()).slice(-8)}`);
+  // level first, then a rentrée or a running course of that level
+  await page.getByTestId('student-level').click();
+  await page.locator('[data-testid^="student-level-opt-"]').first().click();
   await page.getByTestId('student-class').click();
   await page.locator('[data-testid^="student-class-opt-"]').first().click();
   await page.getByTestId('student-save').click();

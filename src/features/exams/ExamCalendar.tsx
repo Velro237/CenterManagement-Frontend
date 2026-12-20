@@ -76,17 +76,45 @@ export function SessionCard({ s, today, targetId, onTarget }: { s: OfficialSessi
   );
 }
 
-export function ExamCalendar({ targetId, onTarget, initialLevel }: { targetId?: string | null; onTarget?: (s: OfficialSession) => void; initialLevel?: string | null }) {
+/** A student's own languages and levels: the calendar then shows only their exams. */
+export interface ExamScope {
+  languages: string[];
+  levelsByLanguage: Record<string, string[]>;
+}
+
+/** Sessions inside a student's scope (language, and level when the student's levels are known). */
+export function inScope(s: Pick<OfficialSession, 'language' | 'level' | 'level_key'>, scope: ExamScope | null | undefined): boolean {
+  if (!scope) return true;
+  if (!scope.languages.includes(s.language)) return false;
+  const lv = scope.levelsByLanguage[s.language] ?? [];
+  return !lv.length || lv.includes(s.level ?? s.level_key) || lv.includes(s.level_key);
+}
+
+export function ExamCalendar({ targetId, onTarget, initialLevel, scope }: { targetId?: string | null; onTarget?: (s: OfficialSession) => void; initialLevel?: string | null; scope?: ExamScope | null }) {
   const { t } = useTranslation();
   const [today] = useState(() => isoDateFromToday(0));
   const [filters, setFilters] = useState<CalendarFilters>({ language: null, provider: null, level: initialLevel ?? null, city: null });
-  const sessions = useAsync(() => listOfficialSessions(today, filters), [today, filters]);
+  const sessions = useAsync(async () => (await listOfficialSessions(today, filters)).filter((s) => inScope(s, scope)), [today, filters, scope]);
+  const langValues = scope ? EXAM_LANGUAGES.filter((l) => scope.languages.includes(l)) : EXAM_LANGUAGES;
+  const scopedLevels = scope ? [...new Set(Object.values(scope.levelsByLanguage).flat())].filter((l) => (LEVELS as readonly string[]).includes(l)) : [];
+  const levelValues = (scopedLevels.length ? LEVELS.filter((l) => scopedLevels.includes(l)) : LEVELS) as readonly (typeof LEVELS)[number][];
   return (
     <>
       <SectionTitle>{t('exams.calendar')}</SectionTitle>
-      <FilterRow label={t('classes.language')} values={EXAM_LANGUAGES} value={filters.language ?? null} onChange={(v) => setFilters((f) => ({ ...f, language: v, provider: null }))} render={(v) => t(`languages.${v}`)} testPrefix="flt-lang" />
-      <FilterRow label={t('exams.provider')} values={providersFor(filters.language)} value={filters.provider ?? null} onChange={(v) => setFilters((f) => ({ ...f, provider: v }))} render={(v) => PROVIDER_LABELS[v]} testPrefix="flt-provider" />
-      <FilterRow label={t('common.level')} values={LEVELS} value={(filters.level ?? null) as (typeof LEVELS)[number] | null} onChange={(v) => setFilters((f) => ({ ...f, level: v }))} testPrefix="flt-level" />
+      {langValues.length > 1 ? (
+        <FilterRow label={t('classes.language')} values={langValues} value={filters.language ?? null} onChange={(v) => setFilters((f) => ({ ...f, language: v, provider: null }))} render={(v) => t(`languages.${v}`)} testPrefix="flt-lang" />
+      ) : null}
+      <FilterRow
+        label={t('exams.provider')}
+        values={providersFor(filters.language ?? (langValues.length === 1 ? langValues[0] : null))}
+        value={filters.provider ?? null}
+        onChange={(v) => setFilters((f) => ({ ...f, provider: v }))}
+        render={(v) => PROVIDER_LABELS[v]}
+        testPrefix="flt-provider"
+      />
+      {levelValues.length > 1 ? (
+        <FilterRow label={t('common.level')} values={levelValues} value={(filters.level ?? null) as (typeof LEVELS)[number] | null} onChange={(v) => setFilters((f) => ({ ...f, level: v }))} testPrefix="flt-level" />
+      ) : null}
       <FilterRow label={t('exams.city')} values={CITIES} value={filters.city ?? null} onChange={(v) => setFilters((f) => ({ ...f, city: v }))} testPrefix="flt-city" />
       <AsyncView state={sessions}>
         {(rows) =>

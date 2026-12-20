@@ -755,7 +755,11 @@
     "reports_to_comment": "{{class_name}} ist beendet: {{count}} Bericht(e) warten auf deinen Kommentar.",
     "salary_paid": "Zahlung erhalten: {{amount}}",
     "payout_failed": "Überweisung fehlgeschlagen ({{amount}} an {{phone}}): der Betrag ist zurück auf dem Guthaben.",
-    "payout_account_added": "Neue Auszahlungsnummer {{phone}} ({{holder_name}}) von {{by}} hinzugefügt. Nutzbar ab {{active_from}}."
+    "payout_account_added": "Neue Auszahlungsnummer {{phone}} ({{holder_name}}) von {{by}} hinzugefügt. Nutzbar ab {{active_from}}.",
+    "intake_request": "{{student}} fragt einen Platz an: {{class_name}} (Start {{start_date}})",
+    "intake_seat": "Dein Platz ist bestätigt: {{class_name}} ({{level}}), Start am {{start_date}}",
+    "intake_seat_free": "Ein Platz ist frei in {{class_name}} ({{waiting}} warten)",
+    "promotion_due": "{{student}} hat bestanden ({{class_name}}): in {{next_level}} einschreiben"
   },
   "writing": {
     "overall": "KI-Bewertung: {{score}}/20",
@@ -1249,7 +1253,9 @@
       "email": "Ungültige E-Mail",
       "limit": "Limit des Zentrums erreicht",
       "query": "Mindestens 3 Zeichen eingeben"
-    }
+    },
+    "languages": "Unterrichtete Sprachen",
+    "languages_hint": "Niveaus, Anmeldung und die Schüler-App richten sich nach diesen Sprachen."
   },
   "staff": {
     "title": "Personal",
@@ -2753,7 +2759,10 @@
     "intake_past": "Das Startdatum liegt in der Vergangenheit.",
     "intake_student_first": "Legen Sie die Person zuerst als Schüler an.",
     "intake_done": "Diese Anfrage ist bereits erledigt.",
-    "intake_ended": "Dieser Kurs ist beendet."
+    "intake_ended": "Dieser Kurs ist beendet.",
+    "language_in_use": "Diese Sprache hat noch Niveaus: zuerst entfernen.",
+    "language_not_offered": "Dieses Zentrum unterrichtet diese Sprache nicht. Die Plattform kann sie ergänzen.",
+    "language_required": "Mindestens eine Sprache wählen."
   },
   "ui": {
     "group_messages": "Nachrichten",
@@ -3081,5 +3090,41 @@
     "students_n_other": "{{count}} Lernende",
     "clashes_with": "Gleicher Raum zur gleichen Zeit wie {{classes}}",
     "over_capacity": "Mehr Lernende als Plätze"
+  },
+  "reg": {
+    "title": "Einschreibung",
+    "level_hint": "Zuerst das Niveau wählen (Einstufung), dann die Rentrée oder den Kurs.",
+    "no_levels": "Noch keine Niveaus im Zentrum. Der Inhaber legt sie unter Klassen → Niveaus an.",
+    "course": "Rentrée oder Kurs",
+    "rentree": "Rentrée",
+    "running": "Läuft",
+    "since_weeks_one": "seit {{count}} Woche",
+    "since_weeks_other": "seit {{count}} Wochen",
+    "waitlist": "Warteliste {{level}} (nächste Rentrée, {{count}} wartend)",
+    "no_course": "Für dieses Niveau gibt es weder Rentrée noch Kurs: Der Schüler kommt auf die Warteliste. Inhaber oder Filialleiter planen die Rentrée.",
+    "late_hint": "Quereinstieg: vergangene Stunden sind verpasst; die Gebühren folgen dem Tarif des Niveaus.",
+    "done_list": "Schüler angelegt und auf die Warteliste {{level}} gesetzt.",
+    "open_student": "Schülerakte öffnen",
+    "language": "Lernsprache",
+    "language_hint": "Zuerst die Sprache wählen, die der Schüler lernt."
+  },
+  "promo": {
+    "title": "Aufstieg ins nächste Niveau ({{count}})",
+    "hint": "Schüler, die ihr Niveau bestanden haben und noch keinen Platz im nächsten haben. Sie bestätigen die Einschreibung.",
+    "all": "Alle bestätigen",
+    "passed": "{{level}} bestanden ({{course}}, {{date}})",
+    "suggested": "Vorschlag: {{course}}, Start {{date}} · {{seats}}",
+    "no_course": "Kein offener {{level}}-Kurs: Warteliste",
+    "waiting": "Auf der Warteliste {{level}}",
+    "confirm": "In {{level}} einschreiben",
+    "to_list": "Auf die Warteliste",
+    "other": "Anderer Kurs",
+    "other_title": "{{name}} → {{level}}",
+    "none_planned": "Kein Kurs auf diesem Niveau. Inhaber oder Filialleiter planen eine Rentrée.",
+    "done": "{{name}} ist eingeschrieben: {{course}}.",
+    "done_wait": "{{course}} ist voll: {{name}} steht auf der Warteliste.",
+    "done_list": "Kein offener Kurs: {{name}} steht auf der Warteliste {{level}}.",
+    "done_all_one": "{{count}} Schüler ins nächste Niveau eingeschrieben.",
+    "done_all_other": "{{count}} Schüler ins nächste Niveau eingeschrieben."
   }
 }
