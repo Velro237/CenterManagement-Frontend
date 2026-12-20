@@ -90,7 +90,11 @@ test('B: small school – no timetable, no rooms, free-text room and own times o
   await expect(page.getByTestId('class-slot')).toHaveCount(0);
   await page.goto(`/class/${seedId('class:B:A1')}`);
   await expect(page.getByTestId('open-gradebook')).toBeVisible();
-  await expect(page.getByTestId('change-schedule')).toHaveCount(0);
+  // round 4: without rooms/slots the same button only changes the teacher
+  await page.getByTestId('change-schedule').click();
+  await expect(page.getByTestId('schedule-teacher')).toBeVisible();
+  await expect(page.getByTestId('schedule-room')).toHaveCount(0);
+  await expect(page.getByTestId('schedule-slot')).toHaveCount(0);
 });
 
 test('D: batches without rooms – time slots managed, no room list', async ({ page }) => {

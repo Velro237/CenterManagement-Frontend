@@ -3,6 +3,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet } from 'react-native';
 import { Button, Card, List, Text } from 'react-native-paper';
+import { withLevel } from '@/lib/levels';
 
 import { STATE_COLORS, type SubmissionState } from '@/api/assignments';
 import { formatSchedule } from '@/api/classes';
@@ -103,7 +104,7 @@ export function StudentHome() {
               <EmptyState title={t('student.no_class')} hint={t('student.no_class_hint')} />
             ) : (
               d.enrolments.map((e) => (
-                <Panel key={e.id} testID="student-class-card" icon="google-classroom" title={`${e.level} · ${e.name}`}>
+                <Panel key={e.id} testID="student-class-card" icon="google-classroom" title={withLevel(e.level, e.name)}>
                   <Text style={styles.muted}>{[e.teacher, e.room].filter(Boolean).join(' · ')}</Text>
                   <Text>{formatSchedule(e.schedule)}</Text>
                   <Text variant="bodySmall" style={styles.muted}>

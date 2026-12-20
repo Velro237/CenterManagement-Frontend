@@ -45,3 +45,21 @@ export function downloadText(name: string, text: string, mime = 'text/csv;charse
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   return true;
 }
+
+/**
+ * Save a file behind a signed link (the link carries Content-Disposition: attachment with the file name).
+ * Web: a hidden link is clicked; the server's attachment header names the file and the page stays. Native: the system opens / saves it.
+ */
+export async function downloadUrlFrom(getUrl: () => Promise<string>) {
+  const url = await getUrl();
+  if (Platform.OS === 'web' && typeof document !== 'undefined') {
+    const a = document.createElement('a');
+    a.href = url;
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    return;
+  }
+  await Linking.openURL(url);
+}

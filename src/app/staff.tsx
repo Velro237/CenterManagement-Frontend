@@ -20,6 +20,8 @@ import {
 import { useActive, useAuth, useSetting } from '@/auth/AuthProvider';
 import { AsyncView, Screen, SectionTitle, StatusChip } from '@/components/ui';
 import { useAction } from '@/features/platform/useAction';
+import { sendLoginLink } from '@/api/teaching';
+import { errorText } from '@/lib/errors';
 import { useAsync } from '@/lib/useAsync';
 
 /** Which actions the owner may take on a staff row (mirrors the DB rules). */
@@ -89,6 +91,16 @@ function StaffCard({ s, canManageOwners, onChanged }: { s: StaffRow; canManageOw
     onChanged();
   };
   const restricted = s.rights ? STAFF_RIGHTS.filter((r) => !s.rights![r]).length : 0;
+  const [linkMsg, setLinkMsg] = useState<string | null>(null);
+  const sendLink = async () => {
+    setLinkMsg(null);
+    try {
+      const r = await sendLoginLink(s.membership_id);
+      setLinkMsg(t(r.sent === 'invite' ? 'staff.link_sent' : 'staff.reset_sent', { email: r.email }));
+    } catch (e) {
+      setLinkMsg(errorText(t, e));
+    }
+  };
   return (
     <Card mode="outlined" testID={`staff-${s.membership_id}`} style={{ width: '100%' }}>
       <Card.Title
@@ -109,10 +121,20 @@ function StaffCard({ s, canManageOwners, onChanged }: { s: StaffRow; canManageOw
           {restricted ? ` · ${t('staff.rights.restricted', { count: restricted })}` : ''}
         </Text>
         {a.error ? <HelperText type="error">{a.error}</HelperText> : null}
+        {linkMsg ? (
+          <HelperText type="info" testID={`staff-link-msg-${s.membership_id}`}>
+            {linkMsg}
+          </HelperText>
+        ) : null}
         {showRights ? <RightsPanel s={s} onChanged={onChanged} /> : null}
       </Card.Content>
-      {can.toggle || can.rights ? (
+      {can.toggle || can.rights || (s.email && !s.is_me) ? (
         <Card.Actions style={{ flexWrap: 'wrap' }}>
+          {s.email && !s.is_me && s.status === 'active' ? (
+            <Button compact icon="email-send-outline" testID={`staff-send-link-${s.membership_id}`} onPress={() => void sendLink()}>
+              {s.has_account ? t('staff.send_reset') : t('staff.send_link')}
+            </Button>
+          ) : null}
           {can.rights ? (
             <Button compact icon="shield-account-outline" testID={`staff-rights-toggle-${s.membership_id}`} onPress={() => setShowRights((v) => !v)}>
               {showRights ? t('staff.rights.hide') : t('staff.rights.title')}
@@ -199,6 +221,7 @@ function InviteForm({ centreId, canManageOwners, onDone }: { centreId: string; c
   const useTutors = useSetting<boolean>('use_tutors', false);
   const a = useAction();
   const valid = f.full_name.trim().length >= 2 && (f.phone.trim() !== '' || f.email.trim() !== '');
+  const [info, setInfo] = useState<string | null>(null);
   return (
     <Card mode="outlined">
       <Card.Title title={t('staff.invite')} subtitle={t('staff.invite_hint')} subtitleNumberOfLines={3} />
@@ -243,6 +266,11 @@ function InviteForm({ centreId, canManageOwners, onDone }: { centreId: string; c
         {f.role === 'front_desk' ? <HelperText type="info">{t('staff.rights.invite_hint')}</HelperText> : null}
         {f.role === 'director_viewer' ? <HelperText type="info">{t('director.invite_hint')}</HelperText> : null}
         {a.error ? <HelperText type="error">{a.error}</HelperText> : null}
+        {info ? (
+          <HelperText type="info" testID="invite-info">
+            {info}
+          </HelperText>
+        ) : null}
         <Button
           testID="invite-save"
           mode="contained"
@@ -250,9 +278,19 @@ function InviteForm({ centreId, canManageOwners, onDone }: { centreId: string; c
           loading={a.busy}
           disabled={a.busy || !valid}
           onPress={async () => {
+            setInfo(null);
             const id = await a.run(() => inviteStaff(centreId, f));
             if (id) {
+              const email = f.email.trim();
               setF({ full_name: '', phone: '', email: '', role: f.role });
+              if (email) {
+                try {
+                  const r = await sendLoginLink(String(id));
+                  setInfo(t(r.sent === 'invite' ? 'staff.link_sent' : 'staff.reset_sent', { email: r.email }));
+                } catch (e) {
+                  setInfo(t('staff.link_failed', { error: errorText(t, e) }));
+                }
+              } else setInfo(t('staff.sms_login_hint'));
               onDone();
             }
           }}

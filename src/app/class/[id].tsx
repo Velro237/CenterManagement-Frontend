@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Card, HelperText, IconButton, List, SegmentedButtons, Text } from 'react-native-paper';
 
-import { setEnrolmentResult } from '@/api/certificates';
+import { classPassOverview, passSummary, setResult, type PassCheck } from '@/api/teaching';
 import { formatSchedule, getClass, listClassStudents } from '@/api/classes';
 import { assignmentStats } from '@/api/assignments';
 import { generateSessions, listSessions } from '@/api/teacher';
@@ -14,10 +14,12 @@ import { TutorsSection } from '@/features/tutors/TutorsSection';
 import { ClassRepsSection } from '@/features/classReps/ClassRepsSection';
 import { AssessmentsSection } from '@/features/assessments/AssessmentsSection';
 import { ClassScheduleDialog, MoveSessionDialog } from '@/features/scheduling/ScheduleDialogs';
+import { SubstituteDialog } from '@/features/scheduling/SubstituteDialog';
+import { PassRuleDialog } from '@/features/results/PassRuleDialog';
 import { AsyncView, EmptyState, Row, Screen } from '@/components/ui';
 import { formatDate, formatDateTime, formatTime, formatXAF, isoDate } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
-import { levelLabel } from '@/lib/levels';
+import { levelLabel, withLevel } from '@/lib/levels';
 import { errorText } from '@/lib/errors';
 
 export default function ClassDetailScreen() {
@@ -39,6 +41,26 @@ export default function ClassDetailScreen() {
   const [view, setView] = useState<'sessions' | 'students' | 'assignments'>(role === 'front_desk' ? 'students' : 'sessions');
   const cls = useAsync(() => getClass(id), [id], !!id);
   const students = useAsync(() => listClassStudents(id), [id], !!id && view === 'students');
+  const pass = useAsync(() => classPassOverview(id), [id], !!id && view === 'students' && (isStaff || canTeach));
+  const [blocked, setBlocked] = useState<{ enrolmentId: string; name: string; check: PassCheck; canOverride: boolean } | null>(null);
+  const [subOpen, setSubOpen] = useState(false);
+  const [subMsg, setSubMsg] = useState<string | null>(null);
+  const [resultError, setResultError] = useState<string | null>(null);
+  const moduleShort = { lesen: t('pass.short_lesen'), horen: t('pass.short_horen'), schreiben: t('pass.short_schreiben'), sprechen: t('pass.short_sprechen') };
+  const markResult = async (enrolmentId: string, name: string, status: 'active' | 'passed', reason?: string) => {
+    setResultError(null);
+    try {
+      const r = await setResult(enrolmentId, status, reason);
+      if (r.blocked) {
+        setBlocked({ enrolmentId, name, check: r.check, canOverride: r.can_override });
+        return;
+      }
+      setBlocked(null);
+      await Promise.all([students.reload(), pass.reload()]);
+    } catch (e) {
+      setResultError(errorText(t, e));
+    }
+  };
   const sessions = useAsync(() => listSessions(id), [id], !!id && view === 'sessions');
   const assignments = useAsync(() => assignmentStats(id), [id], !!id && view === 'assignments');
   const [info, setInfo] = useState<string | null>(null);
@@ -54,12 +76,12 @@ export default function ClassDetailScreen() {
 
   return (
     <Screen refreshing={cls.loading} onRefresh={cls.reload} testID="class-detail">
-      <Stack.Screen options={{ headerShown: true, title: cls.data ? `${levelLabel(t, cls.data.level)} · ${cls.data.name}` : t('classes.details') }} />
+      <Stack.Screen options={{ headerShown: true, title: cls.data ? withLevel(levelLabel(t, cls.data.level), cls.data.name) : t('classes.details') }} />
       <AsyncView state={cls}>
         {(c) => (
           <Card mode="outlined">
             <Card.Title
-              title={`${levelLabel(t, c.level)} · ${c.name}`}
+              title={withLevel(levelLabel(t, c.level), c.name)}
               subtitle={`${c.teacher?.full_name ?? '–'} · ${c.room ?? ''} · ${formatSchedule(c.schedule)}`}
             />
             <Card.Content>
@@ -102,9 +124,14 @@ export default function ClassDetailScreen() {
                   {t('planning.open_plan')}
                 </Button>
               ) : null}
-              {planning && isStaff ? (
-                <Button icon="calendar-edit" testID="change-schedule" onPress={() => setSchedOpen(true)}>
-                  {t('sched.change_title')}
+              {isStaff ? (
+                <Button icon={planning ? 'calendar-edit' : 'account-switch'} testID="change-schedule" onPress={() => setSchedOpen(true)}>
+                  {planning ? t('sched.change_title') : t('sched.change_teacher')}
+                </Button>
+              ) : null}
+              {isStaff ? (
+                <Button icon="account-clock" testID="open-substitute" onPress={() => setSubOpen(true)}>
+                  {t('substitute.button')}
                 </Button>
               ) : null}
               {reportsOn && (isStaff || canTeach) ? (
@@ -113,6 +140,11 @@ export default function ClassDetailScreen() {
                 </Button>
               ) : null}
             </Card.Actions>
+            {subMsg ? (
+              <HelperText type="info" testID="substitute-result">
+                {subMsg}
+              </HelperText>
+            ) : null}
             {allocMsg ? (
               <HelperText type="info" testID="allocate-result">
                 {allocMsg}
@@ -157,7 +189,14 @@ export default function ClassDetailScreen() {
                   key={s.id}
                   testID={`session-row-${s.id}`}
                   title={`${formatDate(s.date)} · ${formatTime(s.start_time)}–${formatTime(s.end_time)}`}
-                  description={`${s.kind === 'practice' ? `${t('tutor.practice')} · ` : ''}${s.topic ?? ''} · ${t('teacher.marked', { count: s.attendance?.[0]?.count ?? 0 })}`}
+                  description={[
+                    s.kind === 'practice' ? t('tutor.practice') : null,
+                    s.substitute?.full_name ? t('substitute.by', { name: s.substitute.full_name }) : null,
+                    s.topic,
+                    t('teacher.marked', { count: s.attendance?.[0]?.count ?? 0 }),
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
                   left={(p) => (
                     <List.Icon
                       {...p}
@@ -205,29 +244,51 @@ export default function ClassDetailScreen() {
                   {t('certs.title')}
                 </Button>
               ) : null}
+              {isStaff || canTeach ? (
+                <Text variant="bodySmall" testID="pass-rule-hint">
+                  {t('pass.rule_hint', { mark: pass.data?.[0]?.pass_mark ?? 60, min: pass.data?.[0]?.module_min ?? 60 })}
+                </Text>
+              ) : null}
+              {resultError ? <HelperText type="error">{resultError}</HelperText> : null}
               {rows.map((e) => (
                 <List.Item
                   key={e.id}
                   testID={`enrolment-${e.student.id}`}
                   title={e.student.full_name}
-                  description={[e.student.phone, t(`enrolment.status.${e.status}`)].filter(Boolean).join(' · ')}
-                  left={(p) => <List.Icon {...p} icon={e.status === 'passed' ? 'school' : 'account'} />}
+                  description={(() => {
+                    const pc = pass.data?.find((x) => x.enrolment_id === e.id);
+                    return [
+                      t(`enrolment.status.${e.status}`),
+                      pc && !pc.no_grades ? passSummary(pc, moduleShort) : null,
+                      pc && e.status !== 'passed' && !pc.no_grades ? (pc.ok ? t('pass.ok_short') : t('pass.not_ok_short')) : null,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ');
+                  })()}
+                  descriptionNumberOfLines={2}
+                  left={(p) => {
+                    const pc = pass.data?.find((x) => x.enrolment_id === e.id);
+                    return (
+                      <List.Icon
+                        {...p}
+                        icon={e.status === 'passed' ? 'school' : pc && !pc.no_grades && !pc.ok ? 'alert-circle-outline' : 'account'}
+                        color={e.status !== 'passed' && pc && !pc.no_grades && !pc.ok ? '#B3261E' : p.color}
+                      />
+                    );
+                  }}
                   right={() =>
                     isStaff || canTeach ? (
                       <Button
                         compact
                         icon={e.status === 'passed' ? 'undo' : 'check'}
                         testID={`mark-passed-${e.student.id}`}
-                        onPress={async () => {
-                          await setEnrolmentResult(e.id, e.status === 'passed' ? 'active' : 'passed');
-                          await students.reload();
-                        }}
+                        onPress={() => void markResult(e.id, e.student.full_name, e.status === 'passed' ? 'active' : 'passed')}
                       >
                         {e.status === 'passed' ? t('enrolment.undo') : t('enrolment.mark_passed')}
                       </Button>
                     ) : null
                   }
-                  onPress={isStaff ? () => router.push(`/student/${e.student.id}`) : undefined}
+                  onPress={isStaff || canTeach || role === 'tutor' ? () => router.push(`/learner/${id}/${e.student.id}`) : undefined}
                 />
               ))}
             </>
@@ -292,7 +353,7 @@ export default function ClassDetailScreen() {
           )}
         </AsyncView>
       ) : null}
-      {cls.data && planning && isStaff ? (
+      {cls.data && isStaff ? (
         <ClassScheduleDialog
           key={`${cls.data.room_id}:${cls.data.time_slot_id}:${cls.data.teacher_id}`}
           cls={cls.data}
@@ -319,6 +380,29 @@ export default function ClassDetailScreen() {
           }}
         />
       ) : null}
+      {cls.data && isStaff ? (
+        <SubstituteDialog
+          classId={cls.data.id}
+          centreId={cls.data.centre_id}
+          classTeacherId={cls.data.teacher_id}
+          visible={subOpen}
+          onDismiss={() => setSubOpen(false)}
+          onSaved={(n) => {
+            setSubOpen(false);
+            setSubMsg(t('substitute.saved', { count: n }));
+            void sessions.reload();
+          }}
+        />
+      ) : null}
+      <PassRuleDialog
+        student={blocked?.name ?? null}
+        check={blocked?.check ?? null}
+        canOverride={!!blocked?.canOverride}
+        onCancel={() => setBlocked(null)}
+        onOverride={async (reason) => {
+          if (blocked) await markResult(blocked.enrolmentId, blocked.name, 'passed', reason);
+        }}
+      />
       {id ? <MessageClassDialog classId={id} visible={msgOpen} parents={parentsOn} onDismiss={() => setMsgOpen(false)} /> : null}
     </Screen>
   );

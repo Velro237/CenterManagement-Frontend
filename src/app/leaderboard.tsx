@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { DataTable, SegmentedButtons, Text } from 'react-native-paper';
 
 import { getLeaderboard } from '@/api/polish';
-import { AsyncView, Screen } from '@/components/ui';
+import { AsyncView, EmptyState, Screen } from '@/components/ui';
 import { useAsync } from '@/lib/useAsync';
 
 /** Class leaderboard: first name + initial only, weekly or monthly points. */
@@ -24,6 +24,8 @@ export default function LeaderboardScreen() {
           { value: 'month', label: t('gami.month') },
         ]}
       />
+      {!classId ? <EmptyState title={t('gami.no_class')} icon="trophy-outline" /> : null}
+      {classId ? (
       <AsyncView state={lb}>
         {(rows) => (
           <DataTable>
@@ -40,6 +42,7 @@ export default function LeaderboardScreen() {
           </DataTable>
         )}
       </AsyncView>
+      ) : null}
     </Screen>
   );
 }

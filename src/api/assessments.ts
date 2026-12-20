@@ -54,6 +54,8 @@ export interface PlanInput {
   lessons?: number | null;
   pass_mark?: number;
   retake_rule?: RetakeRule;
+  /** minimum in each of the four modules; null = no module minimum; left out = the template's default (60) */
+  module_min_pct?: number | null;
   items?: PlanItem[];
   reason?: string;
 }

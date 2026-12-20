@@ -7,7 +7,7 @@ import { formatSchedule, listClasses } from '@/api/classes';
 import { useActive } from '@/auth/AuthProvider';
 import { AsyncView, EmptyState, Screen } from '@/components/ui';
 import { useAsync } from '@/lib/useAsync';
-import { levelLabel } from '@/lib/levels';
+import { levelLabel, withLevel } from '@/lib/levels';
 
 export function TeacherClasses() {
   const { t } = useTranslation();
@@ -25,7 +25,7 @@ export function TeacherClasses() {
                 <List.Item
                   key={c.id}
                   testID={`class-row-${c.id}`}
-                  title={`${levelLabel(t, c.level)} · ${c.name}`}
+                  title={withLevel(levelLabel(t, c.level), c.name)}
                   description={`${c.room ?? ''} · ${formatSchedule(c.schedule)} · ${t('classes.students_count', { count: c.enrolments?.[0]?.count ?? 0 })}`}
                   left={(p) => <List.Icon {...p} icon="google-classroom" />}
                   onPress={() => router.push(`/class/${c.id}`)}

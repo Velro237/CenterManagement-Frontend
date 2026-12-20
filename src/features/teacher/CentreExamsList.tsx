@@ -10,7 +10,7 @@ import { AsyncView, EmptyState, SectionTitle } from '@/components/ui';
 import { Picker } from '@/features/common/Picker';
 import { formatDate, isoDateFromToday } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
-import { levelLabel } from '@/lib/levels';
+import { levelLabel, withLevel } from '@/lib/levels';
 
 export function CentreExamsList() {
   const { t } = useTranslation();
@@ -58,7 +58,7 @@ export function CentreExamsList() {
         <Dialog visible={open} onDismiss={() => setOpen(false)}>
           <Dialog.Title>{t('exams.new_exam')}</Dialog.Title>
           <Dialog.Content style={{ gap: 8 }}>
-            <Picker testID="exam-class" label={t('common.class')} value={f.class_id} onChange={(v) => setF((x) => ({ ...x, class_id: v }))} options={(classes.data ?? []).map((c) => ({ value: c.id, label: `${levelLabel(t, c.level)} · ${c.name}` }))} />
+            <Picker testID="exam-class" label={t('common.class')} value={f.class_id} onChange={(v) => setF((x) => ({ ...x, class_id: v }))} options={(classes.data ?? []).map((c) => ({ value: c.id, label: withLevel(levelLabel(t, c.level), c.name) }))} />
             <SegmentedButtons
               value={f.type}
               onValueChange={(v) => setF((x) => ({ ...x, type: v as CentreExamRow['type'] }))}

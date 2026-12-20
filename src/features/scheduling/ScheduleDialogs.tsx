@@ -69,7 +69,7 @@ export function ClassScheduleDialog({
   return (
     <Portal>
       <Dialog visible={visible} onDismiss={onDismiss} style={{ maxWidth: 520, width: '92%', alignSelf: 'center' }} testID="schedule-dialog">
-        <Dialog.Title>{t('sched.change_title')}</Dialog.Title>
+        <Dialog.Title>{useRooms || useSlots ? t('sched.change_title') : t('sched.change_teacher')}</Dialog.Title>
         <Dialog.Content style={{ gap: 8 }}>
           {useRooms ? (
             <Picker

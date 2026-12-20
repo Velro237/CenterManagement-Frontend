@@ -11,6 +11,9 @@ import { planErrorText } from '@/lib/planError';
  */
 const GENERIC: [RegExp, string][] = [
   [/^right_missing/i, 'errors.right_missing'],
+  [/^pass_rule/i, 'errors.pass_rule'],
+  [/^absence in the past$/i, 'errors.absence_past'],
+  [/^substitute (must be|is the class teacher)/i, 'errors.substitute_teacher'],
   [/^network: the network head/i, 'errors.network_owner'],
   [/^(not yourself|you cannot change your own membership)$/i, 'errors.not_yourself'],
   [/^(not allowed|owner only|super admin only|organisation head only|staff only|teacher only)$/i, 'errors.forbidden'],

@@ -49,6 +49,16 @@ export default function LoginScreen() {
       if (err) throw new Error(t('auth.invalid'));
     });
 
+  // invitation / forgotten password: a link to /set-password is e-mailed
+  const forgot = () =>
+    run(async () => {
+      if (!email.trim()) throw new Error(t('auth.forgot_need_email'));
+      const redirectTo = Platform.OS === 'web' && typeof window !== 'undefined' ? `${window.location.origin}/set-password` : undefined;
+      const { error: err } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo });
+      if (err) throw err;
+      setInfo(t('auth.forgot_sent', { email: email.trim() }));
+    });
+
   const sendCode = () =>
     run(async () => {
       const p = normalizePhone(phone);
@@ -126,6 +136,9 @@ export default function LoginScreen() {
             />
             <Button testID="login-submit" mode="contained" onPress={signInEmail} loading={busy} disabled={busy || !email || !password}>
               {t('auth.sign_in')}
+            </Button>
+            <Button testID="login-forgot" mode="text" compact disabled={busy} onPress={forgot}>
+              {t('auth.forgot')}
             </Button>
           </View>
         ) : (

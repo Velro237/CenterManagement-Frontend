@@ -56,7 +56,23 @@
     "invalid": "Invalid credentials",
     "code_sent": "Code sent to {{phone}}",
     "no_membership": "Your account is not linked to any centre yet. Please contact your centre's front desk.",
-    "demo_hint": "Demo: owner1@demo.cm / Demo1234!"
+    "demo_hint": "Demo: owner1@demo.cm / Demo1234!",
+    "back_to_login": "Back to sign-in",
+    "continue": "Continue",
+    "forgot": "Forgot password? / First sign-in",
+    "forgot_need_email": "Enter your e-mail address first.",
+    "forgot_sent": "A link to choose your password was sent to {{email}}.",
+    "link_checking": "Checking the link…",
+    "link_invalid": "This link is invalid or has expired. Ask for a new link on the sign-in page.",
+    "new_password": "New password",
+    "password_mismatch": "The two passwords do not match.",
+    "password_set": "Password saved. You are signed in.",
+    "password_short": "At least 8 characters.",
+    "repeat_password": "Repeat password",
+    "save_password": "Save password",
+    "set_password": "Choose a password",
+    "set_password_hint": "Account: {{email}}. Choose your password to sign in.",
+    "welcome_set_password": "Welcome! Choose your password"
   },
   "roles": {
     "super_admin": "Super admin",
@@ -169,7 +185,11 @@
       "failed": "Failed",
       "dropped": "Dropped",
       "transferred": "Transferred"
-    }
+    },
+    "doc_download": "Download",
+    "doc_tap_to_open": "tap to open",
+    "my_documents": "My documents",
+    "my_documents_hint": "Your documents at the centre: open, download or add them (ID, certificates…)."
   },
   "fee": {
     "course": "Course",
@@ -254,7 +274,8 @@
     "level_key": "Level code (e.g. Kids 1)",
     "new_level": "New level",
     "new_level_hint": "Any language: CEFR, HSK, JLPT, TOPIK or the centre’s own levels.",
-    "level_exists": "This level already exists for this language"
+    "level_exists": "This level already exists for this language",
+    "name_hint": "Leave the time out of the name: days and times are shown automatically and follow changes. Sessions are created when you save."
   },
   "teacher": {
     "today": "My lessons today",
@@ -573,7 +594,22 @@
     "failed": "Payment failed",
     "failed_hint": "Nothing was charged. Please try again.",
     "start_learning": "Start learning",
-    "by_centre": "Your centre allocates the pass."
+    "by_centre": "Your centre allocates the pass.",
+    "missing": "no grade",
+    "no_grades": "No grades for this course: the pass cannot be checked.",
+    "not_met_title": "{{name}}: pass conditions not met",
+    "not_ok_short": "below the minimum",
+    "ok_short": "conditions met",
+    "override": "Pass as an exception",
+    "owner_only": "Only the centre director can record an exception (with a reason).",
+    "reason": "Reason for the exception",
+    "reason_hint": "At least 5 characters, kept in the audit log.",
+    "rule_hint": "Pass: average ≥ {{mark}} % and every module ≥ {{min}} % (Lesen, Hören, Schreiben, Sprechen).",
+    "short_horen": "H",
+    "short_lesen": "L",
+    "short_schreiben": "W",
+    "short_sprechen": "Sp",
+    "total_line": "Average: {{pct}} % (minimum {{mark}} %)"
   },
   "learn": {
     "locked": "Content locked",
@@ -710,7 +746,9 @@
     "case_stage": "{{title}}: stage “{{stage}}”",
     "case_appointment": "Appointment: {{title}}, {{at}}",
     "case_document_rejected": "{{title}}: “{{label}}” to redo ({{note}})",
-    "student_transferred": "You moved from {{from}} to {{to}}."
+    "student_transferred": "You moved from {{from}} to {{to}}.",
+    "substitute_assigned": "You substitute in {{sessions}} session(s) of {{class_name}} from {{from}} to {{to}}.",
+    "reports_to_comment": "{{class_name}} has ended: {{count}} report(s) wait for your comment."
   },
   "writing": {
     "overall": "AI score: {{score}}/20",
@@ -882,7 +920,7 @@
       "failed": "Failed",
       "dropped": "Dropped"
     },
-    "mark_passed": "Passed",
+    "mark_passed": "Mark passed",
     "undo": "Undo"
   },
   "certs": {
@@ -1093,7 +1131,8 @@
       "mock_passed": "Mock exam passed",
       "ddd_master": "der/die/das master",
       "points_1000": "1,000 points"
-    }
+    },
+    "no_class": "Open the leaderboard from a class."
   },
   "health": {
     "title": "System health",
@@ -1234,7 +1273,13 @@
       "delete_hint": "Delete documents, fees and other entries (the management can restore them)",
       "finance": "Till and overdue list",
       "finance_hint": "See and close today's till, see the overdue list"
-    }
+    },
+    "link_failed": "Person added, but the e-mail was not sent: {{error}}",
+    "send_link": "Send sign-in link",
+    "send_reset": "Send a password link again",
+    "sms_login_hint": "Person added. They sign in with their phone number (SMS code).",
+    "link_sent": "Invitation sent to {{email}}: they choose a password through the link.",
+    "reset_sent": "Password link sent to {{email}}."
   },
   "languages": {
     "de": "German",
@@ -2210,7 +2255,9 @@
     "decided_repeat": "{{name}}: repeat recorded.",
     "my_title": "Assessments · {{name}}",
     "running_of": "Current average {{pct}} % (pass {{pass}} %)",
-    "risk_hint": "Careful: you are below {{pass}} %. Talk to your teacher."
+    "risk_hint": "Careful: you are below {{pass}} %. Talk to your teacher.",
+    "module_min": "Minimum per module (%)",
+    "module_min_hint": "Each module (Lesen, Hören, Schreiben, Sprechen) must reach this minimum. Empty = no module minimum."
   },
   "reports": {
     "title": "Reports",
@@ -2377,7 +2424,9 @@
     "reason": "Reason",
     "reason_hint": "Saving anyway needs a reason (audit log).",
     "override": "Save anyway",
-    "open_settings": "Open settings"
+    "open_settings": "Open settings",
+    "change_teacher": "Change teacher",
+    "substitute_hint": "Tip: keep the planned teacher and give only these days to a substitute (\"Substitute\" button of the class)."
   },
   "textbooks": {
     "title": "Textbooks and keys",
@@ -2666,11 +2715,62 @@
     "payment_blocked": "Blocked for non-payment: settle the balance or lift the block in the student's file.",
     "right_missing": "The management has removed this right from your account. Please ask them if you need it.",
     "network_owner": "In a network only the network head appoints branch managers.",
-    "not_yourself": "You cannot change your own access."
+    "not_yourself": "You cannot change your own access.",
+    "pass_rule": "Pass conditions not met (average or a module below the minimum).",
+    "absence_past": "Past absences can only be entered by the front desk or the director.",
+    "substitute_teacher": "The substitute must be an active teacher of the centre, not the class teacher."
   },
   "ui": {
     "group_messages": "Messages",
     "group_teaching": "Teaching",
     "group_admin": "Management"
+  },
+  "learner": {
+    "title": "Learner",
+    "attendance": "Attendance",
+    "attendance_detail": "Attendance and homework",
+    "attendance_line": "{{present}} present, {{late}} late, {{absent}} absent, {{excused}} excused out of {{total}} sessions",
+    "full_profile": "Full record (payments, documents)",
+    "grades": "Grades",
+    "homework": "Homework handed in",
+    "homework_missing": "{{count}} homework missing",
+    "module_min": "Minimum per module: {{min}} %",
+    "modules": "The 4 modules",
+    "no_comment": "No comment yet",
+    "no_grades": "No grades yet",
+    "not_yet": "Not (yet) passing: a module or the average is below the minimum",
+    "on_track": "Pass conditions met",
+    "total": "Average"
+  },
+  "substitute": {
+    "button": "Substitute",
+    "by": "given by {{name}}",
+    "days": "Days",
+    "days_all": "No day chosen: all sessions of the period.",
+    "days_some": "Only the sessions on these days.",
+    "from": "From (optional)",
+    "to": "To (optional)",
+    "hint": "Another teacher gives some sessions (e.g. Tuesday and Thursday). The class teacher stays in charge of the course. Only future sessions without attendance change.",
+    "none": "None (back to the class teacher)",
+    "saved_one": "{{count}} session updated.",
+    "saved_other": "{{count}} sessions updated.",
+    "teacher": "Substitute",
+    "title": "Substitute for sessions"
+  },
+  "teacher_reports": {
+    "hint": "End of course: add your comment, then the director signs.",
+    "line": "{{count}} without comment out of {{total}}",
+    "title": "Reports to complete"
+  },
+  "teacher_week": {
+    "conflict": "Conflict",
+    "room": "{{room}}",
+    "students_one": "{{count}} student",
+    "students_other": "{{count}} students",
+    "substitute": "substitution",
+    "substitute_for": "Substituting for {{teacher}}",
+    "title": "My week",
+    "total_one": "{{count}} session · {{hours}} h · {{classes}} class(es)",
+    "total_other": "{{count}} sessions · {{hours}} h · {{classes}} class(es)"
   }
 }

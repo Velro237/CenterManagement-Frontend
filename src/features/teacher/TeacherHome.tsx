@@ -3,6 +3,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet } from 'react-native';
 import { Button, List, Text } from 'react-native-paper';
+import { withLevel } from '@/lib/levels';
 
 import { formatSchedule } from '@/api/classes';
 import { assignmentStats } from '@/api/assignments';
@@ -12,6 +13,7 @@ import { AsyncView, Hero, IconBadge, ListCard, Panel, Screen, SectionTitle, Stat
 import { formatDateLong, formatDateTime, formatTime } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
 import { TeachingPlanCard } from '@/features/planning/TeachingPlanCard';
+import { ReportsToCommentCard } from '@/features/teacher/ReportsToCommentCard';
 
 export function TeacherHome() {
   const { t, i18n } = useTranslation();
@@ -37,6 +39,7 @@ export function TeacherHome() {
               <StatCard icon="calendar-alert" tone={d.unmarked_sessions > 0 ? 'bad' : 'good'} label={t('teacher.unmarked')} value={d.unmarked_sessions} />
             </StatGrid>
             <TeachingPlanCard />
+            <ReportsToCommentCard />
             {digest.data?.length ? (
               <>
                 <SectionTitle>{t('assignments.digest')}</SectionTitle>
@@ -80,7 +83,7 @@ export function TeacherHome() {
               <Panel
                 key={s.id}
                 icon="clock-outline"
-                title={`${formatTime(s.start_time)}–${formatTime(s.end_time)} · ${s.class_name}`}
+                title={`${formatTime(s.start_time)}–${formatTime(s.end_time)} · ${s.class_name}${s.substitute ? ` · ${t('teacher_week.substitute')}` : ''}`}
                 right={
                   <Button testID={`take-attendance-${s.id}`} mode="contained" icon="account-check" onPress={() => router.push(`/attendance/${s.id}`)}>
                     {t('teacher.take_attendance')}
@@ -95,7 +98,7 @@ export function TeacherHome() {
               {d.classes.map((c, i) => (
                 <List.Item
                   key={c.id}
-                  title={`${c.level_label ?? c.level ?? ''} · ${c.name}`}
+                  title={withLevel(c.level_label ?? c.level, c.name)}
                   description={`${c.students} · ${formatSchedule(c.schedule)}`}
                   left={() => <IconBadge icon="google-classroom" index={i} />}
                   right={(p) => <List.Icon {...p} icon="chevron-right" />}
@@ -110,8 +113,9 @@ export function TeacherHome() {
                 <List.Item
                   key={s.id}
                   title={`${formatDateLong(s.date, i18n.language)} · ${formatTime(s.start_time)}`}
-                  description={s.class_name}
+                  description={s.substitute ? `${s.class_name} · ${t('teacher_week.substitute')}` : s.class_name}
                   left={() => <IconBadge icon="calendar" index={1} />}
+                  onPress={() => router.push(`/class/${s.class_id}`)}
                   style={styles.item}
                 />
               ))}

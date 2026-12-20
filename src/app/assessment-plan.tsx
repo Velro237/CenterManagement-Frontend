@@ -85,6 +85,7 @@ function initialForm(d: LevelPlan): PlanInput {
         lessons: d.plan.lessons,
         pass_mark: d.plan.pass_mark,
         retake_rule: d.plan.retake_rule,
+        module_min_pct: d.plan.module_min_pct,
         items: d.plan.items,
       }
     : {
@@ -92,6 +93,7 @@ function initialForm(d: LevelPlan): PlanInput {
         lessons: null,
         pass_mark: d.default_pass_mark ?? 60,
         retake_rule: 'retake_or_repeat',
+        module_min_pct: 60,
       };
 }
 
@@ -150,6 +152,15 @@ function PlanEditor({ levelId, data, onSaved }: { levelId: string; data: LevelPl
         />
         <TextInput
           style={{ flex: 1 }}
+          testID="plan-module-min"
+          keyboardType="numeric"
+          label={t('assess.module_min')}
+          placeholder="60"
+          value={form.module_min_pct == null ? '' : String(form.module_min_pct)}
+          onChangeText={(v) => setForm({ ...form, module_min_pct: v.trim() === '' ? null : Math.max(1, Math.min(100, Number(v) || 0)) })}
+        />
+        <TextInput
+          style={{ flex: 1 }}
           testID="plan-lessons"
           keyboardType="numeric"
           label={t('assess.lessons')}
@@ -165,6 +176,9 @@ function PlanEditor({ levelId, data, onSaved }: { levelId: string; data: LevelPl
           }}
         />
       </Row>
+      <HelperText type="info" testID="plan-module-min-hint">
+        {t('assess.module_min_hint')}
+      </HelperText>
       <Picker
         testID="plan-retake"
         label={t('assess.retake_rule')}

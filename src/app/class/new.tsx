@@ -84,8 +84,11 @@ export default function NewClassScreen() {
         label={`${t('common.name')} *`}
         value={f.name}
         onChangeText={(v) => setF((x) => ({ ...x, name: v }))}
-        placeholder="A1 Matin"
+        placeholder="B1 Classe 4"
       />
+      <HelperText type="info" testID="class-name-hint">
+        {t('classes.name_hint')}
+      </HelperText>
       {useRooms ? (
         <Picker
           testID="class-room"

@@ -56,7 +56,23 @@
     "invalid": "Ungültige Anmeldedaten",
     "code_sent": "Code an {{phone}} gesendet",
     "no_membership": "Ihr Konto ist noch keinem Zentrum zugeordnet. Bitte wenden Sie sich an Ihr Zentrum.",
-    "demo_hint": "Demo: owner1@demo.cm / Demo1234!"
+    "demo_hint": "Demo: owner1@demo.cm / Demo1234!",
+    "back_to_login": "Zurück zur Anmeldung",
+    "continue": "Weiter",
+    "forgot": "Passwort vergessen? / Erste Anmeldung",
+    "forgot_need_email": "Bitte zuerst die E-Mail-Adresse eingeben.",
+    "forgot_sent": "Ein Link zum Festlegen des Passworts wurde an {{email}} geschickt.",
+    "link_checking": "Link wird geprüft…",
+    "link_invalid": "Dieser Link ist ungültig oder abgelaufen. Fordere auf der Anmeldeseite einen neuen an.",
+    "new_password": "Neues Passwort",
+    "password_mismatch": "Die Passwörter stimmen nicht überein.",
+    "password_set": "Passwort gespeichert. Du bist angemeldet.",
+    "password_short": "Mindestens 8 Zeichen.",
+    "repeat_password": "Passwort wiederholen",
+    "save_password": "Passwort speichern",
+    "set_password": "Passwort festlegen",
+    "set_password_hint": "Konto: {{email}}. Lege dein Passwort fest, um dich anzumelden.",
+    "welcome_set_password": "Willkommen! Lege dein Passwort fest"
   },
   "roles": {
     "super_admin": "Super-Admin",
@@ -169,7 +185,11 @@
       "failed": "Nicht bestanden",
       "dropped": "Abgebrochen",
       "transferred": "Gewechselt"
-    }
+    },
+    "doc_download": "Herunterladen",
+    "doc_tap_to_open": "antippen zum Öffnen",
+    "my_documents": "Meine Unterlagen",
+    "my_documents_hint": "Deine Unterlagen im Zentrum: öffnen, herunterladen oder neue hinzufügen (Ausweis, Zeugnisse…)."
   },
   "fee": {
     "course": "Kurs",
@@ -254,7 +274,8 @@
     "level_key": "Stufen-Code (z. B. Kids 1)",
     "new_level": "Neue Stufe",
     "new_level_hint": "Jede Sprache: GER, HSK, JLPT, TOPIK oder eigene Stufen des Zentrums.",
-    "level_exists": "Diese Stufe gibt es für diese Sprache schon"
+    "level_exists": "Diese Stufe gibt es für diese Sprache schon",
+    "name_hint": "Uhrzeit nicht in den Namen schreiben: Tage und Zeiten werden automatisch angezeigt und folgen Änderungen. Die Termine entstehen beim Speichern."
   },
   "teacher": {
     "today": "Meine Stunden heute",
@@ -573,7 +594,22 @@
     "failed": "Zahlung fehlgeschlagen",
     "failed_hint": "Es wurde nichts abgebucht. Bitte erneut versuchen.",
     "start_learning": "Jetzt lernen",
-    "by_centre": "Ihr Zentrum teilt Ihnen den Pass zu."
+    "by_centre": "Ihr Zentrum teilt Ihnen den Pass zu.",
+    "missing": "keine Note",
+    "no_grades": "Keine Noten in diesem Kurs: Bestehen kann nicht geprüft werden.",
+    "not_met_title": "{{name}}: Bestehensregeln nicht erfüllt",
+    "not_ok_short": "unter Minimum",
+    "ok_short": "Regeln erfüllt",
+    "override": "Als Ausnahme bestehen lassen",
+    "owner_only": "Nur die Leitung kann eine Ausnahme (mit Begründung) eintragen.",
+    "reason": "Begründung der Ausnahme",
+    "reason_hint": "Mindestens 5 Zeichen, wird im Audit-Log gespeichert.",
+    "rule_hint": "Bestanden: Schnitt ≥ {{mark}} % und jedes Modul ≥ {{min}} % (Lesen, Hören, Schreiben, Sprechen).",
+    "short_horen": "H",
+    "short_lesen": "L",
+    "short_schreiben": "S",
+    "short_sprechen": "Sp",
+    "total_line": "Schnitt: {{pct}} % (Minimum {{mark}} %)"
   },
   "learn": {
     "locked": "Inhalte gesperrt",
@@ -710,7 +746,9 @@
     "case_stage": "{{title}}: Phase „{{stage}}“",
     "case_appointment": "Termin: {{title}}, {{at}}",
     "case_document_rejected": "{{title}}: „{{label}}“ nachreichen ({{note}})",
-    "student_transferred": "Du wurdest von {{from}} nach {{to}} versetzt."
+    "student_transferred": "Du wurdest von {{from}} nach {{to}} versetzt.",
+    "substitute_assigned": "Du vertrittst {{sessions}} Termin(e) von {{class_name}} vom {{from}} bis {{to}}.",
+    "reports_to_comment": "{{class_name}} ist beendet: {{count}} Bericht(e) warten auf deinen Kommentar."
   },
   "writing": {
     "overall": "KI-Bewertung: {{score}}/20",
@@ -882,7 +920,7 @@
       "failed": "Nicht bestanden",
       "dropped": "Abgebrochen"
     },
-    "mark_passed": "Bestanden",
+    "mark_passed": "Als bestanden markieren",
     "undo": "Rückgängig"
   },
   "certs": {
@@ -1093,7 +1131,8 @@
       "mock_passed": "Modellprüfung bestanden",
       "ddd_master": "der/die/das-Profi",
       "points_1000": "1.000 Punkte"
-    }
+    },
+    "no_class": "Öffne die Bestenliste aus einer Klasse."
   },
   "health": {
     "title": "Systemzustand",
@@ -1234,7 +1273,13 @@
       "delete_hint": "Unterlagen, Gebühren und andere Einträge löschen (die Leitung kann sie wiederherstellen)",
       "finance": "Kasse und Rückstände",
       "finance_hint": "Tageskasse sehen und abschließen, Liste der Zahlungsrückstände sehen"
-    }
+    },
+    "link_failed": "Person angelegt, aber die E-Mail ging nicht raus: {{error}}",
+    "send_link": "Anmeldelink senden",
+    "send_reset": "Passwort-Link erneut senden",
+    "sms_login_hint": "Person angelegt. Anmeldung mit der Telefonnummer (SMS-Code).",
+    "link_sent": "Einladung an {{email}} gesendet: Das Passwort wird über den Link festgelegt.",
+    "reset_sent": "Passwort-Link an {{email}} gesendet."
   },
   "languages": {
     "de": "Deutsch",
@@ -2210,7 +2255,9 @@
     "decided_repeat": "{{name}}: Wiederholung erfasst.",
     "my_title": "Prüfungen · {{name}}",
     "running_of": "Aktueller Schnitt {{pct}} % (Bestehen {{pass}} %)",
-    "risk_hint": "Achtung: Sie liegen unter {{pass}} %. Sprechen Sie mit Ihrer Lehrkraft."
+    "risk_hint": "Achtung: Sie liegen unter {{pass}} %. Sprechen Sie mit Ihrer Lehrkraft.",
+    "module_min": "Minimum je Modul (%)",
+    "module_min_hint": "Jedes Modul (Lesen, Hören, Schreiben, Sprechen) muss dieses Minimum erreichen. Leer = kein Modulminimum."
   },
   "reports": {
     "title": "Berichte",
@@ -2377,7 +2424,9 @@
     "reason": "Grund",
     "reason_hint": "Trotzdem speichern braucht einen Grund (Audit-Log).",
     "override": "Trotzdem speichern",
-    "open_settings": "Einstellungen öffnen"
+    "open_settings": "Einstellungen öffnen",
+    "change_teacher": "Lehrkraft wechseln",
+    "substitute_hint": "Tipp: Lehrkraft behalten und nur diese Tage einer Vertretung geben (Knopf „Vertretung“ in der Klasse)."
   },
   "textbooks": {
     "title": "Lehrbücher und Lösungen",
@@ -2666,11 +2715,62 @@
     "payment_blocked": "Wegen offener Zahlung gesperrt: Zahlung begleichen oder Sperre in der Schülerakte aufheben.",
     "right_missing": "Dieses Recht hat Ihnen die Leitung entzogen. Bitte wenden Sie sich an sie, wenn Sie es brauchen.",
     "network_owner": "In einem Netzwerk ernennt nur die Netzwerkleitung Filialleiter.",
-    "not_yourself": "Ihren eigenen Zugang können Sie nicht ändern."
+    "not_yourself": "Ihren eigenen Zugang können Sie nicht ändern.",
+    "pass_rule": "Bestehensregeln nicht erfüllt (Schnitt oder ein Modul unter dem Minimum).",
+    "absence_past": "Vergangene Abwesenheiten kann nur Empfang oder Leitung eintragen.",
+    "substitute_teacher": "Die Vertretung muss eine aktive Lehrkraft des Zentrums sein, nicht die Klassenlehrkraft."
   },
   "ui": {
     "group_messages": "Nachrichten",
     "group_teaching": "Unterricht",
     "group_admin": "Verwaltung"
+  },
+  "learner": {
+    "title": "Lernende(r)",
+    "attendance": "Anwesenheit",
+    "attendance_detail": "Anwesenheit und Hausaufgaben",
+    "attendance_line": "{{present}} anwesend, {{late}} verspätet, {{absent}} abwesend, {{excused}} entschuldigt von {{total}} Terminen",
+    "full_profile": "Vollständige Akte (Zahlungen, Unterlagen)",
+    "grades": "Noten",
+    "homework": "Abgegebene Hausaufgaben",
+    "homework_missing": "{{count}} Hausaufgabe(n) fehlen",
+    "module_min": "Mindestwert je Modul: {{min}} %",
+    "modules": "Die 4 Module",
+    "no_comment": "Noch kein Kommentar",
+    "no_grades": "Noch keine Noten",
+    "not_yet": "(Noch) nicht bestanden: ein Modul oder der Schnitt liegt unter dem Minimum",
+    "on_track": "Bestehensregeln erfüllt",
+    "total": "Schnitt"
+  },
+  "substitute": {
+    "button": "Vertretung",
+    "by": "Vertretung: {{name}}",
+    "days": "Betroffene Tage",
+    "days_all": "Kein Tag gewählt: alle Termine im Zeitraum.",
+    "days_some": "Nur Termine an diesen Tagen.",
+    "from": "Von (optional)",
+    "to": "Bis (optional)",
+    "hint": "Eine andere Lehrkraft übernimmt einzelne Termine (z. B. Di und Do). Die Klassenlehrkraft bleibt verantwortlich. Nur künftige Termine ohne Anwesenheit ändern sich.",
+    "none": "Keine (zurück an die Klassenlehrkraft)",
+    "saved_one": "{{count}} Termin aktualisiert.",
+    "saved_other": "{{count}} Termine aktualisiert.",
+    "teacher": "Vertretung",
+    "title": "Vertretung für Termine"
+  },
+  "teacher_reports": {
+    "hint": "Kursende: Kommentar ergänzen, danach unterschreibt die Leitung.",
+    "line": "{{count}} ohne Kommentar von {{total}}",
+    "title": "Berichte ergänzen"
+  },
+  "teacher_week": {
+    "conflict": "Konflikt",
+    "room": "{{room}}",
+    "students_one": "{{count}} Lernende(r)",
+    "students_other": "{{count}} Lernende",
+    "substitute": "Vertretung",
+    "substitute_for": "Vertretung für {{teacher}}",
+    "title": "Meine Woche",
+    "total_one": "{{count}} Termin · {{hours}} h · {{classes}} Klasse(n)",
+    "total_other": "{{count}} Termine · {{hours}} h · {{classes}} Klasse(n)"
   }
 }

@@ -3,15 +3,31 @@ import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { Button, Dialog, HelperText, Portal, Text, TextInput } from 'react-native-paper';
 
+import { WEEKDAYS_FR } from '@/api/classes';
 import type { Conflict } from '@/api/scheduling';
 import { errorText } from '@/lib/errors';
+import { formatDate } from '@/lib/format';
+
+/** When the conflict happens: "Mar 08:00–10:30, Jeu 08:00–10:30" (course) or "21/12/2026 08:00–10:30" (session). */
+export function conflictWhen(c: Conflict): string {
+  if (c.slots?.length) return [...c.slots].sort((a, b) => a.weekday - b.weekday || a.start.localeCompare(b.start)).map((s) => `${WEEKDAYS_FR[s.weekday] ?? s.weekday} ${s.start}–${s.end}`).join(', ');
+  if (c.date) return [formatDate(c.date), c.start && c.end ? `${c.start}–${c.end}` : null].filter(Boolean).join(' ');
+  return '';
+}
 
 export function conflictLine(t: TFunction, c: Conflict): string {
-  if (c.type === 'room') return t('sched.conflict_room', { room: c.room ?? '', class: c.class_name ?? '' });
-  if (c.type === 'teacher') return t('sched.conflict_teacher', { teacher: c.teacher ?? '', class: c.class_name ?? '' });
-  if (c.type === 'unavailable') return t('sched.conflict_unavailable', { teacher: c.teacher ?? '' });
-  if (c.type === 'absent') return t('sched.conflict_absent', { teacher: c.teacher ?? '' });
-  return t('sched.conflict_capacity', { room: c.room ?? '', capacity: c.capacity ?? 0, students: c.students ?? 0 });
+  const when = conflictWhen(c);
+  const line =
+    c.type === 'room'
+      ? t('sched.conflict_room', { room: c.room ?? '', class: c.class_name ?? '' })
+      : c.type === 'teacher'
+        ? t('sched.conflict_teacher', { teacher: c.teacher ?? '', class: c.class_name ?? '' })
+        : c.type === 'unavailable'
+          ? t('sched.conflict_unavailable', { teacher: c.teacher ?? '' })
+          : c.type === 'absent'
+            ? t('sched.conflict_absent', { teacher: c.teacher ?? '' })
+            : t('sched.conflict_capacity', { room: c.room ?? '', capacity: c.capacity ?? 0, students: c.students ?? 0 });
+  return when ? `${line} : ${when}` : line;
 }
 
 /** Shows what blocks a schedule change; saving anyway needs a reason (logged with the change). */
@@ -47,6 +63,11 @@ function ConflictBody({ conflicts, onCancel, onOverride }: { conflicts: Conflict
             • {conflictLine(t, c)}
           </Text>
         ))}
+        {conflicts.some((c) => c.type === 'unavailable' || c.type === 'absent') ? (
+          <HelperText type="info" testID="conflict-substitute-hint">
+            {t('sched.substitute_hint')}
+          </HelperText>
+        ) : null}
         <TextInput mode="outlined" dense label={t('sched.reason')} value={reason} onChangeText={setReason} testID="conflict-reason" style={{ marginTop: 12 }} />
         <HelperText type={error ? 'error' : 'info'}>{error ?? t('sched.reason_hint')}</HelperText>
       </Dialog.Content>

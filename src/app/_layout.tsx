@@ -29,8 +29,8 @@ function PushRegistrar() {
   return null;
 }
 
-/** Routes a signed-out visitor may open (login, public certificate check, entry redirect). */
-const PUBLIC_ROUTES = new Set(['login', 'verify']);
+/** Routes a signed-out visitor may open (login, public certificate check, password link from an invitation, entry redirect). */
+const PUBLIC_ROUTES = new Set(['login', 'verify', 'set-password']);
 
 /**
  * Nothing renders before the session and the user's context are known: screens outside the tab group
@@ -39,8 +39,9 @@ const PUBLIC_ROUTES = new Set(['login', 'verify']);
 function AuthGate() {
   const { ready, session } = useAuth();
   const segments = useSegments() as string[];
-  if (!ready) return <Loading />;
   const first = segments[0];
+  // the password page signs in from its link: it must stay mounted while the new user's context loads
+  if (!ready && first !== 'set-password') return <Loading />;
   if (!session && first !== undefined && !PUBLIC_ROUTES.has(first)) return <Redirect href="/login" />;
   return <Stack screenOptions={{ headerShown: false }} />;
 }

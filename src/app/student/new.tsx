@@ -10,7 +10,7 @@ import { EmptyState, Screen } from '@/components/ui';
 import { Picker } from '@/features/common/Picker';
 import { useAsync } from '@/lib/useAsync';
 import { isIsoDate } from '@/lib/format';
-import { levelLabel } from '@/lib/levels';
+import { levelLabel, withLevel } from '@/lib/levels';
 import { errorText } from '@/lib/errors';
 import { useRight } from '@/features/staff/useRights';
 
@@ -75,7 +75,7 @@ export default function NewStudentScreen() {
         label={t('students.class_optional')}
         value={form.class_id}
         onChange={set('class_id')}
-        options={(classes.data ?? []).map((c) => ({ value: c.id, label: `${levelLabel(t, c.level)} · ${c.name}` }))}
+        options={(classes.data ?? []).map((c) => ({ value: c.id, label: withLevel(levelLabel(t, c.level), c.name) }))}
       />
       {error ? <HelperText type="error">{error}</HelperText> : null}
       <Button testID="student-save" mode="contained" onPress={() => void submit()} loading={busy} disabled={busy || form.full_name.trim().length < 2 || !dobValid || !emailValid || !phoneValid}>

@@ -28,7 +28,16 @@ test('owner marks a student passed → owner approves → PDF; verify shows vali
   await page.goto(`/class/${CLASS_A1}`);
   await page.getByTestId('class-tab-students').click();
   await page.getByTestId(`mark-passed-${STUDENT}`).click();
-  await expect(page.getByTestId(`enrolment-${STUDENT}`)).toContainText('Réussi');
+  // pass rule (average + 60 % per module): below it the owner passes as an exception, with a reason
+  const rule = page.getByTestId('pass-rule-dialog');
+  const undo = page.getByTestId(`mark-passed-${STUDENT}`).filter({ hasText: 'Annuler' });
+  await expect(rule.or(undo).first()).toBeVisible();
+  if (await rule.isVisible()) {
+    await page.getByTestId('pass-reason').fill('Validation du jury de fin de niveau');
+    await page.getByTestId('pass-override').click();
+  }
+  await expect(undo).toBeVisible();
+  await expect(rule).toHaveCount(0);
   await page.getByTestId('class-certificates').click();
   await expect(page.getByTestId('certificates-screen')).toBeVisible();
   const card = page.getByTestId(/^cert-[0-9a-f-]{36}$/).filter({ hasText: student.full_name });

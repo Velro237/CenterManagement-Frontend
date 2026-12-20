@@ -3,7 +3,9 @@ import type { TFunction } from 'i18next';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Card, List, Text } from 'react-native-paper';
+import { withLevel } from '@/lib/levels';
 
+import { formatSchedule } from '@/api/classes';
 import { formatMinutes, teacherPlanning, type TeachingClass } from '@/api/planning';
 import { useActive } from '@/auth/AuthProvider';
 import { formatDate } from '@/lib/format';
@@ -40,16 +42,17 @@ export function TeachingPlanCard() {
           <List.Item
             key={c.id}
             testID={`tp-class-${c.id}`}
-            title={`${c.level_label ? `${c.level_label} · ` : ''}${c.name}`}
+            title={withLevel(c.level_label, c.name)}
             description={[
               c.capacity ? t('planning.capacity_of', { count: c.students, capacity: c.capacity }) : t('planning.students_n', { count: c.students }),
+              formatSchedule(c.schedule),
               c.room,
               c.next ? t('planning.next_on', { date: formatDate(c.next.date), start: c.next.start }) : null,
               c.role === 'teacher' ? planLine(t, c) : null,
             ]
               .filter(Boolean)
               .join(' · ')}
-            descriptionNumberOfLines={3}
+            descriptionNumberOfLines={4}
             left={(p) => (
               <List.Icon
                 {...p}
@@ -57,7 +60,7 @@ export function TeachingPlanCard() {
                 color={c.plan.has_plan ? (c.plan.on_track ? '#0F9D58' : '#B3261E') : p.color}
               />
             )}
-            onPress={c.role === 'teacher' ? () => router.push(`/plan/${c.id}`) : undefined}
+            onPress={() => router.push(`/class/${c.id}`)}
           />
         ))}
         {!d.has_hours ? (
@@ -68,6 +71,9 @@ export function TeachingPlanCard() {
         {d.absences > 0 ? <Text variant="bodySmall">{t('planning.absences_n', { count: d.absences })}</Text> : null}
       </Card.Content>
       <Card.Actions>
+        <Button icon="calendar-week" mode="contained-tonal" testID="tp-week" onPress={() => router.push('/my-schedule')}>
+          {t('teacher_week.title')}
+        </Button>
         <Button icon="calendar-account" testID="tp-availability" onPress={() => router.push('/availability')}>
           {t('planning.my_availability')}
         </Button>
