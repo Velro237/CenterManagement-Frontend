@@ -14,6 +14,7 @@ import {
 import {
   changedRows,
   gradeSheet,
+  incompleteStudents,
   invalidScore,
   parseScore,
   previewExam,
@@ -92,7 +93,7 @@ function Sheet({
   const [name, setName] = useState(data.exam?.name ?? "");
   const [date, setDate] = useState(data.exam?.date ?? isoDate());
   const [max, setMax] = useState(
-    String(data.exam?.max_score != null ? Number(data.exam.max_score) : 25),
+    String(data.exam?.max_score != null ? Number(data.exam.max_score) : Number(data.default_max ?? 60)),
   );
   const [edits, setEdits] = useState<SheetValues>({});
   const [busy, setBusy] = useState(false);
@@ -101,6 +102,7 @@ function Sheet({
   const maxOk =
     maxN != null && !Number.isNaN(maxN) && maxN >= 1 && maxN <= 1000;
   const bad = maxOk ? invalidScore(edits, maxN as number) : null;
+  const incomplete = incompleteStudents(data.students, edits);
   const value = (sid: string, m: ModuleKey, saved?: number) =>
     edits[sid]?.[m] ?? (saved != null ? String(Number(saved)) : "");
   const dirty =
@@ -115,6 +117,7 @@ function Sheet({
     name.trim().length > 0 &&
     maxOk &&
     !bad &&
+    incomplete.length === 0 &&
     /^\d{4}-\d{2}-\d{2}$/.test(date) &&
     (dirty || data.exam == null);
 
@@ -340,6 +343,15 @@ function Sheet({
           {bad != null ? (
             <HelperText type="error">
               {t("grades.invalid", { value: bad, max: maxOk ? maxN : "–" })}
+            </HelperText>
+          ) : null}
+          {incomplete.length > 0 ? (
+            <HelperText type="error" testID="grades-incomplete">
+              {t("exams.incomplete_rows", {
+                names: incomplete
+                  .map((id) => data.students.find((x) => x.student_id === id)?.full_name ?? id)
+                  .join(", "),
+              })}
             </HelperText>
           ) : null}
           {!maxOk ? (

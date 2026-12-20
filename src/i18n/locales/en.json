@@ -487,7 +487,8 @@
     "type": {
       "placement": "Placement test",
       "end_of_level": "End of level",
-      "mock": "Mock exam"
+      "mock": "Mock exam",
+      "partial": "Partial exam"
     },
     "date": "Date (YYYY-MM-DD)",
     "max_points": "Max points per module",
@@ -539,7 +540,33 @@
       "warn_10_months": "10 months",
       "warn_11_months": "11 months",
       "expired": "Expired"
-    }
+    },
+    "module_telc": {
+      "lesen": "Lesen + Sprachbausteine",
+      "horen": "Hören",
+      "schreiben": "Schreiben",
+      "sprechen": "Sprechen"
+    },
+    "format": {
+      "goethe": "Goethe (standard)",
+      "telc": "telc",
+      "osd": "ÖSD"
+    },
+    "format_label": "Exam format",
+    "format_hint": {
+      "goethe": "Same maximum for all 4 modules. Pass: overall mark and minimum per module from the centre rule.",
+      "osd": "Same maximum for all 4 modules. Pass: overall mark and minimum per module from the centre rule.",
+      "telc": "telc: the written part (Lesen + Sprachbausteine, Hören, Schreiben) and the oral part (Sprechen) must each reach the pass mark."
+    },
+    "max_invalid": "Maximum per module: a number from 1 to 1000.",
+    "complete_hint": "Enter all 4 modules for a student, or leave the row empty if they have not taken the exam yet.",
+    "telc_hint": "telc: the written part and the oral part must each reach the pass mark.",
+    "invalid_scores": "Value outside the scale: {{list}}. Fix it to save.",
+    "incomplete_rows": "Incomplete row: {{names}}. Enter all 4 modules or clear the row.",
+    "nothing_changed": "Nothing to save.",
+    "not_passed": "Not passed",
+    "row_bad": "Value outside the scale",
+    "row_incomplete": "All 4 modules or none"
   },
   "student": {
     "hello": "Hello {{name}}",
@@ -2754,7 +2781,9 @@
     "intake_past": "The start date is in the past.",
     "intake_student_first": "Register the person as a student first.",
     "intake_done": "This request is already closed.",
-    "intake_ended": "This course has ended."
+    "intake_ended": "This course has ended.",
+    "scores_incomplete": "Each student needs all 4 modules or none.",
+    "score_range": "A score is above the module maximum."
   },
   "ui": {
     "group_messages": "Messages",
@@ -3061,5 +3090,16 @@
     "review_paid": "Arrived",
     "review_failed": "Not arrived (credit back)",
     "centres": "Balance per centre"
+  },
+  "scale": {
+    "title": "Grading scale",
+    "intro": "Points per module for new exams, and the exam format. Most often: out of 60.",
+    "points": "Points per module",
+    "points_hint": "Each module will be marked out of {{n}}.",
+    "range": "A number from 1 to 1000.",
+    "telc": "telc: Lesen + Sprachbausteine {{lesen}}, Hören {{horen}}, Schreiben {{schreiben}}, Sprechen {{sprechen}} (can be changed per exam).",
+    "forward_only": "Applies to new exams; existing exams keep their scale.",
+    "saved": "Scale saved.",
+    "menu": "Grading scale and pass rule"
   }
 }

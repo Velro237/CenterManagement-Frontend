@@ -20,6 +20,8 @@ const GENERIC: [RegExp, string][] = [
   [/^request already closed$/i, 'errors.intake_done'],
   [/^course has ended$/i, 'errors.intake_ended'],
   [/^pass_rule/i, 'errors.pass_rule'],
+  [/^scores_incomplete/i, 'errors.scores_incomplete'],
+  [/^score out of range/i, 'errors.score_range'],
   [/^absence in the past$/i, 'errors.absence_past'],
   [/^substitute (must be|is the class teacher)/i, 'errors.substitute_teacher'],
   [/^network: the network head/i, 'errors.network_owner'],

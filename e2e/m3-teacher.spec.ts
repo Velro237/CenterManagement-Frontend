@@ -42,6 +42,15 @@ test('teacher creates an assignment and enters mock exam results with <60% flag'
   const s = seedId('profile:student1:1:4');
   await page.getByTestId(`exam-${s}-schreiben`).fill('10');
   await expect(page.getByTestId(`exam-flag-${s}`)).toBeVisible();
+  // a row with a missing module cannot be saved: all four modules or none
+  await page.getByTestId(`exam-${s}-lesen`).fill('');
+  await expect(page.getByTestId('exam-incomplete')).toBeVisible();
+  await expect(page.getByTestId('exam-save')).toBeDisabled();
+  await page.getByTestId(`exam-${s}-lesen`).fill('20');
+  await page.getByTestId(`exam-${s}-horen`).fill('18');
+  // always a change, also when the test runs again on the same data
+  const sp = await page.getByTestId(`exam-${s}-sprechen`).inputValue();
+  await page.getByTestId(`exam-${s}-sprechen`).fill(sp === '19' ? '20' : '19');
   await page.getByTestId('exam-save').click();
   await expect(page.getByTestId('exam-saved')).toBeVisible();
 });

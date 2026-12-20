@@ -128,7 +128,7 @@ export default function MoreTab() {
         <MenuItem testID="more-rooms" title={t('sched.rooms_title')} icon="door" onPress={() => router.push('/rooms')} />
       ) : null}
       {active?.role === 'owner' ? (
-        <MenuItem testID="more-pass-rule" title={t('passrule.title')} icon="check-decagram-outline" onPress={() => router.push('/pass-rule')} />
+        <MenuItem testID="more-pass-rule" title={t('scale.menu')} icon="check-decagram-outline" onPress={() => router.push('/pass-rule')} />
       ) : null}
       {active?.role === 'owner' && assessOn ? (
         <MenuItem

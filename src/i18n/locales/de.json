@@ -487,7 +487,8 @@
     "type": {
       "placement": "Einstufungstest",
       "end_of_level": "Niveau-Abschluss",
-      "mock": "Probeprüfung"
+      "mock": "Probeprüfung",
+      "partial": "Teilprüfung"
     },
     "date": "Datum (JJJJ-MM-TT)",
     "max_points": "Max. Punkte pro Modul",
@@ -539,7 +540,33 @@
       "warn_10_months": "10 Monate",
       "warn_11_months": "11 Monate",
       "expired": "Abgelaufen"
-    }
+    },
+    "module_telc": {
+      "lesen": "Lesen + Sprachbausteine",
+      "horen": "Hören",
+      "schreiben": "Schreiben",
+      "sprechen": "Sprechen"
+    },
+    "format": {
+      "goethe": "Goethe (Standard)",
+      "telc": "telc",
+      "osd": "ÖSD"
+    },
+    "format_label": "Prüfungsformat",
+    "format_hint": {
+      "goethe": "Gleiches Maximum für alle 4 Module. Bestanden: Gesamtnote und Mindestwert pro Modul nach der Regel des Zentrums.",
+      "osd": "Gleiches Maximum für alle 4 Module. Bestanden: Gesamtnote und Mindestwert pro Modul nach der Regel des Zentrums.",
+      "telc": "telc: schriftlicher Teil (Lesen + Sprachbausteine, Hören, Schreiben) und mündlicher Teil (Sprechen) müssen jeweils die Bestehensgrenze erreichen."
+    },
+    "max_invalid": "Maximum pro Modul: eine Zahl von 1 bis 1000.",
+    "complete_hint": "Alle 4 Module eines Schülers eintragen oder die Zeile leer lassen, wenn er die Prüfung noch nicht geschrieben hat.",
+    "telc_hint": "telc: schriftlicher und mündlicher Teil müssen jeweils die Bestehensgrenze erreichen.",
+    "invalid_scores": "Wert außerhalb der Skala: {{list}}. Bitte korrigieren, dann speichern.",
+    "incomplete_rows": "Unvollständige Zeile: {{names}}. Alle 4 Module eintragen oder Zeile leeren.",
+    "nothing_changed": "Keine Änderungen zu speichern.",
+    "not_passed": "Nicht bestanden",
+    "row_bad": "Wert außerhalb der Skala",
+    "row_incomplete": "Alle 4 Module oder keines"
   },
   "student": {
     "hello": "Hallo {{name}}",
@@ -2754,7 +2781,9 @@
     "intake_past": "Das Startdatum liegt in der Vergangenheit.",
     "intake_student_first": "Legen Sie die Person zuerst als Schüler an.",
     "intake_done": "Diese Anfrage ist bereits erledigt.",
-    "intake_ended": "Dieser Kurs ist beendet."
+    "intake_ended": "Dieser Kurs ist beendet.",
+    "scores_incomplete": "Jeder Schüler braucht alle 4 Module oder keines.",
+    "score_range": "Eine Note liegt über dem Maximum des Moduls."
   },
   "ui": {
     "group_messages": "Nachrichten",
@@ -3061,5 +3090,16 @@
     "review_paid": "Angekommen",
     "review_failed": "Nicht angekommen (zurückbuchen)",
     "centres": "Guthaben je Zentrum"
+  },
+  "scale": {
+    "title": "Notenskala",
+    "intro": "Punkte pro Modul für neue Prüfungen und das Prüfungsformat. Meistens: von 60.",
+    "points": "Punkte pro Modul",
+    "points_hint": "Jedes Modul wird von {{n}} Punkten bewertet.",
+    "range": "Eine Zahl von 1 bis 1000.",
+    "telc": "telc: Lesen + Sprachbausteine {{lesen}}, Hören {{horen}}, Schreiben {{schreiben}}, Sprechen {{sprechen}} (pro Prüfung änderbar).",
+    "forward_only": "Gilt für neue Prüfungen; bestehende Prüfungen behalten ihre Skala.",
+    "saved": "Notenskala gespeichert.",
+    "menu": "Notenskala und Bestehensregel"
   }
 }
