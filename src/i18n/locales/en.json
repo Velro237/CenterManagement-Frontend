@@ -1428,7 +1428,42 @@
     "new": "New network",
     "new_hint": "A network groups several centres (branches). The head office sees and manages all branches, a branch manager only their own.",
     "create": "Create network",
-    "all": "All networks"
+    "all": "All networks",
+    "head_of_one": "Head office · {{count}} branch",
+    "head_of_other": "Head office · {{count}} branches",
+    "compare_all": "Compare all branches",
+    "viewing": "The numbers below are for: {{name}}. Switch branch:",
+    "intro": "All branches at a glance. Tap a branch to open its dashboard.",
+    "method": {
+      "panel": "Cash or mobile money (this month)",
+      "title": "Cash / mobile money",
+      "cash": "Cash",
+      "mobile": "Mobile money (MoMo + Orange)",
+      "other": "Other",
+      "cash_short": "Cash",
+      "mobile_short": "MoMo/OM",
+      "mobile_detail": "of which MTN MoMo {{momo}}, Orange Money {{orange}}"
+    },
+    "alerts": {
+      "title": "Points to check",
+      "none": "Nothing unusual in the branches.",
+      "income_drop": "{{name}}: income {{pct}} % below last month.",
+      "overdue_high": "{{name}}: {{pct}} % of students are behind on payments.",
+      "attendance_low": "{{name}}: attendance only {{pct}} % (30 days).",
+      "pass_low": "{{name}}: pass rate only {{pct}} %.",
+      "no_manager": "{{name}}: no branch manager appointed."
+    },
+    "compare_title": "Branches compared",
+    "compare_hint": "Green = best value, red = weakest value. Sort with the buttons.",
+    "trend_title": "Income per branch, last 6 months",
+    "managers_title": "Branch managers",
+    "sort_by": "Sort:",
+    "branch": "Branch",
+    "vs_prev": "{{pct}} % vs last month",
+    "students_count_one": "{{count}} student",
+    "students_count_other": "{{count}} students",
+    "legend_best": "best value",
+    "legend_worst": "weakest value"
   },
   "data": {
     "title": "Data: export & import",

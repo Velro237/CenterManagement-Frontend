@@ -1428,7 +1428,42 @@
     "new": "Neuer Verbund",
     "new_hint": "Ein Verbund fasst mehrere Zentren (Filialen) zusammen. Die Gesamtleitung sieht und verwaltet alle Filialen, die Filialleitung nur ihre eigene.",
     "create": "Verbund anlegen",
-    "all": "Alle Verbünde"
+    "all": "Alle Verbünde",
+    "head_of_one": "Gesamtleitung · {{count}} Filiale",
+    "head_of_other": "Gesamtleitung · {{count}} Filialen",
+    "compare_all": "Alle Filialen vergleichen",
+    "viewing": "Die Zahlen unten gelten für: {{name}}. Filiale wechseln:",
+    "intro": "Alle Filialen auf einen Blick. Tippen Sie auf eine Filiale, um ihr Dashboard zu öffnen.",
+    "method": {
+      "panel": "Bar oder Mobile Money (dieser Monat)",
+      "title": "Bar / Mobile Money",
+      "cash": "Bar",
+      "mobile": "Mobile Money (MoMo + Orange)",
+      "other": "Sonstige",
+      "cash_short": "Bar",
+      "mobile_short": "MoMo/OM",
+      "mobile_detail": "davon MTN MoMo {{momo}}, Orange Money {{orange}}"
+    },
+    "alerts": {
+      "title": "Hinweise",
+      "none": "Keine Auffälligkeiten in den Filialen.",
+      "income_drop": "{{name}}: Einnahmen {{pct}} % unter dem Vormonat.",
+      "overdue_high": "{{name}}: {{pct}} % der Lernenden sind im Zahlungsrückstand.",
+      "attendance_low": "{{name}}: Anwesenheit nur {{pct}} % (30 Tage).",
+      "pass_low": "{{name}}: Bestehensquote nur {{pct}} %.",
+      "no_manager": "{{name}}: keine Filialleitung ernannt."
+    },
+    "compare_title": "Filialen im Vergleich",
+    "compare_hint": "Grün = bester Wert, rot = schwächster Wert. Sortieren mit den Schaltflächen.",
+    "trend_title": "Einnahmen je Filiale, letzte 6 Monate",
+    "managers_title": "Filialleitungen",
+    "sort_by": "Sortieren:",
+    "branch": "Filiale",
+    "vs_prev": "{{pct}} % zum Vormonat",
+    "students_count_one": "{{count}} Lernende/r",
+    "students_count_other": "{{count}} Lernende",
+    "legend_best": "bester Wert",
+    "legend_worst": "schwächster Wert"
   },
   "data": {
     "title": "Daten: Export & Import",
