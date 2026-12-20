@@ -98,6 +98,7 @@
     "grading": "Grading",
     "learn": "Learn",
     "exams": "Exams",
+    "staff": "Staff",
     "admin": "Admin",
     "content": "Content",
     "more": "More"
@@ -110,6 +111,26 @@
     "current_role": "Current role",
     "about": "About",
     "version": "Version"
+  },
+  "profile": {
+    "title": "My profile",
+    "account_menu": "Account",
+    "personal": "Personal details",
+    "full_name": "Full name",
+    "phone": "Phone",
+    "email": "E-mail",
+    "contact_hint": "Phone and e-mail are your contact details for messages and receipts. They do not change how you sign in.",
+    "login": "Signed in with",
+    "save": "Save",
+    "saved": "Saved.",
+    "language": "Language",
+    "password": "Change password",
+    "current_password": "Current password",
+    "change_password": "Change password",
+    "password_changed": "Password changed.",
+    "wrong_password": "The current password is wrong.",
+    "access": "My access",
+    "sign_out_hint": "Sign out on this device"
   },
   "empty": {
     "generic": "Nothing to show yet."
@@ -2754,7 +2775,8 @@
     "intake_past": "The start date is in the past.",
     "intake_student_first": "Register the person as a student first.",
     "intake_done": "This request is already closed.",
-    "intake_ended": "This course has ended."
+    "intake_ended": "This course has ended.",
+    "contact_in_use": "This phone number or e-mail already belongs to someone else. Enter your own or ask the front desk."
   },
   "ui": {
     "group_messages": "Messages",

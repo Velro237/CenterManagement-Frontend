@@ -4,7 +4,7 @@ import React from 'react';
 
 import { collectionRate, type DirectorDashboard as Dash, shiftDay } from '@/api/director';
 import type { StaffRow } from '@/api/admin';
-import { staffActions } from '@/app/staff';
+import { staffActions } from '@/app/(app)/staff';
 import { DirectorDashboard } from '@/features/director/DirectorDashboard';
 import { notificationTarget, notificationText } from '@/features/common/notificationText';
 import { tabsForRole } from '@/navigation/roles';

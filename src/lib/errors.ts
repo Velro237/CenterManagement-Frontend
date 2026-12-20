@@ -27,6 +27,7 @@ const GENERIC: [RegExp, string][] = [
   [/^(not allowed|owner only|super admin only|organisation head only|staff only|teacher only)$/i, 'errors.forbidden'],
   [/permission denied|row-level security|violates row-level/i, 'errors.forbidden'],
   [/not authenticated|jwt expired|invalid jwt|session.*(missing|expired)|refresh token/i, 'errors.session'],
+  [/^contact in use$/i, 'errors.contact_in_use'],
   [/duplicate key|already exists|already used/i, 'errors.duplicate'],
   [/^[a-z _]+ not found$|the result contains 0 rows|PGRST116/i, 'errors.not_found'],
   [/^reason required$/i, 'errors.reason'],

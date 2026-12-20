@@ -98,6 +98,7 @@
     "grading": "Corrections",
     "learn": "Apprendre",
     "exams": "Examens",
+    "staff": "Personnel",
     "admin": "Admin",
     "content": "Contenus",
     "more": "Plus"
@@ -110,6 +111,26 @@
     "current_role": "Rôle actuel",
     "about": "À propos",
     "version": "Version"
+  },
+  "profile": {
+    "title": "Mon profil",
+    "account_menu": "Compte",
+    "personal": "Informations personnelles",
+    "full_name": "Nom complet",
+    "phone": "Téléphone",
+    "email": "E-mail",
+    "contact_hint": "Le téléphone et l’e-mail servent à vous joindre (messages, reçus). Ils ne changent pas votre identifiant de connexion.",
+    "login": "Connecté avec",
+    "save": "Enregistrer",
+    "saved": "Enregistré.",
+    "language": "Langue",
+    "password": "Changer le mot de passe",
+    "current_password": "Mot de passe actuel",
+    "change_password": "Changer le mot de passe",
+    "password_changed": "Mot de passe modifié.",
+    "wrong_password": "Le mot de passe actuel est incorrect.",
+    "access": "Mes accès",
+    "sign_out_hint": "Se déconnecter sur cet appareil"
   },
   "empty": {
     "generic": "Rien à afficher pour le moment."
@@ -2754,7 +2775,8 @@
     "intake_past": "La date de début est passée.",
     "intake_student_first": "Enregistrez d'abord la personne comme élève.",
     "intake_done": "Cette demande est déjà traitée.",
-    "intake_ended": "Ce cours est terminé."
+    "intake_ended": "Ce cours est terminé.",
+    "contact_in_use": "Ce numéro ou cet e-mail appartient déjà à une autre personne. Indiquez le vôtre ou demandez au secrétariat."
   },
   "ui": {
     "group_messages": "Messages",

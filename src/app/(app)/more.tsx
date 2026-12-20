@@ -61,6 +61,9 @@ export default function MoreTab() {
           </Text>
         </View>
       </Hero>
+      <ListCard>
+        <MenuItem testID="more-profile" title={t('profile.title')} icon="account-circle-outline" onPress={() => router.push('/profile')} />
+      </ListCard>
       <ListCard title={t('ui.group_messages')}>
       <MenuItem
         testID="more-notifications"

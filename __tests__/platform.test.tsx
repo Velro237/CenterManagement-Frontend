@@ -2,7 +2,7 @@ import { screen } from '@testing-library/react-native';
 import React from 'react';
 
 import { adminErrorKey, type AdminCentre, commissionError, limitsPatch, type StaffRow } from '@/api/admin';
-import { staffActions } from '@/app/staff';
+import { staffActions } from '@/app/(app)/staff';
 import { notificationText } from '@/features/common/notificationText';
 import { filterCentres, PlatformConsole } from '@/features/platform/PlatformConsole';
 import i18n from '@/i18n';

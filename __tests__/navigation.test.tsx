@@ -32,13 +32,15 @@ const routes = {
   '(app)/grading': Stub,
   '(app)/learn': Stub,
   '(app)/exams': Stub,
+  '(app)/staff': Stub,
   '(app)/admin': Stub,
   '(app)/more': Stub,
   login: Stub,
 };
 
 const cases: [string, string[], string[]][] = [
-  ['owner', ['home', 'students', 'finance', 'classes', 'exams', 'more'], ['grading', 'learn', 'admin']],
+  // phone width under Jest: Staff stays under "More"
+  ['owner', ['home', 'students', 'finance', 'classes', 'exams', 'more'], ['grading', 'learn', 'admin', 'staff']],
   ['front_desk', ['home', 'students', 'finance', 'classes', 'exams', 'more'], ['grading', 'learn', 'admin']],
   ['teacher', ['home', 'classes', 'grading', 'exams', 'more'], ['students', 'finance', 'learn', 'admin']],
   ['student', ['home', 'learn', 'exams', 'more'], ['students', 'finance', 'classes', 'grading', 'admin']],

@@ -98,6 +98,7 @@
     "grading": "Korrekturen",
     "learn": "Lernen",
     "exams": "Prüfungen",
+    "staff": "Personal",
     "admin": "Admin",
     "content": "Inhalte",
     "more": "Mehr"
@@ -110,6 +111,26 @@
     "current_role": "Aktuelle Rolle",
     "about": "Über",
     "version": "Version"
+  },
+  "profile": {
+    "title": "Mein Profil",
+    "account_menu": "Konto",
+    "personal": "Persönliche Angaben",
+    "full_name": "Vollständiger Name",
+    "phone": "Telefon",
+    "email": "E-Mail",
+    "contact_hint": "Telefon und E-Mail sind Ihre Kontaktdaten für Nachrichten und Quittungen. Ihre Anmeldung ändert sich dadurch nicht.",
+    "login": "Anmeldung mit",
+    "save": "Speichern",
+    "saved": "Gespeichert.",
+    "language": "Sprache",
+    "password": "Passwort ändern",
+    "current_password": "Aktuelles Passwort",
+    "change_password": "Passwort ändern",
+    "password_changed": "Passwort geändert.",
+    "wrong_password": "Das aktuelle Passwort stimmt nicht.",
+    "access": "Meine Zugänge",
+    "sign_out_hint": "Auf diesem Gerät abmelden"
   },
   "empty": {
     "generic": "Noch nichts anzuzeigen."
@@ -2754,7 +2775,8 @@
     "intake_past": "Das Startdatum liegt in der Vergangenheit.",
     "intake_student_first": "Legen Sie die Person zuerst als Schüler an.",
     "intake_done": "Diese Anfrage ist bereits erledigt.",
-    "intake_ended": "Dieser Kurs ist beendet."
+    "intake_ended": "Dieser Kurs ist beendet.",
+    "contact_in_use": "Diese Nummer oder E-Mail gehört schon einer anderen Person. Bitte eine eigene angeben oder den Empfang fragen."
   },
   "ui": {
     "group_messages": "Nachrichten",
