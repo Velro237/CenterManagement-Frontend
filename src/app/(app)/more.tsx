@@ -44,9 +44,6 @@ export default function MoreTab() {
   const assessOn = useModule('assessment_plan');
   const textbooksOn = useModule('textbooks');
   const casesOn = useModule('contracts');
-  const useRooms = useSetting<boolean>('use_rooms', false);
-  const scheduleType = useSetting<string>('schedule_type', 'single_class');
-  const planning = useRooms || scheduleType === 'batches';
   return (
     <Screen testID="more-screen">
       <Hero
@@ -116,7 +113,7 @@ export default function MoreTab() {
           onPress={() => router.push('/textbooks')}
         />
       ) : null}
-      {planning && active && ['owner', 'front_desk', 'teacher', 'tutor'].includes(active.role) ? (
+      {active && ['owner', 'front_desk', 'teacher', 'tutor'].includes(active.role) ? (
         <MenuItem
           testID="more-timetable"
           title={t('sched.timetable')}
@@ -124,7 +121,7 @@ export default function MoreTab() {
           onPress={() => router.push('/timetable')}
         />
       ) : null}
-      {planning && (active?.role === 'owner' || active?.role === 'front_desk') ? (
+      {active?.role === 'owner' || active?.role === 'front_desk' ? (
         <MenuItem testID="more-rooms" title={t('sched.rooms_title')} icon="door" onPress={() => router.push('/rooms')} />
       ) : null}
       {active?.role === 'owner' ? (

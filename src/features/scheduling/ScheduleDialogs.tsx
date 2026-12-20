@@ -3,12 +3,13 @@ import { useTranslation } from 'react-i18next';
 import { Button, Dialog, HelperText, Portal, TextInput } from 'react-native-paper';
 
 import { listTeachers } from '@/api/classes';
-import { conflictsOf, listRooms, listTimeSlots, moveSession, saveClassSchedule, type Conflict, type ScheduleResult } from '@/api/scheduling';
+import { conflictsOf, listRooms, listTimeSlots, moveSession, saveClassSchedule, slotSchedule, type Conflict, type ScheduleResult } from '@/api/scheduling';
 import type { ClassRow } from '@/api/types';
 import { Row } from '@/components/ui';
 import { Picker } from '@/features/common/Picker';
 import { useAsync } from '@/lib/useAsync';
 import { ConflictDialog } from './ConflictDialog';
+import { RoomPicker } from './RoomPicker';
 import { errorText } from '@/lib/errors';
 import { isIsoDate } from '@/lib/format';
 
@@ -45,39 +46,40 @@ function useGuardedSave(onSaved: () => void) {
 export function ClassScheduleDialog({
   cls,
   visible,
-  useRooms,
   useSlots,
   onDismiss,
   onSaved,
 }: {
   cls: ClassRow;
   visible: boolean;
-  useRooms: boolean;
   useSlots: boolean;
   onDismiss: () => void;
   onSaved: () => void;
 }) {
   const { t } = useTranslation();
-  const rooms = useAsync(() => listRooms(cls.centre_id), [cls.centre_id], visible && useRooms);
   const slots = useAsync(() => listTimeSlots(cls.centre_id), [cls.centre_id], visible && useSlots);
   const teachers = useAsync(() => listTeachers(cls.centre_id), [cls.centre_id], visible);
   const [room, setRoom] = useState(cls.room_id ?? '');
   const [slot, setSlot] = useState(cls.time_slot_id ?? '');
   const [teacher, setTeacher] = useState(cls.teacher_id ?? '');
+  const chosenSlot = (slots.data ?? []).find((s) => s.id === slot);
   const g = useGuardedSave(onSaved);
   const save = (reason?: string) => saveClassSchedule(cls.id, { room_id: room || null, time_slot_id: slot || null, teacher_id: teacher || null }, reason);
   return (
     <Portal>
       <Dialog visible={visible} onDismiss={onDismiss} style={{ maxWidth: 520, width: '92%', alignSelf: 'center' }} testID="schedule-dialog">
-        <Dialog.Title>{useRooms || useSlots ? t('sched.change_title') : t('sched.change_teacher')}</Dialog.Title>
+        <Dialog.Title>{t('sched.change_title')}</Dialog.Title>
         <Dialog.Content style={{ gap: 8 }}>
-          {useRooms ? (
-            <Picker
+          {visible ? (
+            <RoomPicker
               testID="schedule-room"
-              label={t('classes.room')}
+              centreId={cls.centre_id}
+              classId={cls.id}
+              schedule={chosenSlot ? slotSchedule(chosenSlot) : (cls.schedule ?? [])}
+              start={cls.start_date}
+              end={cls.end_date}
               value={room}
               onChange={setRoom}
-              options={[{ value: '', label: '–' }, ...(rooms.data ?? []).map((r) => ({ value: r.id, label: r.name }))]}
             />
           ) : null}
           {useSlots ? (
@@ -117,13 +119,11 @@ export function ClassScheduleDialog({
 export function MoveSessionDialog({
   session,
   centreId,
-  useRooms,
   onDismiss,
   onSaved,
 }: {
   session: { id: string; date: string; start_time: string; end_time: string } | null;
   centreId: string;
-  useRooms: boolean;
   onDismiss: () => void;
   onSaved: () => void;
 }) {
@@ -131,7 +131,7 @@ export function MoveSessionDialog({
   return (
     <Portal>
       <Dialog visible={!!session} onDismiss={onDismiss} style={{ maxWidth: 520, width: '92%', alignSelf: 'center' }} testID="move-dialog">
-        {session ? <MoveBody key={session.id} session={session} centreId={centreId} useRooms={useRooms} onDismiss={onDismiss} onSaved={onSaved} t={t} /> : null}
+        {session ? <MoveBody key={session.id} session={session} centreId={centreId} onDismiss={onDismiss} onSaved={onSaved} t={t} /> : null}
       </Dialog>
     </Portal>
   );
@@ -140,19 +140,17 @@ export function MoveSessionDialog({
 function MoveBody({
   session,
   centreId,
-  useRooms,
   onDismiss,
   onSaved,
   t,
 }: {
   session: { id: string; date: string; start_time: string; end_time: string };
   centreId: string;
-  useRooms: boolean;
   onDismiss: () => void;
   onSaved: () => void;
   t: (k: string) => string;
 }) {
-  const rooms = useAsync(() => listRooms(centreId), [centreId], useRooms);
+  const rooms = useAsync(() => listRooms(centreId), [centreId]);
   const [date, setDate] = useState(session.date);
   const [start, setStart] = useState(session.start_time.slice(0, 5));
   const [end, setEnd] = useState(session.end_time.slice(0, 5));
@@ -168,15 +166,13 @@ function MoveBody({
           <TextInput dense mode="outlined" style={{ flex: 1 }} label={t('classes.start')} value={start} onChangeText={setStart} testID="move-start" />
           <TextInput dense mode="outlined" style={{ flex: 1 }} label={t('classes.end')} value={end} onChangeText={setEnd} testID="move-end" />
         </Row>
-        {useRooms ? (
-          <Picker
-            testID="move-room"
-            label={t('classes.room')}
-            value={room}
-            onChange={setRoom}
-            options={[{ value: '', label: t('sched.room_keep') }, ...(rooms.data ?? []).map((r) => ({ value: r.id, label: r.name }))]}
-          />
-        ) : null}
+        <Picker
+          testID="move-room"
+          label={t('classes.room')}
+          value={room}
+          onChange={setRoom}
+          options={[{ value: '', label: t('sched.room_keep') }, ...(rooms.data ?? []).map((r) => ({ value: r.id, label: r.name }))]}
+        />
         {g.error ? <HelperText type="error">{g.error}</HelperText> : null}
       </Dialog.Content>
       <Dialog.Actions>

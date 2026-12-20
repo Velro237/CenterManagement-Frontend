@@ -62,6 +62,54 @@ export async function removeTimeSlot(id: string) {
   unwrap(await supabase.rpc('remove_time_slot', { p_id: id }));
 }
 
+/** Room picker: every room of the centre for a course schedule, free rooms first. */
+export interface RoomOption {
+  id: string;
+  name: string;
+  capacity: number | null;
+  note: string | null;
+  students: number;
+  state: 'free' | 'too_small' | 'busy';
+  busy_with: { class_id: string; class_name: string; teacher: string | null; slots: ScheduleSlot[] }[];
+}
+export async function roomOptions(
+  centreId: string,
+  p: { classId?: string | null; schedule: ScheduleSlot[]; start?: string | null; end?: string | null; expected?: number | null },
+): Promise<RoomOption[]> {
+  return unwrap(
+    await supabase.rpc('room_options', {
+      p_centre: centreId,
+      p_class: (p.classId ?? null) as string,
+      p_schedule: p.schedule as never,
+      p_start: (p.start || null) as string,
+      p_end: (p.end || null) as string,
+      p_expected: (p.expected ?? null) as number,
+    }),
+  ) as unknown as RoomOption[];
+}
+
+export interface RoomOverviewClass {
+  id: string;
+  name: string;
+  level: string | null;
+  teacher: string | null;
+  schedule: ScheduleSlot[];
+  start_date: string;
+  end_date: string | null;
+  students: number;
+  running: boolean;
+  over_capacity: boolean;
+  clashes_with: string[];
+}
+export interface RoomOverview {
+  date: string;
+  rooms: (Room & { week_minutes: number; conflicts: number; classes: RoomOverviewClass[] })[];
+  unassigned: RoomOverviewClass[];
+}
+export async function roomOverview(centreId: string): Promise<RoomOverview> {
+  return unwrap(await supabase.rpc('room_overview', { p_centre: centreId })) as unknown as RoomOverview;
+}
+
 export interface NewClassInput {
   level_id: string;
   name: string;

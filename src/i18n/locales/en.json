@@ -3061,5 +3061,26 @@
     "review_paid": "Arrived",
     "review_failed": "Not arrived (credit back)",
     "centres": "Balance per centre"
+  },
+  "rooms": {
+    "none": "No room (online / to be decided)",
+    "free": "Free at these times",
+    "free_count": "{{count}} of {{total}} rooms free at these times",
+    "busy_with": "Busy: {{class}} ({{slots}})",
+    "too_small": "Too small: {{capacity}} seats for {{students}} learners",
+    "empty_hint": "No rooms yet. Add the centre's rooms (name and seats) to assign them to classes.",
+    "manage": "Manage rooms",
+    "occupancy": "Room occupancy",
+    "room_summary_one": "{{count}} class · {{hours}} per week",
+    "room_summary_other": "{{count}} classes · {{hours}} per week",
+    "room_free": "No classes",
+    "double_booked": "Double booking",
+    "unassigned": "Classes without a room",
+    "unassigned_hint": "Assign a room with the class's “Room and schedule”.",
+    "starts": "starts {{date}}",
+    "students_n_one": "{{count}} learner",
+    "students_n_other": "{{count}} learners",
+    "clashes_with": "Same room at the same time as {{classes}}",
+    "over_capacity": "More learners than seats"
   }
 }
