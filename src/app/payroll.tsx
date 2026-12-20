@@ -3,7 +3,9 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Card, HelperText, SegmentedButtons, Text, TextInput } from 'react-native-paper';
 
-import { createPayroll, finalizePayroll, getPayrollPreview, listPayrollEntries, type PayrollLine, payslipPdf, setTeacherRate } from '@/api/polish';
+import { createPayroll, finalizePayroll, getPayrollPreview, listPayrollEntries, type PayrollEntry, type PayrollLine, payslipPdf, setTeacherRate } from '@/api/polish';
+import { getWallet, markPayrollPaid, payoutFee } from '@/api/wallet';
+import { PayoutDialog } from '@/features/wallet/PayoutDialog';
 import { useActive } from '@/auth/AuthProvider';
 import { AsyncView, Row, Screen, SectionTitle, StatusChip } from '@/components/ui';
 import { formatDate, formatXAF, monthRange } from '@/lib/format';
@@ -87,7 +89,69 @@ function TeacherLine({ l, from, centreId, deduction, onDeduction, onRateSaved }:
   );
 }
 
-/** Owner payroll: hours × rate from held sessions, deductions, draft → final, payslip PDFs. We calculate; the centre pays. */
+/** Final entry: paid state, or pay by mobile money from the centre balance / mark as paid in cash. */
+function PayActions({ e, centreId, onPaid }: { e: PayrollEntry; centreId: string; onPaid: () => void }) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const wallet = useAsync(() => getWallet(centreId), [centreId, open], open);
+  if (e.status !== 'final') return null;
+  if (e.paid_at) {
+    return (
+      <StatusChip
+        label={t('payroll.paid', { date: formatDate(e.paid_at), method: t(`payroll.method.${e.paid_method ?? 'other'}`) })}
+        color="#0F9D58"
+      />
+    );
+  }
+  if (e.payout_id) return <StatusChip label={t('payroll.paying')} color="#F9A825" />;
+  return (
+    <>
+      <Button icon="cellphone-arrow-down" mode="contained-tonal" onPress={() => setOpen(true)} testID="payroll-pay-momo">
+        {t('payroll.pay_momo')}
+      </Button>
+      <Button
+        icon="cash"
+        disabled={busy}
+        onPress={async () => {
+          setBusy(true);
+          setErr(null);
+          try {
+            await markPayrollPaid(e.id, 'cash');
+            onPaid();
+          } catch (x) {
+            setErr((x as Error).message);
+          } finally {
+            setBusy(false);
+          }
+        }}
+        testID="payroll-pay-cash"
+      >
+        {t('payroll.pay_cash')}
+      </Button>
+      {err ? <HelperText type="error">{err}</HelperText> : null}
+      {open && wallet.data ? (
+        <PayoutDialog
+          visible={open}
+          centreId={centreId}
+          title={t('payroll.pay_title', { name: e.teacher?.full_name ?? '', balance: formatXAF(wallet.data.balance) })}
+          amount={e.net}
+          fee={payoutFee(e.net, wallet.data.limits)}
+          defaultPhone={e.teacher?.phone}
+          request={{ kind: 'salary', payroll_entry_id: e.id }}
+          onDismiss={() => setOpen(false)}
+          onDone={() => {
+            setOpen(false);
+            onPaid();
+          }}
+        />
+      ) : null}
+    </>
+  );
+}
+
+/** Owner payroll: hours × rate from held sessions, deductions, draft → final, payslip PDFs, payment by mobile money or cash. */
 export default function PayrollScreen() {
   const { t } = useTranslation();
   const { centreId } = useActive();
@@ -166,10 +230,11 @@ export default function PayrollScreen() {
                   right={() => <StatusChip label={t(`payroll.status.${e.status}`)} color={e.status === 'final' ? '#0F9D58' : '#F9A825'} />}
                   rightStyle={{ marginRight: 12 }}
                 />
-                <Card.Actions>
+                <Card.Actions style={{ flexWrap: 'wrap' }}>
                   <Button icon="file-pdf-box" onPress={() => openUrlFrom(async () => (await payslipPdf(e.id)).url)} testID="payroll-payslip">
                     {t('payroll.payslip')}
                   </Button>
+                  <PayActions e={e} centreId={centreId!} onPaid={entries.reload} />
                 </Card.Actions>
               </Card>
             ))}

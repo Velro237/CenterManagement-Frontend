@@ -19,6 +19,7 @@ jest.mock('@/auth/AuthProvider', () => ({
   useAuth: () => ({ profile: { id: 'p1', full_name: 'Maman Démo' } }),
   useActive: () => ({ centreId: 'c1', role: 'front_desk', profileId: 'p1' }),
   useModule: () => false,
+  useSetting: (_k: string, fallback: unknown) => fallback,
 }));
 const mockOverview = {
   student: { id: 's1', full_name: 'Kelly Démo', student_number: 'S001' },

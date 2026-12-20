@@ -89,7 +89,11 @@ export interface PayrollEntry {
   deductions: { label: string; amount: number }[];
   net: number;
   status: 'draft' | 'final';
-  teacher?: { full_name: string } | null;
+  teacher?: { full_name: string; phone?: string | null } | null;
+  paid_at?: string | null;
+  paid_method?: 'momo' | 'orange' | 'cash' | 'bank' | 'other' | null;
+  paid_reference?: string | null;
+  payout_id?: string | null;
 }
 export async function getPayrollPreview(centreId: string, from: string, to: string): Promise<PayrollLine[]> {
   return unwrap(await supabase.rpc('payroll_preview', { p_centre: centreId, p_from: from, p_to: to })) as never;
@@ -101,7 +105,7 @@ export async function finalizePayroll(centreId: string, from: string, to: string
   return unwrap(await supabase.rpc('finalize_payroll', { p_centre: centreId, p_from: from, p_to: to })) as number;
 }
 export async function listPayrollEntries(centreId: string, from?: string, to?: string): Promise<PayrollEntry[]> {
-  let q = supabase.from('payroll_entries').select('*, teacher:profiles(full_name)').eq('centre_id', centreId).is('deleted_at', null).order('period_end', { ascending: false });
+  let q = supabase.from('payroll_entries').select('*, teacher:profiles(full_name, phone)').eq('centre_id', centreId).is('deleted_at', null).order('period_end', { ascending: false });
   if (from) q = q.eq('period_start', from);
   if (to) q = q.eq('period_end', to);
   return unwrap(await q) as unknown as PayrollEntry[];

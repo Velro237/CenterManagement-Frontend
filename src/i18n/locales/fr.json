@@ -753,7 +753,10 @@
     "case_document_rejected": "{{title}} : « {{label}} » à refaire ({{note}})",
     "student_transferred": "Vous êtes transféré(e) de {{from}} vers {{to}}.",
     "substitute_assigned": "Vous remplacez {{sessions}} séance(s) de {{class_name}} du {{from}} au {{to}}.",
-    "reports_to_comment": "{{class_name}} est terminé : {{count}} bulletin(s) attendent votre commentaire."
+    "reports_to_comment": "{{class_name}} est terminé : {{count}} bulletin(s) attendent votre commentaire.",
+    "salary_paid": "Paiement reçu : {{amount}}",
+    "payout_failed": "Virement échoué ({{amount}} vers {{phone}}) : le montant est revenu sur le solde.",
+    "payout_account_added": "Nouveau numéro de retrait {{phone}} ({{holder_name}}) ajouté par {{by}}. Utilisable dès le {{active_from}}."
   },
   "writing": {
     "overall": "Note IA : {{score}}/20",
@@ -1115,7 +1118,19 @@
     "mine": "Mes fiches de paie",
     "none_mine": "Aucune fiche de paie validée",
     "net": "Net",
-    "practice_rate": "Taux pratique ({{sessions}} séances, {{hours}} h)"
+    "practice_rate": "Taux pratique ({{sessions}} séances, {{hours}} h)",
+    "paid": "Payé le {{date}} ({{method}})",
+    "paying": "Virement en cours",
+    "pay_momo": "Payer par Mobile Money",
+    "pay_cash": "Payé en espèces",
+    "pay_title": "Salaire de {{name}} (solde {{balance}})",
+    "method": {
+      "momo": "MTN MoMo",
+      "orange": "Orange Money",
+      "cash": "espèces",
+      "bank": "banque",
+      "other": "autre"
+    }
   },
   "gami": {
     "streak_days_one": "jour de suite",
@@ -1753,7 +1768,8 @@
       "quiet_hours_end": "Envois jusqu'à (heure)",
       "report_fields": "Contenu des bulletins",
       "report_schedule": "Quand créer les bulletins",
-      "report_language": "Langue des bulletins"
+      "report_language": "Langue des bulletins",
+      "online_payments": "Paiement en ligne (Orange / MTN)"
     },
     "effect": {
       "schedule_type": "Une classe par niveau, ou plusieurs groupes (batches) en parallèle.",
@@ -1788,7 +1804,8 @@
       "quiet_hours_end": "Aucun message après cette heure ; ils partent le lendemain matin.",
       "report_fields": "Rubriques imprimées. S’applique aux prochains bulletins.",
       "report_schedule": "Vide = jamais automatiquement. Les brouillons attendent la signature du directeur.",
-      "report_language": "Français ou anglais."
+      "report_language": "Français ou anglais.",
+      "online_payments": "Les étudiants et parents paient les frais par Mobile Money dans l'application ; l'argent arrive sur le solde du centre."
     },
     "opt": {
       "schedule_type": {
@@ -2933,5 +2950,116 @@
     "forgot_hint": "Mot de passe oublié ? Le secrétariat ou la direction vous donne un nouveau mot de passe initial.",
     "must_change": "Choisissez maintenant votre propre mot de passe. Le mot de passe initial ne sera plus valable.",
     "login_label": "E-mail ou numéro de téléphone"
+  },
+  "payfees": {
+    "title": "Payer en ligne",
+    "cta": "Payer {{amount}} par Mobile Money",
+    "off": "Le centre n'a pas activé le paiement en ligne.",
+    "nothing": "Rien à payer pour le moment.",
+    "open": "Reste à payer : {{amount}}",
+    "subtitle": "Orange Money ou MTN MoMo. Vous confirmez sur votre téléphone.",
+    "pay": "Payer {{amount}}",
+    "waiting": "Confirmez le paiement sur votre téléphone…",
+    "pending": "Un paiement de {{amount}} attend encore votre confirmation.",
+    "amount_invalid": "Montant entre 100 FCFA et {{max}}.",
+    "receipt": "Reçu N° {{number}} · reste {{balance}}",
+    "still_pending": "Pas encore de réponse de l'opérateur. Le reçu arrivera dès la confirmation.",
+    "failed_hint": "Aucun montant n'a été débité. Réessayez.",
+    "result": {
+      "paid": "Paiement reçu",
+      "failed": "Paiement échoué",
+      "cancelled": "Paiement annulé",
+      "pending": "En attente"
+    }
+  },
+  "wallet": {
+    "title": "Solde et retraits",
+    "platform_title": "Soldes des centres",
+    "balance": "Solde",
+    "month_in": "Entrées du mois",
+    "month_out": "Sorties du mois",
+    "open": "En cours",
+    "hint": "Paiements en ligne des étudiants et part du centre sur les pass. Retraits et salaires partent de ce solde.",
+    "online_off": "Le paiement en ligne est désactivé (Paramètres → Frais).",
+    "limits": "Aujourd'hui : {{used}} sur {{daily}} autorisés",
+    "tab_withdraw": "Retrait",
+    "tab_staff": "Payer le personnel",
+    "tab_history": "Historique",
+    "accounts": "Numéros de retrait",
+    "add_account": "Ajouter un numéro",
+    "add_account_hint": "Utilisable après 24 h. Tous les directeurs sont prévenus.",
+    "phone": "Numéro Mobile Money",
+    "holder": "Titulaire",
+    "check": "Vérifier le nom",
+    "registered_name": "Nom chez l'opérateur : {{name}}",
+    "no_name": "L'opérateur n'a pas donné de nom. Vérifiez le numéro.",
+    "check_name": "Le nom correspond-il à la bonne personne ?",
+    "account_saved": "Numéro enregistré, utilisable dès le {{date}}.",
+    "usable_from": "utilisable dès le {{date}}",
+    "no_account": "Ajoutez d'abord un numéro de retrait.",
+    "to": "Vers",
+    "amount": "Montant (FCFA)",
+    "fee": "frais {{amount}}",
+    "withdraw": "Retirer",
+    "withdraw_confirm_title": "Confirmer le retrait",
+    "withdraw_confirm": "Envoyer {{amount}} au {{phone}} ({{name}}) ?",
+    "staff_member": "Membre du personnel",
+    "reason": "Motif",
+    "reason_hint": "ex. Salaire décembre, prime",
+    "pay": "Payer",
+    "pay_person": "Payer {{name}}",
+    "staff_hint": "Pour l'accueil, une prime ou une avance. Les salaires des enseignants se paient depuis la paie.",
+    "send": "Envoyer {{amount}}",
+    "refused": "Refusé par l'opérateur : {{reason}}. Le montant est revenu sur le solde.",
+    "result": {
+      "paid": "{{amount}} envoyé.",
+      "processing": "{{amount}} en cours d'envoi.",
+      "failed": "Échec, montant recrédité.",
+      "review": "À vérifier par la plateforme."
+    },
+    "payouts": "Virements",
+    "no_payouts": "Aucun virement.",
+    "entries": "Mouvements",
+    "kind": {
+      "withdrawal": "Retrait",
+      "salary": "Salaire",
+      "staff_payment": "Paiement personnel"
+    },
+    "status": {
+      "processing": "En cours",
+      "paid": "Payé",
+      "failed": "Échoué",
+      "review": "À vérifier"
+    },
+    "entry": {
+      "fee_online": "Paiement en ligne",
+      "collect_fee": "Frais d'encaissement",
+      "pass_commission": "Part pass",
+      "withdrawal": "Retrait",
+      "salary": "Salaire",
+      "staff_payment": "Paiement personnel",
+      "payout_fee": "Frais de virement",
+      "payout_reversal": "Virement recrédité",
+      "adjustment": "Correction"
+    },
+    "errors": {
+      "amount": "Montant invalide.",
+      "min": "Minimum {{min}}.",
+      "max": "Maximum {{max}} par virement.",
+      "balance": "Solde insuffisant.",
+      "daily": "Plafond journalier atteint.",
+      "account_hold": "Ce numéro n'est pas encore utilisable (24 h).",
+      "already_paid": "Déjà payé.",
+      "phone": "Numéro camerounais invalide (6XX XX XX XX)."
+    },
+    "owed": "Dû aux centres",
+    "provider_balance": "Solde Moala",
+    "check_provider": "Lire le solde Moala",
+    "review": "Virements à vérifier",
+    "no_review": "Rien à vérifier.",
+    "review_reason": "Constat (portail Moala)",
+    "review_paid": "Arrivé",
+    "review_failed": "Pas arrivé (recréditer)",
+    "centres": "Soldes par centre"
   }
 }

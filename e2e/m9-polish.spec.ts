@@ -7,8 +7,8 @@ const CLASS_A1 = seedId('class:1:A1');
 const STUDENT1 = seedId('profile:student1:1:1');
 
 test.beforeAll(async () => {
-  // re-runnable: remove payroll entries created by earlier runs
-  await adminRest(`payroll_entries?centre_id=eq.${CENTRE}&deleted_at=is.null`, { method: 'PATCH', body: { deleted_at: new Date().toISOString() } });
+  // re-runnable: remove payroll entries created by earlier runs (paid ones are locked; m36 pays only this month)
+  await adminRest(`payroll_entries?centre_id=eq.${CENTRE}&deleted_at=is.null&paid_at=is.null`, { method: 'PATCH', body: { deleted_at: new Date().toISOString() } });
   // the M8 spec marks student1 as passed; the leaderboard needs a current class
   await adminRest(`enrolments?student_id=eq.${STUDENT1}&class_id=eq.${CLASS_A1}`, { method: 'PATCH', body: { status: 'active' } });
 });

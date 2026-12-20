@@ -26,7 +26,7 @@ export default function PayslipsScreen() {
             <>
               {rows.map((e) => (
                 <Card key={e.id} mode="outlined" testID="payslip-row">
-                  <Card.Title title={`${formatDate(e.period_start)} → ${formatDate(e.period_end)}`} subtitle={`${e.hours} h · ${t('payroll.net')} ${formatXAF(e.net)}`} />
+                  <Card.Title title={`${formatDate(e.period_start)} → ${formatDate(e.period_end)}`} subtitle={`${e.hours} h · ${t('payroll.net')} ${formatXAF(e.net)}${e.paid_at ? ` · ${t('payroll.paid', { date: formatDate(e.paid_at), method: t(`payroll.method.${e.paid_method ?? 'other'}`) })}` : ''}`} />
                   <Card.Actions>
                     <Button icon="file-pdf-box" onPress={() => openUrlFrom(async () => (await payslipPdf(e.id)).url)}>
                       {t('payroll.payslip')}
