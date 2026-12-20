@@ -8,6 +8,7 @@ import { SectionTitle, StatusChip } from '@/components/ui';
 import { formatDate } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
 import { errorText } from '@/lib/errors';
+import { DateInput } from '@/components/DateInput';
 
 export const KIND_ICON: Record<string, string> = {
   mini_test: 'clipboard-check-outline',
@@ -109,7 +110,7 @@ export function AssessmentsSection({ classId, canManage }: { classId: string; ca
         <Dialog visible={!!move} onDismiss={() => setMove(null)}>
           <Dialog.Title>{t('assess.move_title', { label: move?.label ?? '' })}</Dialog.Title>
           <Dialog.Content style={{ gap: 6 }}>
-            <TextInput testID="assess-move-date" label={t('common.date')} value={date} onChangeText={setDate} />
+            <DateInput testID="assess-move-date" label={t('common.date')} value={date} onChangeText={setDate} />
             <TextInput testID="assess-move-reason" label={t('assess.reason')} value={reason} onChangeText={setReason} />
             {error ? <HelperText type="error">{error}</HelperText> : null}
           </Dialog.Content>

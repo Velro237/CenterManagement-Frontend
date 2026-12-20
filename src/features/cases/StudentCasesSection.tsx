@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Card, HelperText, List, TextInput } from 'react-native-paper';
+import { Button, Card, HelperText, List } from 'react-native-paper';
 
 import { caseError, listCaseProducts, openCase, studentCases } from '@/api/cases';
 import { AsyncView, SectionTitle } from '@/components/ui';
@@ -9,6 +9,7 @@ import { Picker } from '@/features/common/Picker';
 import { useAction } from '@/features/platform/useAction';
 import { formatXAF, isoDate } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
+import { DateInput } from '@/components/DateInput';
 
 /** Student page (owner, front desk, module on): the student's contract and visa files and "open a file". */
 export function StudentCasesSection({ centreId, studentId }: { centreId: string; studentId: string }) {
@@ -81,7 +82,7 @@ function OpenCase({ centreId, studentId, onClose }: { centreId: string; studentI
             );
           }}
         </AsyncView>
-        <TextInput dense mode="outlined" label={t('cases.start_date')} value={start} onChangeText={setStart} testID="case-open-start" />
+        <DateInput dense mode="outlined" label={t('cases.start_date')} value={start} onChangeText={setStart} testID="case-open-start" />
         {a.error ? <HelperText type="error">{caseError(t, a.error)}</HelperText> : null}
         <Button
           mode="contained"

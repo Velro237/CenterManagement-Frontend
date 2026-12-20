@@ -15,6 +15,7 @@ import { isoDate, isIsoDate } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
 import { levelLabel } from '@/lib/levels';
 import { errorText } from '@/lib/errors';
+import { DateInput } from '@/components/DateInput';
 
 const timeRe = /^\d{2}:\d{2}$/;
 const MANUAL = '';
@@ -155,14 +156,14 @@ export default function NewClassScreen() {
         options={(teachers.data ?? []).map((p) => ({ value: p.id, label: p.full_name }))}
       />
       <Row>
-        <TextInput
+        <DateInput
           style={{ flex: 1 }}
           mode="outlined"
           label={t('classes.start')}
           value={f.start_date}
           onChangeText={(v) => setF((x) => ({ ...x, start_date: v }))}
         />
-        <TextInput
+        <DateInput
           style={{ flex: 1 }}
           mode="outlined"
           testID="class-end"

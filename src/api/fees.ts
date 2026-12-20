@@ -7,6 +7,7 @@ import { supabase } from "@/lib/supabase";
 import { unwrap } from "@/lib/useAsync";
 import type { PaymentMethod } from "./types";
 import { uiLanguage } from "@/i18n";
+import { parseDateInput } from "@/lib/format";
 
 export type FeeScheme =
   | "single"
@@ -127,7 +128,8 @@ export function validatePlan(p: FeePlan): string | null {
 /** "30" → 30 days after the course start; "2027-01-15" → fixed date. */
 export function parseDue(v: string): { due_days?: number; due_date?: string } {
   const s = v.trim();
-  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return { due_date: s };
+  const date = parseDateInput(s); // 31-12-2026 (as shown) or 2026-12-31
+  if (date) return { due_date: date };
   return { due_days: Number(s.replace(/[^\d-]/g, "")) || 0 };
 }
 

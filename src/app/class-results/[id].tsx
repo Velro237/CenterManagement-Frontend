@@ -1,7 +1,7 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Card, Dialog, HelperText, Portal, Text, TextInput } from 'react-native-paper';
+import { Button, Card, Dialog, HelperText, Portal, Text } from 'react-native-paper';
 
 import { classResults, confirmPromotion, decideAfterFail, nextActions, type ResultRow } from '@/api/assessments';
 import { listClasses } from '@/api/classes';
@@ -11,6 +11,7 @@ import { Picker } from '@/features/common/Picker';
 import { formatDate, formatXAF, isoDateFromToday } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
 import { errorText } from '@/lib/errors';
+import { DateInput } from '@/components/DateInput';
 
 const pct = (v: number | null) => (v == null ? '–' : `${v} %`);
 
@@ -120,7 +121,7 @@ export default function ClassResultsScreen() {
           <Dialog.Content style={{ gap: 6 }}>
             <Text>{dlg?.row.full_name}</Text>
             {dlg?.action === 'retake' ? (
-              <TextInput testID="retake-date" label={t('common.date')} value={date} onChangeText={setDate} />
+              <DateInput testID="retake-date" label={t('common.date')} value={date} onChangeText={setDate} />
             ) : (
               <Picker
                 testID="next-class"

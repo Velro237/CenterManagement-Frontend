@@ -1,7 +1,7 @@
 import { Stack } from 'expo-router';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Chip, HelperText, Text, TextInput } from 'react-native-paper';
+import { Button, Chip, HelperText, Text } from 'react-native-paper';
 
 import { AUDIT_ACTIONS, AUDIT_TABLES, type AuditFilter, type AuditRow, getAuditPage } from '@/api/polish';
 import { useActive } from '@/auth/AuthProvider';
@@ -9,6 +9,7 @@ import { EmptyState, Row, Screen } from '@/components/ui';
 import { Picker } from '@/features/common/Picker';
 import { AuditRowCard } from '@/features/polish/AuditRowCard';
 import { useAsync } from '@/lib/useAsync';
+import { DateInput } from '@/components/DateInput';
 
 const PAGE = 30;
 const isIso = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s);
@@ -48,8 +49,8 @@ export default function AuditScreen() {
         <Picker label={t('audit.table_label')} value={filter.table ?? '__all'} options={[{ value: '__all', label: t('common.all') }, ...AUDIT_TABLES.map((a) => ({ value: a, label: t(`audit.table.${a}`, { defaultValue: a }) }))]} onChange={(v) => apply({ table: v === '__all' ? null : v })} testID="audit-table" />
       </Row>
       <Row>
-        <TextInput dense mode="outlined" style={{ flex: 1 }} label={t('audit.from')} placeholder="2026-12-01" value={from} onChangeText={setFrom} testID="audit-from" />
-        <TextInput dense mode="outlined" style={{ flex: 1 }} label={t('audit.to')} placeholder="2026-12-31" value={to} onChangeText={setTo} testID="audit-to" />
+        <DateInput dense mode="outlined" style={{ flex: 1 }} label={t('audit.from')} value={from} onChangeText={setFrom} testID="audit-from" />
+        <DateInput dense mode="outlined" style={{ flex: 1 }} label={t('audit.to')} value={to} onChangeText={setTo} testID="audit-to" />
         <Button mode="contained-tonal" disabled={(!!from && !isIso(from)) || (!!to && !isIso(to))} onPress={() => apply({ from: from || null, to: to || null })} testID="audit-apply-dates">
           {t('audit.apply')}
         </Button>

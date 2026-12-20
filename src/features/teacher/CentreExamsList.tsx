@@ -11,6 +11,7 @@ import { Picker } from '@/features/common/Picker';
 import { formatDate, isoDateFromToday } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
 import { levelLabel, withLevel } from '@/lib/levels';
+import { DateInput } from '@/components/DateInput';
 
 export function CentreExamsList() {
   const { t } = useTranslation();
@@ -64,7 +65,7 @@ export function CentreExamsList() {
               onValueChange={(v) => setF((x) => ({ ...x, type: v as CentreExamRow['type'] }))}
               buttons={(['placement', 'end_of_level', 'mock'] as const).map((v) => ({ value: v, label: t(`exams.type.${v}`) }))}
             />
-            <TextInput dense mode="outlined" label={t('exams.date')} value={f.date} onChangeText={(v) => setF((x) => ({ ...x, date: v }))} />
+            <DateInput dense mode="outlined" label={t('exams.date')} value={f.date} onChangeText={(v) => setF((x) => ({ ...x, date: v }))} />
             <TextInput dense mode="outlined" label={t('classes.room')} value={f.room} onChangeText={(v) => setF((x) => ({ ...x, room: v }))} />
             <TextInput dense mode="outlined" label={t('exams.max_points')} keyboardType="number-pad" value={f.max} onChangeText={(v) => setF((x) => ({ ...x, max: v.replace(/\D/g, '') }))} />
           </Dialog.Content>

@@ -6,6 +6,7 @@ import { LEVELS, PROVIDER_LABELS, PROVIDERS, providerLevels, type ExamPayload } 
 import { Picker } from '@/features/common/Picker';
 import { errorText } from '@/lib/errors';
 import { isIsoDate } from '@/lib/format';
+import { DateInput } from '@/components/DateInput';
 
 
 /** Validation shared with tests; returns an i18n key or null. */
@@ -76,9 +77,9 @@ export function ExamSessionForm({ onSubmit }: { onSubmit: (p: ExamPayload & { so
       <Picker label={t('common.level')} value={level} onChange={setLevel} options={providerLevels(provider).map((v) => ({ value: v, label: v }))} testID="es-level" />
       <TextInput mode="outlined" label={t('exams.city')} value={city} onChangeText={setCity} testID="es-city" />
       <TextInput mode="outlined" label={t('admin.field.venue')} value={venue} onChangeText={setVenue} testID="es-venue" />
-      <TextInput mode="outlined" label={`${t('admin.field.exam_date')} (AAAA-MM-JJ)`} value={examDate} onChangeText={setExamDate} testID="es-exam-date" />
-      <TextInput mode="outlined" label={`${t('admin.field.registration_start')} (AAAA-MM-JJ)`} value={regStart} onChangeText={setRegStart} testID="es-reg-start" />
-      <TextInput mode="outlined" label={`${t('admin.field.registration_end')} (AAAA-MM-JJ)`} value={regEnd} onChangeText={setRegEnd} testID="es-reg-end" />
+      <DateInput mode="outlined" label={`${t('admin.field.exam_date')} (${t('common.date_dmy')})`} value={examDate} onChangeText={setExamDate} testID="es-exam-date" />
+      <DateInput mode="outlined" label={`${t('admin.field.registration_start')} (${t('common.date_dmy')})`} value={regStart} onChangeText={setRegStart} testID="es-reg-start" />
+      <DateInput mode="outlined" label={`${t('admin.field.registration_end')} (${t('common.date_dmy')})`} value={regEnd} onChangeText={setRegEnd} testID="es-reg-end" />
       <TextInput mode="outlined" label={`${t('admin.field.fee')} (FCFA)`} keyboardType="number-pad" value={fee} onChangeText={setFee} testID="es-fee" />
       <TextInput mode="outlined" label={t('admin.source_url')} value={url} onChangeText={setUrl} testID="es-url" autoCapitalize="none" />
       {error ? <HelperText type="error" testID="es-error">{error}</HelperText> : null}

@@ -8,13 +8,13 @@ import { BarList } from '@/components/finance';
 import { ActionTile, AsyncView, Hero, Panel, Screen, StatCard, StatGrid, TileGrid } from '@/components/ui';
 import { OrgBanner } from '@/features/org/OrgBanner';
 import { DeskTasksCard } from '@/features/parents/DeskTasksCard';
-import { formatDateLong, formatXAF } from '@/lib/format';
+import { formatDate, formatXAF } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
 
 const MONTHS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
 
 export function OwnerHome() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { centreId, membership } = useActive();
   const { profile } = useAuth();
   const state = useAsync(() => getOwnerDashboard(centreId!), [centreId], !!centreId);
@@ -25,7 +25,7 @@ export function OwnerHome() {
           <>
             <Hero
               title={t('student.hello', { name: profile?.full_name?.split(' ')[0] ?? '' })}
-              subtitle={[membership?.centre_name, formatDateLong(new Date(), i18n.language)].filter(Boolean).join(' · ')}
+              subtitle={[membership?.centre_name, formatDate(new Date())].filter(Boolean).join(' · ')}
               name={profile?.full_name}
             />
             <OrgBanner />
