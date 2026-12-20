@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { loginEmail, logout, seedId } from './helpers';
+import { adminRest, loginEmail, logout, seedId } from './helpers';
 
 /**
  * Rentrées on profile centre A: the owner / branch manager plans batches per level, the front desk registers
@@ -69,5 +69,53 @@ test('student: next level with its next rentrée, asks for a seat and withdraws'
   await page.screenshot({ path: 'test-results/intakes-student.png', fullPage: false });
   await btn.click();
   await expect(btn).toHaveText(before);
+  await logout(page);
+});
+
+test('front desk: new student → level A1 → next rentrée proposed; late entry into a running A1 course', async ({ page }) => {
+  await loginEmail(page, 'frontdesk.a@demo.cm');
+  const a1 = ((await adminRest(`classes?id=eq.${seedId('class:A:A1')}&select=level_id`)) as { level_id: string }[])[0].level_id;
+  for (const late of [false, true]) {
+    await page.goto('/student/new');
+    const name = `Inscription ${late ? 'Quereinstieg' : 'Rentrée'} ${Date.now()}`;
+    await page.getByTestId('student-name').fill(name);
+    await page.getByTestId('student-phone').fill(`6${String(Date.now()).slice(-8)}`);
+    await page.getByTestId('student-level').click();
+    await page.getByTestId(`student-level-opt-${a1}`).click();
+    // the first open A1 rentrée is proposed; a running course is a late entry
+    await expect(page.getByTestId('student-class')).toContainText('Rentrée');
+    if (late) {
+      await page.getByTestId('student-class').click();
+      await page.getByTestId(`student-class-opt-${seedId('class:A:A1')}`).click();
+      await expect(page.getByText(/Entrée en cours de route/)).toBeVisible();
+    }
+    if (!late) await page.screenshot({ path: 'test-results/register-level-rentree.png', fullPage: true });
+    await page.getByTestId('student-save').click();
+    await expect(page.getByTestId('student-detail')).toBeVisible();
+    const studentId = page.url().match(/\/student\/([0-9a-f-]{36})/)![1];
+    const rows = (await adminRest(`enrolments?student_id=eq.${studentId}&select=class_id,status`)) as { class_id: string; status: string }[];
+    expect(rows).toEqual([{ class_id: late ? seedId('class:A:A1') : a1Next, status: 'active' }]);
+  }
+  await page.goto('/');
+  await logout(page);
+});
+
+test('owner: a student passes A1 → listed for the move up, confirmed into the next A2 course', async ({ page }) => {
+  const [enr] = (await adminRest(
+    `enrolments?class_id=eq.${seedId('class:A:A1')}&status=eq.active&student_id=neq.${seedId('profile:studentA:A1:1')}&select=id,student_id&order=id&limit=1`,
+  )) as { id: string; student_id: string }[];
+  await adminRest(`enrolments?id=eq.${enr.id}`, { method: 'PATCH', body: { status: 'passed' } });
+  await loginEmail(page, 'owner.a@demo.cm');
+  await page.goto('/intakes');
+  const row = page.getByTestId(`promo-${enr.id}`);
+  await expect(row).toContainText('A2');
+  await page.screenshot({ path: 'test-results/promotion-panel.png', fullPage: true });
+  await page.getByTestId(`promo-go-${enr.id}`).click();
+  await expect(page.getByTestId('promo-msg')).toBeVisible();
+  await expect(row).toHaveCount(0);
+  // enrolled in the suggested A2 course (the next A2 rentrée has free seats)
+  const next = (await adminRest(`enrolments?student_id=eq.${enr.student_id}&class_id=eq.${seedId('class:A:A2-next')}&select=status`)) as { status: string }[];
+  expect(next).toEqual([{ status: 'active' }]);
+  await page.goto('/');
   await logout(page);
 });

@@ -4268,6 +4268,12 @@ isOneToOne: false
 "preview_notification_template":
 { Args: { "p_body"?: string,"p_centre": string,"p_kind": string,"p_lang": string }; Returns: string
                            },
+"promote_to_next":
+{ Args: { "p_class"?: string,"p_enrolment": string }; Returns: Json
+                           },
+"promotion_candidates":
+{ Args: { "p_centre": string }; Returns: Json
+                           },
 "readiness":
 { Args: { "p_language"?: string,"p_level": Database["public"]['Enums']["level_code"],"p_profile"?: string }; Returns: Json
                            },
@@ -4279,6 +4285,9 @@ isOneToOne: false
                            },
 "record_student_payment":
 { Args: { "p_amount": number,"p_captured_at"?: string,"p_centre": string,"p_client_key"?: string,"p_fee_ids"?: (string)[],"p_method": Database["public"]['Enums']["payment_method"],"p_note"?: string,"p_reference"?: string,"p_student": string }; Returns: Json
+                           },
+"register_options":
+{ Args: { "p_centre": string,"p_level": string }; Returns: Json
                            },
 "register_push_token":
 { Args: { "p_device"?: string,"p_platform": string,"p_token": string }; Returns: undefined

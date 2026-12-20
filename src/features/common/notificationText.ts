@@ -7,7 +7,7 @@ import { formatDate, formatDateTime, formatXAF } from '@/lib/format';
 export function notificationText(t: TFunction, type: string, payload: Record<string, unknown>): string {
   const p = payload ?? {};
   const vars: Record<string, unknown> = { ...p };
-  for (const k of ['exam_date', 'registration_end', 'expires_at', 'valid_until', 'until', 'date'])
+  for (const k of ['exam_date', 'registration_end', 'expires_at', 'valid_until', 'until', 'date', 'start_date'])
     if (typeof p[k] === 'string') vars[k] = formatDate(p[k] as string);
   if (typeof p.due_date === 'string') vars.due_date = formatDate(p.due_date);
   if (typeof p.amount === 'number') vars.amount = formatXAF(p.amount);
@@ -37,6 +37,8 @@ export function notificationTarget(type: string, centreId: string | null, payloa
   if ((type === 'assessment_at_risk_staff' || type === 'promotion_pending') && typeof p.class_id === 'string') return `/class-results/${p.class_id}`;
   if (type === 'reports_to_sign' && typeof p.class_id === 'string') return `/reports/${p.class_id}`;
   if (type === 'parent_invited' || type === 'report_available') return '/home';
+  if (type === 'intake_request' || type === 'intake_seat_free' || type === 'promotion_due') return '/intakes';
+  if (type === 'intake_seat') return '/home';
   if (type === 'daily_summary') return '/director';
   if (type === 'teacher_absent') return '/availability';
   if (type === 'substitute_assigned') return '/my-schedule';

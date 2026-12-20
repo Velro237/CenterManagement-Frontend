@@ -179,3 +179,47 @@ export function startsIn(t: TFunction, days: number): string {
   if (days === 1) return t('intake.starts_tomorrow');
   return t('intake.starts_in', { count: days });
 }
+
+// ---------------------------------------------------------------------------------------------
+// Registration by level and promotion to the next level
+// ---------------------------------------------------------------------------------------------
+export type RunningCourse = Batch & { weeks_running: number; sessions_done: number; sessions_total: number };
+export interface RegisterOptions {
+  today: string;
+  upcoming: Batch[];
+  running: RunningCourse[];
+  waiting: number;
+}
+export async function registerOptions(centreId: string, levelId: string): Promise<RegisterOptions> {
+  return unwrap(await supabase.rpc('register_options', { p_centre: centreId, p_level: levelId })) as unknown as RegisterOptions;
+}
+
+export interface PromotionCandidate {
+  enrolment_id: string;
+  student_id: string;
+  name: string;
+  phone: string | null;
+  class_id: string;
+  class_name: string;
+  level: string;
+  passed_on: string;
+  next_level_id: string;
+  next_level: string;
+  waiting: boolean;
+  suggested: Batch | null;
+}
+export async function promotionCandidates(centreId: string): Promise<PromotionCandidate[]> {
+  return unwrap(await supabase.rpc('promotion_candidates', { p_centre: centreId })) as unknown as PromotionCandidate[];
+}
+export type PromoteResult = (RegisterResult | { waitlisted: true; request_id: string; reason: 'no_course' }) & { class_id?: string; class_name?: string; start_date?: string };
+export async function promoteToNext(enrolmentId: string, classId?: string | null): Promise<PromoteResult> {
+  return unwrap(await supabase.rpc('promote_to_next', { p_enrolment: enrolmentId, p_class: (classId || null) as string })) as unknown as PromoteResult;
+}
+
+/** Choice in the "new student" form: a course (rentrée or running) or the waiting list of the level. */
+export const WAITLIST = 'waitlist';
+export function defaultChoice(o: RegisterOptions | undefined): string {
+  if (!o) return '';
+  const open = o.upcoming.find((b) => b.state === 'open' || b.state === 'few');
+  return open?.id ?? (o.upcoming.length || o.running.length ? '' : WAITLIST);
+}

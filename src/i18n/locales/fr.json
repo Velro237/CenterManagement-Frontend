@@ -756,7 +756,11 @@
     "reports_to_comment": "{{class_name}} est terminé : {{count}} bulletin(s) attendent votre commentaire.",
     "salary_paid": "Paiement reçu : {{amount}}",
     "payout_failed": "Virement échoué ({{amount}} vers {{phone}}) : le montant est revenu sur le solde.",
-    "payout_account_added": "Nouveau numéro de retrait {{phone}} ({{holder_name}}) ajouté par {{by}}. Utilisable dès le {{active_from}}."
+    "payout_account_added": "Nouveau numéro de retrait {{phone}} ({{holder_name}}) ajouté par {{by}}. Utilisable dès le {{active_from}}.",
+    "intake_request": "{{student}} demande une place : {{class_name}} (début {{start_date}})",
+    "intake_seat": "Ta place est confirmée : {{class_name}} ({{level}}), début le {{start_date}}",
+    "intake_seat_free": "Une place s'est libérée dans {{class_name}} ({{waiting}} en attente)",
+    "promotion_due": "{{student}} a réussi ({{class_name}}) : à inscrire en {{next_level}}"
   },
   "writing": {
     "overall": "Note IA : {{score}}/20",
@@ -3061,5 +3065,39 @@
     "review_paid": "Arrivé",
     "review_failed": "Pas arrivé (recréditer)",
     "centres": "Soldes par centre"
+  },
+  "reg": {
+    "title": "Inscription",
+    "level_hint": "Choisissez d'abord le niveau (test de placement), puis la rentrée ou le cours.",
+    "no_levels": "Aucun niveau dans ce centre. Le promoteur crée les niveaux dans Classes → Niveaux.",
+    "course": "Rentrée ou cours",
+    "rentree": "Rentrée",
+    "running": "En cours",
+    "since_weeks_one": "depuis {{count}} semaine",
+    "since_weeks_other": "depuis {{count}} semaines",
+    "waitlist": "Liste d'attente {{level}} (prochaine rentrée, {{count}} en attente)",
+    "no_course": "Aucune rentrée ni cours pour ce niveau : l'élève sera mis en liste d'attente. Le promoteur ou le gérant planifie la rentrée.",
+    "late_hint": "Entrée en cours de route : les séances passées sont manquées ; les frais suivent le tarif du niveau.",
+    "done_list": "Élève enregistré et mis en liste d'attente {{level}}.",
+    "open_student": "Ouvrir la fiche de l'élève"
+  },
+  "promo": {
+    "title": "Passage au niveau suivant ({{count}})",
+    "hint": "Élèves qui ont réussi leur niveau et n'ont pas encore de place au niveau suivant. Vous confirmez l'inscription.",
+    "all": "Tout confirmer",
+    "passed": "{{level}} réussi ({{course}}, {{date}})",
+    "suggested": "Proposé : {{course}}, début {{date}} · {{seats}}",
+    "no_course": "Aucun cours ouvert en {{level}} : liste d'attente",
+    "waiting": "Sur la liste d'attente {{level}}",
+    "confirm": "Inscrire en {{level}}",
+    "to_list": "Mettre en liste d'attente",
+    "other": "Autre cours",
+    "other_title": "{{name}} → {{level}}",
+    "none_planned": "Aucun cours de ce niveau. Le promoteur ou le gérant planifie une rentrée.",
+    "done": "{{name}} est inscrit(e) : {{course}}.",
+    "done_wait": "{{course}} est complet : {{name}} est en liste d'attente.",
+    "done_list": "Pas de cours ouvert : {{name}} est en liste d'attente {{level}}.",
+    "done_all_one": "{{count}} élève inscrit au niveau suivant.",
+    "done_all_other": "{{count}} élèves inscrits au niveau suivant."
   }
 }

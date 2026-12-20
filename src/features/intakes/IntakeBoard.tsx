@@ -26,6 +26,7 @@ import { Picker } from '@/features/common/Picker';
 import { errorText } from '@/lib/errors';
 import { formatDate } from '@/lib/format';
 import { useAsync, useReloadOnFocus } from '@/lib/useAsync';
+import { PromotionPanel } from './PromotionPanel';
 
 type Dlg =
   | { kind: 'register'; batch: Batch }
@@ -67,6 +68,7 @@ export function IntakeBoard({ centreId }: { centreId: string }) {
               <StatCard icon="seat" label={t('intake.seats_free')} value={d.totals.seats_free} tone="good" />
               <StatCard icon="account-clock" label={t('intake.waiting')} value={d.totals.waiting} testID="intake-total-waiting" />
             </StatGrid>
+            <PromotionPanel centreId={centreId} onChanged={state.reload} />
             {!d.can_plan ? (
               <Text variant="bodySmall" testID="intake-owner-hint">
                 {t('intake.owner_plans')}
