@@ -78,7 +78,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     });
     const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
       // same login and token (e.g. USER_UPDATED after saving the language): keep the object so the app does not re-render
-      setSession((prev) => (prev && s && prev.access_token === s.access_token && prev.user.id === s.user.id ? prev : s));
+      setSession((prev) =>
+        prev && s && prev.access_token === s.access_token && prev.user.id === s.user.id &&
+        prev.user.user_metadata?.must_change_password === s.user.user_metadata?.must_change_password
+          ? prev
+          : s,
+      );
       // SIGNED_IN is also emitted when a tab regains focus: only a new user reloads the context and logs a login.
       if (event === 'SIGNED_IN' && s && loadedUser.current !== s.user.id) {
         loadedUser.current = s.user.id;

@@ -96,3 +96,12 @@ export async function saveTemplate(t: Template): Promise<void> {
     unwrap(await supabase.from('certificate_templates').insert({ centre_id, name, type, language, layout, signature_image_path, stamp_image_path, is_default: true }).select('id'));
   }
 }
+
+/** Centre logo (printed on certificates). Stored in the private `branding` bucket; only the owner may set it. */
+export async function getCentreLogo(centreId: string): Promise<string | null> {
+  const row = unwrap(await supabase.from('centres').select('logo_path').eq('id', centreId).maybeSingle()) as { logo_path: string | null } | null;
+  return row?.logo_path ?? null;
+}
+export async function setCentreLogo(centreId: string, path: string): Promise<void> {
+  unwrap(await supabase.from('centres').update({ logo_path: path }).eq('id', centreId).select('id'));
+}

@@ -971,6 +971,8 @@
       "signature": "Unterschrift",
       "stamp": "Stempel",
       "upload_signature": "Unterschrift hochladen",
+      "logo": "Logo des Zentrums",
+      "upload_logo": "Logo hochladen",
       "upload_stamp": "Stempel hochladen",
       "bad_color": "Ungültige Farbe: Format #0B5FFF verwenden."
     },
@@ -1192,7 +1194,7 @@
     "city": "Stadt",
     "address": "Adresse",
     "first_owner": "Erste Leitung",
-    "owner_hint": "Telefon oder E-Mail ist Pflicht. Das Konto wird bei der ersten Anmeldung mit dieser Nummer/E-Mail verknüpft.",
+    "owner_hint": "Telefon oder E-Mail ist Pflicht. Danach beim Inhaber „Zugang erstellen“ tippen und die Zugangsdaten weitergeben.",
     "master_data": "Stammdaten",
     "commission_limits": "Provision & Limits",
     "pass_price": "Preis Niveau-Pass (XAF)",
@@ -1239,7 +1241,7 @@
     "title": "Personal",
     "team": "Team",
     "invite": "Person einladen",
-    "invite_hint": "Die Person meldet sich mit dieser Telefonnummer oder E-Mail an und erhält automatisch Zugang.",
+    "invite_hint": "Telefon oder E-Mail ist Pflicht. Nach dem Speichern erscheinen die Zugangsdaten mit Startpasswort zum Weitergeben.",
     "status": {
       "active": "Aktiv",
       "suspended": "Gesperrt",
@@ -2914,5 +2916,22 @@
       "student": "Schüler",
       "parent": "Eltern"
     }
+  },
+  "access": {
+    "create": "Zugang erstellen",
+    "reset": "Neues Startpasswort",
+    "created_title": "Zugang erstellt",
+    "reset_title": "Neues Startpasswort",
+    "login_phone": "Anmeldung mit Telefon",
+    "login_email": "Anmeldung mit E-Mail",
+    "start_password": "Startpasswort",
+    "hint": "Nur jetzt sichtbar. Beim ersten Login muss die Person ein eigenes Passwort wählen.",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "reset_confirm": "Das bisherige Passwort von {{name}} funktioniert danach nicht mehr. Fortfahren?",
+    "message": "Hallo {{name}}, dein Zugang: {{url}} · Anmeldung: {{login}} · Startpasswort: {{password}} · Beim ersten Login wählst du ein eigenes Passwort.",
+    "forgot_hint": "Passwort vergessen? Das Sekretariat oder die Leitung gibt dir ein neues Startpasswort.",
+    "must_change": "Bitte wähle jetzt dein eigenes Passwort. Das Startpasswort gilt dann nicht mehr.",
+    "login_label": "E-Mail oder Telefonnummer"
   }
 }

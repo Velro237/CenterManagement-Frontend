@@ -3,9 +3,12 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, HelperText, TextInput } from 'react-native-paper';
 
-import { createCentre, type NewCentre } from '@/api/admin';
+import { createCentre, listAdminCentres, type NewCentre } from '@/api/admin';
+import { sendLoginLink } from '@/api/teaching';
 import { Screen, SectionTitle } from '@/components/ui';
 import { useAction } from '@/features/platform/useAction';
+import { EMAIL_LOGIN } from '@/config';
+import { errorText } from '@/lib/errors';
 
 export default function NewCentreScreen() {
   const { t } = useTranslation();
@@ -34,7 +37,23 @@ export default function NewCentreScreen() {
         disabled={busy || !valid}
         onPress={async () => {
           const id = await run(() => createCentre(f));
-          if (id) router.replace(`/platform/centre/${id}`);
+          if (!id) return;
+          // with login e-mails on, the first owner gets the invitation at once (link to set the password)
+          let info: string | undefined;
+          const email = f.owner_email.trim().toLowerCase();
+          // without login e-mails the owners card on the next screen offers "Create login" (start password)
+          if (EMAIL_LOGIN && email) {
+            try {
+              const owner = (await listAdminCentres()).find((x) => x.id === id)?.owners.find((o) => o.email?.toLowerCase() === email);
+              if (owner) {
+                const r = await sendLoginLink(owner.membership_id);
+                info = t(r.sent === 'invite' ? 'staff.link_sent' : 'staff.reset_sent', { email: r.email });
+              }
+            } catch (e) {
+              info = t('staff.link_failed', { error: errorText(t, e) });
+            }
+          }
+          router.replace({ pathname: '/platform/centre/[id]', params: info ? { id, info } : { id } });
         }}
       >
         {t('common.save')}
