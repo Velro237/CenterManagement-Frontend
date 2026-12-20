@@ -2663,14 +2663,14 @@ isOneToOne: false
                   ]
                 },"payroll_entries": {
                   Row: {
-                    "centre_id": string,"created_at": string,"created_by": string | null,"deductions": NonNullable<Json>,"deleted_at": string | null,"gross": number,"hours": number,"id": string,"net": number,"paid_at": string | null,"paid_method": string | null,"paid_reference": string | null,"payout_id": string | null,"payslip_path": string | null,"period_end": string,"period_start": string,"rate": number,"status": string,"teacher_id": string,"updated_at": string
+                    "centre_id": string,"created_at": string,"created_by": string | null,"deductions": NonNullable<Json>,"deleted_at": string | null,"gross": number,"hours": number,"id": string,"net": number,"paid_at": string | null,"paid_method": string | null,"paid_reference": string | null,"pay_type": string,"payout_id": string | null,"payslip_path": string | null,"period_end": string,"period_start": string,"rate": number,"salary": number,"status": string,"teacher_id": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "centre_id": string,"created_at"?: string,"created_by"?: string | null,"deductions"?: NonNullable<Json>,"deleted_at"?: string | null,"gross"?: number,"hours"?: number,"id"?: string,"net"?: number,"paid_at"?: string | null,"paid_method"?: string | null,"paid_reference"?: string | null,"payout_id"?: string | null,"payslip_path"?: string | null,"period_end": string,"period_start": string,"rate"?: number,"status"?: string,"teacher_id": string,"updated_at"?: string
+                    "centre_id": string,"created_at"?: string,"created_by"?: string | null,"deductions"?: NonNullable<Json>,"deleted_at"?: string | null,"gross"?: number,"hours"?: number,"id"?: string,"net"?: number,"paid_at"?: string | null,"paid_method"?: string | null,"paid_reference"?: string | null,"pay_type"?: string,"payout_id"?: string | null,"payslip_path"?: string | null,"period_end": string,"period_start": string,"rate"?: number,"salary"?: number,"status"?: string,"teacher_id": string,"updated_at"?: string
                   }
                   Update: {
-                    "centre_id"?: string,"created_at"?: string,"created_by"?: string | null,"deductions"?: NonNullable<Json>,"deleted_at"?: string | null,"gross"?: number,"hours"?: number,"id"?: string,"net"?: number,"paid_at"?: string | null,"paid_method"?: string | null,"paid_reference"?: string | null,"payout_id"?: string | null,"payslip_path"?: string | null,"period_end"?: string,"period_start"?: string,"rate"?: number,"status"?: string,"teacher_id"?: string,"updated_at"?: string
+                    "centre_id"?: string,"created_at"?: string,"created_by"?: string | null,"deductions"?: NonNullable<Json>,"deleted_at"?: string | null,"gross"?: number,"hours"?: number,"id"?: string,"net"?: number,"paid_at"?: string | null,"paid_method"?: string | null,"paid_reference"?: string | null,"pay_type"?: string,"payout_id"?: string | null,"payslip_path"?: string | null,"period_end"?: string,"period_start"?: string,"rate"?: number,"salary"?: number,"status"?: string,"teacher_id"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -3141,6 +3141,102 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"staff_contract_templates": {
+                  Row: {
+                    "body": string,"centre_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"centre_id": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "body"?: string,"centre_id"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "staff_contract_templates_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: true
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"staff_contracts": {
+                  Row: {
+                    "body": string,"centre_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"membership_id": string,"pdf_path": string | null,"profile_id": string,"signed_on": string | null,"status": string,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"centre_id": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"membership_id": string,"pdf_path"?: string | null,"profile_id": string,"signed_on"?: string | null,"status"?: string,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "body"?: string,"centre_id"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"membership_id"?: string,"pdf_path"?: string | null,"profile_id"?: string,"signed_on"?: string | null,"status"?: string,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "staff_contracts_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "staff_contracts_membership_id_fkey"
+      columns: ["membership_id"]
+isOneToOne: false
+      referencedRelation: "memberships"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "staff_contracts_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: false
+      referencedRelation: "centre_students"
+      referencedColumns: ["student_id"]
+    },{
+      foreignKeyName: "staff_contracts_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"staff_employment": {
+                  Row: {
+                    "centre_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"end_date": string | null,"id": string,"job_title": string | null,"membership_id": string,"monthly_salary": number | null,"notes": string | null,"pay_type": string,"profile_id": string,"start_date": string | null,"updated_at": string,"weekly_hours": number | null,"work_time": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "centre_id": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"end_date"?: string | null,"id"?: string,"job_title"?: string | null,"membership_id": string,"monthly_salary"?: number | null,"notes"?: string | null,"pay_type"?: string,"profile_id": string,"start_date"?: string | null,"updated_at"?: string,"weekly_hours"?: number | null,"work_time"?: string
+                  }
+                  Update: {
+                    "centre_id"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"end_date"?: string | null,"id"?: string,"job_title"?: string | null,"membership_id"?: string,"monthly_salary"?: number | null,"notes"?: string | null,"pay_type"?: string,"profile_id"?: string,"start_date"?: string | null,"updated_at"?: string,"weekly_hours"?: number | null,"work_time"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "staff_employment_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "staff_employment_membership_id_fkey"
+      columns: ["membership_id"]
+isOneToOne: true
+      referencedRelation: "memberships"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "staff_employment_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: false
+      referencedRelation: "centre_students"
+      referencedColumns: ["student_id"]
+    },{
+      foreignKeyName: "staff_employment_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"student_transfers": {
                   Row: {
                     "centre_id": string,"closed_enrolments": (string)[],"created_at": string,"created_by": string | null,"deleted_at": string | null,"from_centre_id": string,"id": string,"open_balance": number,"reason": string,"student_id": string,"to_enrolment_id": string | null,"updated_at": string
@@ -3550,7 +3646,7 @@ isOneToOne: false
           Views: {
             "centre_students": {
                   Row: {
-                    "centre_id": string | null,"classes": string | null,"date_of_birth": string | null,"email": string | null,"full_name": string,"member_since": string,"phone": string | null,"status": Database["public"]['Enums']["membership_status"],"student_id": string,"student_number": string | null
+                    "avatar_path": string | null,"centre_id": string | null,"classes": string | null,"date_of_birth": string | null,"email": string | null,"full_name": string,"member_since": string,"phone": string | null,"status": Database["public"]['Enums']["membership_status"],"student_id": string,"student_number": string | null
                   }
                   ComputedFields: never
                   Relationships: [
@@ -3754,6 +3850,9 @@ isOneToOne: false
                            },
 "add_payout_account":
 { Args: { "p_centre": string,"p_holder_name": string,"p_operator": string,"p_phone": string,"p_verified_name"?: string }; Returns: Json
+                           },
+"add_staff":
+{ Args: { "p_centre": string,"p_email"?: string,"p_employment"?: Json,"p_full_name": string,"p_phone"?: string,"p_role": string }; Returns: string
                            },
 "add_to_waitlist":
 { Args: { "p_centre": string,"p_class"?: string,"p_level": string,"p_name"?: string,"p_note"?: string,"p_phone"?: string,"p_student"?: string }; Returns: Json
@@ -4052,6 +4151,9 @@ isOneToOne: false
                            },
 "decide_after_fail":
 { Args: { "p_choice": string,"p_class"?: string,"p_date"?: string,"p_enrolment": string }; Returns: Json
+                           },
+"delete_staff_contract":
+{ Args: { "p_id": string }; Returns: undefined
                            },
 "director_dashboard":
 { Args: { "p_centre": string,"p_day"?: string }; Returns: Json
@@ -4543,6 +4645,12 @@ isOneToOne: false
 "save_room":
 { Args: { "p_capacity"?: number,"p_centre": string,"p_id"?: string,"p_name": string,"p_note"?: string }; Returns: string
                            },
+"save_staff_contract":
+{ Args: { "p_body": string,"p_id": string,"p_membership": string,"p_sign"?: boolean,"p_signed_on"?: string,"p_title": string }; Returns: string
+                           },
+"save_staff_contract_template":
+{ Args: { "p_body": string,"p_centre": string,"p_title": string }; Returns: undefined
+                           },
 "save_textbook":
 { Args: { "p_centre": string,"p_id"?: string,"p_isbn"?: string,"p_language"?: string,"p_level"?: string,"p_note"?: string,"p_publisher"?: string,"p_title": string }; Returns: string
                            },
@@ -4560,6 +4668,9 @@ isOneToOne: false
                            },
 "session_draft":
 { Args: { "p_session": string }; Returns: Json
+                           },
+"set_avatar":
+{ Args: { "p_path": string,"p_profile": string }; Returns: string
                            },
 "set_case_document":
 { Args: { "p_document"?: string,"p_item": string,"p_note"?: string,"p_status": string }; Returns: undefined
@@ -4615,6 +4726,9 @@ isOneToOne: false
 "set_report_comment":
 { Args: { "p_comment": string,"p_report": string }; Returns: undefined
                            },
+"set_staff_employment":
+{ Args: { "p": Json,"p_membership": string }; Returns: Json
+                           },
 "set_staff_rights":
 { Args: { "p_membership": string,"p_rights": Json }; Returns: Json
                            },
@@ -4638,6 +4752,18 @@ isOneToOne: false
                            },
 "speaking_topic":
 { Args: { "p_item": string }; Returns: Json
+                           },
+"staff_contract_draft":
+{ Args: { "p_lang"?: string,"p_membership": string }; Returns: Json
+                           },
+"staff_contract_pdf_data":
+{ Args: { "p_id": string }; Returns: Json
+                           },
+"staff_contract_template":
+{ Args: { "p_centre": string,"p_lang"?: string }; Returns: Json
+                           },
+"staff_detail":
+{ Args: { "p_membership": string }; Returns: Json
                            },
 "staff_invite_target":
 { Args: { "p_membership": string }; Returns: Json

@@ -105,6 +105,17 @@ export interface StaffRow {
   open_classes: number;
   /** front desk only: the five switchable rights */
   rights?: StaffRights | null;
+  avatar_path?: string | null;
+  employment?: {
+    job_title: string | null;
+    start_date: string | null;
+    end_date: string | null;
+    work_time: 'full_time' | 'part_time' | 'flexible';
+    weekly_hours: number | null;
+    pay_type: 'monthly' | 'hourly';
+    monthly_salary: number | null;
+  } | null;
+  hourly_rate?: number | null;
 }
 export const STAFF_RIGHTS = ['payments', 'fees', 'students', 'delete', 'finance', 'grades'] as const;
 export type StaffRight = (typeof STAFF_RIGHTS)[number];

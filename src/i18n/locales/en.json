@@ -194,7 +194,16 @@
     "doc_download": "Download",
     "doc_tap_to_open": "tap to open",
     "my_documents": "My documents",
-    "my_documents_hint": "Your documents at the centre: open, download or add them (ID, certificates…)."
+    "my_documents_hint": "Your documents at the centre: open, download or add them (ID, certificates…).",
+    "count_one": "{{count}} student",
+    "count_other": "{{count}} students",
+    "no_class": "no class",
+    "status": {
+      "suspended": "Suspended",
+      "invited": "Invited"
+    },
+    "overdue_short": "Overdue {{amount}}",
+    "paid_up": "Paid up"
   },
   "fee": {
     "course": "Course",
@@ -1125,8 +1134,8 @@
     }
   },
   "payroll": {
-    "title": "Teacher payroll",
-    "hint": "Held sessions × hourly rate valid on the session date. The platform calculates, the centre pays.",
+    "title": "Staff payroll",
+    "hint": "Monthly salary (prorated) or held sessions × hourly rate valid on the session date. The platform calculates, the centre pays.",
     "last_month": "Last month",
     "this_month": "This month",
     "line": "{{sessions}} session(s) · {{hours}} h",
@@ -1162,7 +1171,10 @@
       "cash": "cash",
       "bank": "bank",
       "other": "other"
-    }
+    },
+    "line_monthly": "Monthly salary · {{sessions}} session(s) · {{hours}} h",
+    "monthly_hint": "Fixed monthly salary (prorated by the days employed in the period). Change it in the person’s file.",
+    "salary_short": "Monthly salary"
   },
   "gami": {
     "streak_days_one": "day in a row",
@@ -1338,7 +1350,71 @@
     "send_reset": "Send a password link again",
     "sms_login_hint": "Person added. They sign in with their phone number (SMS code).",
     "link_sent": "Invitation sent to {{email}}: they choose a password through the link.",
-    "reset_sent": "Password link sent to {{email}}."
+    "reset_sent": "Password link sent to {{email}}.",
+    "me": "you",
+    "list_hint": "Tap a person to see their salary, contract, classes and activity.",
+    "add": "Add staff",
+    "search": "Search (name, phone, position)",
+    "empty": "Nobody matches this filter",
+    "filter": {
+      "all": "All",
+      "management": "Management",
+      "front_desk": "Front desk",
+      "teacher": "Teachers",
+      "tutor": "Tutors"
+    },
+    "stats": {
+      "active": "Active people",
+      "teachers": "Teachers and tutors",
+      "monthly": "Monthly salaries",
+      "missing": "No salary or rate"
+    },
+    "role_hint": {
+      "teacher": "Teaches, takes attendance and enters grades",
+      "front_desk": "Registrations, payments, documents",
+      "tutor": "Practice sessions on top of the lessons",
+      "director_viewer": "Sees the centre’s figures without changing anything",
+      "owner": "All owner rights in this centre"
+    },
+    "added": "{{name}} was added",
+    "add_another": "Add another person",
+    "open_file": "Open the file",
+    "step_role": "1. Role",
+    "step_person": "2. Person",
+    "step_contract": "3. Position, working time and pay",
+    "last_sign_in": "Last sign-in: {{date}}",
+    "never_signed_in": "Has not signed in yet",
+    "activity": {
+      "title": "Activity",
+      "sessions": "Sessions taught this month",
+      "hours": "Hours this month",
+      "payments": "Payments taken this month",
+      "last_sessions": "Last sessions",
+      "recent": "Recent actions in the app",
+      "none": "No activity yet."
+    },
+    "classes_one": "{{count}} class",
+    "classes_other": "{{count}} classes",
+    "no_classes": "No classes assigned.",
+    "as_role": {
+      "teacher": "Teacher",
+      "tutor": "Tutor",
+      "substitute": "Substitute"
+    },
+    "students_count_one": "{{count}} student",
+    "students_count_other": "{{count}} students",
+    "payroll_history": "Payroll history",
+    "no_payroll": "No payslip yet.",
+    "session_status": {
+      "scheduled": "scheduled",
+      "held": "held",
+      "cancelled": "cancelled"
+    },
+    "class_status": {
+      "planned": "Planned",
+      "active": "Running",
+      "finished": "Finished"
+    }
   },
   "languages": {
     "de": "German",
@@ -3293,5 +3369,112 @@
     "no_centre_hint": "You can also use the app on your own, without a language centre.",
     "use_without_centre": "Use the app without a centre",
     "my_profile": "My learning profile"
+  },
+  "avatar": {
+    "title": "Profile picture",
+    "hint": "Seen by your centre (lists, file, menu).",
+    "add": "Add a picture",
+    "change": "Change picture",
+    "remove": "Remove"
+  },
+  "employment": {
+    "title": "Position and pay",
+    "job_title": "Position",
+    "job_title_ph": "e.g. German teacher, Secretary",
+    "start_date": "Start date",
+    "end_date": "End date (optional)",
+    "work_time_label": "Working time",
+    "work_time": {
+      "full_time": "Full time",
+      "part_time": "Part time",
+      "flexible": "Flexible"
+    },
+    "work_time_hint": {
+      "full_time": "Fixed hours, about 40 h a week.",
+      "part_time": "Fewer hours, fixed days or slots.",
+      "flexible": "According to the timetable and the centre’s needs, no fixed volume."
+    },
+    "weekly_hours": "Hours per week",
+    "weekly_hours_optional": "Hours per week (optional)",
+    "hours_week": "{{hours}} h / week",
+    "pay_label": "Pay",
+    "pay": {
+      "monthly": "Monthly salary",
+      "hourly": "Per lesson hour"
+    },
+    "hourly_rate": "Hourly rate",
+    "monthly_salary": "Gross monthly salary",
+    "hourly_hint": "Paid for the lesson hours taught (calculated in the payroll).",
+    "monthly_hint": "Fixed amount per month, prorated when starting or leaving mid-month.",
+    "notes": "Internal notes",
+    "not_set": "Salary not entered yet",
+    "since": "since {{date}}",
+    "per_month": "{{amount}} / month",
+    "per_hour": "{{amount}} / h",
+    "practice_rate": "Practice session rate",
+    "invalid": {
+      "weekly_hours": "Hours per week: between 1 and 80.",
+      "salary": "Salary: a whole amount in FCFA.",
+      "rate": "Rate: a whole amount in FCFA.",
+      "start_date": "Invalid start date (DD-MM-YYYY).",
+      "end_date": "End date invalid or before the start date."
+    }
+  },
+  "contracts": {
+    "title": "Contracts",
+    "template": "Contract template",
+    "generate": "Generate a contract",
+    "none": "No contract yet.",
+    "mine": "My contracts",
+    "signed_on": "Signed on {{date}}",
+    "draft_from": "Draft of {{date}}",
+    "status": {
+      "draft": "Draft",
+      "signed": "Signed"
+    },
+    "not_saved": "Not saved yet",
+    "edit_hint": "The standard contract was filled with the person’s data. Change the text as you like, then save.",
+    "contract_title": "Title",
+    "text": "Contract text",
+    "save_draft": "Save",
+    "pdf": "PDF to print",
+    "reset": "Start again from the template",
+    "reset_confirm": "Replace the text with the template?",
+    "saved": "Contract saved.",
+    "signed_done": "Contract marked as signed. It can no longer be changed.",
+    "sign_title": "Signature",
+    "sign_hint": "Print the PDF, have it signed, then mark it as signed. A signed contract cannot be changed and the person sees it on their profile.",
+    "signed_date": "Date signed",
+    "mark_signed": "Mark as signed",
+    "sign_confirm": "Confirm: signed",
+    "delete": "Delete draft",
+    "delete_confirm": "Really delete?",
+    "tpl_default": "Standard template",
+    "tpl_own": "Centre template",
+    "tpl_hint": "Every new contract starts from this text. Fields in {{ }} are filled in with the person’s data.",
+    "placeholders": "Automatic fields",
+    "placeholders_hint": "Tap a field to insert it at the cursor.",
+    "ph": {
+      "employee_name": "Employee name",
+      "job_title": "Position",
+      "role": "Role",
+      "start_date": "Start date",
+      "end_date": "End date",
+      "work_time": "Working time",
+      "weekly_hours": "Hours / week",
+      "pay": "Pay",
+      "centre_name": "Centre name",
+      "centre_city": "City",
+      "centre_address": "Address",
+      "centre_phone": "Centre phone",
+      "owner_name": "Management",
+      "employee_phone": "Employee phone",
+      "employee_email": "Employee e-mail",
+      "today": "Today’s date"
+    },
+    "tpl_saved": "Template saved.",
+    "tpl_reset": "Back to the standard template",
+    "tpl_reset_confirm": "Confirm: standard template",
+    "tpl_reset_done": "The standard template is used again."
   }
 }

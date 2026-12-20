@@ -57,14 +57,15 @@ test('front desk gives a student a start password; the student signs in by phone
 test('owner invites a teacher without e-mail and resets the login later', async ({ page }) => {
   const phone = `+2376${String(Date.now() + 7).slice(-8)}`;
   await loginEmail(page, 'owner.a@demo.cm');
-  await page.goto('/staff');
+  await page.goto('/staff-new');
   await page.getByTestId('invite-name').fill('Prof. Startpasswort');
   await page.getByTestId('invite-phone').fill(phone.slice(4));
   await page.getByTestId('invite-role-teacher').click();
   await page.getByTestId('invite-save').click();
-  await page.reload();
+  await expect(page.getByTestId('staff-new-done')).toBeVisible();
   const [prof] = await adminRest(`profiles?phone=eq.${encodeURIComponent(phone)}&select=id`);
   const [m] = await adminRest(`memberships?profile_id=eq.${prof.id}&role=eq.teacher&select=id`);
+  await page.goto(`/staff-member/${m.id}`);
   const access = page.getByTestId(`staff-access-${m.id}`);
   await access.click();
   await expect(page.getByTestId('access-login')).toHaveText(phone);

@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Button, Divider, Menu, Text } from 'react-native-paper';
 
 import { useAuth } from '@/auth/AuthProvider';
-import { Initials } from '@/components/ui';
+import { Avatar } from '@/components/ui';
 import { chooseLanguage } from '@/features/common/LanguagePicker';
 import { isLanguage, LANGUAGE_NAMES, LANGUAGES } from '@/i18n';
 import { palette } from '@/theme';
@@ -38,7 +38,7 @@ export function AccountMenu() {
           onPress={() => setOpen(true)}
           hitSlop={6}
         >
-          <Initials name={profile?.full_name} size={34} />
+          <Avatar name={profile?.full_name} path={profile?.avatar_path} size={34} />
         </Pressable>
       }
     >
@@ -81,7 +81,7 @@ export function SidebarAccount() {
         onPress={() => router.push('/profile')}
         style={({ pressed }) => [styles.sideRow, pressed && styles.sideHover]}
       >
-        <Initials name={profile?.full_name} size={36} />
+        <Avatar name={profile?.full_name} path={profile?.avatar_path} size={36} />
         <View style={styles.flex}>
           <Text variant="labelLarge" numberOfLines={1}>
             {profile?.full_name ?? ''}

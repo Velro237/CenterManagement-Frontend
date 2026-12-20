@@ -33,6 +33,8 @@ import { TransferCard } from "@/features/gaps/TransferCard";
 import { GuardiansSection } from "@/features/students/GuardiansSection";
 import { LoginAccessButton } from "@/features/access/LoginAccess";
 import { HistorySection } from "@/features/students/HistorySection";
+import { AvatarPicker } from "@/features/profile/AvatarPicker";
+import { useRight } from "@/features/staff/useRights";
 import { formatDate, formatXAF, isoDate } from "@/lib/format";
 import { openUrlFrom } from "@/lib/open";
 import { useAsync, useReloadOnReturn } from "@/lib/useAsync";
@@ -61,6 +63,7 @@ export default function StudentDetailScreen() {
   const parentsModule = useModule("parents");
   const parentsPolicy = useSetting<string>("parents", "none");
   const casesOn = useModule("contracts");
+  const canEditStudents = useRight("students");
   // remount the fee list after an enrolment or an added fee
   const [feesKey, setFeesKey] = useState(0);
 
@@ -90,8 +93,17 @@ export default function StudentDetailScreen() {
                   .filter(Boolean)
                   .join(" · ")}
               />
+              <Card.Content style={{ gap: 8 }}>
+                <AvatarPicker
+                  profileId={d.profile.id}
+                  name={d.profile.full_name}
+                  path={d.profile.avatar_path}
+                  size={72}
+                  editable={isStaff && canEditStudents}
+                  onChanged={() => state.reload()}
+                  testID="student-avatar"
+                />
               {d.profile.date_of_birth ? (
-                <Card.Content>
                   <Text>
                     {t("students.dob").split(" (")[0]} :{" "}
                     {formatDate(d.profile.date_of_birth)}
@@ -99,8 +111,8 @@ export default function StudentDetailScreen() {
                       ? ` · ${d.profile.place_of_birth}`
                       : ""}
                   </Text>
-                </Card.Content>
               ) : null}
+              </Card.Content>
             </Card>
             {isStaff && d.balance && d.balance.total_due > 0 ? (
               <View style={{ alignSelf: "flex-start" }} testID="student-pay-status">

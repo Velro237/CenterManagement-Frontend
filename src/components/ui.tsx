@@ -1,10 +1,11 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, RefreshControl, ScrollView, StyleSheet, View, type ViewStyle } from 'react-native';
+import { Image, Pressable, RefreshControl, ScrollView, StyleSheet, View, type ViewStyle } from 'react-native';
 import { ActivityIndicator, Button, Text, useTheme } from 'react-native-paper';
 import Svg, { Circle, Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
+import { avatarUrl } from '@/lib/avatar';
 import { errorText } from '@/lib/errors';
 import { MAX_CONTENT_WIDTH, accentCycle, brandGradient, palette, radius, shadow, spacing } from '@/theme';
 
@@ -209,11 +210,26 @@ export function Initials({ name, size = 44, light = false }: { name?: string | n
   );
 }
 
+/** Profile picture in a circle; initials while there is none. */
+export function Avatar({ name, path, size = 44, light = false, testID }: { name?: string | null; path?: string | null; size?: number; light?: boolean; testID?: string }) {
+  const uri = avatarUrl(path);
+  if (!uri) return <Initials name={name} size={size} light={light} />;
+  return (
+    <Image
+      testID={testID}
+      source={{ uri }}
+      accessibilityLabel={name ?? undefined}
+      style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: palette.brandSoft }}
+    />
+  );
+}
+
 /** Greeting banner at the top of a home screen. */
 export function Hero({
   title,
   subtitle,
   name,
+  avatarPath,
   icon,
   children,
   testID,
@@ -224,8 +240,9 @@ export function Hero({
   subtitle?: string;
   titleTestID?: string;
   subtitleTestID?: string;
-  /** shows initials on the right */
+  /** shows the picture (or initials) on the right */
   name?: string | null;
+  avatarPath?: string | null;
   /** or an icon instead of initials */
   icon?: string;
   children?: React.ReactNode;
@@ -249,7 +266,7 @@ export function Hero({
             <MaterialCommunityIcons name={icon as never} size={26} color="#FFFFFF" />
           </View>
         ) : name !== undefined ? (
-          <Initials name={name} size={52} light />
+          <Avatar name={name} path={avatarPath} size={52} light />
         ) : null}
       </View>
       {children}

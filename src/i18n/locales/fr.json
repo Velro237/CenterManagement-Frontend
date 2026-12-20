@@ -194,7 +194,16 @@
     "doc_download": "Télécharger",
     "doc_tap_to_open": "toucher pour ouvrir",
     "my_documents": "Mes documents",
-    "my_documents_hint": "Vos documents au centre : ouvrez-les, téléchargez-les ou ajoutez-en (pièce d'identité, diplômes…)."
+    "my_documents_hint": "Vos documents au centre : ouvrez-les, téléchargez-les ou ajoutez-en (pièce d'identité, diplômes…).",
+    "count_one": "{{count}} étudiant",
+    "count_other": "{{count}} étudiants",
+    "no_class": "sans classe",
+    "status": {
+      "suspended": "Suspendu",
+      "invited": "Invité"
+    },
+    "overdue_short": "Retard {{amount}}",
+    "paid_up": "À jour"
   },
   "fee": {
     "course": "Cours",
@@ -1125,8 +1134,8 @@
     }
   },
   "payroll": {
-    "title": "Paie des enseignants",
-    "hint": "Calcul : séances tenues × taux horaire valable à la date de la séance. La plateforme calcule, le centre paie.",
+    "title": "Paie du personnel",
+    "hint": "Calcul : salaire mensuel (au prorata) ou séances tenues × taux horaire valable à la date de la séance. La plateforme calcule, le centre paie.",
     "last_month": "Mois dernier",
     "this_month": "Ce mois-ci",
     "line": "{{sessions}} séance(s) · {{hours}} h",
@@ -1162,7 +1171,10 @@
       "cash": "espèces",
       "bank": "banque",
       "other": "autre"
-    }
+    },
+    "line_monthly": "Salaire mensuel · {{sessions}} séance(s) · {{hours}} h",
+    "monthly_hint": "Salaire mensuel fixe (au prorata des jours d’emploi dans la période). Modifiable dans la fiche de la personne.",
+    "salary_short": "Salaire mensuel"
   },
   "gami": {
     "streak_days_one": "jour de suite",
@@ -1338,7 +1350,71 @@
     "send_reset": "Renvoyer un lien (mot de passe)",
     "sms_login_hint": "Personne ajoutée. Elle se connecte avec son numéro (code par SMS).",
     "link_sent": "Invitation envoyée à {{email}} : elle choisit son mot de passe via le lien.",
-    "reset_sent": "Lien pour choisir le mot de passe envoyé à {{email}}."
+    "reset_sent": "Lien pour choisir le mot de passe envoyé à {{email}}.",
+    "me": "vous",
+    "list_hint": "Touchez une personne pour voir son salaire, son contrat, ses classes et son activité.",
+    "add": "Ajouter du personnel",
+    "search": "Rechercher (nom, téléphone, poste)",
+    "empty": "Personne ne correspond à ce filtre",
+    "filter": {
+      "all": "Tous",
+      "management": "Direction",
+      "front_desk": "Accueil",
+      "teacher": "Enseignants",
+      "tutor": "Tuteurs"
+    },
+    "stats": {
+      "active": "Personnes actives",
+      "teachers": "Enseignants et tuteurs",
+      "monthly": "Salaires mensuels",
+      "missing": "Sans salaire ni taux"
+    },
+    "role_hint": {
+      "teacher": "Donne les cours, fait l’appel et saisit les notes",
+      "front_desk": "Inscriptions, encaissements, documents",
+      "tutor": "Séances d’entraînement en plus des cours",
+      "director_viewer": "Voit les chiffres du centre, sans rien modifier",
+      "owner": "Tous les droits du propriétaire dans ce centre"
+    },
+    "added": "{{name}} a été ajouté(e)",
+    "add_another": "Ajouter une autre personne",
+    "open_file": "Ouvrir la fiche",
+    "step_role": "1. Rôle",
+    "step_person": "2. Personne",
+    "step_contract": "3. Poste, temps de travail et salaire",
+    "last_sign_in": "Dernière connexion : {{date}}",
+    "never_signed_in": "Ne s’est encore jamais connecté(e)",
+    "activity": {
+      "title": "Activité",
+      "sessions": "Séances tenues ce mois",
+      "hours": "Heures ce mois",
+      "payments": "Encaissements ce mois",
+      "last_sessions": "Dernières séances",
+      "recent": "Dernières actions dans l’application",
+      "none": "Aucune activité pour le moment."
+    },
+    "classes_one": "{{count}} classe",
+    "classes_other": "{{count}} classes",
+    "no_classes": "Aucune classe attribuée.",
+    "as_role": {
+      "teacher": "Enseignant(e)",
+      "tutor": "Tuteur / tutrice",
+      "substitute": "Remplaçant(e)"
+    },
+    "students_count_one": "{{count}} étudiant",
+    "students_count_other": "{{count}} étudiants",
+    "payroll_history": "Historique de paie",
+    "no_payroll": "Pas encore de fiche de paie.",
+    "session_status": {
+      "scheduled": "prévue",
+      "held": "tenue",
+      "cancelled": "annulée"
+    },
+    "class_status": {
+      "planned": "Prévue",
+      "active": "En cours",
+      "finished": "Terminée"
+    }
   },
   "languages": {
     "de": "Allemand",
@@ -3293,5 +3369,112 @@
     "no_centre_hint": "Vous pouvez aussi utiliser l'application seul(e), sans centre de langues.",
     "use_without_centre": "Utiliser l'application sans centre",
     "my_profile": "Mon profil d'apprentissage"
+  },
+  "avatar": {
+    "title": "Photo de profil",
+    "hint": "Visible par votre centre (listes, fiche, menu).",
+    "add": "Ajouter une photo",
+    "change": "Changer la photo",
+    "remove": "Retirer"
+  },
+  "employment": {
+    "title": "Poste et salaire",
+    "job_title": "Poste",
+    "job_title_ph": "p. ex. Enseignant d’allemand, Secrétaire",
+    "start_date": "Date d’entrée",
+    "end_date": "Date de fin (facultatif)",
+    "work_time_label": "Temps de travail",
+    "work_time": {
+      "full_time": "Temps plein",
+      "part_time": "Temps partiel",
+      "flexible": "Flexible"
+    },
+    "work_time_hint": {
+      "full_time": "Horaires fixes, environ 40 h par semaine.",
+      "part_time": "Moins d’heures, jours ou créneaux fixes.",
+      "flexible": "Selon l’emploi du temps et les besoins du centre, sans volume fixe."
+    },
+    "weekly_hours": "Heures par semaine",
+    "weekly_hours_optional": "Heures par semaine (facultatif)",
+    "hours_week": "{{hours}} h / semaine",
+    "pay_label": "Rémunération",
+    "pay": {
+      "monthly": "Salaire mensuel",
+      "hourly": "À l’heure de cours"
+    },
+    "hourly_rate": "Taux horaire",
+    "monthly_salary": "Salaire mensuel brut",
+    "hourly_hint": "Payé selon les heures de cours tenues (calculé dans la paie).",
+    "monthly_hint": "Montant fixe par mois, au prorata en cas d’entrée ou de départ en cours de mois.",
+    "notes": "Notes internes",
+    "not_set": "Salaire pas encore renseigné",
+    "since": "depuis le {{date}}",
+    "per_month": "{{amount}} / mois",
+    "per_hour": "{{amount}} / h",
+    "practice_rate": "Taux séances d’entraînement",
+    "invalid": {
+      "weekly_hours": "Heures par semaine : entre 1 et 80.",
+      "salary": "Salaire : un montant entier en FCFA.",
+      "rate": "Taux : un montant entier en FCFA.",
+      "start_date": "Date d’entrée invalide (JJ-MM-AAAA).",
+      "end_date": "Date de fin invalide ou avant la date d’entrée."
+    }
+  },
+  "contracts": {
+    "title": "Contrats",
+    "template": "Modèle de contrat",
+    "generate": "Générer un contrat",
+    "none": "Aucun contrat pour le moment.",
+    "mine": "Mes contrats",
+    "signed_on": "Signé le {{date}}",
+    "draft_from": "Brouillon du {{date}}",
+    "status": {
+      "draft": "Brouillon",
+      "signed": "Signé"
+    },
+    "not_saved": "Pas encore enregistré",
+    "edit_hint": "Le contrat standard a été rempli avec les données de la personne. Modifiez librement le texte, puis enregistrez.",
+    "contract_title": "Titre",
+    "text": "Texte du contrat",
+    "save_draft": "Enregistrer",
+    "pdf": "PDF à imprimer",
+    "reset": "Repartir du modèle",
+    "reset_confirm": "Remplacer le texte par le modèle ?",
+    "saved": "Contrat enregistré.",
+    "signed_done": "Contrat marqué comme signé. Il ne peut plus être modifié.",
+    "sign_title": "Signature",
+    "sign_hint": "Imprimez le PDF, faites-le signer, puis marquez-le comme signé. Un contrat signé n’est plus modifiable et la personne le voit dans son profil.",
+    "signed_date": "Date de signature",
+    "mark_signed": "Marquer comme signé",
+    "sign_confirm": "Confirmer : signé",
+    "delete": "Supprimer le brouillon",
+    "delete_confirm": "Vraiment supprimer ?",
+    "tpl_default": "Modèle standard",
+    "tpl_own": "Modèle du centre",
+    "tpl_hint": "Chaque nouveau contrat part de ce texte. Les champs entre {{ }} sont remplis automatiquement avec les données de la personne.",
+    "placeholders": "Champs automatiques",
+    "placeholders_hint": "Touchez un champ pour l’insérer à la position du curseur.",
+    "ph": {
+      "employee_name": "Nom de l’employé",
+      "job_title": "Poste",
+      "role": "Rôle",
+      "start_date": "Date d’entrée",
+      "end_date": "Date de fin",
+      "work_time": "Temps de travail",
+      "weekly_hours": "Heures / semaine",
+      "pay": "Rémunération",
+      "centre_name": "Nom du centre",
+      "centre_city": "Ville",
+      "centre_address": "Adresse",
+      "centre_phone": "Téléphone du centre",
+      "owner_name": "Direction",
+      "employee_phone": "Téléphone employé",
+      "employee_email": "E-mail employé",
+      "today": "Date du jour"
+    },
+    "tpl_saved": "Modèle enregistré.",
+    "tpl_reset": "Revenir au modèle standard",
+    "tpl_reset_confirm": "Confirmer : modèle standard",
+    "tpl_reset_done": "Le modèle standard est de nouveau utilisé."
   }
 }

@@ -65,7 +65,7 @@ test('owner: a substitute takes Tue/Thu; the substitute sees them in their week'
     const conflict = page.getByTestId('conflict-dialog');
     await expect(conflict.or(page.getByTestId('substitute-result')).first()).toBeVisible();
     if (await conflict.isVisible()) {
-      await expect(conflict).toContainText(/\d{2}\/\d{2}\/\d{4} 08:00–10:30/);
+      await expect(conflict).toContainText(/\d{2}[-/]\d{2}[-/]\d{4} 08:00–10:30/);
       await page.getByTestId('conflict-reason').fill('E2E remplacement');
       await page.getByTestId('conflict-override').click();
     }
@@ -100,7 +100,7 @@ test('login: forgotten password asks for the address; an expired link says so', 
 test('owner invites a teacher by e-mail; the link lets them choose a password and sign in', async ({ page }) => {
   const email = `e2e.prof.${Date.now()}@test.cm`;
   await loginEmail(page, 'owner.a@demo.cm');
-  await page.goto('/staff');
+  await page.goto('/staff-new');
   await page.getByTestId('invite-name').fill('Prof. E2E Temps partiel');
   await page.getByTestId('invite-email').fill(email);
   await page.getByTestId('invite-role-teacher').click();

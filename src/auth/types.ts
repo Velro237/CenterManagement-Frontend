@@ -38,6 +38,7 @@ export interface Profile {
   email: string | null;
   language: 'fr' | 'en' | 'de';
   date_of_birth: string | null;
+  avatar_path?: string | null;
 }
 
 export interface AppContext {

@@ -194,7 +194,16 @@
     "doc_download": "Herunterladen",
     "doc_tap_to_open": "antippen zum Öffnen",
     "my_documents": "Meine Unterlagen",
-    "my_documents_hint": "Deine Unterlagen im Zentrum: öffnen, herunterladen oder neue hinzufügen (Ausweis, Zeugnisse…)."
+    "my_documents_hint": "Deine Unterlagen im Zentrum: öffnen, herunterladen oder neue hinzufügen (Ausweis, Zeugnisse…).",
+    "count_one": "{{count}} Schüler/in",
+    "count_other": "{{count}} Schüler/innen",
+    "no_class": "ohne Klasse",
+    "status": {
+      "suspended": "Gesperrt",
+      "invited": "Eingeladen"
+    },
+    "overdue_short": "Rückstand {{amount}}",
+    "paid_up": "Bezahlt"
   },
   "fee": {
     "course": "Kurs",
@@ -1125,8 +1134,8 @@
     }
   },
   "payroll": {
-    "title": "Lohnabrechnung Lehrkräfte",
-    "hint": "Gehaltene Stunden × am Stundendatum gültiger Satz. Die Plattform rechnet, das Zentrum zahlt.",
+    "title": "Gehaltsabrechnung Personal",
+    "hint": "Monatsgehalt (anteilig) oder gehaltene Stunden × am Stundendatum gültiger Satz. Die Plattform rechnet, das Zentrum zahlt.",
     "last_month": "Letzter Monat",
     "this_month": "Dieser Monat",
     "line": "{{sessions}} Stunde(n) · {{hours}} h",
@@ -1162,7 +1171,10 @@
       "cash": "bar",
       "bank": "Bank",
       "other": "sonstig"
-    }
+    },
+    "line_monthly": "Monatsgehalt · {{sessions}} Stunde(n) · {{hours}} h",
+    "monthly_hint": "Festes Monatsgehalt (anteilig nach Beschäftigungstagen im Zeitraum). Änderbar in der Akte der Person.",
+    "salary_short": "Monatsgehalt"
   },
   "gami": {
     "streak_days_one": "Tag in Folge",
@@ -1338,7 +1350,71 @@
     "send_reset": "Passwort-Link erneut senden",
     "sms_login_hint": "Person angelegt. Anmeldung mit der Telefonnummer (SMS-Code).",
     "link_sent": "Einladung an {{email}} gesendet: Das Passwort wird über den Link festgelegt.",
-    "reset_sent": "Passwort-Link an {{email}} gesendet."
+    "reset_sent": "Passwort-Link an {{email}} gesendet.",
+    "me": "Sie",
+    "list_hint": "Tippen Sie auf eine Person für Gehalt, Vertrag, Klassen und Aktivität.",
+    "add": "Personal hinzufügen",
+    "search": "Suchen (Name, Telefon, Stelle)",
+    "empty": "Niemand passt zu diesem Filter",
+    "filter": {
+      "all": "Alle",
+      "management": "Leitung",
+      "front_desk": "Empfang",
+      "teacher": "Lehrkräfte",
+      "tutor": "Tutoren"
+    },
+    "stats": {
+      "active": "Aktive Personen",
+      "teachers": "Lehrkräfte und Tutoren",
+      "monthly": "Monatsgehälter",
+      "missing": "Ohne Gehalt oder Satz"
+    },
+    "role_hint": {
+      "teacher": "Unterrichtet, nimmt Anwesenheit auf, trägt Noten ein",
+      "front_desk": "Anmeldungen, Zahlungen, Unterlagen",
+      "tutor": "Übungsstunden zusätzlich zum Unterricht",
+      "director_viewer": "Sieht die Zahlen des Zentrums, ohne etwas zu ändern",
+      "owner": "Alle Rechte der Leitung in diesem Zentrum"
+    },
+    "added": "{{name}} wurde hinzugefügt",
+    "add_another": "Weitere Person hinzufügen",
+    "open_file": "Akte öffnen",
+    "step_role": "1. Rolle",
+    "step_person": "2. Person",
+    "step_contract": "3. Stelle, Arbeitszeit und Gehalt",
+    "last_sign_in": "Letzte Anmeldung: {{date}}",
+    "never_signed_in": "Noch nie angemeldet",
+    "activity": {
+      "title": "Aktivität",
+      "sessions": "Gehaltene Stunden diesen Monat",
+      "hours": "Stunden diesen Monat",
+      "payments": "Kassiert diesen Monat",
+      "last_sessions": "Letzte Unterrichtsstunden",
+      "recent": "Letzte Aktionen in der App",
+      "none": "Noch keine Aktivität."
+    },
+    "classes_one": "{{count}} Klasse",
+    "classes_other": "{{count}} Klassen",
+    "no_classes": "Keine Klassen zugewiesen.",
+    "as_role": {
+      "teacher": "Lehrkraft",
+      "tutor": "Tutor/in",
+      "substitute": "Vertretung"
+    },
+    "students_count_one": "{{count}} Schüler/in",
+    "students_count_other": "{{count}} Schüler/innen",
+    "payroll_history": "Gehaltsverlauf",
+    "no_payroll": "Noch keine Gehaltsabrechnung.",
+    "session_status": {
+      "scheduled": "geplant",
+      "held": "gehalten",
+      "cancelled": "ausgefallen"
+    },
+    "class_status": {
+      "planned": "Geplant",
+      "active": "Läuft",
+      "finished": "Beendet"
+    }
   },
   "languages": {
     "de": "Deutsch",
@@ -3293,5 +3369,112 @@
     "no_centre_hint": "Du kannst die App auch selbstständig nutzen, ohne Sprachzentrum.",
     "use_without_centre": "App ohne Zentrum nutzen",
     "my_profile": "Mein Lernprofil"
+  },
+  "avatar": {
+    "title": "Profilbild",
+    "hint": "Für Ihr Zentrum sichtbar (Listen, Akte, Menü).",
+    "add": "Foto hinzufügen",
+    "change": "Foto ändern",
+    "remove": "Entfernen"
+  },
+  "employment": {
+    "title": "Stelle und Gehalt",
+    "job_title": "Stelle",
+    "job_title_ph": "z. B. Deutschlehrer/in, Sekretariat",
+    "start_date": "Eintrittsdatum",
+    "end_date": "Enddatum (optional)",
+    "work_time_label": "Arbeitszeit",
+    "work_time": {
+      "full_time": "Vollzeit",
+      "part_time": "Teilzeit",
+      "flexible": "Flexibel"
+    },
+    "work_time_hint": {
+      "full_time": "Feste Zeiten, etwa 40 Std. pro Woche.",
+      "part_time": "Weniger Stunden, feste Tage oder Zeiten.",
+      "flexible": "Nach Stundenplan und Bedarf des Zentrums, ohne festen Umfang."
+    },
+    "weekly_hours": "Stunden pro Woche",
+    "weekly_hours_optional": "Stunden pro Woche (optional)",
+    "hours_week": "{{hours}} Std. / Woche",
+    "pay_label": "Vergütung",
+    "pay": {
+      "monthly": "Monatsgehalt",
+      "hourly": "Pro Unterrichtsstunde"
+    },
+    "hourly_rate": "Stundensatz",
+    "monthly_salary": "Monatsgehalt brutto",
+    "hourly_hint": "Bezahlt nach gehaltenen Unterrichtsstunden (in der Gehaltsabrechnung berechnet).",
+    "monthly_hint": "Fester Betrag pro Monat, anteilig bei Eintritt oder Austritt im Monat.",
+    "notes": "Interne Notizen",
+    "not_set": "Gehalt noch nicht eingetragen",
+    "since": "seit {{date}}",
+    "per_month": "{{amount}} / Monat",
+    "per_hour": "{{amount}} / Std.",
+    "practice_rate": "Satz Übungsstunden",
+    "invalid": {
+      "weekly_hours": "Stunden pro Woche: zwischen 1 und 80.",
+      "salary": "Gehalt: ganzer Betrag in FCFA.",
+      "rate": "Satz: ganzer Betrag in FCFA.",
+      "start_date": "Ungültiges Eintrittsdatum (TT-MM-JJJJ).",
+      "end_date": "Enddatum ungültig oder vor dem Eintritt."
+    }
+  },
+  "contracts": {
+    "title": "Verträge",
+    "template": "Vertragsvorlage",
+    "generate": "Vertrag erstellen",
+    "none": "Noch kein Vertrag.",
+    "mine": "Meine Verträge",
+    "signed_on": "Unterschrieben am {{date}}",
+    "draft_from": "Entwurf vom {{date}}",
+    "status": {
+      "draft": "Entwurf",
+      "signed": "Unterschrieben"
+    },
+    "not_saved": "Noch nicht gespeichert",
+    "edit_hint": "Der Standardvertrag wurde mit den Daten der Person ausgefüllt. Ändern Sie den Text nach Bedarf und speichern Sie.",
+    "contract_title": "Titel",
+    "text": "Vertragstext",
+    "save_draft": "Speichern",
+    "pdf": "PDF zum Drucken",
+    "reset": "Neu aus der Vorlage",
+    "reset_confirm": "Text durch die Vorlage ersetzen?",
+    "saved": "Vertrag gespeichert.",
+    "signed_done": "Vertrag als unterschrieben markiert. Er kann nicht mehr geändert werden.",
+    "sign_title": "Unterschrift",
+    "sign_hint": "PDF drucken, unterschreiben lassen, dann als unterschrieben markieren. Ein unterschriebener Vertrag ist schreibgeschützt und die Person sieht ihn in ihrem Profil.",
+    "signed_date": "Datum der Unterschrift",
+    "mark_signed": "Als unterschrieben markieren",
+    "sign_confirm": "Bestätigen: unterschrieben",
+    "delete": "Entwurf löschen",
+    "delete_confirm": "Wirklich löschen?",
+    "tpl_default": "Standardvorlage",
+    "tpl_own": "Vorlage des Zentrums",
+    "tpl_hint": "Jeder neue Vertrag beginnt mit diesem Text. Felder in {{ }} werden mit den Daten der Person gefüllt.",
+    "placeholders": "Automatische Felder",
+    "placeholders_hint": "Tippen Sie auf ein Feld, um es an der Cursorposition einzufügen.",
+    "ph": {
+      "employee_name": "Name Mitarbeiter/in",
+      "job_title": "Stelle",
+      "role": "Rolle",
+      "start_date": "Eintrittsdatum",
+      "end_date": "Enddatum",
+      "work_time": "Arbeitszeit",
+      "weekly_hours": "Std. / Woche",
+      "pay": "Vergütung",
+      "centre_name": "Name des Zentrums",
+      "centre_city": "Stadt",
+      "centre_address": "Adresse",
+      "centre_phone": "Telefon Zentrum",
+      "owner_name": "Leitung",
+      "employee_phone": "Telefon Mitarbeiter/in",
+      "employee_email": "E-Mail Mitarbeiter/in",
+      "today": "Heutiges Datum"
+    },
+    "tpl_saved": "Vorlage gespeichert.",
+    "tpl_reset": "Zurück zur Standardvorlage",
+    "tpl_reset_confirm": "Bestätigen: Standardvorlage",
+    "tpl_reset_done": "Die Standardvorlage wird wieder verwendet."
   }
 }
