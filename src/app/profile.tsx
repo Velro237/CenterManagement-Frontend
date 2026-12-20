@@ -9,6 +9,8 @@ import { changeMyPassword, profilePatch, updateMyProfile } from '@/api/profile';
 import { useAuth } from '@/auth/AuthProvider';
 import { Hero, Screen, SectionTitle } from '@/components/ui';
 import { LanguagePicker } from '@/features/common/LanguagePicker';
+import { AvatarPicker } from '@/features/profile/AvatarPicker';
+import { MyContractsCard } from '@/features/staff/MyContracts';
 import { RoleSwitcher } from '@/features/common/RoleSwitcher';
 import { errorText } from '@/lib/errors';
 
@@ -135,16 +137,25 @@ function PasswordCard() {
 /** My profile: every role sees and edits their own details, language and password, and can sign out. */
 export default function ProfileScreen() {
   const { t } = useTranslation();
-  const { profile, session, memberships, signOut } = useAuth();
+  const { profile, session, memberships, signOut, refresh } = useAuth();
   const login = shownLogin(session?.user.email) || session?.user.phone || '';
   return (
     <Screen testID="profile-screen">
       <Stack.Screen options={{ headerShown: true, title: t('profile.title') }} />
-      <Hero title={profile?.full_name ?? ''} subtitle={login ? `${t('profile.login')}: ${login}` : undefined} name={profile?.full_name} />
+      <Hero title={profile?.full_name ?? ''} subtitle={login ? `${t('profile.login')}: ${login}` : undefined} name={profile?.full_name} avatarPath={profile?.avatar_path} />
+      {profile ? (
+        <Card mode="outlined" testID="profile-photo">
+          <Card.Title title={t('avatar.title')} subtitle={t('avatar.hint')} subtitleNumberOfLines={2} />
+          <Card.Content>
+            <AvatarPicker profileId={profile.id} name={profile.full_name} path={profile.avatar_path} onChanged={() => refresh()} testID="profile-avatar" />
+          </Card.Content>
+        </Card>
+      ) : null}
       <DetailsCard key={profile?.id ?? 'none'} />
       <SectionTitle>{t('profile.language')}</SectionTitle>
       <LanguagePicker persist />
       <PasswordCard />
+      {memberships.some((m) => m.role !== 'student' && m.role !== 'parent' && m.role !== 'super_admin') ? <MyContractsCard /> : null}
       {memberships.length > 1 ? (
         <RoleSwitcher />
       ) : memberships.length === 1 ? (

@@ -31,8 +31,18 @@ function TeacherLine({ l, from, centreId, deduction, onDeduction, onRateSaved }:
   const rateNum = Number(rate);
   return (
     <Card mode="outlined" testID={`payroll-line-${l.teacher_id}`}>
-      <Card.Title title={l.name} subtitle={t('payroll.line', { sessions: l.sessions, hours: l.hours })} right={() => <Text style={{ marginRight: 12, fontWeight: '700' }}>{formatXAF(l.gross)}</Text>} />
+      <Card.Title
+        title={l.name}
+        subtitle={l.pay_type === 'monthly' ? t('payroll.line_monthly', { sessions: l.sessions, hours: l.hours }) : t('payroll.line', { sessions: l.sessions, hours: l.hours })}
+        right={() => <Text style={{ marginRight: 12, fontWeight: '700' }}>{formatXAF(l.gross)}</Text>}
+      />
       <Card.Content style={{ gap: 6 }}>
+        {l.pay_type === 'monthly' ? (
+          <Text variant="bodySmall" testID="payroll-monthly">
+            {t('payroll.monthly_hint')}
+          </Text>
+        ) : (
+          <>
         {l.missing_rate ? <HelperText type="error">{t('payroll.missing_rate')}</HelperText> : null}
         <Row>
           <TextInput dense mode="outlined" style={{ flex: 1 }} keyboardType="number-pad" label={t('payroll.rate')} value={rate} onChangeText={(v) => setRate(v.replace(/\D/g, ''))} testID="payroll-rate" />
@@ -53,7 +63,9 @@ function TeacherLine({ l, from, centreId, deduction, onDeduction, onRateSaved }:
             {t('payroll.save_rate')}
           </Button>
         </Row>
-        {l.practice_sessions || l.practice_rate != null ? (
+          </>
+        )}
+        {l.pay_type !== 'monthly' && (l.practice_sessions || l.practice_rate != null ? (
           <Row>
             <TextInput
               dense
@@ -82,7 +94,7 @@ function TeacherLine({ l, from, centreId, deduction, onDeduction, onRateSaved }:
               {t('payroll.save_rate')}
             </Button>
           </Row>
-        ) : null}
+        ) : null)}
         <TextInput dense mode="outlined" keyboardType="number-pad" label={t('payroll.deduction')} value={deduction} onChangeText={(v) => onDeduction(v.replace(/\D/g, ''))} testID="payroll-deduction" />
       </Card.Content>
     </Card>
@@ -226,7 +238,7 @@ export default function PayrollScreen() {
               <Card key={e.id} mode="outlined" testID="payroll-entry">
                 <Card.Title
                   title={e.teacher?.full_name ?? ''}
-                  subtitle={`${e.hours} h × ${formatXAF(e.rate)} = ${formatXAF(e.gross)}${e.deductions.length ? ` − ${formatXAF(e.gross - e.net)}` : ''} → ${formatXAF(e.net)}`}
+                  subtitle={`${e.pay_type === 'monthly' ? t('payroll.salary_short') : `${e.hours} h × ${formatXAF(e.rate)}`} = ${formatXAF(e.gross)}${e.deductions.length ? ` − ${formatXAF(e.gross - e.net)}` : ''} → ${formatXAF(e.net)}`}
                   right={() => <StatusChip label={t(`payroll.status.${e.status}`)} color={e.status === 'final' ? '#0F9D58' : '#F9A825'} />}
                   rightStyle={{ marginRight: 12 }}
                 />

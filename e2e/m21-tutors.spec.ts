@@ -48,7 +48,7 @@ test('A: front desk plans a practice session with the tutor', async ({ page }) =
 
 test('B: no tutors – no tutor role in the invitation, no practice planning', async ({ page }) => {
   await loginEmail(page, 'owner.b@demo.cm');
-  await page.goto('/staff');
+  await page.goto('/staff-new');
   await expect(page.getByTestId('invite-role-teacher')).toBeVisible();
   await expect(page.getByTestId('invite-role-tutor')).toHaveCount(0);
   await page.goto(`/class/${seedId('class:B:A1')}`);

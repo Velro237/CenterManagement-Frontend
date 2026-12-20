@@ -35,6 +35,7 @@ test('A: the owner opens the director view and can invite a read-only director',
   await expect(page.getByTestId('director-summary-state')).toContainText(/19/);
   await page.goto('/staff');
   await expect(page.getByText('Codirectrice Démo (Allemagne)')).toBeVisible();
+  await page.getByTestId('staff-add').click();
   await page.getByTestId('invite-role-director_viewer').click();
   await expect(page.getByText(/lecture seule|read only|nur lesen/i).first()).toBeVisible();
   await page.goto('/home');

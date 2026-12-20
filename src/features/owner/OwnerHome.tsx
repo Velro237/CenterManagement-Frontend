@@ -51,7 +51,7 @@ export function OwnerHome() {
               <ActionTile primary icon="account-plus" label={t('students.new')} onPress={() => router.push('/student/new')} />
               <ActionTile index={2} icon="google-classroom" testID="owner-new-class" label={t('classes.new')} onPress={() => router.push('/class/new')} />
               <ActionTile index={5} icon="calendar-start" testID="owner-intakes" label={t('intake.title')} onPress={() => router.push('/intakes')} />
-              <ActionTile index={4} icon="account-tie" testID="owner-staff" label={t('staff.invite')} onPress={() => router.push('/staff')} />
+              <ActionTile index={4} icon="account-tie" testID="owner-staff" label={t('staff.title')} onPress={() => router.push('/staff')} />
               <ActionTile index={3} icon="alert" label={`${t('finance.overdue_list')} (${d.overdue_students})`} onPress={() => router.push('/finance')} />
               <ActionTile index={1} icon="monitor-dashboard" testID="owner-director-view" label={t('director.title')} onPress={() => router.push('/director')} />
               <ActionTile index={2} icon="chart-box-outline" testID="owner-revenue" label={t('revenue.open')} onPress={() => router.push('/revenue')} />

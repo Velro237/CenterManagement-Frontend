@@ -10,6 +10,8 @@ export interface StudentRow {
   date_of_birth: string | null;
   student_number: string | null;
   classes: string | null;
+  status?: 'active' | 'suspended' | 'invited';
+  avatar_path?: string | null;
 }
 
 export interface FeeBalance {

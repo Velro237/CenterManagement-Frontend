@@ -11,10 +11,10 @@ export interface PickedFile {
   file?: Blob; // web only
 }
 
-/** Compress images on device: max 1600 px wide, JPEG 70 %. */
-export async function compressImage(uri: string): Promise<string> {
+/** Compress images on device: max `width` px wide (default 1600), JPEG 70 %. */
+export async function compressImage(uri: string, width = 1600): Promise<string> {
   const ctx = ImageManipulator.ImageManipulator.manipulate(uri);
-  ctx.resize({ width: 1600 });
+  ctx.resize({ width });
   const img = await ctx.renderAsync();
   const out = await img.saveAsync({ compress: 0.7, format: ImageManipulator.SaveFormat.JPEG });
   return out.uri;

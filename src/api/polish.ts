@@ -77,6 +77,9 @@ export interface PayrollLine {
   practice_sessions?: number;
   practice_hours?: number;
   practice_rate?: number | null;
+  /** monthly = fixed salary (prorated), hourly = lessons × rate */
+  pay_type?: 'monthly' | 'hourly';
+  salary?: number;
 }
 export interface PayrollEntry {
   id: string;
@@ -89,6 +92,8 @@ export interface PayrollEntry {
   deductions: { label: string; amount: number }[];
   net: number;
   status: 'draft' | 'final';
+  pay_type?: 'monthly' | 'hourly';
+  salary?: number;
   teacher?: { full_name: string; phone?: string | null } | null;
   paid_at?: string | null;
   paid_method?: 'momo' | 'orange' | 'cash' | 'bank' | 'other' | null;
