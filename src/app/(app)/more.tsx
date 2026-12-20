@@ -127,6 +127,9 @@ export default function MoreTab() {
       {planning && (active?.role === 'owner' || active?.role === 'front_desk') ? (
         <MenuItem testID="more-rooms" title={t('sched.rooms_title')} icon="door" onPress={() => router.push('/rooms')} />
       ) : null}
+      {active?.role === 'owner' ? (
+        <MenuItem testID="more-pass-rule" title={t('passrule.title')} icon="check-decagram-outline" onPress={() => router.push('/pass-rule')} />
+      ) : null}
       {active?.role === 'owner' && assessOn ? (
         <MenuItem
           testID="more-assessment-plan"
