@@ -8,7 +8,8 @@ import { Button, HelperText, SegmentedButtons, Text, TextInput } from 'react-nat
 import { useAuth } from '@/auth/AuthProvider';
 import { GradientBox, Screen } from '@/components/ui';
 import { APP_NAME, SHOW_DEMO_HINT } from '@/config';
-import { LanguagePicker } from '@/features/common/LanguagePicker';
+import { LanguageMenu } from '@/features/common/LanguagePicker';
+import { uiLanguage } from '@/i18n';
 import { errorText } from '@/lib/errors';
 import { normalizePhone } from '@/lib/format';
 import { supabase } from '@/lib/supabase';
@@ -62,7 +63,7 @@ export default function LoginScreen() {
   const sendCode = () =>
     run(async () => {
       const p = normalizePhone(phone);
-      const { error: err } = await supabase.auth.signInWithOtp({ phone: p });
+      const { error: err } = await supabase.auth.signInWithOtp({ phone: p, options: { data: { language: uiLanguage() } } });
       if (err) throw err;
       setCodeSent(true);
       setInfo(t('auth.code_sent', { phone: p }));
@@ -104,7 +105,10 @@ export default function LoginScreen() {
       <Screen style={wide ? styles.containerWide : styles.container}>
         {wide ? null : brand}
         <View style={[styles.card, shadow, !wide && styles.cardOverlap]}>
-        <Text variant="headlineSmall" style={styles.cardTitle}>{t('auth.title')}</Text>
+        <View style={styles.titleRow}>
+          <Text variant="headlineSmall" style={[styles.cardTitle, styles.grow]}>{t('auth.title')}</Text>
+          <LanguageMenu signedIn={false} />
+        </View>
         <SegmentedButtons
           value={mode}
           onValueChange={(v) => setMode(v as 'phone' | 'email')}
@@ -179,7 +183,6 @@ export default function LoginScreen() {
           </Text>
         ) : null}
         </View>
-        <LanguagePicker />
       </Screen>
     </KeyboardAvoidingView>
   );
@@ -194,6 +197,8 @@ export default function LoginScreen() {
 }
 
 const styles = StyleSheet.create({
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  grow: { flex: 1 },
   flex: { flex: 1, backgroundColor: palette.canvas },
   split: { flexDirection: 'row' },
   brandMobile: { marginTop: spacing.md, paddingTop: 32, paddingBottom: 64 },

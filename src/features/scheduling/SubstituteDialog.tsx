@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Chip, Dialog, HelperText, Portal, Text, TextInput } from 'react-native-paper';
 
-import { listTeachers, WEEKDAYS_FR } from '@/api/classes';
+import { listTeachers, weekdayShort } from '@/api/classes';
 import type { Conflict } from '@/api/scheduling';
 import { setSubstitute } from '@/api/teaching';
 import { Row } from '@/components/ui';
@@ -89,14 +89,14 @@ export function SubstituteDialog({
                 selected={days.includes(d)}
                 onPress={() => setDays((x) => (x.includes(d) ? x.filter((y) => y !== d) : [...x, d].sort()))}
               >
-                {WEEKDAYS_FR[d]}
+                {weekdayShort(d)}
               </Chip>
             ))}
           </Row>
           <Text variant="bodySmall">{days.length ? t('substitute.days_some') : t('substitute.days_all')}</Text>
           <Row>
-            <TextInput dense mode="outlined" style={{ flex: 1, minWidth: 130 }} label={t('substitute.from')} value={from} onChangeText={setFrom} testID="sub-from" placeholder="JJ/MM/AAAA" />
-            <TextInput dense mode="outlined" style={{ flex: 1, minWidth: 130 }} label={t('substitute.to')} value={to} onChangeText={setTo} testID="sub-to" placeholder="JJ/MM/AAAA" />
+            <TextInput dense mode="outlined" style={{ flex: 1, minWidth: 130 }} label={t('substitute.from')} value={from} onChangeText={setFrom} testID="sub-from" placeholder={t('common.date_dmy')} />
+            <TextInput dense mode="outlined" style={{ flex: 1, minWidth: 130 }} label={t('substitute.to')} value={to} onChangeText={setTo} testID="sub-to" placeholder={t('common.date_dmy')} />
           </Row>
           {dateError ? (
             <HelperText type="error" testID="sub-date-error">

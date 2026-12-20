@@ -11,7 +11,7 @@ export interface ReportRow {
   period_key: string;
   period_label: string;
   trigger: ReportTrigger;
-  language: 'fr' | 'en';
+  language: 'fr' | 'en' | 'de';
   status: 'draft' | 'issued';
   teacher_comment: string | null;
   issued_at: string | null;
@@ -31,7 +31,7 @@ export interface MyReport {
   class_name: string;
   period_label: string;
   issued_at: string;
-  language: 'fr' | 'en';
+  language: 'fr' | 'en' | 'de';
 }
 export interface ReportPeriod {
   key: string;

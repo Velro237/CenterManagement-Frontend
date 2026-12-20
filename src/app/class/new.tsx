@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, HelperText, IconButton, TextInput } from 'react-native-paper';
 
-import { listLevels, listTeachers, WEEKDAYS_FR } from '@/api/classes';
+import { listLevels, listTeachers, weekdayShort } from '@/api/classes';
 import { conflictsOf, createClassChecked, listRooms, listTimeSlots, slotSchedule, type Conflict, type NewClassInput } from '@/api/scheduling';
 import type { ScheduleSlot } from '@/api/types';
 import { useActive, useSetting } from '@/auth/AuthProvider';
@@ -84,7 +84,7 @@ export default function NewClassScreen() {
         label={`${t('common.name')} *`}
         value={f.name}
         onChangeText={(v) => setF((x) => ({ ...x, name: v }))}
-        placeholder="B1 Classe 4"
+        placeholder={t('classes.name_example')}
       />
       <HelperText type="info" testID="class-name-hint">
         {t('classes.name_hint')}
@@ -133,7 +133,7 @@ export default function NewClassScreen() {
       {slot ? (
         <HelperText type="info">
           {slotSchedule(slot)
-            .map((x) => `${WEEKDAYS_FR[x.weekday]} ${x.start}-${x.end}`)
+            .map((x) => `${weekdayShort(x.weekday)} ${x.start}-${x.end}`)
             .join(', ')}
         </HelperText>
       ) : (
@@ -144,7 +144,7 @@ export default function NewClassScreen() {
                 label={t('classes.weekday')}
                 value={String(s.weekday)}
                 onChange={(v) => setSlots((x) => x.map((y, j) => (j === i ? { ...y, weekday: Number(v) } : y)))}
-                options={[1, 2, 3, 4, 5, 6, 7].map((d) => ({ value: String(d), label: WEEKDAYS_FR[d] }))}
+                options={[1, 2, 3, 4, 5, 6, 7].map((d) => ({ value: String(d), label: weekdayShort(d) }))}
               />
               <TextInput
                 dense

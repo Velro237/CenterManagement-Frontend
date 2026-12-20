@@ -361,7 +361,7 @@ export function FeesSection({
               testID="adjust-due"
               mode="outlined"
               label={t("fees.new_due")}
-              placeholder="AAAA-MM-JJ"
+              placeholder={t('common.date_iso')}
               value={form.due}
               onChangeText={(v) => setForm((f) => ({ ...f, due: v }))}
             />
@@ -418,7 +418,7 @@ export function FeesSection({
               <TextInput
                 mode="outlined"
                 label={t("fees.exempt_label")}
-                placeholder="AAAA-MM-JJ"
+                placeholder={t('common.date_iso')}
                 value={form.exempt}
                 onChangeText={(v) => setForm((f) => ({ ...f, exempt: v }))}
               />

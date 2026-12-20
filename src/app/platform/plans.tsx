@@ -213,7 +213,7 @@ function CentrePlanCard({ c, plans, open, onToggle, onSaved }: { c: Subscription
           <>
             <List.Subheader>{t('plan.assign')}</List.Subheader>
             <Picker testID={`sub-plan-${c.centre_id}`} label={t('plan.plan')} value={planId} onChange={setPlanId} options={plans.map((p) => ({ value: p.id, label: `${p.name} · ${formatXAF(p.price_month)}` }))} />
-            <TextInput mode="outlined" dense label={t('plan.until_label')} placeholder="YYYY-MM-DD" value={until} onChangeText={setUntil} testID={`sub-until-${c.centre_id}`} />
+            <TextInput mode="outlined" dense label={t('plan.until_label')} placeholder={t('common.date_iso')} value={until} onChangeText={setUntil} testID={`sub-until-${c.centre_id}`} />
             <Text variant="bodySmall">{t('plan.overrides_hint')}</Text>
             <View style={styles.wrap}>
               {FEATURE_KEYS.map((k) => (

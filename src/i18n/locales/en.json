@@ -35,7 +35,11 @@
     "submit": "Submit",
     "download": "Download",
     "share": "Share",
-    "open": "Open"
+    "open": "Open",
+    "label": "Label",
+    "module": "Module",
+    "date_dmy": "DD/MM/YYYY",
+    "date_iso": "YYYY-MM-DD"
   },
   "app": {
     "tagline": "The platform for German language centres"
@@ -275,7 +279,8 @@
     "new_level": "New level",
     "new_level_hint": "Any language: CEFR, HSK, JLPT, TOPIK or the centre’s own levels.",
     "level_exists": "This level already exists for this language",
-    "name_hint": "Leave the time out of the name: days and times are shown automatically and follow changes. Sessions are created when you save."
+    "name_hint": "Leave the time out of the name: days and times are shown automatically and follow changes. Sessions are created when you save.",
+    "name_example": "B1 Class 4"
   },
   "teacher": {
     "today": "My lessons today",
@@ -824,7 +829,8 @@
       "text": "Text is required",
       "questions": "Add at least one question",
       "options": "Each question needs 2+ answers and a ticked correct answer"
-    }
+    },
+    "book_ref_example": "Lesson 5"
   },
   "mock": {
     "title": "Mock exam",
@@ -1879,7 +1885,8 @@
       },
       "report_language": {
         "fr": "French",
-        "en": "English"
+        "en": "English",
+        "de": "German"
       }
     }
   },

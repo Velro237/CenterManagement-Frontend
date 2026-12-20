@@ -35,7 +35,11 @@
     "submit": "Envoyer",
     "download": "Télécharger",
     "share": "Partager",
-    "open": "Ouvrir"
+    "open": "Ouvrir",
+    "label": "Libellé",
+    "module": "Module",
+    "date_dmy": "JJ/MM/AAAA",
+    "date_iso": "AAAA-MM-JJ"
   },
   "app": {
     "tagline": "La plateforme des centres de langue allemande"
@@ -275,7 +279,8 @@
     "new_level": "Nouveau niveau",
     "new_level_hint": "Toute langue : CECR, HSK, JLPT, TOPIK ou niveaux propres au centre.",
     "level_exists": "Ce niveau existe déjà pour cette langue",
-    "name_hint": "Sans l'horaire dans le nom : les jours et heures s'affichent automatiquement et suivent les changements. Les séances sont créées dès l'enregistrement."
+    "name_hint": "Sans l'horaire dans le nom : les jours et heures s'affichent automatiquement et suivent les changements. Les séances sont créées dès l'enregistrement.",
+    "name_example": "B1 Classe 4"
   },
   "teacher": {
     "today": "Mes cours aujourd'hui",
@@ -824,7 +829,8 @@
       "text": "Le texte est obligatoire",
       "questions": "Ajoutez au moins une question",
       "options": "Chaque question a au moins 2 réponses et une bonne réponse cochée"
-    }
+    },
+    "book_ref_example": "Leçon 5"
   },
   "mock": {
     "title": "Examen blanc",
@@ -1879,7 +1885,8 @@
       },
       "report_language": {
         "fr": "Français",
-        "en": "Anglais"
+        "en": "Anglais",
+        "de": "Allemand"
       }
     }
   },

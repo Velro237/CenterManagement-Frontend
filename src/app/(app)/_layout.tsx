@@ -7,6 +7,7 @@ import { Button, Text, useTheme } from 'react-native-paper';
 
 import { useAuth } from '@/auth/AuthProvider';
 import { EmptyState, GradientBox, Initials, Loading, Screen } from '@/components/ui';
+import { LanguageMenu } from '@/features/common/LanguagePicker';
 import { RoleSwitcher } from '@/features/common/RoleSwitcher';
 import { APP_NAME } from '@/config';
 import { ALL_TABS, TAB_ICONS, tabLabelKey, tabsForRole } from '@/navigation/roles';
@@ -73,6 +74,7 @@ export default function AppLayout() {
                 {active.centre_name}
               </Text>
             ) : null}
+            <LanguageMenu />
             <Initials name={profile?.full_name} size={34} />
           </View>
         ),

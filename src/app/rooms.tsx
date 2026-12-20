@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Button, Card, Chip, HelperText, IconButton, Text, TextInput } from 'react-native-paper';
 
-import { WEEKDAYS_FR } from '@/api/classes';
+import { weekdayShort } from '@/api/classes';
 import { listRooms, listTimeSlots, removeRoom, removeTimeSlot, saveRoom, saveTimeSlot, type Room, type TimeSlot } from '@/api/scheduling';
 import { useActive, useSetting } from '@/auth/AuthProvider';
 import { AsyncView, EmptyState, Row, Screen, SectionTitle } from '@/components/ui';
@@ -173,7 +173,7 @@ function SlotRow({ slot, canEdit, onRemove }: { slot: TimeSlot; canEdit: boolean
         title={`${slot.name} · ${slot.start_time.slice(0, 5)}–${slot.end_time.slice(0, 5)}`}
         subtitle={[...slot.weekdays]
           .sort()
-          .map((d) => WEEKDAYS_FR[d])
+          .map((d) => weekdayShort(d))
           .join(' ')}
         right={() => (canEdit ? <IconButton icon="delete-outline" onPress={onRemove} /> : null)}
       />
@@ -195,7 +195,7 @@ function NewSlot({ onSave }: { onSave: (v: { name: string; weekdays: number[]; s
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4 }}>
           {[1, 2, 3, 4, 5, 6, 7].map((d) => (
             <Chip key={d} compact selected={days.includes(d)} onPress={() => setDays((x) => (x.includes(d) ? x.filter((y) => y !== d) : [...x, d]))}>
-              {WEEKDAYS_FR[d]}
+              {weekdayShort(d)}
             </Chip>
           ))}
         </View>

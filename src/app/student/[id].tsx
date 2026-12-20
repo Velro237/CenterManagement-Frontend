@@ -281,7 +281,7 @@ export default function StudentDetailScreen() {
                   />
                   <TextInput
                     mode="outlined"
-                    label="Libellé"
+                    label={t('common.label')}
                     value={fee.label}
                     onChangeText={(v) => setFee((f) => ({ ...f, label: v }))}
                   />

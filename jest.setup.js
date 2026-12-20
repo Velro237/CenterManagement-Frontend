@@ -19,3 +19,9 @@ jest.mock('expo-speech-recognition', () => ({
   i18n.addResourceBundle('en', 'translation', require('./src/i18n/locales/en.json'));
   i18n.addResourceBundle('de', 'translation', require('./src/i18n/locales/de.json'));
 }
+
+// device language under Jest: French (the app default), so tests do not depend on the machine's locale
+jest.mock('expo-localization', () => ({
+  getLocales: () => [{ languageCode: 'fr', languageTag: 'fr-FR' }],
+  getCalendars: () => [{ timeZone: 'Africa/Douala' }],
+}));
