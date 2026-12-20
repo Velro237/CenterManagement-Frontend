@@ -2829,7 +2829,9 @@
     "language_required": "Mindestens eine Sprache wählen.",
     "contact_in_use": "Diese Nummer oder E-Mail gehört schon einer anderen Person. Bitte eine eigene angeben oder den Empfang fragen.",
     "scores_incomplete": "Jeder Schüler braucht alle 4 Module oder keines.",
-    "score_range": "Eine Note liegt über dem Maximum des Moduls."
+    "score_range": "Eine Note liegt über dem Maximum des Moduls.",
+    "account_exists": "Mit dieser Adresse gibt es schon ein Konto. Bitte melde dich an.",
+    "weak_password": "Passwort zu schwach: mindestens 8 Zeichen."
   },
   "ui": {
     "group_messages": "Nachrichten",
@@ -3285,5 +3287,11 @@
     "forward_only": "Gilt für neue Prüfungen; bestehende Prüfungen behalten ihre Skala.",
     "saved": "Notenskala gespeichert.",
     "menu": "Notenskala und Bestehensregel"
+  },
+  "solo": {
+    "register_cta": "Konto ohne Sprachzentrum erstellen",
+    "no_centre_hint": "Du kannst die App auch selbstständig nutzen, ohne Sprachzentrum.",
+    "use_without_centre": "App ohne Zentrum nutzen",
+    "my_profile": "Mein Lernprofil"
   }
 }

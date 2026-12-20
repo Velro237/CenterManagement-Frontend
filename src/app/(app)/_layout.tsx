@@ -29,11 +29,17 @@ export default function AppLayout() {
       <Screen>
         <EmptyState
           title={t('auth.no_membership')}
+          hint={t('solo.no_centre_hint')}
           icon="account-alert-outline"
           action={
-            <Button mode="outlined" onPress={() => void signOut()}>
-              {t('auth.sign_out')}
-            </Button>
+            <View style={styles.noCentre}>
+              <Button mode="contained" icon="school-outline" onPress={() => router.push('/onboarding')} testID="no-centre-learn">
+                {t('solo.use_without_centre')}
+              </Button>
+              <Button mode="outlined" onPress={() => void signOut()}>
+                {t('auth.sign_out')}
+              </Button>
+            </View>
           }
         />
       </Screen>
@@ -160,6 +166,7 @@ export default function AppLayout() {
 const styles = StyleSheet.create({
   header: { backgroundColor: '#FFFFFF', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: palette.line },
   headerTitle: { fontWeight: '700', fontSize: 20, color: palette.ink },
+  noCentre: { gap: 8, alignItems: 'center' },
   headerRight: { flexDirection: 'row', alignItems: 'center', gap: 10, marginRight: 16 },
   headerCentre: { color: palette.muted, maxWidth: 260 },
   bottomBar: { height: 68, paddingTop: 6, paddingBottom: 8, backgroundColor: '#FFFFFF', borderTopColor: palette.line },

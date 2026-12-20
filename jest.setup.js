@@ -18,6 +18,8 @@ jest.mock('expo-speech-recognition', () => ({
   const i18n = require('./src/i18n').default;
   i18n.addResourceBundle('en', 'translation', require('./src/i18n/locales/en.json'));
   i18n.addResourceBundle('de', 'translation', require('./src/i18n/locales/de.json'));
+  // texts of the sign-up without a centre (also loaded on demand in the app)
+  for (const l of ['fr', 'en', 'de']) i18n.addResourceBundle(l, 'translation', { solo: require(`./src/i18n/locales/solo/${l}.json`) }, true, false);
 }
 
 // device language under Jest: French (the app default), so tests do not depend on the machine's locale

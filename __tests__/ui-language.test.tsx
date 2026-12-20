@@ -1,3 +1,4 @@
+import fs from 'fs';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, screen, waitFor } from '@testing-library/react-native';
 import React from 'react';
@@ -26,9 +27,13 @@ afterEach(async () => {
 });
 
 test('FR, EN and DE have exactly the same keys', () => {
-  const fr = flat(require('@/i18n/locales/fr.json')).sort();
-  expect(flat(require('@/i18n/locales/en.json')).sort()).toEqual(fr);
-  expect(flat(require('@/i18n/locales/de.json')).sort()).toEqual(fr);
+  // read from disk: the loaded objects also receive the on-demand texts (sign-up without a centre)
+  const read = (f: string) => JSON.parse(fs.readFileSync(`${__dirname}/../src/i18n/locales/${f}`, 'utf8'));
+  for (const dir of ['', 'solo/']) {
+    const fr = flat(read(`${dir}fr.json`)).sort();
+    expect(flat(read(`${dir}en.json`)).sort()).toEqual(fr);
+    expect(flat(read(`${dir}de.json`)).sort()).toEqual(fr);
+  }
 });
 
 test('device language is the start language (French under Jest)', () => {

@@ -11,6 +11,8 @@ import { planErrorText } from '@/lib/planError';
  */
 const GENERIC: [RegExp, string][] = [
   [/^right_missing/i, 'errors.right_missing'],
+  [/user already registered|email.*already.*registered/i, 'errors.account_exists'],
+  [/password should be at least|weak.?password/i, 'errors.weak_password'],
   [/^batch is full$/i, 'errors.intake_full'],
   [/^registration closed$/i, 'errors.intake_closed'],
   [/^already enrolled$/i, 'errors.intake_enrolled'],

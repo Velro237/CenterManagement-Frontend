@@ -2829,7 +2829,9 @@
     "language_required": "Choisissez au moins une langue.",
     "contact_in_use": "Ce numéro ou cet e-mail appartient déjà à une autre personne. Indiquez le vôtre ou demandez au secrétariat.",
     "scores_incomplete": "Chaque étudiant doit avoir les 4 modules ou aucun.",
-    "score_range": "Une note dépasse le maximum du module."
+    "score_range": "Une note dépasse le maximum du module.",
+    "account_exists": "Un compte existe déjà avec cette adresse. Connectez-vous.",
+    "weak_password": "Mot de passe trop faible : au moins 8 caractères."
   },
   "ui": {
     "group_messages": "Messages",
@@ -3285,5 +3287,11 @@
     "forward_only": "S'applique aux nouveaux examens ; les examens existants gardent leur barème.",
     "saved": "Barème enregistré.",
     "menu": "Barème et règle de réussite"
+  },
+  "solo": {
+    "register_cta": "Créer un compte sans centre de langues",
+    "no_centre_hint": "Vous pouvez aussi utiliser l'application seul(e), sans centre de langues.",
+    "use_without_centre": "Utiliser l'application sans centre",
+    "my_profile": "Mon profil d'apprentissage"
   }
 }

@@ -146,7 +146,7 @@ export default function MoreTab() {
           onPress={() => router.push('/desk-tasks')}
         />
       ) : null}
-      {active?.role === 'student' && parents && parentsPolicy !== 'none' ? (
+      {active?.role === 'student' && !active.is_platform && parents && parentsPolicy !== 'none' ? (
         <MenuItem
           testID="more-guardians"
           title={t('parents.my_guardians')}
@@ -154,7 +154,10 @@ export default function MoreTab() {
           onPress={() => router.push('/my-guardians')}
         />
       ) : null}
-      {active?.role === 'student' ? (
+      {active?.role === 'student' && active.is_platform ? (
+        <MenuItem testID="more-learner-profile" title={t('solo.my_profile')} icon="account-school-outline" onPress={() => router.push('/onboarding')} />
+      ) : null}
+      {active?.role === 'student' && !active.is_platform ? (
         <MenuItem testID="more-documents" title={t('students.my_documents')} icon="file-document-multiple-outline" onPress={() => router.push('/my-documents')} />
       ) : null}
       {active?.role === 'student' ? (
@@ -165,7 +168,7 @@ export default function MoreTab() {
           onPress={() => router.push('/mistakes')}
         />
       ) : null}
-      {active?.role === 'owner' || active?.role === 'front_desk' || active?.role === 'student' ? (
+      {active?.role === 'owner' || active?.role === 'front_desk' || (active?.role === 'student' && !active.is_platform) ? (
         <MenuItem
           testID="more-certificates"
           title={active.role === 'student' ? t('certs.mine') : t('certs.title')}

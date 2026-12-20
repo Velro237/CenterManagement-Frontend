@@ -19,6 +19,8 @@ export interface Membership {
   config?: Record<string, string | number | boolean | string[] | null> | null;
   materials_model?: 'student_pays' | 'centre_wholesale' | null;
   no_smartphone?: boolean | null;
+  /** the platform's online centre: learners who registered without a language centre */
+  is_platform?: boolean;
 }
 
 export interface OrganisationRef {
