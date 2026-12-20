@@ -164,7 +164,7 @@ describe('registration and promotion', () => {
     mockPromote.mockResolvedValue({ waitlisted: false, enrolment_id: 'n1', batch: batch(), class_id: 'b2', class_name: 'Rentrée février (08h)' });
     const changed = jest.fn();
     await renderWithProviders(<PromotionPanel centreId="c1" onChanged={changed} />);
-    expect(await screen.findByTestId('promo-suggested-e1')).toHaveTextContent(/Vorschlag: Rentrée février \(08h\), Start 01\/02\/2027 · 3 \/ 20/);
+    expect(await screen.findByTestId('promo-suggested-e1')).toHaveTextContent(/Vorschlag: Rentrée février \(08h\), Start 01-02-2027 · 3 \/ 20/);
     await fireEvent.press(screen.getByTestId('promo-go-e1'));
     await waitFor(() => expect(mockPromote).toHaveBeenCalledWith('e1', undefined));
     expect(await screen.findByTestId('promo-msg')).toHaveTextContent('Aline Ngo ist eingeschrieben: Rentrée février (08h).');

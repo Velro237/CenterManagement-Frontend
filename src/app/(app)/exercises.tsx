@@ -5,6 +5,7 @@ import { ScrollView } from 'react-native';
 import { Card, Chip, List, ProgressBar, Text } from 'react-native-paper';
 
 import { LEVELS } from '@/api/exams';
+import { myStudy, studyScope } from '@/api/languages';
 import { getExerciseCatalogue, type ExerciseArea, type ExerciseTopic } from '@/api/learning';
 import { getStudentHome } from '@/api/student';
 import { useActive } from '@/auth/AuthProvider';
@@ -31,17 +32,25 @@ export default function ExercisesTab() {
   const home = useAsync(() => getStudentHome(centreId!), [centreId], !!centreId && isStudent);
   const [picked, setPicked] = useState<string | null>(null);
   const [pickedLang, setPickedLang] = useState<string | null>(null);
+  const study = useAsync(() => myStudy(centreId!), [centreId], !!centreId && isStudent);
+  // the level can change meanwhile (online learners edit it themselves)
+  useReloadOnFocus(study.reload, useFocusEffect);
+  const scope = isStudent ? studyScope(study.data) : null;
   const enrolments = home.data?.enrolments ?? [];
-  const languages = languagesOf(enrolments.length ? enrolments : [{ language: 'de' }]);
-  const language = pickedLang ?? languages[0] ?? 'de';
+  const languages = scope?.languages.length ? scope.languages : languagesOf(enrolments.length ? enrolments : [{ language: 'de' }]);
+  const language = pickedLang && languages.includes(pickedLang) ? pickedLang : (languages[0] ?? 'de');
   const enrInLang = enrolments.filter((e) => (e.language ?? 'de') === language);
-  const level = picked ?? enrInLang.find((e) => e.level)?.level ?? 'A1';
-  const cat = useAsync(() => getExerciseCatalogue(level, language, centreId), [level, language, centreId], !isStudent || !home.loading);
+  const ownLevels = (scope?.levelsByLanguage[language] ?? []).filter((l) => (LEVELS as readonly string[]).includes(l));
+  const levelChoices: readonly string[] = ownLevels.length ? ownLevels : LEVELS;
+  const wanted = picked ?? enrInLang.find((e) => e.level)?.level ?? levelChoices[0] ?? 'A1';
+  const level = levelChoices.includes(wanted) ? wanted : (levelChoices[0] ?? 'A1');
+  const cat = useAsync(() => getExerciseCatalogue(level, language, centreId), [level, language, centreId], !isStudent || (!home.loading && !study.loading));
   useReloadOnFocus(cat.reload, useFocusEffect);
 
   const open = (i: ExerciseTopic) => {
     if (i.locked) {
-      const lv = enrInLang.find((e) => e.level === i.level)?.level_id;
+      const lv = enrInLang.find((e) => e.level === i.level)?.level_id
+        ?? study.data?.levels.find((s) => s.language === language && (s.code ?? s.level_key) === i.level)?.level_id;
       if (lv && membership?.materials_model !== 'centre_wholesale') router.push(`/pass/${lv}`);
       return;
     }
@@ -72,7 +81,7 @@ export default function ExercisesTab() {
           return (
             <>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-                {LEVELS.filter((l) => progress.has(l)).map((l) => {
+                {LEVELS.filter((l) => levelChoices.includes(l) && progress.has(l)).map((l) => {
                   const p = progress.get(l)!;
                   return (
                     <Chip key={l} selected={l === level} onPress={() => setPicked(l)} testID={`exercises-level-${l}`}>

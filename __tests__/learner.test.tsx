@@ -43,8 +43,8 @@ describe('learner registration data', () => {
     expect(pendingSignup(null)).toBeNull();
   });
 
-  it('online learners get home, learn, exams and more', () => {
-    expect(tabsForRole('student', ['materials_pack', 'student_app'])).toEqual(['home', 'learn', 'exams', 'more']);
+  it('online learners get home, learn, exercises, exams and more', () => {
+    expect(tabsForRole('student', ['materials_pack', 'student_app'])).toEqual(['home', 'learn', 'exercises', 'exams', 'more']);
   });
 });
 
