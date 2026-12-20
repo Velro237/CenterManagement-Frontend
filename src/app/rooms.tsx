@@ -1,11 +1,22 @@
-import { Stack } from 'expo-router';
+import { router, Stack } from 'expo-router';
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Button, Card, Chip, HelperText, IconButton, Text, TextInput } from 'react-native-paper';
 
 import { weekdayShort } from '@/api/classes';
-import { listRooms, listTimeSlots, removeRoom, removeTimeSlot, saveRoom, saveTimeSlot, type Room, type TimeSlot } from '@/api/scheduling';
+import {
+  listRooms,
+  listTimeSlots,
+  removeRoom,
+  removeTimeSlot,
+  roomOverview,
+  saveRoom,
+  saveTimeSlot,
+  type Room,
+  type RoomOverviewClass,
+  type TimeSlot,
+} from '@/api/scheduling';
 import { useActive, useSetting } from '@/auth/AuthProvider';
 import { AsyncView, EmptyState, Row, Screen, SectionTitle } from '@/components/ui';
 import { useAsync } from '@/lib/useAsync';
@@ -13,24 +24,24 @@ import { errorText } from '@/lib/errors';
 
 const timeRe = /^\d{2}:\d{2}$/;
 
-/** Owner / front desk: rooms (with capacity) and time slots (batches), each shown only when the centre uses it. */
+/** Owner / front desk: the centre's rooms (with capacity), their occupancy, and time slots when the centre uses batches. */
 export default function RoomsScreen() {
   const { t } = useTranslation();
   const { centreId, role } = useActive();
-  const useRooms = useSetting<boolean>('use_rooms', false);
   const useSlots = useSetting<string>('schedule_type', 'single_class') === 'batches';
   const canEdit = role === 'owner' || role === 'front_desk';
+  const [version, setVersion] = useState(0);
   return (
     <Screen testID="rooms-screen">
       <Stack.Screen options={{ headerShown: true, title: t('sched.rooms_title') }} />
-      {!useRooms && !useSlots ? <EmptyState title={t('sched.off')} hint={t('sched.off_hint')} /> : null}
-      {useRooms && centreId ? <RoomsSection centreId={centreId} canEdit={canEdit} /> : null}
+      {centreId ? <RoomsSection centreId={centreId} canEdit={canEdit} onChanged={() => setVersion((v) => v + 1)} /> : null}
+      {centreId ? <OccupancySection key={version} centreId={centreId} /> : null}
       {useSlots && centreId ? <SlotsSection centreId={centreId} canEdit={canEdit} /> : null}
     </Screen>
   );
 }
 
-function RoomsSection({ centreId, canEdit }: { centreId: string; canEdit: boolean }) {
+function RoomsSection({ centreId, canEdit, onChanged }: { centreId: string; canEdit: boolean; onChanged: () => void }) {
   const { t } = useTranslation();
   const rooms = useAsync(() => listRooms(centreId), [centreId]);
   const [error, setError] = useState<string | null>(null);
@@ -39,6 +50,7 @@ function RoomsSection({ centreId, canEdit }: { centreId: string; canEdit: boolea
     try {
       await fn();
       await rooms.reload();
+      onChanged();
     } catch (e) {
       setError(errorText(t, e));
     }
@@ -49,7 +61,7 @@ function RoomsSection({ centreId, canEdit }: { centreId: string; canEdit: boolea
       <AsyncView state={rooms}>
         {(rows) => (
           <>
-            {rows.length === 0 ? <EmptyState title={t('sched.no_rooms')} /> : null}
+            {rows.length === 0 ? <EmptyState title={t('sched.no_rooms')} hint={t('rooms.empty_hint')} /> : null}
             {rows.map((r) => (
               <RoomRow
                 key={`${r.id}:${r.name}:${r.capacity}`}
@@ -131,6 +143,93 @@ function NewRoom({ onSave }: { onSave: (name: string, cap: number | null) => voi
       />
       <IconButton icon="plus" testID="room-add" disabled={!name.trim()} onPress={() => onSave(name.trim(), cap ? Number(cap) : null)} />
     </Row>
+  );
+}
+
+function hours(minutes: number): string {
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return m ? `${h} h ${String(m).padStart(2, '0')}` : `${h} h`;
+}
+
+/** Which course uses which room, at what times; double bookings and full rooms are flagged. */
+function OccupancySection({ centreId }: { centreId: string }) {
+  const { t } = useTranslation();
+  const ov = useAsync(() => roomOverview(centreId), [centreId]);
+  return (
+    <>
+      <SectionTitle>{t('rooms.occupancy')}</SectionTitle>
+      <AsyncView state={ov}>
+        {(d) => (
+          <View style={{ gap: 8 }}>
+            {d.rooms.map((r) => (
+              <Card mode="outlined" key={r.id} testID={`occupancy-${r.name}`}>
+                <Card.Title
+                  title={`${r.name}${r.capacity ? ` · ${t('sched.capacity_n', { count: r.capacity })}` : ''}`}
+                  subtitle={
+                    r.classes.length
+                      ? t('rooms.room_summary', { count: r.classes.length, hours: hours(r.week_minutes) })
+                      : t('rooms.room_free')
+                  }
+                  right={() =>
+                    r.conflicts > 0 ? (
+                      <Chip compact icon="alert" style={{ marginRight: 8 }} testID={`occupancy-conflict-${r.name}`}>
+                        {t('rooms.double_booked')}
+                      </Chip>
+                    ) : null
+                  }
+                />
+                {r.classes.length ? (
+                  <Card.Content style={{ gap: 4 }}>
+                    {r.classes.map((c) => (
+                      <ClassLine key={c.id} c={c} capacity={r.capacity} />
+                    ))}
+                  </Card.Content>
+                ) : null}
+              </Card>
+            ))}
+            {d.unassigned.length ? (
+              <Card mode="outlined" testID="occupancy-unassigned">
+                <Card.Title title={t('rooms.unassigned')} subtitle={t('rooms.unassigned_hint')} />
+                <Card.Content style={{ gap: 4 }}>
+                  {d.unassigned.map((c) => (
+                    <ClassLine key={c.id} c={c} capacity={null} />
+                  ))}
+                </Card.Content>
+              </Card>
+            ) : null}
+          </View>
+        )}
+      </AsyncView>
+    </>
+  );
+}
+
+function ClassLine({ c, capacity }: { c: RoomOverviewClass; capacity: number | null }) {
+  const { t } = useTranslation();
+  const times = (c.schedule ?? []).map((s) => `${weekdayShort(s.weekday)} ${s.start}-${s.end}`).join(', ');
+  const warn = c.clashes_with.length > 0 || c.over_capacity;
+  return (
+    <View>
+      <Text variant="bodyMedium" onPress={() => router.push(`/class/${c.id}`)} testID={`occupancy-class-${c.name}`} style={{ fontWeight: '600' }}>
+        {c.level ? `${c.level} · ` : ''}
+        {c.name}
+        {c.running ? '' : ` · ${t('rooms.starts', { date: c.start_date })}`}
+      </Text>
+      <Text variant="bodySmall">
+        {[times, c.teacher, capacity ? `${c.students}/${capacity}` : t('rooms.students_n', { count: c.students })].filter(Boolean).join(' · ')}
+      </Text>
+      {warn ? (
+        <HelperText type="error" style={{ paddingHorizontal: 0 }}>
+          {[
+            c.clashes_with.length ? t('rooms.clashes_with', { classes: c.clashes_with.join(', ') }) : null,
+            c.over_capacity ? t('rooms.over_capacity') : null,
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+        </HelperText>
+      ) : null}
+    </View>
   );
 }
 

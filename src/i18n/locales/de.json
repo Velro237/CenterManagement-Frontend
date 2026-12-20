@@ -3060,5 +3060,26 @@
     "review_paid": "Angekommen",
     "review_failed": "Nicht angekommen (zurückbuchen)",
     "centres": "Guthaben je Zentrum"
+  },
+  "rooms": {
+    "none": "Kein Raum (online / noch offen)",
+    "free": "Zu diesen Zeiten frei",
+    "free_count": "{{count}} von {{total}} Räumen zu diesen Zeiten frei",
+    "busy_with": "Belegt: {{class}} ({{slots}})",
+    "too_small": "Zu klein: {{capacity}} Plätze für {{students}} Lernende",
+    "empty_hint": "Noch keine Räume. Lege die Räume des Zentrums an (Name und Plätze), um sie Klassen zuzuordnen.",
+    "manage": "Räume verwalten",
+    "occupancy": "Raumbelegung",
+    "room_summary_one": "{{count}} Klasse · {{hours}} pro Woche",
+    "room_summary_other": "{{count}} Klassen · {{hours}} pro Woche",
+    "room_free": "Keine Klassen",
+    "double_booked": "Doppelbelegung",
+    "unassigned": "Klassen ohne Raum",
+    "unassigned_hint": "Raum über „Raum und Zeiten“ der Klasse zuordnen.",
+    "starts": "beginnt am {{date}}",
+    "students_n_one": "{{count}} Lernende(r)",
+    "students_n_other": "{{count}} Lernende",
+    "clashes_with": "Gleicher Raum zur gleichen Zeit wie {{classes}}",
+    "over_capacity": "Mehr Lernende als Plätze"
   }
 }

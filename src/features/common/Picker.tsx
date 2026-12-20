@@ -15,7 +15,7 @@ export function Picker<T extends string>({
 }: {
   label: string;
   value: T | null | undefined;
-  options: { value: T; label: string }[];
+  options: { value: T; label: string; description?: string }[];
   onChange: (v: T) => void;
   testID?: string;
 }) {
@@ -42,6 +42,8 @@ export function Picker<T extends string>({
                   key={o.value}
                   testID={testID ? `${testID}-opt-${o.value}` : undefined}
                   title={o.label}
+                  description={o.description}
+                  descriptionNumberOfLines={3}
                   left={(p) => <List.Icon {...p} icon={o.value === value ? 'radiobox-marked' : 'radiobox-blank'} />}
                   onPress={() => {
                     onChange(o.value);

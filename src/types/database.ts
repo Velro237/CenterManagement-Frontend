@@ -4015,6 +4015,9 @@ isOneToOne: false
 "enrol_student":
 { Args: { "p_class": string,"p_create_fees"?: boolean,"p_student": string }; Returns: string
                            },
+"ensure_cefr_levels":
+{ Args: { "p_centre": string }; Returns: number
+                           },
 "finalize_payroll":
 { Args: { "p_centre": string,"p_from": string,"p_to": string }; Returns: number
                            },
@@ -4369,6 +4372,12 @@ isOneToOne: false
                            },
 "revoke_certificate":
 { Args: { "p_id": string,"p_reason": string }; Returns: Json
+                           },
+"room_options":
+{ Args: { "p_centre": string,"p_class"?: string,"p_end"?: string,"p_expected"?: number,"p_schedule"?: Json,"p_start"?: string }; Returns: Json
+                           },
+"room_overview":
+{ Args: { "p_centre": string,"p_date"?: string }; Returns: Json
                            },
 "run_assignment_reminders":
 { Args: { "p_now"?: string }; Returns: Json

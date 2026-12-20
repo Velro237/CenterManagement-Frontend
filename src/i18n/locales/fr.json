@@ -3060,5 +3060,26 @@
     "review_paid": "Arrivé",
     "review_failed": "Pas arrivé (recréditer)",
     "centres": "Soldes par centre"
+  },
+  "rooms": {
+    "none": "Aucune salle (en ligne / à définir)",
+    "free": "Libre à ces horaires",
+    "free_count": "{{count}} salle(s) libre(s) sur {{total}} à ces horaires",
+    "busy_with": "Occupée : {{class}} ({{slots}})",
+    "too_small": "Trop petite : {{capacity}} places pour {{students}} apprenants",
+    "empty_hint": "Aucune salle enregistrée. Ajoutez les salles du centre (nom et places) pour les attribuer aux classes.",
+    "manage": "Gérer les salles",
+    "occupancy": "Occupation des salles",
+    "room_summary_one": "{{count}} classe · {{hours}} par semaine",
+    "room_summary_other": "{{count}} classes · {{hours}} par semaine",
+    "room_free": "Aucune classe",
+    "double_booked": "Double réservation",
+    "unassigned": "Classes sans salle",
+    "unassigned_hint": "Attribuez une salle via « Salle et horaires » de la classe.",
+    "starts": "débute le {{date}}",
+    "students_n_one": "{{count}} apprenant",
+    "students_n_other": "{{count}} apprenants",
+    "clashes_with": "Même salle en même temps que {{classes}}",
+    "over_capacity": "Plus d'apprenants que de places"
   }
 }

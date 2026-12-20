@@ -7,6 +7,12 @@ export async function listLevels(centreId: string): Promise<LevelRow[]> {
   return unwrap(await supabase.from('levels').select('*').eq('centre_id', centreId).is('deleted_at', null).order('language').order('sort').order('level_key')) as unknown as LevelRow[];
 }
 
+/** German levels A1–C2 are always offered: adds the missing ones (staff), returns how many were added. */
+export async function ensureCefrLevels(centreId: string): Promise<number> {
+  return unwrap(await supabase.rpc('ensure_cefr_levels', { p_centre: centreId })) as number;
+}
+export const CEFR_KEYS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const;
+
 export async function updateLevel(id: string, patch: Partial<LevelRow>) {
   return unwrap(await supabase.from('levels').update(patch as never).eq('id', id));
 }

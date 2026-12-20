@@ -122,8 +122,10 @@ export function moduleErrorKey(message: string): string | null {
 }
 
 // ---- RPCs ------------------------------------------------------------------------------------
+/** Settings the backend still carries but no longer uses (rooms are always managed since 2026-12-20). */
+const RETIRED_SETTINGS = new Set(['use_rooms']);
 export async function getCatalogue(): Promise<SettingDef[]> {
-  return unwrap(await supabase.rpc('settings_catalogue')) as unknown as SettingDef[];
+  return (unwrap(await supabase.rpc('settings_catalogue')) as unknown as SettingDef[]).filter((d) => !RETIRED_SETTINGS.has(d.key));
 }
 export async function getCentreConfig(centreId: string): Promise<CentreConfigData> {
   return unwrap(await supabase.rpc('centre_config', { p_centre: centreId })) as unknown as CentreConfigData;
