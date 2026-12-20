@@ -11,6 +11,8 @@ import { planErrorText } from '@/lib/planError';
  */
 const GENERIC: [RegExp, string][] = [
   [/^right_missing/i, 'errors.right_missing'],
+  [/user already registered|email.*already.*registered/i, 'errors.account_exists'],
+  [/password should be at least|weak.?password/i, 'errors.weak_password'],
   [/^batch is full$/i, 'errors.intake_full'],
   [/^registration closed$/i, 'errors.intake_closed'],
   [/^already enrolled$/i, 'errors.intake_enrolled'],
@@ -20,6 +22,11 @@ const GENERIC: [RegExp, string][] = [
   [/^request already closed$/i, 'errors.intake_done'],
   [/^course has ended$/i, 'errors.intake_ended'],
   [/^pass_rule/i, 'errors.pass_rule'],
+  [/^language \S+ still has levels$/i, 'errors.language_in_use'],
+  [/^language \S+ is not taught by this centre$/i, 'errors.language_not_offered'],
+  [/^at least one language required$/i, 'errors.language_required'],
+  [/^scores_incomplete/i, 'errors.scores_incomplete'],
+  [/^score out of range/i, 'errors.score_range'],
   [/^absence in the past$/i, 'errors.absence_past'],
   [/^substitute (must be|is the class teacher)/i, 'errors.substitute_teacher'],
   [/^network: the network head/i, 'errors.network_owner'],
@@ -27,6 +34,7 @@ const GENERIC: [RegExp, string][] = [
   [/^(not allowed|owner only|super admin only|organisation head only|staff only|teacher only)$/i, 'errors.forbidden'],
   [/permission denied|row-level security|violates row-level/i, 'errors.forbidden'],
   [/not authenticated|jwt expired|invalid jwt|session.*(missing|expired)|refresh token/i, 'errors.session'],
+  [/^contact in use$/i, 'errors.contact_in_use'],
   [/duplicate key|already exists|already used/i, 'errors.duplicate'],
   [/^[a-z _]+ not found$|the result contains 0 rows|PGRST116/i, 'errors.not_found'],
   [/^reason required$/i, 'errors.reason'],

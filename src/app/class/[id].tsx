@@ -71,9 +71,7 @@ export default function ClassDetailScreen() {
   const [allocMsg, setAllocMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [msgOpen, setMsgOpen] = useState(false);
-  const useRooms = useSetting<boolean>('use_rooms', false);
   const useSlots = useSetting<string>('schedule_type', 'single_class') === 'batches';
-  const planning = useRooms || useSlots;
   const [schedOpen, setSchedOpen] = useState(false);
   const [moving, setMoving] = useState<{ id: string; date: string; start_time: string; end_time: string } | null>(null);
   const today = isoDate();
@@ -135,8 +133,8 @@ export default function ClassDetailScreen() {
                 </Button>
               ) : null}
               {isStaff ? (
-                <Button icon={planning ? 'calendar-edit' : 'account-switch'} testID="change-schedule" onPress={() => setSchedOpen(true)}>
-                  {planning ? t('sched.change_title') : t('sched.change_teacher')}
+                <Button icon="calendar-edit" testID="change-schedule" onPress={() => setSchedOpen(true)}>
+                  {t('sched.change_title')}
                 </Button>
               ) : null}
               {isStaff ? (
@@ -229,7 +227,7 @@ export default function ClassDetailScreen() {
                       >
                         {t('attendance.title')}
                       </Button>
-                    ) : planning && (isStaff || canTeach) && s.date > today && s.status === 'scheduled' ? (
+                    ) : (isStaff || canTeach) && s.date > today && s.status === 'scheduled' ? (
                       <IconButton icon="calendar-arrow-right" testID={`move-session-${s.id}`} onPress={() => setMoving(s)} />
                     ) : null
                   }
@@ -368,7 +366,6 @@ export default function ClassDetailScreen() {
           key={`${cls.data.room_id}:${cls.data.time_slot_id}:${cls.data.teacher_id}`}
           cls={cls.data}
           visible={schedOpen}
-          useRooms={useRooms}
           useSlots={useSlots}
           onDismiss={() => setSchedOpen(false)}
           onSaved={() => {
@@ -378,11 +375,10 @@ export default function ClassDetailScreen() {
           }}
         />
       ) : null}
-      {cls.data && planning ? (
+      {cls.data ? (
         <MoveSessionDialog
           session={moving}
           centreId={cls.data.centre_id}
-          useRooms={useRooms}
           onDismiss={() => setMoving(null)}
           onSaved={() => {
             setMoving(null);

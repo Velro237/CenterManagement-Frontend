@@ -22,8 +22,49 @@ export async function getCatalogue(level: string, centreId: string | null, langu
   return unwrap(await supabase.rpc('learning_catalogue', { p_level: level as never, p_centre: centreId ?? undefined, p_language: language })) as never;
 }
 
+export type ExerciseArea = 'grammar' | 'vocab' | 'test';
+
+export interface ExerciseTopic {
+  id: string;
+  level: string;
+  area: ExerciseArea;
+  title: string;
+  is_free_sample: boolean;
+  locked: boolean;
+  questions: number;
+  best_pct: number | null;
+  attempts: number;
+}
+
+export interface ExerciseCatalogue {
+  language: string;
+  level: string | null;
+  has_pass: boolean | null;
+  /** progress per level: topics done (at least one attempt) and the average best score */
+  levels: { level: string; total: number; done: number; avg_pct: number | null }[];
+  items: ExerciseTopic[];
+}
+
+/** Übungen tab: the platform's own grammar, vocabulary and level tests (never centre homework or books). */
+export async function getExerciseCatalogue(level: string | null, language = 'de', centreId: string | null = null): Promise<ExerciseCatalogue> {
+  return unwrap(await supabase.rpc('exercise_catalogue', { p_level: (level ?? undefined) as never, p_language: language, p_centre: centreId ?? undefined })) as never;
+}
+
+/** Global grammar / vocabulary / test exercises live in the Übungen tab, so the Learn tab leaves them out. */
+export function isExerciseTabItem(i: Pick<CatalogueItem, 'scope' | 'kind' | 'skill'>): boolean {
+  return i.scope === 'global' && i.kind === 'exercise' && (i.skill === 'grammar' || i.skill === 'vocab' || i.skill === 'mixed');
+}
+
+/** Short rule shown above an Übungen topic, in the UI language when available (German otherwise). */
+export function ruleText(rule: Record<string, string> | undefined, uiLang: string): string | null {
+  if (!rule) return null;
+  return rule[uiLang] ?? rule.de ?? null;
+}
+
 export interface Question {
   id: string;
+  /** Gesamttest: which part of the level the question checks */
+  area?: 'grammar' | 'vocab';
   /** mcq = single choice · multi = several correct options · gap = text · text = open answer (teacher grades) */
   type: 'mcq' | 'multi' | 'gap' | 'text';
   prompt: string;
@@ -69,6 +110,10 @@ export interface ContentItem {
     situation?: string;
     starter_questions?: string[];
     target_minutes?: number;
+    /** Übungen: short rule per language (de, fr, en) */
+    rule?: Record<string, string>;
+    set?: string;
+    area?: ExerciseArea;
   };
 }
 

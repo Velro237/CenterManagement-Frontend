@@ -106,6 +106,9 @@ for (const [key, p] of Object.entries(PROFILES)) {
     const name = `Élève Routine ${key} ${Date.now()}`;
     await page.getByTestId('student-name').fill(name);
     await page.getByTestId('student-phone').fill(`6${String(Date.now()).slice(-8)}`);
+    const [{ level_id }] = (await adminRest(`classes?id=eq.${classId}&select=level_id`)) as { level_id: string }[];
+    await page.getByTestId('student-level').click();
+    await page.getByTestId(`student-level-opt-${level_id}`).click();
     await page.getByTestId('student-class').click();
     await page.getByTestId(`student-class-opt-${classId}`).click();
     await page.getByTestId('student-save').click();

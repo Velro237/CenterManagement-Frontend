@@ -23,7 +23,6 @@ import {
 import { useActive } from '@/auth/AuthProvider';
 import { AsyncView, Row, Screen, SectionTitle } from '@/components/ui';
 import { openUrlFrom } from '@/lib/open';
-import { readTable } from '@/lib/sheet';
 import { useAsync } from '@/lib/useAsync';
 import { errorText } from '@/lib/errors';
 
@@ -79,6 +78,7 @@ function ImportCard({ bookId, onDone }: { bookId: string; onDone: () => void }) 
             const a = r.assets[0];
             try {
               const buf = a.file ? await a.file.arrayBuffer() : await (await fetch(a.uri)).arrayBuffer();
+              const { readTable } = await import('@/lib/sheet');
               const { rows, missing } = keyRowsFromTable(readTable(a.name, new Uint8Array(buf)));
               if (missing.length) return setErrors([t('textbooks.import_missing', { cols: missing.join(', ') })]);
               const res = await importKeys(bookId, rows);

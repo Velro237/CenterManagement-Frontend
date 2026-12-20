@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -8,16 +8,17 @@ import { BarList } from '@/components/finance';
 import { ActionTile, AsyncView, Hero, Panel, Screen, StatCard, StatGrid, TileGrid } from '@/components/ui';
 import { OrgBanner } from '@/features/org/OrgBanner';
 import { DeskTasksCard } from '@/features/parents/DeskTasksCard';
-import { formatDateLong, formatXAF } from '@/lib/format';
-import { useAsync } from '@/lib/useAsync';
+import { formatDate, formatXAF } from '@/lib/format';
+import { useAsync, useReloadOnReturn } from '@/lib/useAsync';
 
 const MONTHS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
 
 export function OwnerHome() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { centreId, membership } = useActive();
   const { profile } = useAuth();
   const state = useAsync(() => getOwnerDashboard(centreId!), [centreId], !!centreId);
+  useReloadOnReturn(state.reload, useFocusEffect);
   return (
     <Screen refreshing={state.loading} onRefresh={state.reload} testID="owner-dashboard">
       <AsyncView state={state}>
@@ -25,7 +26,7 @@ export function OwnerHome() {
           <>
             <Hero
               title={t('student.hello', { name: profile?.full_name?.split(' ')[0] ?? '' })}
-              subtitle={[membership?.centre_name, formatDateLong(new Date(), i18n.language)].filter(Boolean).join(' · ')}
+              subtitle={[membership?.centre_name, formatDate(new Date())].filter(Boolean).join(' · ')}
               name={profile?.full_name}
             />
             <OrgBanner />
@@ -51,6 +52,7 @@ export function OwnerHome() {
               <ActionTile index={4} icon="account-tie" testID="owner-staff" label={t('staff.invite')} onPress={() => router.push('/staff')} />
               <ActionTile index={3} icon="alert" label={`${t('finance.overdue_list')} (${d.overdue_students})`} onPress={() => router.push('/finance')} />
               <ActionTile index={1} icon="monitor-dashboard" testID="owner-director-view" label={t('director.title')} onPress={() => router.push('/director')} />
+              <ActionTile index={2} icon="chart-box-outline" testID="owner-revenue" label={t('revenue.open')} onPress={() => router.push('/revenue')} />
             </TileGrid>
             <Panel title={t('dashboard.income_by_month')} icon="chart-bar">
               <BarList items={d.income_by_month.map((m) => ({ label: MONTHS[Number(m.month.slice(5, 7)) - 1], value: Number(m.amount) }))} />

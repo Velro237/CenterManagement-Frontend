@@ -52,7 +52,7 @@ describe('PassCard', () => {
   it('shows the expiry date when the pass is active', async () => {
     await renderWithProviders(<PassCard data={home([{ id: 'p', level_id: 'l1', status: 'active', expires_at: '2027-01-29', level: 'A1' }])} />);
     expect(screen.queryByTestId('pass-buy')).toBeNull();
-    expect(screen.getByText(/Actif jusqu'au 29\/01\/2027/)).toBeTruthy();
+    expect(screen.getByText(/Actif jusqu'au 29-01-2027/)).toBeTruthy();
   });
 });
 

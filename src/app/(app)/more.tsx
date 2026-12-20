@@ -44,9 +44,6 @@ export default function MoreTab() {
   const assessOn = useModule('assessment_plan');
   const textbooksOn = useModule('textbooks');
   const casesOn = useModule('contracts');
-  const useRooms = useSetting<boolean>('use_rooms', false);
-  const scheduleType = useSetting<string>('schedule_type', 'single_class');
-  const planning = useRooms || scheduleType === 'batches';
   return (
     <Screen testID="more-screen">
       <Hero
@@ -61,6 +58,9 @@ export default function MoreTab() {
           </Text>
         </View>
       </Hero>
+      <ListCard>
+        <MenuItem testID="more-profile" title={t('profile.title')} icon="account-circle-outline" onPress={() => router.push('/profile')} />
+      </ListCard>
       <ListCard title={t('ui.group_messages')}>
       <MenuItem
         testID="more-notifications"
@@ -116,7 +116,7 @@ export default function MoreTab() {
           onPress={() => router.push('/textbooks')}
         />
       ) : null}
-      {planning && active && ['owner', 'front_desk', 'teacher', 'tutor'].includes(active.role) ? (
+      {active && ['owner', 'front_desk', 'teacher', 'tutor'].includes(active.role) ? (
         <MenuItem
           testID="more-timetable"
           title={t('sched.timetable')}
@@ -124,11 +124,11 @@ export default function MoreTab() {
           onPress={() => router.push('/timetable')}
         />
       ) : null}
-      {planning && (active?.role === 'owner' || active?.role === 'front_desk') ? (
+      {active?.role === 'owner' || active?.role === 'front_desk' ? (
         <MenuItem testID="more-rooms" title={t('sched.rooms_title')} icon="door" onPress={() => router.push('/rooms')} />
       ) : null}
       {active?.role === 'owner' ? (
-        <MenuItem testID="more-pass-rule" title={t('passrule.title')} icon="check-decagram-outline" onPress={() => router.push('/pass-rule')} />
+        <MenuItem testID="more-pass-rule" title={t('scale.menu')} icon="check-decagram-outline" onPress={() => router.push('/pass-rule')} />
       ) : null}
       {active?.role === 'owner' && assessOn ? (
         <MenuItem
@@ -146,7 +146,7 @@ export default function MoreTab() {
           onPress={() => router.push('/desk-tasks')}
         />
       ) : null}
-      {active?.role === 'student' && parents && parentsPolicy !== 'none' ? (
+      {active?.role === 'student' && !active.is_platform && parents && parentsPolicy !== 'none' ? (
         <MenuItem
           testID="more-guardians"
           title={t('parents.my_guardians')}
@@ -154,7 +154,10 @@ export default function MoreTab() {
           onPress={() => router.push('/my-guardians')}
         />
       ) : null}
-      {active?.role === 'student' ? (
+      {active?.role === 'student' && active.is_platform ? (
+        <MenuItem testID="more-learner-profile" title={t('solo.my_profile')} icon="account-school-outline" onPress={() => router.push('/onboarding')} />
+      ) : null}
+      {active?.role === 'student' && !active.is_platform ? (
         <MenuItem testID="more-documents" title={t('students.my_documents')} icon="file-document-multiple-outline" onPress={() => router.push('/my-documents')} />
       ) : null}
       {active?.role === 'student' ? (
@@ -165,7 +168,7 @@ export default function MoreTab() {
           onPress={() => router.push('/mistakes')}
         />
       ) : null}
-      {active?.role === 'owner' || active?.role === 'front_desk' || active?.role === 'student' ? (
+      {active?.role === 'owner' || active?.role === 'front_desk' || (active?.role === 'student' && !active.is_platform) ? (
         <MenuItem
           testID="more-certificates"
           title={active.role === 'student' ? t('certs.mine') : t('certs.title')}

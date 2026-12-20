@@ -1,9 +1,10 @@
 import { Stack } from 'expo-router';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Card, Checkbox, HelperText, List, Switch, Text, TextInput } from 'react-native-paper';
+import { Button, Card, Checkbox, HelperText, List, SegmentedButtons, Switch, Text, TextInput } from 'react-native-paper';
 
-import { centrePassRule, setPassRule, type CentrePassRule } from '@/api/grades';
+import { centrePassRule, setGradingScale, setPassRule, type CentrePassRule } from '@/api/grades';
+import { EXAM_FORMATS, formatModuleMax, type ExamFormat } from '@/api/teacher';
 import { useActive } from '@/auth/AuthProvider';
 import { AsyncView, Row, Screen, SectionTitle } from '@/components/ui';
 import { ruleText } from '@/features/results/ruleText';
@@ -17,8 +18,15 @@ export default function PassRuleScreen() {
   const state = useAsync(() => centrePassRule(centreId!), [centreId], !!centreId);
   return (
     <Screen testID="pass-rule-screen">
-      <Stack.Screen options={{ headerShown: true, title: t('passrule.title') }} />
-      <AsyncView state={state}>{(d) => <Editor data={d} centreId={centreId!} onSaved={state.reload} />}</AsyncView>
+      <Stack.Screen options={{ headerShown: true, title: t('scale.menu') }} />
+      <AsyncView state={state}>
+        {(d) => (
+          <>
+            <ScaleEditor data={d} centreId={centreId!} onSaved={state.reload} />
+            <Editor data={d} centreId={centreId!} onSaved={state.reload} />
+          </>
+        )}
+      </AsyncView>
     </Screen>
   );
 }
@@ -148,6 +156,83 @@ function Editor({ data, centreId, onSaved }: { data: CentrePassRule; centreId: s
         </HelperText>
       ) : null}
       {error ? <HelperText type="error">{error}</HelperText> : null}
+    </>
+  );
+}
+
+/** Owner / branch manager: points per module and exam format for new exams (forward only). */
+function ScaleEditor({ data, centreId, onSaved }: { data: CentrePassRule; centreId: string; onSaved: () => void }) {
+  const { t } = useTranslation();
+  const [scale, setScale] = useState(String(data.grade_scale ?? 60));
+  const [format, setFormat] = useState<ExamFormat>(data.exam_format ?? 'goethe');
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const n = Number(scale);
+  const ok = Number.isInteger(n) && n >= 1 && n <= 1000;
+  const changed = n !== Number(data.grade_scale) || format !== data.exam_format;
+  const telc = formatModuleMax('telc', n);
+  return (
+    <>
+      <SectionTitle>{t('scale.title')}</SectionTitle>
+      <Card mode="outlined" testID="scale-card">
+        <Card.Content style={{ gap: 8 }}>
+          <Text variant="bodySmall">{t('scale.intro')}</Text>
+          <Text variant="labelMedium">{t('exams.format_label')}</Text>
+          <SegmentedButtons
+            value={format}
+            onValueChange={(v) => setFormat(v as ExamFormat)}
+            buttons={EXAM_FORMATS.map((v) => ({ value: v, label: t(`exams.format.${v}`), testID: `scale-format-${v}`, disabled: !data.can_edit }))}
+          />
+          {format === 'telc' ? (
+            <HelperText type="info" testID="scale-telc">
+              {t('scale.telc', { lesen: telc.lesen, horen: telc.horen, schreiben: telc.schreiben, sprechen: telc.sprechen })}
+            </HelperText>
+          ) : (
+            <>
+              <TextInput
+                mode="outlined"
+                keyboardType="number-pad"
+                label={t('scale.points')}
+                value={scale}
+                onChangeText={(v) => setScale(v.replace(/\D/g, ''))}
+                editable={data.can_edit}
+                error={!ok}
+                testID="scale-points"
+              />
+              <HelperText type={ok ? 'info' : 'error'}>{ok ? t('scale.points_hint', { n }) : t('scale.range')}</HelperText>
+            </>
+          )}
+          <HelperText type="info">{t('scale.forward_only')}</HelperText>
+          {data.can_edit ? (
+            <Button
+              mode="contained-tonal"
+              icon="content-save"
+              disabled={!ok || !changed || busy}
+              loading={busy}
+              testID="scale-save"
+              onPress={async () => {
+                setBusy(true);
+                setError(null);
+                try {
+                  await setGradingScale(centreId, n, format);
+                  setMsg(t('scale.saved'));
+                  onSaved();
+                } catch (e) {
+                  setError(errorText(t, e));
+                } finally {
+                  setBusy(false);
+                }
+              }}
+            >
+              {t('common.save')}
+            </Button>
+          ) : null}
+          {msg ? <HelperText type="info" testID="scale-saved">{msg}</HelperText> : null}
+          {error ? <HelperText type="error">{error}</HelperText> : null}
+        </Card.Content>
+      </Card>
+      <SectionTitle>{t('passrule.title')}</SectionTitle>
     </>
   );
 }

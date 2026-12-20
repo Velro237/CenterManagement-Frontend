@@ -73,7 +73,7 @@ describe('TargetExamCard', () => {
 describe('notificationText', () => {
   it('formats exam reminders in French', () => {
     const txt = notificationText(t, 'exam_registration_closing', { provider: 'ecl', level: 'B1', registration_end: '2027-01-06', days_left: 3 });
-    expect(txt).toBe('Plus que 3 jour(s) pour vous inscrire : ECL B1 (clôture le 06/01/2027)');
+    expect(txt).toBe('Plus que 3 jour(s) pour vous inscrire : ECL B1 (clôture le 06-01-2027)');
   });
   it('falls back to the type for unknown notifications', () => expect(notificationText(t, 'unknown_kind', {})).toBe('unknown_kind'));
 });

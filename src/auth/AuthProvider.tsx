@@ -39,7 +39,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const loadContext = useCallback(async () => {
     const { data, error } = await supabase.rpc('my_context');
     if (error) throw error;
-    const c = (data ?? { profile: null, memberships: [] }) as unknown as AppContext;
+    let c = (data ?? { profile: null, memberships: [] }) as unknown as AppContext;
+    // a learner who signed up without a centre (e-mail confirmed later): finish the registration on the first sign-in
+    if (c.memberships.length === 0) {
+      // loaded on demand: keeps the sign-up code out of the start bundle
+      const done = await import('@/api/learner').then((m) => m.finishPendingSignup()).catch(() => false);
+      if (done) {
+        const again = await supabase.rpc('my_context');
+        if (!again.error && again.data) c = again.data as unknown as AppContext;
+      }
+    }
     setCtx(c);
     // a language picked on the sign-in screen wins once and is saved on the profile; otherwise the profile language applies
     const pending = await AsyncStorage.getItem(PENDING_LANGUAGE_KEY).catch(() => null);

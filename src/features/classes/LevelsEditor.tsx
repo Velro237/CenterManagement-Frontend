@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Button, Card, HelperText, TextInput } from 'react-native-paper';
 
 import { createLevel, getLevelCatalogue, listLevels, updateLevel } from '@/api/classes';
+import { centreLanguages } from '@/api/languages';
 import type { LevelRow } from '@/api/types';
 import { AsyncView, Row } from '@/components/ui';
 import { Picker } from '@/features/common/Picker';
@@ -63,7 +64,10 @@ function LevelCard({ level, editable, onSaved }: { level: LevelRow; editable: bo
 export function NewLevelForm({ centreId, onSaved }: { centreId: string; onSaved: () => void }) {
   const { t, i18n } = useTranslation();
   const cat = useAsync(() => getLevelCatalogue(), []);
-  const [language, setLanguage] = useState('de');
+  // only the languages the centre teaches (set by the platform)
+  const offered = useAsync(() => centreLanguages(centreId), [centreId]);
+  const [picked, setLanguage] = useState<string | null>(null);
+  const language = picked ?? offered.data?.[0]?.code ?? 'de';
   const [scheme, setScheme] = useState<string | null>(null);
   const [key, setKey] = useState('');
   const [name, setName] = useState('');
@@ -90,7 +94,7 @@ export function NewLevelForm({ centreId, onSaved }: { centreId: string; onSaved:
               setScheme(null);
               setKey('');
             }}
-            options={(cat.data?.languages ?? []).map((l) => ({ value: l.code, label: l.names[ui] ?? l.code }))}
+            options={(cat.data?.languages ?? []).filter((l) => !offered.data || offered.data.some((o) => o.code === l.code)).map((l) => ({ value: l.code, label: l.names[ui] ?? l.code }))}
           />
           <Picker
             testID="level-scheme"

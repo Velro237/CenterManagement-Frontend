@@ -10,13 +10,13 @@ import { assignmentStats } from '@/api/assignments';
 import { getTeacherOverview } from '@/api/teacher';
 import { useActive, useAuth } from '@/auth/AuthProvider';
 import { AsyncView, Hero, IconBadge, ListCard, Panel, Screen, SectionTitle, StatCard, StatGrid } from '@/components/ui';
-import { formatDateLong, formatDateTime, formatTime } from '@/lib/format';
+import { formatDate, formatDateTime, formatTime } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
 import { TeachingPlanCard } from '@/features/planning/TeachingPlanCard';
 import { ReportsToCommentCard } from '@/features/teacher/ReportsToCommentCard';
 
 export function TeacherHome() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const state = useAsync(() => getTeacherOverview(), []);
   const digest = useAsync(() => assignmentStats(null), []);
   const { profile } = useAuth();
@@ -28,7 +28,7 @@ export function TeacherHome() {
       }} testID="teacher-home">
       <Hero
         title={t('student.hello', { name: profile?.full_name?.split(' ')[0] ?? '' })}
-        subtitle={[membership?.centre_name, formatDateLong(new Date(), i18n.language)].filter(Boolean).join(' · ')}
+        subtitle={[membership?.centre_name, formatDate(new Date())].filter(Boolean).join(' · ')}
         name={profile?.full_name}
       />
       <AsyncView state={state}>
@@ -112,7 +112,7 @@ export function TeacherHome() {
               {d.upcoming.slice(0, 8).map((s) => (
                 <List.Item
                   key={s.id}
-                  title={`${formatDateLong(s.date, i18n.language)} · ${formatTime(s.start_time)}`}
+                  title={`${formatDate(s.date)} · ${formatTime(s.start_time)}`}
                   description={s.substitute ? `${s.class_name} · ${t('teacher_week.substitute')}` : s.class_name}
                   left={() => <IconBadge icon="calendar" index={1} />}
                   onPress={() => router.push(`/class/${s.class_id}`)}

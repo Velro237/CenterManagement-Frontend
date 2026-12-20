@@ -1,6 +1,7 @@
 /** Grade sheet per course (four modules per exam) and the centre pass rule set by the owner. */
 import { supabase } from '@/lib/supabase';
 import { unwrap } from '@/lib/useAsync';
+import type { ExamFormat } from './teacher';
 import { MODULES, type ModuleKey, type PassCheck } from './teaching';
 
 export interface PassRule {
@@ -31,6 +32,8 @@ export interface GradeSheet {
   exams: SheetExam[];
   exam: SheetExam | null;
   students: SheetStudent[];
+  /** centre grading scale: proposed maximum for a new exam */
+  default_max?: number;
 }
 export type SheetValues = Record<string, Partial<Record<ModuleKey, string>>>;
 
@@ -118,6 +121,9 @@ export interface CentrePassRule {
   pass_mark: number;
   /** 0 = no minimum per module */
   module_min_pct: number;
+  /** points per module for new exams (default 60) */
+  grade_scale: number;
+  exam_format: ExamFormat;
   can_edit: boolean;
   plans_enabled: boolean;
   plans: { level_id: string; level: string; pass_mark: number; module_min_pct: number }[];
@@ -129,4 +135,22 @@ export async function setPassRule(centreId: string, passMark: number, moduleMin:
   return unwrap(
     await supabase.rpc('set_pass_rule', { p_centre: centreId, p_pass_mark: passMark, p_module_min: moduleMin, p_apply_to_plans: applyToPlans }),
   ) as unknown as CentrePassRule;
+}
+
+export async function setGradingScale(centreId: string, scale: number, format: ExamFormat): Promise<CentrePassRule> {
+  return unwrap(await supabase.rpc('set_grading_scale', { p_centre: centreId, p_scale: scale, p_format: format })) as unknown as CentrePassRule;
+}
+
+/** Students of the sheet that would end up with one to three scores after the edits (all four or none). */
+export function incompleteStudents(saved: SheetStudent[], edits: SheetValues): string[] {
+  const out: string[] = [];
+  for (const [sid, e] of Object.entries(edits)) {
+    const before = saved.find((s) => s.student_id === sid)?.scores ?? {};
+    const n = MODULES.filter((m) => {
+      const v = e[m] !== undefined ? parseScore(e[m]) : before[m] != null ? Number(before[m]) : null;
+      return v !== null;
+    }).length;
+    if (n > 0 && n < 4) out.push(sid);
+  }
+  return out;
 }

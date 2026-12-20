@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, Platform, StyleSheet, View } from 'react-native';
@@ -9,7 +9,7 @@ import type { StudentRow } from '@/api/types';
 import { useActive } from '@/auth/AuthProvider';
 import { EmptyState, ErrorView, Loading } from '@/components/ui';
 import { PAGE_SIZE } from '@/config';
-import { useAsync } from '@/lib/useAsync';
+import { useAsync, useReloadOnReturn } from '@/lib/useAsync';
 import { MAX_CONTENT_WIDTH } from '@/theme';
 import { useRight } from '@/features/staff/useRights';
 
@@ -22,6 +22,7 @@ export default function StudentsTab() {
   const [page, setPage] = useState(0);
   const [extra, setExtra] = useState<StudentRow[]>([]);
   const state = useAsync(() => listStudents(centreId!, query, 0), [centreId, query], !!centreId);
+  useReloadOnReturn(state.reload, useFocusEffect);
 
   const loadMore = async () => {
     const next = page + 1;

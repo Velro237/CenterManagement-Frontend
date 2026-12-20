@@ -8,6 +8,7 @@ import { Picker } from '@/features/common/Picker';
 import { isoDateFromToday } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
 import { errorText } from '@/lib/errors';
+import { DateInput } from '@/components/DateInput';
 
 /** Class page: assigned tutors (staff assign/remove) and "plan a practice session" (staff and class teacher). */
 export function TutorsSection({ classId, canAssign, onChanged }: { classId: string; canAssign: boolean; onChanged: () => void }) {
@@ -63,7 +64,7 @@ export function TutorsSection({ classId, canAssign, onChanged }: { classId: stri
         <Dialog visible={open} onDismiss={() => setOpen(false)}>
           <Dialog.Title>{t('tutor.plan')}</Dialog.Title>
           <Dialog.Content style={{ gap: 6 }}>
-            <TextInput testID="practice-date" label={t('common.date')} value={form.date} onChangeText={(v) => setForm({ ...form, date: v })} />
+            <DateInput testID="practice-date" label={t('common.date')} value={form.date} onChangeText={(v) => setForm({ ...form, date: v })} />
             <Row>
               <TextInput style={{ flex: 1 }} testID="practice-start" label={t('tutor.start')} value={form.start} onChangeText={(v) => setForm({ ...form, start: v })} />
               <TextInput style={{ flex: 1 }} testID="practice-end" label={t('tutor.end')} value={form.end} onChangeText={(v) => setForm({ ...form, end: v })} />

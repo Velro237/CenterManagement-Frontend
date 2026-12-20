@@ -2,8 +2,15 @@ import { ALL_TABS, canSeeTab, tabLabelKey, tabsForRole, type Role } from '@/navi
 
 describe('role-based tabs', () => {
   it('owner sees management tabs but not learning or grading', () => {
-    expect(tabsForRole('owner')).toEqual(['home', 'students', 'finance', 'classes', 'exams', 'more']);
+    expect(tabsForRole('owner')).toEqual(['home', 'students', 'finance', 'classes', 'exams', 'staff', 'more']);
     expect(canSeeTab('owner', 'learn')).toBe(false);
+  });
+  it('staff: own side-bar entry for owners on wide screens, under "More" on phones', () => {
+    expect(tabsForRole('owner', null, true)).toContain('staff');
+    expect(tabsForRole('owner', null, false)).toEqual(['home', 'students', 'finance', 'classes', 'exams', 'more']);
+    (['front_desk', 'teacher', 'student', 'tutor', 'parent', 'director_viewer', 'super_admin'] as Role[]).forEach((r) =>
+      expect(tabsForRole(r)).not.toContain('staff'),
+    );
   });
   it('teacher never sees finance or students list', () => {
     expect(canSeeTab('teacher', 'finance')).toBe(false);
@@ -11,7 +18,7 @@ describe('role-based tabs', () => {
     expect(canSeeTab('teacher', 'grading')).toBe(true);
   });
   it('student sees learning and exams only', () => {
-    expect(tabsForRole('student')).toEqual(['home', 'learn', 'exams', 'more']);
+    expect(tabsForRole('student')).toEqual(['home', 'learn', 'exercises', 'exams', 'more']);
   });
   it('super admin sees admin', () => {
     expect(canSeeTab('super_admin', 'admin')).toBe(true);

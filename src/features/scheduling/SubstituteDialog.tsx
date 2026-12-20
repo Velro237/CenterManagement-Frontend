@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Chip, Dialog, HelperText, Portal, Text, TextInput } from 'react-native-paper';
+import { Button, Chip, Dialog, HelperText, Portal, Text } from 'react-native-paper';
 
 import { listTeachers, weekdayShort } from '@/api/classes';
 import type { Conflict } from '@/api/scheduling';
@@ -11,6 +11,7 @@ import { errorText } from '@/lib/errors';
 import { parseDateInput } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
 import { ConflictDialog } from './ConflictDialog';
+import { DateInput } from '@/components/DateInput';
 
 /**
  * Staff: another teacher gives some lessons of the course (e.g. only Tue/Thu, or a date range);
@@ -95,8 +96,8 @@ export function SubstituteDialog({
           </Row>
           <Text variant="bodySmall">{days.length ? t('substitute.days_some') : t('substitute.days_all')}</Text>
           <Row>
-            <TextInput dense mode="outlined" style={{ flex: 1, minWidth: 130 }} label={t('substitute.from')} value={from} onChangeText={setFrom} testID="sub-from" placeholder={t('common.date_dmy')} />
-            <TextInput dense mode="outlined" style={{ flex: 1, minWidth: 130 }} label={t('substitute.to')} value={to} onChangeText={setTo} testID="sub-to" placeholder={t('common.date_dmy')} />
+            <DateInput dense mode="outlined" style={{ flex: 1, minWidth: 130 }} label={t('substitute.from')} value={from} onChangeText={setFrom} testID="sub-from" />
+            <DateInput dense mode="outlined" style={{ flex: 1, minWidth: 130 }} label={t('substitute.to')} value={to} onChangeText={setTo} testID="sub-to" />
           </Row>
           {dateError ? (
             <HelperText type="error" testID="sub-date-error">

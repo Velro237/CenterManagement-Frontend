@@ -1,35 +1,46 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, HelperText, IconButton, TextInput } from 'react-native-paper';
 
-import { listLevels, listTeachers, weekdayShort } from '@/api/classes';
+import { CEFR_KEYS, ensureCefrLevels, listLevels, listTeachers, weekdayShort } from '@/api/classes';
 import { planIntake } from '@/api/intakes';
-import { conflictsOf, createClassChecked, listRooms, listTimeSlots, slotSchedule, type Conflict, type NewClassInput } from '@/api/scheduling';
+import { conflictsOf, createClassChecked, listTimeSlots, slotSchedule, type Conflict, type NewClassInput } from '@/api/scheduling';
 import type { ScheduleSlot } from '@/api/types';
 import { useActive, useSetting } from '@/auth/AuthProvider';
 import { Row, Screen, SectionTitle } from '@/components/ui';
 import { Picker } from '@/features/common/Picker';
 import { ConflictDialog } from '@/features/scheduling/ConflictDialog';
+import { RoomPicker } from '@/features/scheduling/RoomPicker';
 import { isoDate, isIsoDate } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
 import { levelLabel } from '@/lib/levels';
 import { errorText } from '@/lib/errors';
+import { DateInput } from '@/components/DateInput';
 
 const timeRe = /^\d{2}:\d{2}$/;
 const MANUAL = '';
 
 export default function NewClassScreen() {
   const { t } = useTranslation();
-  const { centreId } = useActive();
+  const { centreId, role } = useActive();
   // ?intake=1&level=<id>&start=<date>: plan a rentrée (batch) of a level; name, end date and capacity get defaults
   const params = useLocalSearchParams<{ intake?: string; level?: string; start?: string }>();
   const intake = params.intake === '1';
-  const useRooms = useSetting<boolean>('use_rooms', false);
   const useSlots = useSetting<string>('schedule_type', 'single_class') === 'batches';
   const levels = useAsync(() => listLevels(centreId!), [centreId], !!centreId);
   const teachers = useAsync(() => listTeachers(centreId!), [centreId], !!centreId);
-  const rooms = useAsync(() => listRooms(centreId!), [centreId], !!centreId && useRooms);
+  // German levels A1–C2 are always offered: add missing ones once (older centres), then reload
+  const ensured = useRef(false);
+  useEffect(() => {
+    if (!centreId || !levels.data || ensured.current || (role !== 'owner' && role !== 'front_desk')) return;
+    const have = new Set(levels.data.filter((l) => l.language === 'de').map((l) => l.level_key));
+    if (CEFR_KEYS.every((k) => have.has(k))) return;
+    ensured.current = true;
+    void ensureCefrLevels(centreId)
+      .then((n) => (n > 0 ? levels.reload() : undefined))
+      .catch(() => undefined);
+  }, [centreId, levels, role]);
   const timeSlots = useAsync(() => listTimeSlots(centreId!), [centreId], !!centreId && useSlots);
   const today = new Date();
   const [f, setF] = useState({
@@ -37,7 +48,6 @@ export default function NewClassScreen() {
     name: '',
     intake_label: '',
     capacity: '',
-    room: '',
     room_id: '',
     time_slot_id: MANUAL,
     teacher_id: '',
@@ -63,7 +73,7 @@ export default function NewClassScreen() {
     teacher_id: f.teacher_id || undefined,
     start_date: f.start_date,
     end_date: f.end_date,
-    ...(useRooms ? { room_id: f.room_id || undefined } : { room: f.room || undefined }),
+    room_id: f.room_id || undefined,
     ...(slot ? { time_slot_id: slot.id } : { schedule: slots }),
   });
   const save = async (reason?: string) => {
@@ -103,6 +113,11 @@ export default function NewClassScreen() {
         onChange={(v) => setF((x) => ({ ...x, level_id: v }))}
         options={(levels.data ?? []).map((l) => ({ value: l.id, label: `${levelLabel(t, l)} · ${l.name}` }))}
       />
+      {levels.error ? (
+        <HelperText type="error" testID="class-level-error">
+          {errorText(t, levels.error)}
+        </HelperText>
+      ) : null}
       <TextInput
         testID="class-name"
         mode="outlined"
@@ -136,17 +151,18 @@ export default function NewClassScreen() {
           />
         </Row>
       ) : null}
-      {useRooms ? (
-        <Picker
-          testID="class-room"
-          label={t('classes.room')}
+      {centreId ? (
+        <RoomPicker
+          centreId={centreId}
+          schedule={slot ? slotSchedule(slot) : slots}
+          start={isIsoDate(f.start_date) ? f.start_date : null}
+          end={isIsoDate(f.end_date) ? f.end_date : null}
+          expected={f.capacity && Number.isInteger(Number(f.capacity)) ? Number(f.capacity) : null}
           value={f.room_id}
           onChange={(v) => setF((x) => ({ ...x, room_id: v }))}
-          options={[{ value: '', label: '–' }, ...(rooms.data ?? []).map((r) => ({ value: r.id, label: r.capacity ? `${r.name} (${r.capacity})` : r.name }))]}
+          canManage={role === 'owner' || role === 'front_desk'}
         />
-      ) : (
-        <TextInput mode="outlined" label={t('classes.room')} value={f.room} onChangeText={(v) => setF((x) => ({ ...x, room: v }))} />
-      )}
+      ) : null}
       <Picker
         testID="class-teacher"
         label={t('classes.teacher')}
@@ -155,14 +171,14 @@ export default function NewClassScreen() {
         options={(teachers.data ?? []).map((p) => ({ value: p.id, label: p.full_name }))}
       />
       <Row>
-        <TextInput
+        <DateInput
           style={{ flex: 1 }}
           mode="outlined"
           label={t('classes.start')}
           value={f.start_date}
           onChangeText={(v) => setF((x) => ({ ...x, start_date: v }))}
         />
-        <TextInput
+        <DateInput
           style={{ flex: 1 }}
           mode="outlined"
           testID="class-end"

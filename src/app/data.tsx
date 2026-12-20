@@ -12,7 +12,7 @@ import { useActive, useFeature } from '@/auth/AuthProvider';
 import { EmptyState, Row, Screen, SectionTitle } from '@/components/ui';
 import { Picker } from '@/features/common/Picker';
 import { downloadText, openUrlFrom } from '@/lib/open';
-import { readTable, type Table } from '@/lib/sheet';
+import type { Table } from '@/lib/sheet';
 import { errorText } from '@/lib/errors';
 
 function ExportCard({ centreId }: { centreId: string }) {
@@ -95,6 +95,7 @@ function ImportCard({ centreId, kinds }: { centreId: string; kinds: ImportKind[]
     const a = r.assets[0];
     try {
       const buf = a.file ? await a.file.arrayBuffer() : await (await fetch(a.uri)).arrayBuffer();
+      const { readTable } = await import('@/lib/sheet');
       const table = readTable(a.name, new Uint8Array(buf));
       if (table.headers.length === 0) throw new Error(t('data.empty_file'));
       const f = { name: a.name, table };

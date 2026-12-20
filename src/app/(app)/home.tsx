@@ -11,6 +11,7 @@ import { ParentHome } from '@/features/parents/ParentHome';
 import { TutorHome } from '@/features/tutors/TutorHome';
 import { PlatformOverview } from '@/features/platform/PlatformOverview';
 import { SystemHealth } from '@/features/polish/SystemHealth';
+import { LearnerHome } from '@/features/learner/LearnerHome';
 import { StudentHome } from '@/features/student/StudentHome';
 import { TeacherHome } from '@/features/teacher/TeacherHome';
 
@@ -25,7 +26,7 @@ export default function HomeTab() {
     case 'teacher':
       return <TeacherHome />;
     case 'student':
-      return <StudentHome />;
+      return active.is_platform ? <LearnerHome /> : <StudentHome />;
     case 'tutor':
       return <TutorHome />;
     case 'parent':

@@ -1,7 +1,9 @@
 import * as Speech from 'expo-speech';
 
 import { providerLevels, providersFor } from '@/api/exams';
+import { studyScope, type Study } from '@/api/languages';
 import { phraseText, phraseTranslation } from '@/api/learning';
+import { inScope } from '@/features/exams/ExamCalendar';
 import i18n from '@/i18n';
 import { languagesOf, levelKey, levelLabel } from '@/lib/levels';
 import { speak, speechLocale } from '@/lib/speech';
@@ -60,5 +62,28 @@ describe('course language in lessons and speech', () => {
     expect(speechLocale('xx')).toBe('de-DE');
     speak('Hello', 'en');
     expect(Speech.speak).toHaveBeenLastCalledWith('Hello', expect.objectContaining({ language: 'en-GB' }));
+  });
+});
+
+describe('what a student sees (centre languages, own levels)', () => {
+  const study = (levels: Partial<Study['levels'][number]>[], centre = ['de', 'en']): Study => ({
+    centre_languages: centre,
+    levels: levels.map((l) => ({ level_id: 'x', level_key: l.code ?? 'A1', code: null, label: '', source: 'class', language: 'de', ...l })),
+  });
+  it('limits to the levels of the classes or the waiting list', () => {
+    expect(studyScope(study([{ language: 'de', code: 'B2' }]))).toEqual({ languages: ['de'], levelsByLanguage: { de: ['B2'] } });
+    expect(studyScope(study([{ language: 'de', code: 'B2' }, { language: 'en', code: 'A1', source: 'waitlist' }]))?.languages).toEqual(['de', 'en']);
+  });
+  it('falls back to the centre languages when nothing is known, and to no limit without data', () => {
+    expect(studyScope(study([], ['en']))).toEqual({ languages: ['en'], levelsByLanguage: {} });
+    expect(studyScope(null)).toBeNull();
+  });
+  it('keeps only exam sessions of the student scope', () => {
+    const scope = { languages: ['de'], levelsByLanguage: { de: ['B2'] } };
+    expect(inScope({ language: 'de', level: 'B2', level_key: 'B2' }, scope)).toBe(true);
+    expect(inScope({ language: 'de', level: 'A1', level_key: 'A1' }, scope)).toBe(false);
+    expect(inScope({ language: 'en', level: 'B2', level_key: 'B2' }, scope)).toBe(false);
+    expect(inScope({ language: 'en', level: 'B2', level_key: 'B2' }, null)).toBe(true);
+    expect(inScope({ language: 'de', level: 'C1', level_key: 'C1' }, { languages: ['de'], levelsByLanguage: {} })).toBe(true);
   });
 });

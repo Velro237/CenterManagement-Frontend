@@ -1,4 +1,3 @@
-import { Stack } from 'expo-router';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -340,7 +339,6 @@ export default function StaffScreen() {
   const staff = useAsync(() => listStaff(centreId!), [centreId], !!centreId);
   return (
     <Screen testID="staff-screen" refreshing={staff.loading} onRefresh={staff.reload}>
-      <Stack.Screen options={{ headerShown: true, title: t('staff.title') }} />
       {centreId ? <InviteForm centreId={centreId} canManageOwners={canManageOwners} onDone={() => void staff.reload()} /> : null}
       <SectionTitle>{t('staff.team')}</SectionTitle>
       <AsyncView state={staff}>

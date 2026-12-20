@@ -128,6 +128,8 @@ export interface NewCentre {
   phone?: string;
   email?: string;
   address?: string;
+  /** languages the centre teaches (default German) */
+  languages?: string[];
 }
 export async function createCentre(c: NewCentre): Promise<string> {
   const contact = Object.fromEntries(Object.entries({ phone: c.phone, email: c.email, address: c.address }).filter(([, v]) => v && v.trim()));
@@ -139,11 +141,15 @@ export async function createCentre(c: NewCentre): Promise<string> {
       p_owner_phone: c.owner_phone?.trim() || undefined,
       p_owner_email: c.owner_email?.trim() || undefined,
       p_contact: contact,
+      p_languages: c.languages?.length ? c.languages : undefined,
     }),
   ) as string;
 }
 export async function updateCentre(id: string, patch: Record<string, unknown>): Promise<void> {
   unwrap(await supabase.rpc('admin_update_centre', { p_centre: id, p_patch: patch as never }));
+}
+export async function setCentreLanguages(id: string, languages: string[]): Promise<string[]> {
+  return unwrap(await supabase.rpc('admin_set_centre_languages', { p_centre: id, p_languages: languages })) as string[];
 }
 export async function setCentreStatus(id: string, status: 'active' | 'suspended', reason?: string): Promise<void> {
   unwrap(await supabase.rpc('admin_set_centre_status', { p_centre: id, p_status: status, p_reason: reason || undefined }));
