@@ -11,6 +11,14 @@ import { planErrorText } from '@/lib/planError';
  */
 const GENERIC: [RegExp, string][] = [
   [/^right_missing/i, 'errors.right_missing'],
+  [/^batch is full$/i, 'errors.intake_full'],
+  [/^registration closed$/i, 'errors.intake_closed'],
+  [/^already enrolled$/i, 'errors.intake_enrolled'],
+  [/^capacity below enrolled students/i, 'errors.intake_capacity'],
+  [/^start date in the past$/i, 'errors.intake_past'],
+  [/^register the person as a student first$/i, 'errors.intake_student_first'],
+  [/^request already closed$/i, 'errors.intake_done'],
+  [/^course has ended$/i, 'errors.intake_ended'],
   [/^pass_rule/i, 'errors.pass_rule'],
   [/^absence in the past$/i, 'errors.absence_past'],
   [/^substitute (must be|is the class teacher)/i, 'errors.substitute_teacher'],

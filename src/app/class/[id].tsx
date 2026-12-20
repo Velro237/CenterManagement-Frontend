@@ -93,7 +93,8 @@ export default function ClassDetailScreen() {
                 {formatDate(c.start_date)} → {formatDate(c.end_date)}
               </Text>
             </Card.Content>
-            <Card.Actions>
+            {/* many actions: wrap onto several lines instead of overflowing the card (the first ones were off-screen) */}
+            <Card.Actions style={{ flexWrap: 'wrap', justifyContent: 'flex-start', rowGap: 8 }}>
               {isStaff && canAllocate ? (
                 <Button
                   icon="ticket-confirmation-outline"
