@@ -10,6 +10,7 @@ import {
   Text,
   TextInput,
 } from "react-native-paper";
+import { View } from "react-native";
 
 import { listClasses } from "@/api/classes";
 import { generateReceipt } from "@/api/finance";
@@ -29,6 +30,7 @@ import { DocumentsSection } from "@/features/students/DocumentsSection";
 import { StudentCasesSection } from "@/features/cases/StudentCasesSection";
 import { TransferCard } from "@/features/gaps/TransferCard";
 import { GuardiansSection } from "@/features/students/GuardiansSection";
+import { LoginAccessButton } from "@/features/access/LoginAccess";
 import { HistorySection } from "@/features/students/HistorySection";
 import { formatDate, formatXAF, isoDate } from "@/lib/format";
 import { openUrlFrom } from "@/lib/open";
@@ -147,6 +149,19 @@ export default function StudentDetailScreen() {
             ))}
 
             {isStaff ? <NoSmartphoneToggle studentId={d.profile.id} centreId={centreId!} /> : null}
+            {isStaff && (d.profile.phone || d.profile.email) ? (
+              <View style={{ alignSelf: "flex-start" }}>
+                <LoginAccessButton
+                  profileId={d.profile.id}
+                  centreId={centreId!}
+                  name={d.profile.full_name}
+                  phone={d.profile.phone}
+                  hasLogin={!!d.profile.user_id}
+                  onDone={() => void state.reload()}
+                  testID="student-access"
+                />
+              </View>
+            ) : null}
             {isStaff ? (
               <>
                 <FeesSection

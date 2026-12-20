@@ -1194,7 +1194,7 @@
     "city": "Ville",
     "address": "Adresse",
     "first_owner": "Premier responsable",
-    "owner_hint": "Téléphone ou e-mail obligatoire. Avec un e-mail, le propriétaire reçoit aussitôt un lien pour définir son mot de passe.",
+    "owner_hint": "Téléphone ou e-mail obligatoire. Ensuite, touchez « Créer l'accès » chez le propriétaire et transmettez les identifiants.",
     "master_data": "Informations",
     "commission_limits": "Commission et limites",
     "pass_price": "Prix du pass niveau (XAF)",
@@ -1241,7 +1241,7 @@
     "title": "Personnel",
     "team": "Équipe",
     "invite": "Inviter une personne",
-    "invite_hint": "La personne se connecte avec ce numéro ou cet e-mail et obtient l'accès automatiquement.",
+    "invite_hint": "Téléphone ou e-mail obligatoire. Après l'enregistrement, les identifiants avec le mot de passe initial s'affichent pour être transmis.",
     "status": {
       "active": "Actif",
       "suspended": "Suspendu",
@@ -2916,5 +2916,22 @@
       "student": "Élève",
       "parent": "Parent"
     }
+  },
+  "access": {
+    "create": "Créer l'accès",
+    "reset": "Nouveau mot de passe initial",
+    "created_title": "Accès créé",
+    "reset_title": "Nouveau mot de passe initial",
+    "login_phone": "Connexion avec le téléphone",
+    "login_email": "Connexion avec l'e-mail",
+    "start_password": "Mot de passe initial",
+    "hint": "Visible seulement maintenant. À la première connexion, la personne choisit son propre mot de passe.",
+    "copy": "Copier",
+    "copied": "Copié",
+    "reset_confirm": "L'ancien mot de passe de {{name}} ne fonctionnera plus. Continuer ?",
+    "message": "Bonjour {{name}}, votre accès : {{url}} · Identifiant : {{login}} · Mot de passe initial : {{password}} · À la première connexion, vous choisissez votre propre mot de passe.",
+    "forgot_hint": "Mot de passe oublié ? Le secrétariat ou la direction vous donne un nouveau mot de passe initial.",
+    "must_change": "Choisissez maintenant votre propre mot de passe. Le mot de passe initial ne sera plus valable.",
+    "login_label": "E-mail ou numéro de téléphone"
   }
 }

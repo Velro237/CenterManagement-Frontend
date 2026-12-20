@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { LoginAccessButton } from '@/features/access/LoginAccess';
 import { Button, Dialog, HelperText, List, Portal, Switch, Text, TextInput } from 'react-native-paper';
 
 import {
@@ -68,6 +69,9 @@ export function GuardiansSection({ centreId, studentId }: { centreId: string; st
           right={() => (
             <Row>
               <StatusChip label={t(`parents.status.${g.status}`)} color={STATUS_COLORS[g.status]} />
+              {g.status === 'active' && g.phone ? (
+                <LoginAccessButton profileId={g.guardian_id} centreId={centreId} name={g.full_name} phone={g.phone} hasLogin={g.has_login} onDone={() => void state.reload()} testID={`guardian-access-${g.link_id}`} />
+              ) : null}
               {g.status === 'active' || g.status === 'pending_consent' ? (
                 <>
                   <Switch

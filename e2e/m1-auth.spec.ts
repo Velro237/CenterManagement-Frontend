@@ -28,7 +28,7 @@ test('wrong password shows an error', async ({ page }) => {
 
 test('phone OTP login (test number) works', async ({ page }) => {
   await page.goto('/login');
-  await page.getByText('Téléphone').click();
+  await page.getByText('Téléphone', { exact: true }).click();
   await page.getByTestId('login-phone').fill('690000003');
   await page.getByTestId('login-send-code').click();
   await page.getByTestId('login-code').fill('123456');

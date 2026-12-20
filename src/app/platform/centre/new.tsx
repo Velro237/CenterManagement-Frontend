@@ -7,6 +7,7 @@ import { createCentre, listAdminCentres, type NewCentre } from '@/api/admin';
 import { sendLoginLink } from '@/api/teaching';
 import { Screen, SectionTitle } from '@/components/ui';
 import { useAction } from '@/features/platform/useAction';
+import { EMAIL_LOGIN } from '@/config';
 import { errorText } from '@/lib/errors';
 
 export default function NewCentreScreen() {
@@ -37,10 +38,11 @@ export default function NewCentreScreen() {
         onPress={async () => {
           const id = await run(() => createCentre(f));
           if (!id) return;
-          // the first owner gets the login e-mail at once (invitation with a link to set the password)
+          // with login e-mails on, the first owner gets the invitation at once (link to set the password)
           let info: string | undefined;
           const email = f.owner_email.trim().toLowerCase();
-          if (email) {
+          // without login e-mails the owners card on the next screen offers "Create login" (start password)
+          if (EMAIL_LOGIN && email) {
             try {
               const owner = (await listAdminCentres()).find((x) => x.id === id)?.owners.find((o) => o.email?.toLowerCase() === email);
               if (owner) {

@@ -43,6 +43,8 @@ function AuthGate() {
   // the password page signs in from its link: it must stay mounted while the new user's context loads
   if (!ready && first !== 'set-password') return <Loading />;
   if (!session && first !== undefined && !PUBLIC_ROUTES.has(first)) return <Redirect href="/login" />;
+  // a login made with a start password: the person chooses their own password before anything else
+  if (session?.user.user_metadata?.must_change_password === true && first !== 'set-password') return <Redirect href="/set-password" />;
   return <Stack screenOptions={{ headerShown: false }} />;
 }
 

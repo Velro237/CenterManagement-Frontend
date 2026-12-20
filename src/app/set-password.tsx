@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Platform, View } from 'react-native';
 import { Button, Card, HelperText, Text, TextInput } from 'react-native-paper';
 
+import { shownLogin } from '@/api/access';
 import { parseAuthHash } from '@/api/teaching';
 import { useAuth } from '@/auth/AuthProvider';
 import { LanguageMenu } from '@/features/common/LanguagePicker';
@@ -27,6 +28,7 @@ export default function SetPasswordScreen() {
   const [setSessionFailed, setSetSessionFailed] = useState(false);
   const linkError = link?.bad || setSessionFailed ? t('auth.link_invalid') : null;
   const kind = link?.tokens?.type ?? null;
+  const firstLogin = session?.user.user_metadata?.must_change_password === true;
   const [pw, setPw] = useState('');
   const [pw2, setPw2] = useState('');
   const [busy, setBusy] = useState(false);
@@ -49,7 +51,8 @@ export default function SetPasswordScreen() {
     setBusy(true);
     setError(null);
     try {
-      const { error: e } = await supabase.auth.updateUser({ password: pw });
+      // also clears the start-password flag of a login created by the centre
+      const { error: e } = await supabase.auth.updateUser({ password: pw, data: { must_change_password: false } });
       if (e) throw e;
       setDone(true);
     } catch (e) {
@@ -63,7 +66,7 @@ export default function SetPasswordScreen() {
     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 16, backgroundColor: '#F5F7FB' }}>
       <Stack.Screen options={{ headerShown: false, title: t('auth.set_password') }} />
       <Card mode="outlined" style={{ width: '100%', maxWidth: 440 }} testID="set-password">
-        <Card.Title title={kind === 'invite' ? t('auth.welcome_set_password') : t('auth.set_password')} titleNumberOfLines={2} right={() => <LanguageMenu signedIn={!!session} />} />
+        <Card.Title title={kind === 'invite' || firstLogin ? t('auth.welcome_set_password') : t('auth.set_password')} titleNumberOfLines={2} right={() => <LanguageMenu signedIn={!!session} />} />
         <Card.Content style={{ gap: 8 }}>
           {linkError ? (
             <>
@@ -85,7 +88,8 @@ export default function SetPasswordScreen() {
             <Text>{t('auth.link_checking')}</Text>
           ) : (
             <>
-              <Text variant="bodySmall">{t('auth.set_password_hint', { email: session.user.email ?? '' })}</Text>
+              <Text variant="bodySmall">{t('auth.set_password_hint', { email: shownLogin(session.user.email) })}</Text>
+              {firstLogin ? <Text variant="bodySmall" testID="set-password-first">{t('access.must_change')}</Text> : null}
               <TextInput mode="outlined" secureTextEntry label={t('auth.new_password')} value={pw} onChangeText={setPw} testID="new-password" />
               <TextInput mode="outlined" secureTextEntry label={t('auth.repeat_password')} value={pw2} onChangeText={setPw2} testID="new-password-2" />
               {tooShort ? <HelperText type="error">{t('auth.password_short')}</HelperText> : null}

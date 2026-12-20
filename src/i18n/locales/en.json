@@ -1194,7 +1194,7 @@
     "city": "City",
     "address": "Address",
     "first_owner": "First owner",
-    "owner_hint": "Phone or email is required. With an email the owner gets a link at once to set a password.",
+    "owner_hint": "Phone or email is required. Then tap “Create login” at the owner and pass the sign-in details on.",
     "master_data": "Details",
     "commission_limits": "Commission & limits",
     "pass_price": "Level pass price (XAF)",
@@ -1241,7 +1241,7 @@
     "title": "Staff",
     "team": "Team",
     "invite": "Invite a person",
-    "invite_hint": "The person signs in with this phone number or email and gets access automatically.",
+    "invite_hint": "Phone or email is required. After saving, the sign-in details with a start password are shown to pass on.",
     "status": {
       "active": "Active",
       "suspended": "Suspended",
@@ -2916,5 +2916,22 @@
       "student": "Student",
       "parent": "Parent"
     }
+  },
+  "access": {
+    "create": "Create login",
+    "reset": "New start password",
+    "created_title": "Login created",
+    "reset_title": "New start password",
+    "login_phone": "Sign in with phone",
+    "login_email": "Sign in with e-mail",
+    "start_password": "Start password",
+    "hint": "Shown only now. At the first sign-in the person must choose their own password.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "reset_confirm": "The current password of {{name}} will stop working. Continue?",
+    "message": "Hello {{name}}, your access: {{url}} · Sign-in: {{login}} · Start password: {{password}} · At the first sign-in you choose your own password.",
+    "forgot_hint": "Forgot your password? The front desk or the management gives you a new start password.",
+    "must_change": "Please choose your own password now. The start password then stops working.",
+    "login_label": "E-mail or phone number"
   }
 }

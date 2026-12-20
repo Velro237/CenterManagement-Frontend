@@ -24,6 +24,8 @@ import { CentreModulesCard } from '@/features/platform/CentreModulesCard';
 import { CENTRE_STATUS_COLORS } from '@/features/platform/PlatformConsole';
 import { useAction } from '@/features/platform/useAction';
 import { monthLabel } from '@/features/polish/BarChart';
+import { EMAIL_LOGIN } from '@/config';
+import { LoginAccessButton } from '@/features/access/LoginAccess';
 import { errorText } from '@/lib/errors';
 import { formatXAF } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
@@ -172,10 +174,20 @@ function OwnersCard({ c, onSaved, info, setInfo }: { c: AdminCentre; onSaved: ()
             description={[o.phone, o.email, o.has_account ? null : t('staff.no_account')].filter(Boolean).join(' · ')}
             left={(p) => <List.Icon {...p} icon="account-tie" />}
             right={() =>
-              o.email ? (
+              EMAIL_LOGIN && o.email ? (
                 <Button compact icon="email-send-outline" onPress={() => void sendLink(o.membership_id)} testID={`owner-link-${o.membership_id}`}>
                   {t('staff.send_link')}
                 </Button>
+              ) : o.email || o.phone ? (
+                <LoginAccessButton
+                  profileId={o.profile_id}
+                  centreId={c.id}
+                  name={o.name}
+                  phone={o.phone}
+                  hasLogin={o.has_account}
+                  onDone={onSaved}
+                  testID={`owner-access-${o.membership_id}`}
+                />
               ) : null
             }
           />
@@ -197,7 +209,7 @@ function OwnersCard({ c, onSaved, info, setInfo }: { c: AdminCentre; onSaved: ()
           onPress={async () => {
             const ok = await a.run(() => addOwner(c.id, f, replace));
             if (ok) {
-              if (f.email.trim()) await sendLink(ok);
+              if (EMAIL_LOGIN && f.email.trim()) await sendLink(ok);
               setF({ full_name: '', phone: '', email: '' });
               setReplace(false);
             }

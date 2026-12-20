@@ -3882,6 +3882,9 @@ isOneToOne: false
 "level_assessment_plan":
 { Args: { "p_level": string }; Returns: Json
                            },
+"link_login":
+{ Args: { "p_profile": string,"p_user": string }; Returns: undefined
+                           },
 "list_absence_alerts":
 { Args: { "p_centre": string,"p_limit"?: number,"p_offset"?: number,"p_status"?: string }; Returns: Json
                            },
@@ -3922,6 +3925,9 @@ isOneToOne: false
                            },
 "log_login":
 { Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"login_access_target":
+{ Args: { "p_centre": string,"p_profile": string }; Returns: Json
                            },
 "materials_statement":
 { Args: { "p_centre"?: string,"p_month"?: string }; Returns: Json

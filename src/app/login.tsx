@@ -7,7 +7,8 @@ import { Button, HelperText, SegmentedButtons, Text, TextInput } from 'react-nat
 
 import { useAuth } from '@/auth/AuthProvider';
 import { GradientBox, Screen } from '@/components/ui';
-import { APP_NAME, SHOW_DEMO_HINT } from '@/config';
+import { loginAddress } from '@/api/access';
+import { APP_NAME, EMAIL_LOGIN, SHOW_DEMO_HINT, SMS_LOGIN } from '@/config';
 import { LanguageMenu } from '@/features/common/LanguagePicker';
 import { uiLanguage } from '@/i18n';
 import { errorText } from '@/lib/errors';
@@ -46,7 +47,8 @@ export default function LoginScreen() {
 
   const signInEmail = () =>
     run(async () => {
-      const { error: err } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+      // e-mail, or phone number of a login created with a start password
+      const { error: err } = await supabase.auth.signInWithPassword({ email: loginAddress(email), password });
       if (err) throw new Error(t('auth.invalid'));
     });
 
@@ -109,6 +111,7 @@ export default function LoginScreen() {
           <Text variant="headlineSmall" style={[styles.cardTitle, styles.grow]}>{t('auth.title')}</Text>
           <LanguageMenu signedIn={false} />
         </View>
+        {SMS_LOGIN ? (
         <SegmentedButtons
           value={mode}
           onValueChange={(v) => setMode(v as 'phone' | 'email')}
@@ -117,16 +120,16 @@ export default function LoginScreen() {
             { value: 'email', label: t('auth.with_email'), icon: 'email-outline' },
           ]}
         />
-        {mode === 'email' ? (
+        ) : null}
+        {mode === 'email' || !SMS_LOGIN ? (
           <View style={styles.form}>
             <TextInput
               testID="login-email"
-              label={t('auth.email_label')}
+              label={t('access.login_label')}
               value={email}
               onChangeText={setEmail}
               autoCapitalize="none"
-              keyboardType="email-address"
-              autoComplete="email"
+              autoComplete="username"
               mode="outlined"
             />
             <TextInput
@@ -141,9 +144,13 @@ export default function LoginScreen() {
             <Button testID="login-submit" mode="contained" onPress={signInEmail} loading={busy} disabled={busy || !email || !password}>
               {t('auth.sign_in')}
             </Button>
-            <Button testID="login-forgot" mode="text" compact disabled={busy} onPress={forgot}>
-              {t('auth.forgot')}
-            </Button>
+            {EMAIL_LOGIN ? (
+              <Button testID="login-forgot" mode="text" compact disabled={busy} onPress={forgot}>
+                {t('auth.forgot')}
+              </Button>
+            ) : (
+              <Text variant="bodySmall" testID="login-forgot-hint">{t('access.forgot_hint')}</Text>
+            )}
           </View>
         ) : (
           <View style={styles.form}>

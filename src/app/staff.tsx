@@ -20,7 +20,11 @@ import {
 import { useActive, useAuth, useSetting } from '@/auth/AuthProvider';
 import { AsyncView, Screen, SectionTitle, StatusChip } from '@/components/ui';
 import { useAction } from '@/features/platform/useAction';
+import { giveLoginAccess, type LoginAccess } from '@/api/access';
 import { sendLoginLink } from '@/api/teaching';
+import { EMAIL_LOGIN } from '@/config';
+import { AccessResultDialog, LoginAccessButton } from '@/features/access/LoginAccess';
+import { supabase } from '@/lib/supabase';
 import { errorText } from '@/lib/errors';
 import { useAsync } from '@/lib/useAsync';
 
@@ -75,6 +79,9 @@ function RightsPanel({ s, onChanged }: { s: StaffRow; onChanged: () => void }) {
 
 function StaffCard({ s, canManageOwners, onChanged }: { s: StaffRow; canManageOwners: boolean; onChanged: () => void }) {
   const { t } = useTranslation();
+  const { centreId } = useActive();
+  // start password: not for oneself, and a co-manager who already signs in is reset by the platform
+  const canGiveAccess = !s.is_me && s.status === 'active' && (s.role !== 'owner' || !s.has_account) && (!!s.phone || !!s.email);
   const a = useAction();
   const useTutors = useSetting<boolean>('use_tutors', false);
   // every action that cuts or changes someone's access takes a second tap (one stray click must not lock a colleague out)
@@ -128,9 +135,20 @@ function StaffCard({ s, canManageOwners, onChanged }: { s: StaffRow; canManageOw
         ) : null}
         {showRights ? <RightsPanel s={s} onChanged={onChanged} /> : null}
       </Card.Content>
-      {can.toggle || can.rights || (s.email && !s.is_me) ? (
+      {can.toggle || can.rights || canGiveAccess ? (
         <Card.Actions style={{ flexWrap: 'wrap' }}>
-          {s.email && !s.is_me && s.status === 'active' ? (
+          {canGiveAccess && centreId ? (
+            <LoginAccessButton
+              profileId={s.profile_id}
+              centreId={centreId}
+              name={s.full_name}
+              phone={s.phone}
+              hasLogin={s.has_account}
+              onDone={onChanged}
+              testID={`staff-access-${s.membership_id}`}
+            />
+          ) : null}
+          {EMAIL_LOGIN && s.email && !s.is_me && s.status === 'active' ? (
             <Button compact icon="email-send-outline" testID={`staff-send-link-${s.membership_id}`} onPress={() => void sendLink()}>
               {s.has_account ? t('staff.send_reset') : t('staff.send_link')}
             </Button>
@@ -222,8 +240,10 @@ function InviteForm({ centreId, canManageOwners, onDone }: { centreId: string; c
   const a = useAction();
   const valid = f.full_name.trim().length >= 2 && (f.phone.trim() !== '' || f.email.trim() !== '');
   const [info, setInfo] = useState<string | null>(null);
+  const [access, setAccess] = useState<{ name: string; phone: string | null; a: LoginAccess } | null>(null);
   return (
     <Card mode="outlined">
+      <AccessResultDialog name={access?.name ?? ''} phone={access?.phone} access={access?.a ?? null} onClose={() => setAccess(null)} />
       <Card.Title title={t('staff.invite')} subtitle={t('staff.invite_hint')} subtitleNumberOfLines={3} />
       <Card.Content style={{ gap: 8 }}>
         <TextInput
@@ -282,8 +302,17 @@ function InviteForm({ centreId, canManageOwners, onDone }: { centreId: string; c
             const id = await a.run(() => inviteStaff(centreId, f));
             if (id) {
               const email = f.email.trim();
+              const person = { name: f.full_name.trim(), phone: f.phone.trim() || null };
               setF({ full_name: '', phone: '', email: '', role: f.role });
-              if (email) {
+              if (!EMAIL_LOGIN) {
+                // no e-mail: the login is created at once with a start password to pass on
+                try {
+                  const { data: m } = await supabase.from('memberships').select('profile_id').eq('id', String(id)).single();
+                  setAccess({ ...person, a: await giveLoginAccess(m!.profile_id as string, centreId) });
+                } catch (e) {
+                  setInfo(t('staff.link_failed', { error: errorText(t, e) }));
+                }
+              } else if (email) {
                 try {
                   const r = await sendLoginLink(String(id));
                   setInfo(t(r.sent === 'invite' ? 'staff.link_sent' : 'staff.reset_sent', { email: r.email }));
