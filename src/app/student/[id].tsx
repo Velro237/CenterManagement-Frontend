@@ -1,4 +1,4 @@
-import { router, Stack, useLocalSearchParams } from "expo-router";
+import { router, Stack, useLocalSearchParams, useFocusEffect } from "expo-router";
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -24,6 +24,7 @@ import {
   StatGrid,
 } from "@/components/ui";
 import { Picker } from "@/features/common/Picker";
+import { FeeStatusChip } from "@/components/finance";
 import { FeesSection } from "@/features/finance/FeesSection";
 import { NoSmartphoneToggle } from "@/features/settings/NoSmartphoneToggle";
 import { DocumentsSection } from "@/features/students/DocumentsSection";
@@ -34,7 +35,7 @@ import { LoginAccessButton } from "@/features/access/LoginAccess";
 import { HistorySection } from "@/features/students/HistorySection";
 import { formatDate, formatXAF, isoDate } from "@/lib/format";
 import { openUrlFrom } from "@/lib/open";
-import { useAsync } from "@/lib/useAsync";
+import { useAsync, useReloadOnReturn } from "@/lib/useAsync";
 import { levelLabel, withLevel } from "@/lib/levels";
 
 export default function StudentDetailScreen() {
@@ -46,6 +47,7 @@ export default function StudentDetailScreen() {
     [centreId, id],
     !!centreId && !!id,
   );
+  useReloadOnReturn(state.reload, useFocusEffect);
   const classes = useAsync(
     () => listClasses(centreId!),
     [centreId],
@@ -100,6 +102,20 @@ export default function StudentDetailScreen() {
                 </Card.Content>
               ) : null}
             </Card>
+            {isStaff && d.balance && d.balance.total_due > 0 ? (
+              <View style={{ alignSelf: "flex-start" }} testID="student-pay-status">
+                <FeeStatusChip
+                  status={
+                    d.balance.balance <= 0
+                      ? "paid"
+                      : d.balance.total_paid > 0
+                        ? "partial"
+                        : "unpaid"
+                  }
+                  overdue={d.balance.overdue_amount > 0}
+                />
+              </View>
+            ) : null}
             {isStaff ? (
               <StatGrid>
                 <StatCard

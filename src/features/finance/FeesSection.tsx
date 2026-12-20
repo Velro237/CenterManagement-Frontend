@@ -1,5 +1,5 @@
 import type { TFunction } from "i18next";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -30,7 +30,7 @@ import { useRights } from "@/features/staff/useRights";
 import { Row, SectionTitle, StatusChip } from "@/components/ui";
 import { Picker } from "@/features/common/Picker";
 import { formatDate, formatXAF } from "@/lib/format";
-import { useAsync } from "@/lib/useAsync";
+import { useAsync, useReloadOnReturn } from "@/lib/useAsync";
 import { DateInput } from '@/components/DateInput';
 
 type Dlg =
@@ -71,6 +71,7 @@ export function FeesSection({
     () => getStudentFees(studentId, centreId),
     [studentId, centreId],
   );
+  useReloadOnReturn(fees.reload, useFocusEffect);
   const plans = useAsync(() => listFeePlans(centreId), [centreId]);
   const [dlg, setDlg] = useState<Dlg>(null);
   const [form, setForm] = useState({

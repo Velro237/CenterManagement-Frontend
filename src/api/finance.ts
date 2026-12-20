@@ -64,3 +64,52 @@ export function validatePayment(amount: number, balance: number, method: Payment
   if ((method === 'momo' || method === 'orange') && reference.trim().length < 3) return 'payment.errors.reference_required';
   return null;
 }
+
+export interface RevenueSeriesPoint {
+  period: string;
+  total: number;
+  cash: number;
+  momo: number;
+  orange: number;
+  other: number;
+}
+
+export interface RevenueAnalysis {
+  from: string;
+  to: string;
+  days: number;
+  granularity: 'day' | 'month';
+  total: number;
+  count: number;
+  average: number;
+  cash: number;
+  mobile: number;
+  momo: number;
+  orange: number;
+  other: number;
+  desk: number;
+  online: number;
+  by_method: { method: string; amount: number; count: number }[];
+  previous: { from: string; to: string; total: number; cash: number; mobile: number; count: number };
+  series: RevenueSeriesPoint[];
+  by_type: { type: string; amount: number }[];
+  by_level: { level: string | null; amount: number }[];
+  by_staff: { staff_id: string | null; name: string | null; online: boolean; total: number; cash: number; mobile: number; other: number; count: number }[];
+  by_weekday: { dow: number; amount: number; count: number }[];
+  collection: { expected: number; paid: number; open: number; rate: number | null };
+  outstanding: { total: number; overdue: number; students: number; aging: { bucket: string; amount: number; students: number }[] };
+  app_pass_commission: number;
+}
+
+/** Owner / branch manager / remote director: income of a period, cash vs mobile money and breakdowns. */
+export async function getRevenueAnalysis(centreId: string, from?: string, to?: string): Promise<RevenueAnalysis> {
+  return unwrap(
+    await supabase.rpc('revenue_analysis', { p_centre: centreId, p_from: from, p_to: to }),
+  ) as unknown as RevenueAnalysis;
+}
+
+/** Change against the previous period in % (null when there was nothing before). */
+export function changePct(now: number, before: number): number | null {
+  if (!before) return null;
+  return Math.round(((now - before) / before) * 1000) / 10;
+}
