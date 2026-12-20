@@ -1491,7 +1491,21 @@
     "students_count_one": "{{count}} étudiant",
     "students_count_other": "{{count}} étudiants",
     "legend_best": "meilleure valeur",
-    "legend_worst": "valeur la plus faible"
+    "legend_worst": "valeur la plus faible",
+    "right": {
+      "title": "Ouvrir des filiales",
+      "hint": "Si activé, la direction de ce centre peut ouvrir elle-même de nouvelles filiales (sans limite). Le centre devient alors un réseau.",
+      "switch": "Le propriétaire peut ouvrir des filiales"
+    },
+    "new_branch": {
+      "title": "Ouvrir une nouvelle filiale",
+      "hint": "La nouvelle filiale reprend la formule, les paramètres et la commission de ce centre. Vous verrez ensuite toutes les filiales dans la vue réseau.",
+      "name": "Nom de la filiale",
+      "city": "Ville",
+      "manager": "Responsable de filiale (facultatif, sinon vous-même)",
+      "copy_hint": "Sans responsable, vous devenez propriétaire de la nouvelle filiale. Vous pourrez le changer plus tard.",
+      "create": "Ouvrir la filiale"
+    }
   },
   "data": {
     "title": "Données : export et import",

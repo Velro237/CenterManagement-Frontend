@@ -6,6 +6,7 @@ import { getOwnerDashboard } from '@/api/finance';
 import { useActive, useAuth } from '@/auth/AuthProvider';
 import { BarList } from '@/components/finance';
 import { ActionTile, AsyncView, Hero, Panel, Screen, StatCard, StatGrid, TileGrid } from '@/components/ui';
+import { NewBranchCard } from '@/features/org/NewBranchCard';
 import { OrgBanner } from '@/features/org/OrgBanner';
 import { DeskTasksCard } from '@/features/parents/DeskTasksCard';
 import { formatDate, formatXAF } from '@/lib/format';
@@ -30,6 +31,7 @@ export function OwnerHome() {
               name={profile?.full_name}
             />
             <OrgBanner />
+            <NewBranchCard />
             <DeskTasksCard />
             <StatGrid>
               <StatCard testID="stat-active" icon="account-group" label={t('dashboard.active_students')} value={d.active_students} />
