@@ -16,6 +16,8 @@ import { AssessmentsSection } from '@/features/assessments/AssessmentsSection';
 import { ClassScheduleDialog, MoveSessionDialog } from '@/features/scheduling/ScheduleDialogs';
 import { SubstituteDialog } from '@/features/scheduling/SubstituteDialog';
 import { PassRuleDialog } from '@/features/results/PassRuleDialog';
+import { ruleText } from '@/features/results/ruleText';
+import { useRight } from '@/features/staff/useRights';
 import { AsyncView, EmptyState, Row, Screen } from '@/components/ui';
 import { formatDate, formatDateTime, formatTime, formatXAF, isoDate } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
@@ -38,6 +40,8 @@ export default function ClassDetailScreen() {
   const canAllocate = useModule('materials_pack') && membership?.materials_model === 'centre_wholesale';
   const isStaff = role === 'owner' || role === 'front_desk';
   const canTeach = role === 'teacher' || role === 'owner';
+  const gradeRight = useRight('grades');
+  const canGrade = canTeach || (role === 'front_desk' && gradeRight);
   const [view, setView] = useState<'sessions' | 'students' | 'assignments'>(role === 'front_desk' ? 'students' : 'sessions');
   const cls = useAsync(() => getClass(id), [id], !!id);
   const students = useAsync(() => listClassStudents(id), [id], !!id && view === 'students');
@@ -89,7 +93,7 @@ export default function ClassDetailScreen() {
                 {formatDate(c.start_date)} → {formatDate(c.end_date)}
               </Text>
             </Card.Content>
-            <Card.Actions>
+            <Card.Actions style={{ flexWrap: 'wrap', rowGap: 8 }}>
               {isStaff && canAllocate ? (
                 <Button
                   icon="ticket-confirmation-outline"
@@ -114,6 +118,11 @@ export default function ClassDetailScreen() {
               {isStaff || canTeach ? (
                 <Button icon="message-text-outline" testID="message-class" onPress={() => setMsgOpen(true)}>
                   {t('notify.class_message')}
+                </Button>
+              ) : null}
+              {canGrade ? (
+                <Button mode="contained-tonal" icon="clipboard-edit-outline" testID="open-grade-sheet" onPress={() => router.push(`/grades/${c.id}`)}>
+                  {t('grades.enter')}
                 </Button>
               ) : null}
               <Button icon="table" testID="open-gradebook" onPress={() => router.push(`/gradebook/${c.id}`)}>
@@ -246,7 +255,7 @@ export default function ClassDetailScreen() {
               ) : null}
               {isStaff || canTeach ? (
                 <Text variant="bodySmall" testID="pass-rule-hint">
-                  {t('pass.rule_hint', { mark: pass.data?.[0]?.pass_mark ?? 60, min: pass.data?.[0]?.module_min ?? 60 })}
+                  {ruleText(t, { pass_mark: pass.data?.[0]?.pass_mark ?? 60, module_min: pass.data?.length ? (pass.data[0].module_min ?? null) : 60 })}
                 </Text>
               ) : null}
               {resultError ? <HelperText type="error">{resultError}</HelperText> : null}
