@@ -1,7 +1,7 @@
 export type Role = 'super_admin' | 'owner' | 'front_desk' | 'teacher' | 'tutor' | 'student' | 'parent' | 'director_viewer';
 
 /** Every tab route under src/app/(app)/. */
-export const ALL_TABS = ['home', 'students', 'finance', 'classes', 'grading', 'learn', 'exams', 'staff', 'admin', 'more'] as const;
+export const ALL_TABS = ['home', 'students', 'finance', 'classes', 'grading', 'learn', 'exercises', 'exams', 'staff', 'admin', 'more'] as const;
 export type TabKey = (typeof ALL_TABS)[number];
 
 /**
@@ -13,14 +13,14 @@ export const TABS_BY_ROLE: Record<Role, TabKey[]> = {
   owner: ['home', 'students', 'finance', 'classes', 'exams', 'staff', 'more'],
   front_desk: ['home', 'students', 'finance', 'classes', 'exams', 'more'],
   teacher: ['home', 'classes', 'grading', 'exams', 'more'],
-  student: ['home', 'learn', 'exams', 'more'],
+  student: ['home', 'learn', 'exercises', 'exams', 'more'],
   tutor: ['home', 'more'],
   parent: ['home', 'more'],
   director_viewer: ['home', 'more'],
 };
 
 /** Tabs that need a module (a switched-off module leaves no trace). */
-export const TAB_MODULE: Partial<Record<TabKey, string>> = { learn: 'student_app' };
+export const TAB_MODULE: Partial<Record<TabKey, string>> = { learn: 'student_app', exercises: 'student_app' };
 
 /**
  * Tabs shown only in the side bar of a wide screen: the bottom bar of a phone has room for five or six tabs,
@@ -53,6 +53,7 @@ export const TAB_ICONS: Record<TabKey, string> = {
   classes: 'google-classroom',
   grading: 'clipboard-check-outline',
   learn: 'school',
+  exercises: 'pencil-box-multiple-outline',
   exams: 'calendar-check',
   staff: 'account-tie-outline',
   admin: 'shield-crown-outline',

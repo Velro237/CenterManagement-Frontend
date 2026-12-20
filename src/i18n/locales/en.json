@@ -100,7 +100,8 @@
     "staff": "Staff",
     "admin": "Admin",
     "content": "Content",
-    "more": "More"
+    "more": "More",
+    "exercises": "Exercises"
   },
   "more": {
     "title": "More",
@@ -3226,5 +3227,23 @@
       "90_plus": "> 90 d"
     },
     "no_staff": "No staff member (import)"
+  },
+  "exercises": {
+    "intro_title": "App exercises – general German per level",
+    "intro": "The app's own material: grammar, vocabulary and a general test for each level. This is self-study, separate from your course: only you see the results. Your centre's homework, grades and exams are under Home.",
+    "rule": "Rule",
+    "empty": "No exercises for this level yet.",
+    "locked_hint": "With the level pass all exercises of this level are open. Free topics are available right away.",
+    "progress": "{{level}}: {{done}} of {{total}} topics practised",
+    "average": "avg. {{pct}} %",
+    "best": "Best result {{pct}} %",
+    "n_questions_one": "{{count}} question",
+    "n_questions_other": "{{count}} questions",
+    "area_score": "{{area}}: {{right}}/{{total}} correct",
+    "area": {
+      "grammar": "Grammar",
+      "vocab": "Vocabulary",
+      "test": "General test"
+    }
   }
 }

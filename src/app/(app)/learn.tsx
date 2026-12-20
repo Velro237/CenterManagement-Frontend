@@ -6,7 +6,7 @@ import { Button, Chip, List } from 'react-native-paper';
 
 import { myBooks } from '@/api/books';
 import { LEVELS } from '@/api/exams';
-import { getCatalogue, SKILL_ORDER } from '@/api/learning';
+import { getCatalogue, isExerciseTabItem, SKILL_ORDER } from '@/api/learning';
 import { myStudy, studyScope } from '@/api/languages';
 import { getStudentHome } from '@/api/student';
 import { useActive } from '@/auth/AuthProvider';
@@ -93,7 +93,10 @@ export default function LearnTab() {
         </ScrollView>
       ) : null}
       <AsyncView state={cat}>
-        {(c) => (
+        {(all) => {
+          // students find the platform's grammar / vocabulary / level tests in the Übungen tab
+          const c = isStudent ? { ...all, items: all.items.filter((i) => !isExerciseTabItem(i)) } : all;
+          return (
           <>
             {isStudent && !c.has_pass ? (
               <>
@@ -136,7 +139,8 @@ export default function LearnTab() {
                 </React.Fragment>
               ))}
           </>
-        )}
+          );
+        }}
       </AsyncView>
     </Screen>
   );
