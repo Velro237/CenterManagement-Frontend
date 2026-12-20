@@ -1422,7 +1422,42 @@
     "new": "Nouveau réseau",
     "new_hint": "Un réseau regroupe plusieurs centres (filiales). La direction générale voit et gère toutes les filiales, le responsable de filiale seulement la sienne.",
     "create": "Créer le réseau",
-    "all": "Tous les réseaux"
+    "all": "Tous les réseaux",
+    "head_of_one": "Direction générale · {{count}} filiale",
+    "head_of_other": "Direction générale · {{count}} filiales",
+    "compare_all": "Comparer toutes les filiales",
+    "viewing": "Les chiffres ci-dessous concernent : {{name}}. Changer de filiale :",
+    "intro": "Toutes les filiales d'un coup d'œil. Touchez une filiale pour ouvrir son tableau de bord.",
+    "method": {
+      "panel": "Espèces ou Mobile Money (ce mois)",
+      "title": "Espèces / Mobile Money",
+      "cash": "Espèces",
+      "mobile": "Mobile Money (MoMo + Orange)",
+      "other": "Autres",
+      "cash_short": "Esp.",
+      "mobile_short": "MoMo/OM",
+      "mobile_detail": "dont MTN MoMo {{momo}}, Orange Money {{orange}}"
+    },
+    "alerts": {
+      "title": "Points d'attention",
+      "none": "Rien à signaler dans les filiales.",
+      "income_drop": "{{name}} : recettes {{pct}} % en dessous du mois précédent.",
+      "overdue_high": "{{name}} : {{pct}} % des étudiants ont des impayés.",
+      "attendance_low": "{{name}} : présence seulement {{pct}} % (30 jours).",
+      "pass_low": "{{name}} : taux de réussite seulement {{pct}} %.",
+      "no_manager": "{{name}} : aucun responsable de filiale nommé."
+    },
+    "compare_title": "Comparaison des filiales",
+    "compare_hint": "Vert = meilleure valeur, rouge = valeur la plus faible. Triez avec les boutons.",
+    "trend_title": "Recettes par filiale, 6 derniers mois",
+    "managers_title": "Responsables de filiale",
+    "sort_by": "Trier :",
+    "branch": "Filiale",
+    "vs_prev": "{{pct}} % vs mois précédent",
+    "students_count_one": "{{count}} étudiant",
+    "students_count_other": "{{count}} étudiants",
+    "legend_best": "meilleure valeur",
+    "legend_worst": "valeur la plus faible"
   },
   "data": {
     "title": "Données : export et import",
