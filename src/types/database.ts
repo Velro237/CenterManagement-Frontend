@@ -4015,6 +4015,9 @@ isOneToOne: false
 "enrol_student":
 { Args: { "p_class": string,"p_create_fees"?: boolean,"p_student": string }; Returns: string
                            },
+"exercise_catalogue":
+{ Args: { "p_centre"?: string,"p_language"?: string,"p_level"?: Database["public"]['Enums']["level_code"] }; Returns: Json
+                           },
 "finalize_payroll":
 { Args: { "p_centre": string,"p_from": string,"p_to": string }; Returns: number
                            },

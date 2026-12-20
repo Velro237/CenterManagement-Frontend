@@ -11,7 +11,7 @@ describe('role-based tabs', () => {
     expect(canSeeTab('teacher', 'grading')).toBe(true);
   });
   it('student sees learning and exams only', () => {
-    expect(tabsForRole('student')).toEqual(['home', 'learn', 'exams', 'more']);
+    expect(tabsForRole('student')).toEqual(['home', 'learn', 'exercises', 'exams', 'more']);
   });
   it('super admin sees admin', () => {
     expect(canSeeTab('super_admin', 'admin')).toBe(true);

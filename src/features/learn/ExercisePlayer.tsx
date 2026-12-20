@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
-import { Button, Card, Checkbox, HelperText, RadioButton, Text, TextInput } from 'react-native-paper';
+import { Avatar, Button, Card, Checkbox, HelperText, RadioButton, Text, TextInput } from 'react-native-paper';
 
-import type { Answers, ContentItem, ExerciseResult } from '@/api/learning';
+import { ruleText, type Answers, type ContentItem, type ExerciseResult } from '@/api/learning';
 import { StatusChip } from '@/components/ui';
 import { speak, stopSpeaking } from '@/lib/speech';
 import { errorText } from '@/lib/errors';
@@ -27,7 +27,7 @@ export function ExercisePlayer({
   canRetry?: boolean | ((r: ExerciseResult) => boolean);
   submitLabel?: string;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [answers, setAnswers] = useState<Answers>({});
   const [result, setResult] = useState<ExerciseResult | null>(null);
   const [busy, setBusy] = useState(false);
@@ -35,6 +35,14 @@ export function ExercisePlayer({
   const [plays, setPlays] = useState(0);
   const questions = item.body.questions ?? [];
   const byId = new Map((result?.details ?? []).map((d) => [d.id, d]));
+  const rule = ruleText(item.body.rule, i18n.language);
+  // Gesamttest: score per part of the level (grammar / vocabulary)
+  const areas = (['grammar', 'vocab'] as const)
+    .map((area) => {
+      const qs = questions.filter((q) => q.area === area);
+      return { area, total: qs.length, right: qs.filter((q) => byId.get(q.id)?.correct === true).length };
+    })
+    .filter((a) => a.total > 0);
 
   const submit = async () => {
     if (questions.some((q) => unanswered(answers[q.id]))) {
@@ -73,6 +81,14 @@ export function ExercisePlayer({
               {plays === 0 ? t('learn.play') : t('learn.play_again')}
             </Button>
           </Card.Actions>
+        </Card>
+      ) : null}
+      {rule ? (
+        <Card mode="contained" testID="exercise-rule">
+          <Card.Title title={t('exercises.rule')} left={(p) => <Avatar.Icon {...p} icon="lightbulb-on-outline" size={36} />} />
+          <Card.Content>
+            <Text style={styles.reading}>{rule}</Text>
+          </Card.Content>
         </Card>
       ) : null}
       {item.body.text ? (
@@ -145,6 +161,13 @@ export function ExercisePlayer({
       {result ? (
         <Card mode="contained" testID="exercise-result">
           <Card.Title title={t('learn.score', { score: result.score, max: result.max_score })} subtitle={`${result.pct} %`} />
+          {areas.length > 1 ? (
+            <Card.Content testID="exercise-areas">
+              {areas.map((a) => (
+                <Text key={a.area}>{t('exercises.area_score', { area: t(`exercises.area.${a.area}`), right: a.right, total: a.total })}</Text>
+              ))}
+            </Card.Content>
+          ) : null}
           {result.script ? (
             <Card.Content>
               <Text variant="labelMedium">{t('learn.transcript')}</Text>

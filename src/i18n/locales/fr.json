@@ -97,6 +97,7 @@
     "classes": "Classes",
     "grading": "Corrections",
     "learn": "Apprendre",
+    "exercises": "Exercices",
     "exams": "Examens",
     "admin": "Admin",
     "content": "Contenus",
@@ -3061,5 +3062,23 @@
     "review_paid": "Arrivé",
     "review_failed": "Pas arrivé (recréditer)",
     "centres": "Soldes par centre"
+  },
+  "exercises": {
+    "intro_title": "Exercices de l'app – allemand général par niveau",
+    "intro": "Matériel propre à l'app : grammaire, vocabulaire et un test général pour chaque niveau. C'est de l'auto-apprentissage, indépendant de ton cours : toi seul vois les résultats. Les devoirs, notes et examens de ton centre sont sous Accueil.",
+    "rule": "Règle",
+    "empty": "Pas encore d'exercices pour ce niveau.",
+    "locked_hint": "Avec le pass niveau, tous les exercices de ce niveau sont ouverts. Les thèmes gratuits sont accessibles tout de suite.",
+    "progress": "{{level}} : {{done}} thèmes sur {{total}} pratiqués",
+    "average": "moy. {{pct}} %",
+    "best": "Meilleur résultat {{pct}} %",
+    "n_questions_one": "{{count}} question",
+    "n_questions_other": "{{count}} questions",
+    "area_score": "{{area}} : {{right}}/{{total}} juste(s)",
+    "area": {
+      "grammar": "Grammaire",
+      "vocab": "Vocabulaire",
+      "test": "Test général"
+    }
   }
 }

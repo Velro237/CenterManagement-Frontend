@@ -97,6 +97,7 @@
     "classes": "Kurse",
     "grading": "Korrekturen",
     "learn": "Lernen",
+    "exercises": "Übungen",
     "exams": "Prüfungen",
     "admin": "Admin",
     "content": "Inhalte",
@@ -3061,5 +3062,23 @@
     "review_paid": "Angekommen",
     "review_failed": "Nicht angekommen (zurückbuchen)",
     "centres": "Guthaben je Zentrum"
+  },
+  "exercises": {
+    "intro_title": "Übungen der App – allgemeines Deutsch pro Niveau",
+    "intro": "Eigenes Material der App: Grammatik, Wortschatz und ein Gesamttest für jedes Niveau. Das ist Selbstlernen, unabhängig von deinem Kurs: Die Ergebnisse siehst nur du. Hausaufgaben, Noten und Prüfungen deines Zentrums findest du unter Start.",
+    "rule": "Regel",
+    "empty": "Für dieses Niveau gibt es noch keine Übungen.",
+    "locked_hint": "Mit dem Niveau-Pass sind alle Übungen dieses Niveaus offen. Die kostenlosen Themen kannst du sofort machen.",
+    "progress": "{{level}}: {{done}} von {{total}} Themen geübt",
+    "average": "Ø {{pct}} %",
+    "best": "Bestes Ergebnis {{pct}} %",
+    "n_questions_one": "{{count}} Frage",
+    "n_questions_other": "{{count}} Fragen",
+    "area_score": "{{area}}: {{right}}/{{total}} richtig",
+    "area": {
+      "grammar": "Grammatik",
+      "vocab": "Wortschatz",
+      "test": "Gesamttest"
+    }
   }
 }

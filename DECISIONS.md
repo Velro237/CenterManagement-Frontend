@@ -43,3 +43,9 @@
 - Money leaving the centre is always two steps in the app: the operator's registered name is shown first (Moala KYC), then the owner confirms with the amount on the button. Withdrawals only go to a saved payout number (usable after 24 h).
 - The payout dialog is mounted only while open, so every opening starts from the person's phone on file.
 - The online payment button appears only when the centre setting is on and something is open; the screen still checks the server answer (setting off, nothing open).
+
+## Übungen tab (2026-12-20)
+- **New student tab "Übungen"** (module `student_app`, like Learn): the platform's grammar, vocabulary and Gesamttest per level, with progress per level and the best score per topic. Locked topics lead to the level pass, as in Learn.
+- **Learn no longer lists the global grammar/vocab/test exercises for students** (`isExerciseTabItem`), so nothing appears twice; centre-made items stay in Learn, marked as centre content.
+- **Intro card names the separation**: Übungen/Lernen = app material for self-study, results only for the student; homework, grades and exams of the centre are on Home.
+- **ExercisePlayer** shows the topic rule (UI language, German otherwise) and, for a Gesamttest, the score per part (grammar / vocabulary).
