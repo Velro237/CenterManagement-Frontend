@@ -9,6 +9,14 @@ test.beforeAll(async () => {
   const now = new Date().toISOString();
   await adminRest(`levels?centre_id=eq.${CENTRE1}&language=in.(en,zh)&deleted_at=is.null`, { method: 'PATCH', body: { deleted_at: now } });
   await adminRest(`official_exam_sessions?provider=eq.hsk&manual=eq.true`, { method: 'PATCH', body: { status: 'removed' } });
+  // the platform set centre 1 up for German, English and Chinese
+  await adminRest(`centres?id=eq.${CENTRE1}`, { method: 'PATCH', body: { languages: ['de', 'en', 'zh'] } });
+});
+
+test.afterAll(async () => {
+  const now = new Date().toISOString();
+  await adminRest(`levels?centre_id=eq.${CENTRE1}&language=in.(en,zh)&deleted_at=is.null`, { method: 'PATCH', body: { deleted_at: now } });
+  await adminRest(`centres?id=eq.${CENTRE1}`, { method: 'PATCH', body: { languages: ['de'] } });
 });
 
 test('owner adds an English CEFR level and a Chinese HSK level', async ({ page }) => {

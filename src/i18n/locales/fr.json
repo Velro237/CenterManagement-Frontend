@@ -1254,7 +1254,9 @@
       "email": "E-mail invalide",
       "limit": "Limite du centre atteinte",
       "query": "Saisir au moins 3 caractères"
-    }
+    },
+    "languages": "Langues enseignées",
+    "languages_hint": "Niveaux, inscriptions et l'appli des élèves suivent ces langues."
   },
   "staff": {
     "title": "Personnel",
@@ -2758,7 +2760,10 @@
     "intake_past": "La date de début est passée.",
     "intake_student_first": "Enregistrez d'abord la personne comme élève.",
     "intake_done": "Cette demande est déjà traitée.",
-    "intake_ended": "Ce cours est terminé."
+    "intake_ended": "Ce cours est terminé.",
+    "language_in_use": "Cette langue a encore des niveaux : supprimez-les d'abord.",
+    "language_not_offered": "Ce centre n'enseigne pas cette langue. La plateforme peut l'ajouter.",
+    "language_required": "Choisissez au moins une langue."
   },
   "ui": {
     "group_messages": "Messages",
@@ -3079,7 +3084,9 @@
     "no_course": "Aucune rentrée ni cours pour ce niveau : l'élève sera mis en liste d'attente. Le promoteur ou le gérant planifie la rentrée.",
     "late_hint": "Entrée en cours de route : les séances passées sont manquées ; les frais suivent le tarif du niveau.",
     "done_list": "Élève enregistré et mis en liste d'attente {{level}}.",
-    "open_student": "Ouvrir la fiche de l'élève"
+    "open_student": "Ouvrir la fiche de l'élève",
+    "language": "Langue apprise",
+    "language_hint": "Choisissez d'abord la langue que l'élève apprend."
   },
   "promo": {
     "title": "Passage au niveau suivant ({{count}})",

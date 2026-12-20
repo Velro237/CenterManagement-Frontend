@@ -8,8 +8,9 @@ import { useActive } from '@/auth/AuthProvider';
 import { AsyncView, EmptyState, Screen } from '@/components/ui';
 import { formatDate } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
-import { levelLabel, withLevel } from '@/lib/levels';
+import { languagesOf, levelLabel, withLevel } from '@/lib/levels';
 import { LevelsEditor } from './LevelsEditor';
+import { LanguageFilter } from '@/features/common/LanguageFilter';
 import { IntakeBoard } from '@/features/intakes/IntakeBoard';
 
 export function StaffClasses() {
@@ -17,6 +18,7 @@ export function StaffClasses() {
   const { centreId, role } = useActive();
   const [view, setView] = useState<'classes' | 'intakes' | 'levels'>('classes');
   const state = useAsync(() => listClasses(centreId!), [centreId], !!centreId);
+  const [lang, setLang] = useState<string | null>(null);
   return (
     <Screen refreshing={state.loading} onRefresh={state.reload} testID="classes-screen">
       <SegmentedButtons
@@ -39,7 +41,8 @@ export function StaffClasses() {
                 <EmptyState title={t('classes.no_classes')} hint={t('classes.no_classes_hint')} />
               ) : (
                 <>
-                  {rows.map((c) => (
+                  <LanguageFilter languages={languagesOf(rows.map((c) => ({ language: c.level?.language ?? 'de' })))} value={lang} onChange={setLang} testID="classes-lang" />
+                  {rows.filter((c) => !lang || (c.level?.language ?? 'de') === lang).map((c) => (
                     <List.Item
                       key={c.id}
                       testID={`class-row-${c.id}`}

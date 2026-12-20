@@ -22,9 +22,11 @@ import {
 import { createStudent, listStudents } from '@/api/students';
 import type { StudentRow } from '@/api/types';
 import { AsyncView, EmptyState, Panel, Row, StatCard, StatGrid, StatusChip } from '@/components/ui';
+import { LanguageFilter } from '@/features/common/LanguageFilter';
 import { Picker } from '@/features/common/Picker';
 import { errorText } from '@/lib/errors';
 import { formatDate } from '@/lib/format';
+import { languagesOf } from '@/lib/levels';
 import { useAsync, useReloadOnFocus } from '@/lib/useAsync';
 import { PromotionPanel } from './PromotionPanel';
 
@@ -45,6 +47,7 @@ export function IntakeBoard({ centreId }: { centreId: string }) {
   const state = useAsync(() => upcomingIntakes(centreId), [centreId], !!centreId);
   const [dlg, setDlg] = useState<Dlg | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [lang, setLang] = useState<string | null>(null);
   useReloadOnFocus(state.reload, useFocusEffect);
   const done = (msg: string) => {
     setDlg(null);
@@ -75,7 +78,8 @@ export function IntakeBoard({ centreId }: { centreId: string }) {
               </Text>
             ) : null}
             {d.levels.length === 0 ? <EmptyState title={t('intake.no_levels')} /> : null}
-            {d.levels.map((l) => (
+            <LanguageFilter languages={languagesOf(d.levels)} value={lang} onChange={setLang} testID="intake-lang" />
+            {d.levels.filter((l) => !lang || (l.language ?? 'de') === lang).map((l) => (
               <LevelPanel
                 key={l.level_id}
                 level={l}

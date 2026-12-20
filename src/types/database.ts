@@ -761,14 +761,14 @@ isOneToOne: false
                   ]
                 },"centres": {
                   Row: {
-                    "city": string,"commission_settings": NonNullable<Json>,"config": NonNullable<Json>,"contact": NonNullable<Json>,"created_at": string,"created_by": string | null,"deleted_at": string | null,"feature_overrides": NonNullable<Json>,"id": string,"limits": NonNullable<Json>,"logo_path": string | null,"materials_model": string,"modules": NonNullable<Json>,"name": string,"organisation_id": string | null,"payment_policy": NonNullable<Json>,"plan_id": string | null,"plan_until": string | null,"settings": NonNullable<Json>,"status": string,"status_reason": string | null,"updated_at": string,"wholesale_price": number
+                    "city": string,"commission_settings": NonNullable<Json>,"config": NonNullable<Json>,"contact": NonNullable<Json>,"created_at": string,"created_by": string | null,"deleted_at": string | null,"feature_overrides": NonNullable<Json>,"id": string,"languages": (string)[],"limits": NonNullable<Json>,"logo_path": string | null,"materials_model": string,"modules": NonNullable<Json>,"name": string,"organisation_id": string | null,"payment_policy": NonNullable<Json>,"plan_id": string | null,"plan_until": string | null,"settings": NonNullable<Json>,"status": string,"status_reason": string | null,"updated_at": string,"wholesale_price": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "city": string,"commission_settings"?: NonNullable<Json>,"config"?: NonNullable<Json>,"contact"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"feature_overrides"?: NonNullable<Json>,"id"?: string,"limits"?: NonNullable<Json>,"logo_path"?: string | null,"materials_model"?: string,"modules"?: NonNullable<Json>,"name": string,"organisation_id"?: string | null,"payment_policy"?: NonNullable<Json>,"plan_id"?: string | null,"plan_until"?: string | null,"settings"?: NonNullable<Json>,"status"?: string,"status_reason"?: string | null,"updated_at"?: string,"wholesale_price"?: number
+                    "city": string,"commission_settings"?: NonNullable<Json>,"config"?: NonNullable<Json>,"contact"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"feature_overrides"?: NonNullable<Json>,"id"?: string,"languages"?: (string)[],"limits"?: NonNullable<Json>,"logo_path"?: string | null,"materials_model"?: string,"modules"?: NonNullable<Json>,"name": string,"organisation_id"?: string | null,"payment_policy"?: NonNullable<Json>,"plan_id"?: string | null,"plan_until"?: string | null,"settings"?: NonNullable<Json>,"status"?: string,"status_reason"?: string | null,"updated_at"?: string,"wholesale_price"?: number
                   }
                   Update: {
-                    "city"?: string,"commission_settings"?: NonNullable<Json>,"config"?: NonNullable<Json>,"contact"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"feature_overrides"?: NonNullable<Json>,"id"?: string,"limits"?: NonNullable<Json>,"logo_path"?: string | null,"materials_model"?: string,"modules"?: NonNullable<Json>,"name"?: string,"organisation_id"?: string | null,"payment_policy"?: NonNullable<Json>,"plan_id"?: string | null,"plan_until"?: string | null,"settings"?: NonNullable<Json>,"status"?: string,"status_reason"?: string | null,"updated_at"?: string,"wholesale_price"?: number
+                    "city"?: string,"commission_settings"?: NonNullable<Json>,"config"?: NonNullable<Json>,"contact"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"feature_overrides"?: NonNullable<Json>,"id"?: string,"languages"?: (string)[],"limits"?: NonNullable<Json>,"logo_path"?: string | null,"materials_model"?: string,"modules"?: NonNullable<Json>,"name"?: string,"organisation_id"?: string | null,"payment_policy"?: NonNullable<Json>,"plan_id"?: string | null,"plan_until"?: string | null,"settings"?: NonNullable<Json>,"status"?: string,"status_reason"?: string | null,"updated_at"?: string,"wholesale_price"?: number
                   }
                   Relationships: [
                     {
@@ -3754,7 +3754,7 @@ isOneToOne: false
 { Args: { "p_include_deleted"?: boolean }; Returns: Json
                            },
 "admin_create_centre":
-{ Args: { "p_city": string,"p_commission"?: Json,"p_contact"?: Json,"p_limits"?: Json,"p_name": string,"p_owner_email"?: string,"p_owner_name": string,"p_owner_phone"?: string }; Returns: string
+{ Args: { "p_city": string,"p_commission"?: Json,"p_contact"?: Json,"p_languages"?: (string)[],"p_limits"?: Json,"p_name": string,"p_owner_email"?: string,"p_owner_name": string,"p_owner_phone"?: string }; Returns: string
                            },
 "admin_delete_book_item":
 { Args: { "p_id": string,"p_kind": string }; Returns: undefined
@@ -3800,6 +3800,9 @@ isOneToOne: false
                            },
 "admin_search_users":
 { Args: { "p_limit"?: number,"p_query": string }; Returns: Json
+                           },
+"admin_set_centre_languages":
+{ Args: { "p_centre": string,"p_languages": (string)[] }; Returns: (string)[]
                            },
 "admin_set_centre_modules":
 { Args: { "p_centre": string,"p_materials_model"?: string,"p_modules": Json,"p_reason"?: string,"p_wholesale_price"?: number }; Returns: Json
@@ -3899,6 +3902,9 @@ isOneToOne: false
                            },
 "centre_has_module":
 { Args: { "p_centre": string,"p_key": string }; Returns: boolean
+                           },
+"centre_languages":
+{ Args: { "p_centre": string }; Returns: Json
                            },
 "centre_pass_rule":
 { Args: { "p_centre": string }; Returns: Json
@@ -4190,6 +4196,9 @@ isOneToOne: false
                            },
 "my_schedule":
 { Args: { "p_centre": string,"p_days"?: number,"p_from"?: string,"p_student"?: string }; Returns: Json
+                           },
+"my_study":
+{ Args: { "p_centre": string,"p_student"?: string }; Returns: Json
                            },
 "my_target_exam":
 { Args: Record<PropertyKey, never>; Returns: Json

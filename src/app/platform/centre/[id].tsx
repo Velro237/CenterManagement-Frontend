@@ -20,6 +20,7 @@ import {
 import { sendLoginLink } from '@/api/teaching';
 import { BarList } from '@/components/finance';
 import { AsyncView, Row, Screen, SectionTitle, StatCard, StatGrid, StatusChip } from '@/components/ui';
+import { CentreLanguagesCard } from '@/features/platform/CentreLanguages';
 import { CentreModulesCard } from '@/features/platform/CentreModulesCard';
 import { CENTRE_STATUS_COLORS } from '@/features/platform/PlatformConsole';
 import { useAction } from '@/features/platform/useAction';
@@ -314,6 +315,7 @@ export default function CentreAdminScreen() {
               <Button mode="outlined" icon="tag-outline" onPress={() => router.push(`/platform/plans?centre=${c.id}`)} testID="centre-plan-open">
                 {t('plan.manage_centre')}
               </Button>
+              <CentreLanguagesCard centreId={c.id} />
               <CentreModulesCard centreId={c.id} />
               <OwnersCard key={`o:${c.owners.map((o) => o.membership_id).join()}`} c={c} onSaved={() => void list.reload()} info={ownerInfo} setInfo={setOwnerInfo} />
               <SupportView centreId={c.id} />

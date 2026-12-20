@@ -7,6 +7,7 @@ import { Button, Chip, List } from 'react-native-paper';
 import { myBooks } from '@/api/books';
 import { LEVELS } from '@/api/exams';
 import { getCatalogue, SKILL_ORDER } from '@/api/learning';
+import { myStudy, studyScope } from '@/api/languages';
 import { getStudentHome } from '@/api/student';
 import { useActive } from '@/auth/AuthProvider';
 import { AsyncView, EmptyState, Screen, SectionTitle, StatusChip } from '@/components/ui';
@@ -24,14 +25,20 @@ export default function LearnTab() {
   const home = useAsync(() => getStudentHome(centreId!), [centreId], !!centreId && isStudent);
   const [picked, setPicked] = useState<string | null>(null);
   const [pickedLang, setPickedLang] = useState<string | null>(null);
+  // a student sees only their language(s) and level(s): from their classes, else their waiting list
+  const study = useAsync(() => myStudy(centreId!), [centreId], !!centreId && isStudent);
+  const scope = isStudent ? studyScope(study.data) : null;
   const enrolments = home.data?.enrolments ?? [];
-  const languages = languagesOf(enrolments.length ? enrolments : [{ language: 'de' }]);
-  const language = pickedLang ?? languages[0] ?? 'de';
+  const languages = scope?.languages.length ? scope.languages : languagesOf(enrolments.length ? enrolments : [{ language: 'de' }]);
+  const language = pickedLang && languages.includes(pickedLang) ? pickedLang : (languages[0] ?? 'de');
   const enrInLang = enrolments.filter((e) => (e.language ?? 'de') === language);
-  const level = picked ?? enrInLang.find((e) => e.level)?.level ?? 'A1';
+  const ownLevels = (scope?.levelsByLanguage[language] ?? []).filter((l) => (LEVELS as readonly string[]).includes(l));
+  const levelChoices: readonly string[] = ownLevels.length ? ownLevels : LEVELS;
+  const wanted = picked ?? enrInLang.find((e) => e.level)?.level ?? levelChoices[0] ?? 'A1';
+  const level = levelChoices.includes(wanted) ? wanted : (levelChoices[0] ?? 'A1');
   // a student whose classes in this language have no app content yet (e.g. HSK, custom levels, other languages)
   const noContent = isStudent && enrInLang.length > 0 && enrInLang.every((e) => e.has_app_content === false);
-  const cat = useAsync(() => getCatalogue(level, centreId, language), [level, centreId, language], !isStudent || !home.loading);
+  const cat = useAsync(() => getCatalogue(level, centreId, language), [level, centreId, language], !isStudent || (!home.loading && !study.loading));
   useReloadOnFocus(cat.reload, useFocusEffect);
   const books = useAsync(() => myBooks(centreId!), [centreId], !!centreId);
 
@@ -63,7 +70,7 @@ export default function LearnTab() {
       ) : null}
       {noContent && !books.data?.length ? <EmptyState icon="translate" title={t('learn.no_content_language', { language: t(`languages.${language}`) })} hint={t('learn.no_content_hint')} /> : null}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-        {LEVELS.map((l) => (
+        {levelChoices.map((l) => (
           <Chip key={l} selected={l === level} onPress={() => setPicked(l)} testID={`learn-level-${l}`}>
             {l}
           </Chip>

@@ -1254,7 +1254,9 @@
       "email": "Invalid email",
       "limit": "Centre limit reached",
       "query": "Enter at least 3 characters"
-    }
+    },
+    "languages": "Languages taught",
+    "languages_hint": "Levels, registration and the student app follow these languages."
   },
   "staff": {
     "title": "Staff",
@@ -2758,7 +2760,10 @@
     "intake_past": "The start date is in the past.",
     "intake_student_first": "Register the person as a student first.",
     "intake_done": "This request is already closed.",
-    "intake_ended": "This course has ended."
+    "intake_ended": "This course has ended.",
+    "language_in_use": "This language still has levels: remove them first.",
+    "language_not_offered": "This centre does not teach this language. The platform can add it.",
+    "language_required": "Pick at least one language."
   },
   "ui": {
     "group_messages": "Messages",
@@ -3079,7 +3084,9 @@
     "no_course": "No intake or course for this level: the student goes on the waiting list. The owner or branch manager plans the intake.",
     "late_hint": "Late entry: past lessons are missed; fees follow the level's price list.",
     "done_list": "Student registered and put on the {{level}} waiting list.",
-    "open_student": "Open the student"
+    "open_student": "Open the student",
+    "language": "Language learned",
+    "language_hint": "First pick the language the student learns."
   },
   "promo": {
     "title": "Move up to the next level ({{count}})",

@@ -1254,7 +1254,9 @@
       "email": "Ungültige E-Mail",
       "limit": "Limit des Zentrums erreicht",
       "query": "Mindestens 3 Zeichen eingeben"
-    }
+    },
+    "languages": "Unterrichtete Sprachen",
+    "languages_hint": "Niveaus, Anmeldung und die Schüler-App richten sich nach diesen Sprachen."
   },
   "staff": {
     "title": "Personal",
@@ -2758,7 +2760,10 @@
     "intake_past": "Das Startdatum liegt in der Vergangenheit.",
     "intake_student_first": "Legen Sie die Person zuerst als Schüler an.",
     "intake_done": "Diese Anfrage ist bereits erledigt.",
-    "intake_ended": "Dieser Kurs ist beendet."
+    "intake_ended": "Dieser Kurs ist beendet.",
+    "language_in_use": "Diese Sprache hat noch Niveaus: zuerst entfernen.",
+    "language_not_offered": "Dieses Zentrum unterrichtet diese Sprache nicht. Die Plattform kann sie ergänzen.",
+    "language_required": "Mindestens eine Sprache wählen."
   },
   "ui": {
     "group_messages": "Nachrichten",
@@ -3079,7 +3084,9 @@
     "no_course": "Für dieses Niveau gibt es weder Rentrée noch Kurs: Der Schüler kommt auf die Warteliste. Inhaber oder Filialleiter planen die Rentrée.",
     "late_hint": "Quereinstieg: vergangene Stunden sind verpasst; die Gebühren folgen dem Tarif des Niveaus.",
     "done_list": "Schüler angelegt und auf die Warteliste {{level}} gesetzt.",
-    "open_student": "Schülerakte öffnen"
+    "open_student": "Schülerakte öffnen",
+    "language": "Lernsprache",
+    "language_hint": "Zuerst die Sprache wählen, die der Schüler lernt."
   },
   "promo": {
     "title": "Aufstieg ins nächste Niveau ({{count}})",
