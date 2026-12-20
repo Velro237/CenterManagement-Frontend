@@ -97,6 +97,7 @@
     "grading": "Corrections",
     "learn": "Apprendre",
     "exams": "Examens",
+    "staff": "Personnel",
     "admin": "Admin",
     "content": "Contenus",
     "more": "Plus"
@@ -2762,7 +2763,8 @@
     "intake_ended": "Ce cours est terminé.",
     "language_in_use": "Cette langue a encore des niveaux : supprimez-les d'abord.",
     "language_not_offered": "Ce centre n'enseigne pas cette langue. La plateforme peut l'ajouter.",
-    "language_required": "Choisissez au moins une langue."
+    "language_required": "Choisissez au moins une langue.",
+    "contact_in_use": "Ce numéro ou cet e-mail appartient déjà à une autre personne. Indiquez le vôtre ou demandez au secrétariat."
   },
   "ui": {
     "group_messages": "Messages",
@@ -3126,5 +3128,25 @@
     "done_list": "Pas de cours ouvert : {{name}} est en liste d'attente {{level}}.",
     "done_all_one": "{{count}} élève inscrit au niveau suivant.",
     "done_all_other": "{{count}} élèves inscrits au niveau suivant."
+  },
+  "profile": {
+    "title": "Mon profil",
+    "account_menu": "Compte",
+    "personal": "Informations personnelles",
+    "full_name": "Nom complet",
+    "phone": "Téléphone",
+    "email": "E-mail",
+    "contact_hint": "Le téléphone et l’e-mail servent à vous joindre (messages, reçus). Ils ne changent pas votre identifiant de connexion.",
+    "login": "Connecté avec",
+    "save": "Enregistrer",
+    "saved": "Enregistré.",
+    "language": "Langue",
+    "password": "Changer le mot de passe",
+    "current_password": "Mot de passe actuel",
+    "change_password": "Changer le mot de passe",
+    "password_changed": "Mot de passe modifié.",
+    "wrong_password": "Le mot de passe actuel est incorrect.",
+    "access": "Mes accès",
+    "sign_out_hint": "Se déconnecter sur cet appareil"
   }
 }

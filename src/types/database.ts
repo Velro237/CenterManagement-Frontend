@@ -4674,7 +4674,7 @@ isOneToOne: false
 { Args: { "p_link": string,"p_reason"?: string,"p_relation"?: string,"p_sees_finance"?: boolean }; Returns: undefined
                            },
 "update_my_profile":
-{ Args: { "p_full_name"?: string,"p_language"?: string }; Returns: undefined
+{ Args: { "p_email"?: string,"p_full_name"?: string,"p_language"?: string,"p_phone"?: string }; Returns: Json
                            },
 "upsert_exam_session":
 { Args: { "p": Json }; Returns: string
