@@ -56,11 +56,34 @@ test('profile: password change needs the current password', async ({ page }) => 
   await expect(page.getByTestId('profile-password-done')).toBeVisible();
 });
 
+test('PC: sub-pages keep the side bar and the avatar menu', async ({ page }) => {
+  await loginEmail(page, 'owner1@demo.cm');
+  await page.getByTestId('tab-more').click();
+  await page.getByTestId('more-settings').click();
+  await expect(page.getByTestId('side-nav')).toBeVisible();
+  // the tab screens stay mounted underneath: look inside the side bar and the top screen's header
+  await expect(page.getByTestId('side-nav').getByTestId('sidebar-sign-out')).toBeVisible();
+  await expect(page.getByTestId('account-menu').last()).toBeVisible();
+  // a side-bar entry goes back to the tabs, without a second copy of them
+  await page.getByTestId('side-students').click();
+  await expect(page.getByTestId('side-nav')).toHaveCount(0);
+  await expect(page.getByTestId('tab-home')).toHaveCount(1);
+  // opened directly (reload): side bar too, and its entries work
+  await page.goto('/settings');
+  await expect(page.getByTestId('side-nav')).toBeVisible();
+  await page.getByTestId('side-staff').click();
+  await expect(page.getByTestId('staff-screen')).toBeVisible();
+});
+
 test.describe('phone', () => {
   test.use({ viewport: { width: 390, height: 844 } });
   test('student: avatar menu signs out; owner: Staff under More with a back arrow', async ({ page }) => {
     await loginEmail(page, 'owner1@demo.cm');
     await expect(page.getByTestId('tab-staff')).toHaveCount(0);
+    await page.goto('/settings');
+    await expect(page.getByTestId('settings-preview')).toBeVisible();
+    await expect(page.getByTestId('side-nav')).toHaveCount(0);
+    await page.goto('/home');
     await page.getByTestId('tab-more').click();
     await page.getByTestId('more-staff').click();
     await expect(page.getByTestId('staff-screen')).toBeVisible();

@@ -13,6 +13,7 @@ import { RoleSwitcher } from '@/features/common/RoleSwitcher';
 import { AccountMenu, SidebarAccount } from '@/features/profile/AccountMenu';
 import { APP_NAME } from '@/config';
 import { ALL_TABS, TAB_ICONS, tabLabelKey, tabsForRole } from '@/navigation/roles';
+import { WIDE_MIN } from '@/navigation/SideNav';
 import { palette } from '@/theme';
 
 export default function AppLayout() {
@@ -57,7 +58,7 @@ export default function AppLayout() {
     );
   }
 
-  const wide = width >= 900;
+  const wide = width >= WIDE_MIN;
   const visible = tabsForRole(active.role, active.modules, wide);
 
   return (
