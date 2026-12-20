@@ -32,6 +32,7 @@ const GENERIC: [RegExp, string][] = [
   [/^network: the network head/i, 'errors.network_owner'],
   [/^(not yourself|you cannot change your own membership)$/i, 'errors.not_yourself'],
   [/^(not allowed|owner only|super admin only|organisation head only|staff only|teacher only)$/i, 'errors.forbidden'],
+  [/^branch creation not enabled/i, 'errors.forbidden'],
   [/permission denied|row-level security|violates row-level/i, 'errors.forbidden'],
   [/not authenticated|jwt expired|invalid jwt|session.*(missing|expired)|refresh token/i, 'errors.session'],
   [/^contact in use$/i, 'errors.contact_in_use'],

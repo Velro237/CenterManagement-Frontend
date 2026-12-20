@@ -1567,7 +1567,21 @@
     "students_count_one": "{{count}} student",
     "students_count_other": "{{count}} students",
     "legend_best": "best value",
-    "legend_worst": "weakest value"
+    "legend_worst": "weakest value",
+    "right": {
+      "title": "Open branches",
+      "hint": "When on, the management of this centre can open new branches itself (no limit). The centre then becomes a network.",
+      "switch": "Owner may open branches"
+    },
+    "new_branch": {
+      "title": "Open a new branch",
+      "hint": "The new branch takes over the plan, settings and commission of this centre. You then see all branches in the network overview.",
+      "name": "Branch name",
+      "city": "City",
+      "manager": "Branch manager (optional, otherwise you)",
+      "copy_hint": "Without a manager you become the owner of the new branch. You can change this later.",
+      "create": "Open branch"
+    }
   },
   "data": {
     "title": "Data: export & import",

@@ -521,6 +521,26 @@ isOneToOne: false
       referencedColumns: ["code"]
     }
                   ]
+                },"branch_rights": {
+                  Row: {
+                    "centre_id": string,"enabled": boolean,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "centre_id": string,"enabled"?: boolean,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "centre_id"?: string,"enabled"?: boolean,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "branch_rights_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: true
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"case_appointments": {
                   Row: {
                     "at": string,"case_id": string,"centre_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"place": string | null,"status": string,"title": string,"updated_at": string
@@ -3938,6 +3958,9 @@ isOneToOne: false
 "admin_search_users":
 { Args: { "p_limit"?: number,"p_query": string }; Returns: Json
                            },
+"admin_set_branch_right":
+{ Args: { "p_centre": string,"p_enabled": boolean }; Returns: undefined
+                           },
 "admin_set_centre_languages":
 { Args: { "p_centre": string,"p_languages": (string)[] }; Returns: (string)[]
                            },
@@ -4030,6 +4053,9 @@ isOneToOne: false
                            },
 "case_stages_list":
 { Args: { "p_centre": string,"p_kind": string }; Returns: Json
+                           },
+"centre_branch_right":
+{ Args: { "p_centre": string }; Returns: Json
                            },
 "centre_config":
 { Args: { "p_centre": string }; Returns: Json
@@ -4401,6 +4427,9 @@ isOneToOne: false
                            },
 "overdue_students":
 { Args: { "p_centre": string,"p_class"?: string }; Returns: Json
+                           },
+"owner_create_branch":
+{ Args: { "p_centre": string,"p_city": string,"p_manager_email"?: string,"p_manager_name"?: string,"p_manager_phone"?: string,"p_name": string }; Returns: Json
                            },
 "owner_dashboard":
 { Args: { "p_centre": string }; Returns: Json

@@ -22,6 +22,7 @@ import { BarList } from '@/components/finance';
 import { AsyncView, Row, Screen, SectionTitle, StatCard, StatGrid, StatusChip } from '@/components/ui';
 import { CentreLanguagesCard } from '@/features/platform/CentreLanguages';
 import { CentreModulesCard } from '@/features/platform/CentreModulesCard';
+import { BranchRightCard } from '@/features/org/BranchRightCard';
 import { CENTRE_STATUS_COLORS } from '@/features/platform/PlatformConsole';
 import { useAction } from '@/features/platform/useAction';
 import { monthLabel } from '@/features/polish/BarChart';
@@ -317,6 +318,7 @@ export default function CentreAdminScreen() {
               </Button>
               <CentreLanguagesCard centreId={c.id} />
               <CentreModulesCard centreId={c.id} />
+              <BranchRightCard centreId={c.id} />
               <OwnersCard key={`o:${c.owners.map((o) => o.membership_id).join()}`} c={c} onSaved={() => void list.reload()} info={ownerInfo} setInfo={setOwnerInfo} />
               <SupportView centreId={c.id} />
             </>

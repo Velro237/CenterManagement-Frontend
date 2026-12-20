@@ -1567,7 +1567,21 @@
     "students_count_one": "{{count}} Lernende/r",
     "students_count_other": "{{count}} Lernende",
     "legend_best": "bester Wert",
-    "legend_worst": "schwächster Wert"
+    "legend_worst": "schwächster Wert",
+    "right": {
+      "title": "Filialen eröffnen",
+      "hint": "Wenn eingeschaltet, kann die Leitung dieses Zentrums selbst neue Filialen eröffnen (ohne Begrenzung). Das Zentrum wird dabei zum Verbund.",
+      "switch": "Inhaber darf Filialen eröffnen"
+    },
+    "new_branch": {
+      "title": "Neue Filiale eröffnen",
+      "hint": "Die neue Filiale übernimmt Tarif, Einstellungen und Provision dieses Zentrums. Sie sehen danach alle Filialen in der Verbund-Übersicht.",
+      "name": "Name der Filiale",
+      "city": "Stadt",
+      "manager": "Filialleitung (optional, sonst Sie selbst)",
+      "copy_hint": "Ohne Filialleitung werden Sie Inhaber der neuen Filiale. Die Filialleitung können Sie später ändern.",
+      "create": "Filiale eröffnen"
+    }
   },
   "data": {
     "title": "Daten: Export & Import",
