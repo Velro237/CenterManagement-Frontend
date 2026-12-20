@@ -1,9 +1,10 @@
-import { router, Stack } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, HelperText, IconButton, TextInput } from 'react-native-paper';
 
 import { listLevels, listTeachers, weekdayShort } from '@/api/classes';
+import { planIntake } from '@/api/intakes';
 import { conflictsOf, createClassChecked, listRooms, listTimeSlots, slotSchedule, type Conflict, type NewClassInput } from '@/api/scheduling';
 import type { ScheduleSlot } from '@/api/types';
 import { useActive, useSetting } from '@/auth/AuthProvider';
@@ -21,6 +22,9 @@ const MANUAL = '';
 export default function NewClassScreen() {
   const { t } = useTranslation();
   const { centreId } = useActive();
+  // ?intake=1&level=<id>&start=<date>: plan a rentrée (batch) of a level; name, end date and capacity get defaults
+  const params = useLocalSearchParams<{ intake?: string; level?: string; start?: string }>();
+  const intake = params.intake === '1';
   const useRooms = useSetting<boolean>('use_rooms', false);
   const useSlots = useSetting<string>('schedule_type', 'single_class') === 'batches';
   const levels = useAsync(() => listLevels(centreId!), [centreId], !!centreId);
@@ -29,14 +33,16 @@ export default function NewClassScreen() {
   const timeSlots = useAsync(() => listTimeSlots(centreId!), [centreId], !!centreId && useSlots);
   const today = new Date();
   const [f, setF] = useState({
-    level_id: '',
+    level_id: params.level ?? '',
     name: '',
+    intake_label: '',
+    capacity: '',
     room: '',
     room_id: '',
     time_slot_id: MANUAL,
     teacher_id: '',
-    start_date: isoDate(today),
-    end_date: isoDate(new Date(today.getTime() + 84 * 86400000)),
+    start_date: params.start && isIsoDate(params.start) ? params.start : isoDate(today),
+    end_date: intake ? '' : isoDate(new Date(today.getTime() + 84 * 86400000)),
   });
   const [slots, setSlots] = useState<ScheduleSlot[]>([{ weekday: 1, start: '08:00', end: '10:00' }]);
   const [error, setError] = useState<string | null>(null);
@@ -45,10 +51,10 @@ export default function NewClassScreen() {
   const manual = !slot;
   const valid =
     f.level_id &&
-    f.name.trim() &&
+    (intake || f.name.trim()) &&
     isIsoDate(f.start_date) &&
-    isIsoDate(f.end_date) &&
-    f.end_date >= f.start_date &&
+    (intake && !f.end_date ? true : isIsoDate(f.end_date) && f.end_date >= f.start_date) &&
+    (!f.capacity || (Number.isInteger(Number(f.capacity)) && Number(f.capacity) >= 1)) &&
     (!manual || slots.every((s) => timeRe.test(s.start) && timeRe.test(s.end) && s.end > s.start));
 
   const input = (): NewClassInput => ({
@@ -61,16 +67,35 @@ export default function NewClassScreen() {
     ...(slot ? { time_slot_id: slot.id } : { schedule: slots }),
   });
   const save = async (reason?: string) => {
-    const r = await createClassChecked(centreId!, input(), reason);
+    const r = intake
+      ? await planIntake(
+          centreId!,
+          {
+            ...input(),
+            name: f.name.trim() || undefined,
+            end_date: f.end_date || undefined,
+            intake_label: f.intake_label.trim() || undefined,
+            capacity: f.capacity ? Number(f.capacity) : undefined,
+          },
+          reason,
+        )
+      : await createClassChecked(centreId!, input(), reason);
     const c = conflictsOf(r);
     if (c) return setConflicts(c);
     setConflicts(null);
-    if ('id' in r && r.id) router.replace(`/class/${r.id}`);
+    if (!('id' in r) || !r.id) return;
+    if (intake && router.canGoBack()) router.back();
+    else router.replace(intake ? '/intakes' : `/class/${r.id}`);
   };
 
   return (
     <Screen>
-      <Stack.Screen options={{ headerShown: true, title: t('classes.new') }} />
+      <Stack.Screen options={{ headerShown: true, title: intake ? t('intake.plan_title') : t('classes.new') }} />
+      {intake ? (
+        <HelperText type="info" testID="intake-plan-hint">
+          {t('intake.plan_hint')}
+        </HelperText>
+      ) : null}
       <Picker
         testID="class-level"
         label={t('common.level')}
@@ -81,14 +106,36 @@ export default function NewClassScreen() {
       <TextInput
         testID="class-name"
         mode="outlined"
-        label={`${t('common.name')} *`}
+        label={intake ? t('intake.name_optional') : `${t('common.name')} *`}
         value={f.name}
         onChangeText={(v) => setF((x) => ({ ...x, name: v }))}
         placeholder={t('classes.name_example')}
       />
       <HelperText type="info" testID="class-name-hint">
-        {t('classes.name_hint')}
+        {intake ? t('intake.name_hint') : t('classes.name_hint')}
       </HelperText>
+      {intake ? (
+        <Row>
+          <TextInput
+            style={{ flex: 2 }}
+            mode="outlined"
+            testID="intake-label"
+            label={t('intake.label')}
+            placeholder="Rentrée février"
+            value={f.intake_label}
+            onChangeText={(v) => setF((x) => ({ ...x, intake_label: v }))}
+          />
+          <TextInput
+            style={{ flex: 1 }}
+            mode="outlined"
+            testID="intake-capacity"
+            label={t('intake.capacity')}
+            keyboardType="number-pad"
+            value={f.capacity}
+            onChangeText={(v) => setF((x) => ({ ...x, capacity: v }))}
+          />
+        </Row>
+      ) : null}
       {useRooms ? (
         <Picker
           testID="class-room"
@@ -115,7 +162,14 @@ export default function NewClassScreen() {
           value={f.start_date}
           onChangeText={(v) => setF((x) => ({ ...x, start_date: v }))}
         />
-        <TextInput style={{ flex: 1 }} mode="outlined" label={t('classes.end')} value={f.end_date} onChangeText={(v) => setF((x) => ({ ...x, end_date: v }))} />
+        <TextInput
+          style={{ flex: 1 }}
+          mode="outlined"
+          testID="class-end"
+          label={intake ? t('intake.end_auto') : t('classes.end')}
+          value={f.end_date}
+          onChangeText={(v) => setF((x) => ({ ...x, end_date: v }))}
+        />
       </Row>
       <SectionTitle>{t('classes.schedule')}</SectionTitle>
       {useSlots ? (

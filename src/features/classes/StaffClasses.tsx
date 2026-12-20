@@ -10,11 +10,12 @@ import { formatDate } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
 import { levelLabel, withLevel } from '@/lib/levels';
 import { LevelsEditor } from './LevelsEditor';
+import { IntakeBoard } from '@/features/intakes/IntakeBoard';
 
 export function StaffClasses() {
   const { t } = useTranslation();
   const { centreId, role } = useActive();
-  const [view, setView] = useState<'classes' | 'levels'>('classes');
+  const [view, setView] = useState<'classes' | 'intakes' | 'levels'>('classes');
   const state = useAsync(() => listClasses(centreId!), [centreId], !!centreId);
   return (
     <Screen refreshing={state.loading} onRefresh={state.reload} testID="classes-screen">
@@ -23,6 +24,7 @@ export function StaffClasses() {
         onValueChange={(v) => setView(v as typeof view)}
         buttons={[
           { value: 'classes', label: t('classes.title') },
+          { value: 'intakes', label: t('intake.tab'), testID: 'classes-intakes' },
           { value: 'levels', label: t('classes.levels'), testID: 'classes-levels' },
         ]}
       />
@@ -53,6 +55,8 @@ export function StaffClasses() {
             }
           </AsyncView>
         </>
+      ) : view === 'intakes' ? (
+        <IntakeBoard centreId={centreId!} />
       ) : (
         <LevelsEditor centreId={centreId!} editable={role === 'owner'} />
       )}

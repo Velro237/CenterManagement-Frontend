@@ -26,6 +26,7 @@ export function FrontDeskHome() {
       <SectionTitle>{t('dashboard.quick_actions')}</SectionTitle>
       <TileGrid>
         {rights.students ? <ActionTile primary icon="account-plus" label={t('students.new')} onPress={() => router.push('/student/new')} /> : null}
+        <ActionTile index={5} icon="calendar-start" testID="desk-intakes" label={t('intake.title')} onPress={() => router.push('/intakes')} />
         {rights.payments ? <ActionTile index={2} icon="cash-plus" label={t('payment.title')} onPress={() => router.push('/students')} /> : null}
       </TileGrid>
       <DeskTasksCard />

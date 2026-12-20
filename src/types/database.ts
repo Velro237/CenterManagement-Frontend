@@ -1051,14 +1051,14 @@ isOneToOne: false
                   ]
                 },"classes": {
                   Row: {
-                    "capacity": number | null,"centre_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"end_date": string,"id": string,"lesson_count": number | null,"level_id": string,"name": string,"room": string | null,"room_id": string | null,"schedule": NonNullable<Json>,"start_date": string,"status": string,"teacher_id": string | null,"time_slot_id": string | null,"updated_at": string
+                    "capacity": number | null,"centre_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"end_date": string,"id": string,"intake_label": string | null,"lesson_count": number | null,"level_id": string,"name": string,"registration": string,"room": string | null,"room_id": string | null,"schedule": NonNullable<Json>,"start_date": string,"status": string,"teacher_id": string | null,"time_slot_id": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "capacity"?: number | null,"centre_id": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"end_date": string,"id"?: string,"lesson_count"?: number | null,"level_id": string,"name": string,"room"?: string | null,"room_id"?: string | null,"schedule"?: NonNullable<Json>,"start_date": string,"status"?: string,"teacher_id"?: string | null,"time_slot_id"?: string | null,"updated_at"?: string
+                    "capacity"?: number | null,"centre_id": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"end_date": string,"id"?: string,"intake_label"?: string | null,"lesson_count"?: number | null,"level_id": string,"name": string,"registration"?: string,"room"?: string | null,"room_id"?: string | null,"schedule"?: NonNullable<Json>,"start_date": string,"status"?: string,"teacher_id"?: string | null,"time_slot_id"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "capacity"?: number | null,"centre_id"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"end_date"?: string,"id"?: string,"lesson_count"?: number | null,"level_id"?: string,"name"?: string,"room"?: string | null,"room_id"?: string | null,"schedule"?: NonNullable<Json>,"start_date"?: string,"status"?: string,"teacher_id"?: string | null,"time_slot_id"?: string | null,"updated_at"?: string
+                    "capacity"?: number | null,"centre_id"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"end_date"?: string,"id"?: string,"intake_label"?: string | null,"lesson_count"?: number | null,"level_id"?: string,"name"?: string,"registration"?: string,"room"?: string | null,"room_id"?: string | null,"schedule"?: NonNullable<Json>,"start_date"?: string,"status"?: string,"teacher_id"?: string | null,"time_slot_id"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -1746,6 +1746,68 @@ isOneToOne: false
       columns: ["student_membership_id"]
 isOneToOne: false
       referencedRelation: "memberships"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"intake_requests": {
+                  Row: {
+                    "cancel_reason": string | null,"centre_id": string,"class_id": string | null,"created_at": string,"created_by": string | null,"decided_at": string | null,"decided_by": string | null,"deleted_at": string | null,"enrolment_id": string | null,"id": string,"level_id": string,"note": string | null,"prospect_name": string | null,"prospect_phone": string | null,"source": string,"status": string,"student_id": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cancel_reason"?: string | null,"centre_id": string,"class_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"decided_at"?: string | null,"decided_by"?: string | null,"deleted_at"?: string | null,"enrolment_id"?: string | null,"id"?: string,"level_id": string,"note"?: string | null,"prospect_name"?: string | null,"prospect_phone"?: string | null,"source"?: string,"status"?: string,"student_id"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "cancel_reason"?: string | null,"centre_id"?: string,"class_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"decided_at"?: string | null,"decided_by"?: string | null,"deleted_at"?: string | null,"enrolment_id"?: string | null,"id"?: string,"level_id"?: string,"note"?: string | null,"prospect_name"?: string | null,"prospect_phone"?: string | null,"source"?: string,"status"?: string,"student_id"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "intake_requests_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "intake_requests_class_id_fkey"
+      columns: ["class_id"]
+isOneToOne: false
+      referencedRelation: "classes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "intake_requests_decided_by_fkey"
+      columns: ["decided_by"]
+isOneToOne: false
+      referencedRelation: "centre_students"
+      referencedColumns: ["student_id"]
+    },{
+      foreignKeyName: "intake_requests_decided_by_fkey"
+      columns: ["decided_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "intake_requests_enrolment_id_fkey"
+      columns: ["enrolment_id"]
+isOneToOne: false
+      referencedRelation: "enrolments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "intake_requests_level_id_fkey"
+      columns: ["level_id"]
+isOneToOne: false
+      referencedRelation: "levels"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "intake_requests_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "centre_students"
+      referencedColumns: ["student_id"]
+    },{
+      foreignKeyName: "intake_requests_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
                   ]
@@ -3456,6 +3518,9 @@ isOneToOne: false
 "add_mistakes":
 { Args: { "p_centre": string,"p_items": Json,"p_language"?: string,"p_level": Database["public"]['Enums']["level_code"],"p_profile": string,"p_source": string }; Returns: number
                            },
+"add_to_waitlist":
+{ Args: { "p_centre": string,"p_class"?: string,"p_level": string,"p_name"?: string,"p_note"?: string,"p_phone"?: string,"p_student"?: string }; Returns: Json
+                           },
 "adjust_fee":
 { Args: { "p_amount"?: number,"p_due_date"?: string,"p_fee": string,"p_reason"?: string }; Returns: Json
                            },
@@ -3617,6 +3682,9 @@ isOneToOne: false
                            },
 "can_print_report":
 { Args: { "p_report": string }; Returns: boolean
+                           },
+"cancel_intake_request":
+{ Args: { "p_reason"?: string,"p_request": string }; Returns: Json
                            },
 "case_file":
 { Args: { "p_case": string }; Returns: Json
@@ -3787,6 +3855,9 @@ isOneToOne: false
 "ingest_exam_fetch":
 { Args: { "p_error"?: string,"p_sessions": Json,"p_source": string }; Returns: Json
                            },
+"intake_register":
+{ Args: { "p_class": string,"p_create_fees"?: boolean,"p_note"?: string,"p_student": string }; Returns: Json
+                           },
 "invite_guardian":
 { Args: { "p_centre": string,"p_email"?: string,"p_full_name": string,"p_phone": string,"p_relation"?: string,"p_sees_finance"?: boolean,"p_student": string }; Returns: Json
                            },
@@ -3885,6 +3956,9 @@ isOneToOne: false
 "my_gamification":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"my_intakes":
+{ Args: { "p_centre": string,"p_student"?: string }; Returns: Json
+                           },
 "my_notification_prefs":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
@@ -3953,6 +4027,9 @@ isOneToOne: false
 "pending_provider_payments":
 { Args: { "p_limit"?: number,"p_min_age_minutes"?: number }; Returns: Json
                            },
+"plan_intake":
+{ Args: { "p_centre": string,"p_class": Json,"p_reason"?: string }; Returns: Json
+                           },
 "practice_sheet":
 { Args: { "p_session": string,"p_threshold"?: number }; Returns: Json
                            },
@@ -4012,6 +4089,9 @@ isOneToOne: false
                            },
 "reports_to_comment":
 { Args: { "p_centre": string }; Returns: Json
+                           },
+"request_intake":
+{ Args: { "p_class": string,"p_note"?: string,"p_student"?: string }; Returns: Json
                            },
 "request_meeting":
 { Args: { "p_alert"?: string,"p_centre": string,"p_note"?: string,"p_student": string }; Returns: string
@@ -4166,6 +4246,9 @@ isOneToOne: false
 "set_enrolment_result":
 { Args: { "p_enrolment": string,"p_reason"?: string,"p_status": string }; Returns: Json
                            },
+"set_intake":
+{ Args: { "p_capacity"?: number,"p_class": string,"p_label"?: string,"p_registration"?: string }; Returns: Json
+                           },
 "set_lesson_audio":
 { Args: { "p_lesson": string,"p_path": string }; Returns: undefined
                            },
@@ -4313,6 +4396,9 @@ isOneToOne: false
 "unregister_push_token":
 { Args: { "p_token": string }; Returns: undefined
                            },
+"upcoming_intakes":
+{ Args: { "p_centre": string,"p_level"?: string }; Returns: Json
+                           },
 "update_guardian_link":
 { Args: { "p_link": string,"p_reason"?: string,"p_relation"?: string,"p_sees_finance"?: boolean }; Returns: undefined
                            },
@@ -4324,6 +4410,9 @@ isOneToOne: false
                            },
 "verify_certificate":
 { Args: { "p_token": string }; Returns: Json
+                           },
+"waitlist_enrol":
+{ Args: { "p_class"?: string,"p_create_fees"?: boolean,"p_request": string,"p_student"?: string }; Returns: Json
                            },
 "week_timetable":
 { Args: { "p_centre": string,"p_room"?: string,"p_teacher"?: string,"p_week_start": string }; Returns: Json
