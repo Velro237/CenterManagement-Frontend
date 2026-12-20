@@ -29,8 +29,8 @@ function PushRegistrar() {
   return null;
 }
 
-/** Routes a signed-out visitor may open (login, public certificate check, password link from an invitation, entry redirect). */
-const PUBLIC_ROUTES = new Set(['login', 'verify', 'set-password']);
+/** Routes a signed-out visitor may open (login, sign-up without a centre, public certificate check, password link from an invitation, entry redirect). */
+const PUBLIC_ROUTES = new Set(['login', 'verify', 'set-password', 'register']);
 
 /**
  * Nothing renders before the session and the user's context are known: screens outside the tab group

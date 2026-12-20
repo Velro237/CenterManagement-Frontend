@@ -761,14 +761,14 @@ isOneToOne: false
                   ]
                 },"centres": {
                   Row: {
-                    "city": string,"commission_settings": NonNullable<Json>,"config": NonNullable<Json>,"contact": NonNullable<Json>,"created_at": string,"created_by": string | null,"deleted_at": string | null,"feature_overrides": NonNullable<Json>,"id": string,"languages": (string)[],"limits": NonNullable<Json>,"logo_path": string | null,"materials_model": string,"modules": NonNullable<Json>,"name": string,"organisation_id": string | null,"payment_policy": NonNullable<Json>,"plan_id": string | null,"plan_until": string | null,"settings": NonNullable<Json>,"status": string,"status_reason": string | null,"updated_at": string,"wholesale_price": number
+                    "city": string,"commission_settings": NonNullable<Json>,"config": NonNullable<Json>,"contact": NonNullable<Json>,"created_at": string,"created_by": string | null,"deleted_at": string | null,"feature_overrides": NonNullable<Json>,"id": string,"is_platform": boolean,"languages": (string)[],"limits": NonNullable<Json>,"logo_path": string | null,"materials_model": string,"modules": NonNullable<Json>,"name": string,"organisation_id": string | null,"payment_policy": NonNullable<Json>,"plan_id": string | null,"plan_until": string | null,"settings": NonNullable<Json>,"status": string,"status_reason": string | null,"updated_at": string,"wholesale_price": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "city": string,"commission_settings"?: NonNullable<Json>,"config"?: NonNullable<Json>,"contact"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"feature_overrides"?: NonNullable<Json>,"id"?: string,"languages"?: (string)[],"limits"?: NonNullable<Json>,"logo_path"?: string | null,"materials_model"?: string,"modules"?: NonNullable<Json>,"name": string,"organisation_id"?: string | null,"payment_policy"?: NonNullable<Json>,"plan_id"?: string | null,"plan_until"?: string | null,"settings"?: NonNullable<Json>,"status"?: string,"status_reason"?: string | null,"updated_at"?: string,"wholesale_price"?: number
+                    "city": string,"commission_settings"?: NonNullable<Json>,"config"?: NonNullable<Json>,"contact"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"feature_overrides"?: NonNullable<Json>,"id"?: string,"is_platform"?: boolean,"languages"?: (string)[],"limits"?: NonNullable<Json>,"logo_path"?: string | null,"materials_model"?: string,"modules"?: NonNullable<Json>,"name": string,"organisation_id"?: string | null,"payment_policy"?: NonNullable<Json>,"plan_id"?: string | null,"plan_until"?: string | null,"settings"?: NonNullable<Json>,"status"?: string,"status_reason"?: string | null,"updated_at"?: string,"wholesale_price"?: number
                   }
                   Update: {
-                    "city"?: string,"commission_settings"?: NonNullable<Json>,"config"?: NonNullable<Json>,"contact"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"feature_overrides"?: NonNullable<Json>,"id"?: string,"languages"?: (string)[],"limits"?: NonNullable<Json>,"logo_path"?: string | null,"materials_model"?: string,"modules"?: NonNullable<Json>,"name"?: string,"organisation_id"?: string | null,"payment_policy"?: NonNullable<Json>,"plan_id"?: string | null,"plan_until"?: string | null,"settings"?: NonNullable<Json>,"status"?: string,"status_reason"?: string | null,"updated_at"?: string,"wholesale_price"?: number
+                    "city"?: string,"commission_settings"?: NonNullable<Json>,"config"?: NonNullable<Json>,"contact"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"feature_overrides"?: NonNullable<Json>,"id"?: string,"is_platform"?: boolean,"languages"?: (string)[],"limits"?: NonNullable<Json>,"logo_path"?: string | null,"materials_model"?: string,"modules"?: NonNullable<Json>,"name"?: string,"organisation_id"?: string | null,"payment_policy"?: NonNullable<Json>,"plan_id"?: string | null,"plan_until"?: string | null,"settings"?: NonNullable<Json>,"status"?: string,"status_reason"?: string | null,"updated_at"?: string,"wholesale_price"?: number
                   }
                   Relationships: [
                     {
@@ -1876,6 +1876,44 @@ isOneToOne: false
                     {
       foreignKeyName: "languages_scheme_fk"
       columns: ["default_scheme"]
+isOneToOne: false
+      referencedRelation: "level_schemes"
+      referencedColumns: ["code"]
+    }
+                  ]
+                },"learner_profiles": {
+                  Row: {
+                    "certificates": NonNullable<Json>,"created_at": string,"created_by": string | null,"deleted_at": string | null,"goal": string,"goal_note": string | null,"has_certificates": boolean,"language": string,"level_key": string,"profile_id": string,"scheme": string,"source": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "certificates"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"goal": string,"goal_note"?: string | null,"has_certificates"?: boolean,"language": string,"level_key": string,"profile_id": string,"scheme": string,"source"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "certificates"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"goal"?: string,"goal_note"?: string | null,"has_certificates"?: boolean,"language"?: string,"level_key"?: string,"profile_id"?: string,"scheme"?: string,"source"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "learner_profiles_language_fkey"
+      columns: ["language"]
+isOneToOne: false
+      referencedRelation: "languages"
+      referencedColumns: ["code"]
+    },{
+      foreignKeyName: "learner_profiles_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: true
+      referencedRelation: "centre_students"
+      referencedColumns: ["student_id"]
+    },{
+      foreignKeyName: "learner_profiles_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "learner_profiles_scheme_fkey"
+      columns: ["scheme"]
 isOneToOne: false
       referencedRelation: "level_schemes"
       referencedColumns: ["code"]
@@ -4084,6 +4122,9 @@ isOneToOne: false
 "issue_reports":
 { Args: { "p_ids": (string)[] }; Returns: Json
                            },
+"learner_signup_options":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "learner_stats":
 { Args: { "p_class": string,"p_student": string }; Returns: Json
                            },
@@ -4178,6 +4219,9 @@ isOneToOne: false
                            },
 "my_intakes":
 { Args: { "p_centre": string,"p_student"?: string }; Returns: Json
+                           },
+"my_learner_profile":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "my_notification_prefs":
 { Args: Record<PropertyKey, never>; Returns: Json
@@ -4294,6 +4338,9 @@ isOneToOne: false
                            },
 "record_student_payment":
 { Args: { "p_amount": number,"p_captured_at"?: string,"p_centre": string,"p_client_key"?: string,"p_fee_ids"?: (string)[],"p_method": Database["public"]['Enums']["payment_method"],"p_note"?: string,"p_reference"?: string,"p_student": string }; Returns: Json
+                           },
+"register_learner":
+{ Args: { "p_certificates"?: Json,"p_email"?: string,"p_full_name": string,"p_goal": string,"p_goal_note"?: string,"p_language": string,"p_level_key": string,"p_phone"?: string,"p_ui_language"?: string }; Returns: Json
                            },
 "register_options":
 { Args: { "p_centre": string,"p_level": string }; Returns: Json

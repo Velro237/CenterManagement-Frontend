@@ -7,11 +7,13 @@ import { Button, Chip, List } from 'react-native-paper';
 import { myBooks } from '@/api/books';
 import { LEVELS } from '@/api/exams';
 import { getCatalogue, SKILL_ORDER } from '@/api/learning';
+import { myLearnerProfile } from '@/api/learner';
 import { myStudy, studyScope } from '@/api/languages';
 import { getStudentHome } from '@/api/student';
 import { useActive } from '@/auth/AuthProvider';
 import { AsyncView, EmptyState, Screen, SectionTitle, StatusChip } from '@/components/ui';
 import { itemIcon } from '@/features/learn/icons';
+import { LearnerPassCard } from '@/features/learner/LearnerPassCard';
 import { PassCard } from '@/features/student/StudentHome';
 import { languagesOf } from '@/lib/levels';
 import { useAsync, useReloadOnFocus } from '@/lib/useAsync';
@@ -27,6 +29,8 @@ export default function LearnTab() {
   const [pickedLang, setPickedLang] = useState<string | null>(null);
   // a student sees only their language(s) and level(s): from their classes, else their waiting list
   const study = useAsync(() => myStudy(centreId!), [centreId], !!centreId && isStudent);
+  // the level can change meanwhile (online learners edit it themselves)
+  useReloadOnFocus(study.reload, useFocusEffect);
   const scope = isStudent ? studyScope(study.data) : null;
   const enrolments = home.data?.enrolments ?? [];
   const languages = scope?.languages.length ? scope.languages : languagesOf(enrolments.length ? enrolments : [{ language: 'de' }]);
@@ -41,6 +45,11 @@ export default function LearnTab() {
   const cat = useAsync(() => getCatalogue(level, centreId, language), [level, centreId, language], !isStudent || (!home.loading && !study.loading));
   useReloadOnFocus(cat.reload, useFocusEffect);
   const books = useAsync(() => myBooks(centreId!), [centreId], !!centreId);
+  // a learner without a centre buys the pass of their own level (no class)
+  const online = isStudent && !!membership?.is_platform;
+  const learner = useAsync(() => myLearnerProfile(), [], online);
+  useReloadOnFocus(learner.reload, useFocusEffect);
+  const ownLevelId = study.data?.levels.find((s) => s.language === language && (s.code ?? s.level_key) === level)?.level_id ?? null;
 
   return (
     <Screen testID="learn-screen" refreshing={cat.loading} onRefresh={cat.reload}>
@@ -98,7 +107,9 @@ export default function LearnTab() {
             {isStudent && !c.has_pass ? (
               <>
                 <LockedNotice />
-                {home.data && enrInLang.some((e) => e.level === level && e.has_app_content !== false) ? <PassCard data={home.data} /> : null}
+                {online ? (
+                  learner.data && learner.data.language === language && learner.data.level_key === level ? <LearnerPassCard learner={learner.data} /> : null
+                ) : home.data && enrInLang.some((e) => e.level === level && e.has_app_content !== false) ? <PassCard data={home.data} /> : null}
               </>
             ) : isStudent ? (
               <StatusChip label={t('learn.unlocked', { level })} color="#0F9D58" />
@@ -125,7 +136,7 @@ export default function LearnTab() {
                       right={(p) => (i.locked ? <List.Icon {...p} icon="lock" /> : null)}
                       onPress={() => {
                         if (i.locked && i.skill !== 'sprechen') {
-                          const lv = enrInLang.find((e) => e.level === i.level)?.level_id;
+                          const lv = enrInLang.find((e) => e.level === i.level)?.level_id ?? (i.level === level ? ownLevelId : null);
                           if (lv && membership?.materials_model !== 'centre_wholesale') router.push(`/pass/${lv}`);
                           return;
                         }

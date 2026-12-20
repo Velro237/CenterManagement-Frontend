@@ -2763,7 +2763,9 @@
     "intake_ended": "Dieser Kurs ist beendet.",
     "language_in_use": "Diese Sprache hat noch Niveaus: zuerst entfernen.",
     "language_not_offered": "Dieses Zentrum unterrichtet diese Sprache nicht. Die Plattform kann sie ergänzen.",
-    "language_required": "Mindestens eine Sprache wählen."
+    "language_required": "Mindestens eine Sprache wählen.",
+    "account_exists": "Mit dieser Adresse gibt es schon ein Konto. Bitte melde dich an.",
+    "weak_password": "Passwort zu schwach: mindestens 8 Zeichen."
   },
   "ui": {
     "group_messages": "Nachrichten",
@@ -3106,5 +3108,11 @@
     "done_list": "Kein offener Kurs: {{name}} steht auf der Warteliste {{level}}.",
     "done_all_one": "{{count}} Schüler ins nächste Niveau eingeschrieben.",
     "done_all_other": "{{count}} Schüler ins nächste Niveau eingeschrieben."
+  },
+  "solo": {
+    "register_cta": "Konto ohne Sprachzentrum erstellen",
+    "no_centre_hint": "Du kannst die App auch selbstständig nutzen, ohne Sprachzentrum.",
+    "use_without_centre": "App ohne Zentrum nutzen",
+    "my_profile": "Mein Lernprofil"
   }
 }

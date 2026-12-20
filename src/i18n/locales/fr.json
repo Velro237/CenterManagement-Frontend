@@ -2763,7 +2763,9 @@
     "intake_ended": "Ce cours est terminé.",
     "language_in_use": "Cette langue a encore des niveaux : supprimez-les d'abord.",
     "language_not_offered": "Ce centre n'enseigne pas cette langue. La plateforme peut l'ajouter.",
-    "language_required": "Choisissez au moins une langue."
+    "language_required": "Choisissez au moins une langue.",
+    "account_exists": "Un compte existe déjà avec cette adresse. Connectez-vous.",
+    "weak_password": "Mot de passe trop faible : au moins 8 caractères."
   },
   "ui": {
     "group_messages": "Messages",
@@ -3106,5 +3108,11 @@
     "done_list": "Pas de cours ouvert : {{name}} est en liste d'attente {{level}}.",
     "done_all_one": "{{count}} élève inscrit au niveau suivant.",
     "done_all_other": "{{count}} élèves inscrits au niveau suivant."
+  },
+  "solo": {
+    "register_cta": "Créer un compte sans centre de langues",
+    "no_centre_hint": "Vous pouvez aussi utiliser l'application seul(e), sans centre de langues.",
+    "use_without_centre": "Utiliser l'application sans centre",
+    "my_profile": "Mon profil d'apprentissage"
   }
 }

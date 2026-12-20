@@ -1,4 +1,4 @@
-import { Redirect } from 'expo-router';
+import { Redirect, router } from 'expo-router';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
@@ -184,6 +184,9 @@ export default function LoginScreen() {
             {error}
           </HelperText>
         ) : null}
+        <Button testID="login-register" mode="outlined" icon="account-plus-outline" onPress={() => router.push('/register')}>
+          {t('solo.register_cta')}
+        </Button>
         {SHOW_DEMO_HINT ? (
           <Text variant="bodySmall" style={styles.hint}>
             {t('auth.demo_hint')}

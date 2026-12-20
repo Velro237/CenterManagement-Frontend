@@ -2763,7 +2763,9 @@
     "intake_ended": "This course has ended.",
     "language_in_use": "This language still has levels: remove them first.",
     "language_not_offered": "This centre does not teach this language. The platform can add it.",
-    "language_required": "Pick at least one language."
+    "language_required": "Pick at least one language.",
+    "account_exists": "An account with this address already exists. Please sign in.",
+    "weak_password": "Password too weak: at least 8 characters."
   },
   "ui": {
     "group_messages": "Messages",
@@ -3106,5 +3108,11 @@
     "done_list": "No open course: {{name}} is on the {{level}} waiting list.",
     "done_all_one": "{{count}} student moved up.",
     "done_all_other": "{{count}} students moved up."
+  },
+  "solo": {
+    "register_cta": "Create an account without a language centre",
+    "no_centre_hint": "You can also use the app on your own, without a language centre.",
+    "use_without_centre": "Use the app without a centre",
+    "my_profile": "My learning profile"
   }
 }
