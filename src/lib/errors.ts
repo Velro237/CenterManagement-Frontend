@@ -23,6 +23,8 @@ const GENERIC: [RegExp, string][] = [
   [/^language \S+ still has levels$/i, 'errors.language_in_use'],
   [/^language \S+ is not taught by this centre$/i, 'errors.language_not_offered'],
   [/^at least one language required$/i, 'errors.language_required'],
+  [/^scores_incomplete/i, 'errors.scores_incomplete'],
+  [/^score out of range/i, 'errors.score_range'],
   [/^absence in the past$/i, 'errors.absence_past'],
   [/^substitute (must be|is the class teacher)/i, 'errors.substitute_teacher'],
   [/^network: the network head/i, 'errors.network_owner'],

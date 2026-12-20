@@ -735,14 +735,14 @@ isOneToOne: false
                   ]
                 },"centre_exams": {
                   Row: {
-                    "centre_id": string,"class_id": string | null,"created_at": string,"created_by": string | null,"date": string,"deleted_at": string | null,"id": string,"level": Database["public"]['Enums']["level_code"] | null,"level_key": string | null,"max_points_per_module": number,"room": string | null,"start_time": string | null,"title": string | null,"type": string,"updated_at": string
+                    "centre_id": string,"class_id": string | null,"created_at": string,"created_by": string | null,"date": string,"deleted_at": string | null,"format": string | null,"id": string,"level": Database["public"]['Enums']["level_code"] | null,"level_key": string | null,"max_points_per_module": number,"module_max": Json | null,"room": string | null,"start_time": string | null,"title": string | null,"type": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "centre_id": string,"class_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"date": string,"deleted_at"?: string | null,"id"?: string,"level"?: Database["public"]['Enums']["level_code"] | null,"level_key"?: string | null,"max_points_per_module"?: number,"room"?: string | null,"start_time"?: string | null,"title"?: string | null,"type": string,"updated_at"?: string
+                    "centre_id": string,"class_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"date": string,"deleted_at"?: string | null,"format"?: string | null,"id"?: string,"level"?: Database["public"]['Enums']["level_code"] | null,"level_key"?: string | null,"max_points_per_module": number,"module_max"?: Json | null,"room"?: string | null,"start_time"?: string | null,"title"?: string | null,"type": string,"updated_at"?: string
                   }
                   Update: {
-                    "centre_id"?: string,"class_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"date"?: string,"deleted_at"?: string | null,"id"?: string,"level"?: Database["public"]['Enums']["level_code"] | null,"level_key"?: string | null,"max_points_per_module"?: number,"room"?: string | null,"start_time"?: string | null,"title"?: string | null,"type"?: string,"updated_at"?: string
+                    "centre_id"?: string,"class_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"date"?: string,"deleted_at"?: string | null,"format"?: string | null,"id"?: string,"level"?: Database["public"]['Enums']["level_code"] | null,"level_key"?: string | null,"max_points_per_module"?: number,"module_max"?: Json | null,"room"?: string | null,"start_time"?: string | null,"title"?: string | null,"type"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -1475,14 +1475,14 @@ isOneToOne: false
                   ]
                 },"exam_results": {
                   Row: {
-                    "centre_exam_id": string | null,"centre_id": string,"certificate_date": string | null,"certificate_photo_path": string | null,"created_at": string,"created_by": string | null,"date": string,"deleted_at": string | null,"exam_kind": string,"horen": number | null,"id": string,"language": string,"lesen": number | null,"level": Database["public"]['Enums']["level_code"] | null,"level_key": string | null,"max_points_per_module": number,"official_exam_session_id": string | null,"passed": boolean | null,"provider": string | null,"schreiben": number | null,"sprechen": number | null,"student_id": string,"total": number | null,"updated_at": string
+                    "centre_exam_id": string | null,"centre_id": string,"certificate_date": string | null,"certificate_photo_path": string | null,"created_at": string,"created_by": string | null,"date": string,"deleted_at": string | null,"exam_kind": string,"format": string | null,"horen": number | null,"id": string,"language": string,"lesen": number | null,"level": Database["public"]['Enums']["level_code"] | null,"level_key": string | null,"max_points_per_module": number,"module_max": Json | null,"official_exam_session_id": string | null,"passed": boolean | null,"provider": string | null,"schreiben": number | null,"sprechen": number | null,"student_id": string,"total": number | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "centre_exam_id"?: string | null,"centre_id": string,"certificate_date"?: string | null,"certificate_photo_path"?: string | null,"created_at"?: string,"created_by"?: string | null,"date": string,"deleted_at"?: string | null,"exam_kind"?: string,"horen"?: number | null,"id"?: string,"language"?: string,"lesen"?: number | null,"level"?: Database["public"]['Enums']["level_code"] | null,"level_key"?: string | null,"max_points_per_module"?: number,"official_exam_session_id"?: string | null,"passed"?: boolean | null,"provider"?: string | null,"schreiben"?: number | null,"sprechen"?: number | null,"student_id": string,"total"?: never,"updated_at"?: string
+                    "centre_exam_id"?: string | null,"centre_id": string,"certificate_date"?: string | null,"certificate_photo_path"?: string | null,"created_at"?: string,"created_by"?: string | null,"date": string,"deleted_at"?: string | null,"exam_kind"?: string,"format"?: string | null,"horen"?: number | null,"id"?: string,"language"?: string,"lesen"?: number | null,"level"?: Database["public"]['Enums']["level_code"] | null,"level_key"?: string | null,"max_points_per_module"?: number,"module_max"?: Json | null,"official_exam_session_id"?: string | null,"passed"?: boolean | null,"provider"?: string | null,"schreiben"?: number | null,"sprechen"?: number | null,"student_id": string,"total"?: never,"updated_at"?: string
                   }
                   Update: {
-                    "centre_exam_id"?: string | null,"centre_id"?: string,"certificate_date"?: string | null,"certificate_photo_path"?: string | null,"created_at"?: string,"created_by"?: string | null,"date"?: string,"deleted_at"?: string | null,"exam_kind"?: string,"horen"?: number | null,"id"?: string,"language"?: string,"lesen"?: number | null,"level"?: Database["public"]['Enums']["level_code"] | null,"level_key"?: string | null,"max_points_per_module"?: number,"official_exam_session_id"?: string | null,"passed"?: boolean | null,"provider"?: string | null,"schreiben"?: number | null,"sprechen"?: number | null,"student_id"?: string,"total"?: never,"updated_at"?: string
+                    "centre_exam_id"?: string | null,"centre_id"?: string,"certificate_date"?: string | null,"certificate_photo_path"?: string | null,"created_at"?: string,"created_by"?: string | null,"date"?: string,"deleted_at"?: string | null,"exam_kind"?: string,"format"?: string | null,"horen"?: number | null,"id"?: string,"language"?: string,"lesen"?: number | null,"level"?: Database["public"]['Enums']["level_code"] | null,"level_key"?: string | null,"max_points_per_module"?: number,"module_max"?: Json | null,"official_exam_session_id"?: string | null,"passed"?: boolean | null,"provider"?: string | null,"schreiben"?: number | null,"sprechen"?: number | null,"student_id"?: string,"total"?: never,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -3576,16 +3576,10 @@ isOneToOne: false
                   ]
                 },"exam_results_flags": {
                   Row: {
-                    "centre_exam_id": string | null,"centre_id": string,"certificate_date": string | null,"certificate_photo_path": string | null,"certificate_valid_until": string | null,"certificate_validity": string | null,"created_at": string,"created_by": string | null,"date": string,"deleted_at": string | null,"exam_kind": string,"has_low_module": boolean | null,"horen": number | null,"horen_pct": number | null,"id": string,"lesen": number | null,"lesen_pct": number | null,"level": Database["public"]['Enums']["level_code"] | null,"low_modules": (string)[] | null,"max_points_per_module": number,"official_exam_session_id": string | null,"passed": boolean | null,"provider": string | null,"schreiben": number | null,"schreiben_pct": number | null,"sprechen": number | null,"sprechen_pct": number | null,"student_id": string,"total": number | null,"total_pct": number | null,"updated_at": string
+                    "centre_exam_id": string | null,"centre_id": string,"certificate_date": string | null,"certificate_photo_path": string | null,"certificate_valid_until": string | null,"certificate_validity": string | null,"created_at": string,"created_by": string | null,"date": string,"deleted_at": string | null,"exam_kind": string,"format": string | null,"has_low_module": boolean | null,"horen": number | null,"horen_pct": number | null,"id": string,"language": string,"lesen": number | null,"lesen_pct": number | null,"level": Database["public"]['Enums']["level_code"] | null,"level_key": string | null,"low_modules": (string)[] | null,"max_points_per_module": number,"module_max": Json | null,"official_exam_session_id": string | null,"passed": boolean | null,"provider": string | null,"schreiben": number | null,"schreiben_pct": number | null,"sprechen": number | null,"sprechen_pct": number | null,"student_id": string,"total": number | null,"total_pct": number | null,"updated_at": string
                   }
                   ComputedFields: never
-                  Insert: {
-                           "centre_exam_id"?: string | null,"centre_id"?: string | null,"certificate_date"?: string | null,"certificate_photo_path"?: string | null,"certificate_valid_until"?: never,"certificate_validity"?: never,"created_at"?: string | null,"created_by"?: string | null,"date"?: string | null,"deleted_at"?: string | null,"exam_kind"?: string | null,"has_low_module"?: never,"horen"?: number | null,"horen_pct"?: never,"id"?: string | null,"lesen"?: number | null,"lesen_pct"?: never,"level"?: Database["public"]['Enums']["level_code"] | null,"low_modules"?: never,"max_points_per_module"?: number | null,"official_exam_session_id"?: string | null,"passed"?: boolean | null,"provider"?: string | null,"schreiben"?: number | null,"schreiben_pct"?: never,"sprechen"?: number | null,"sprechen_pct"?: never,"student_id"?: string | null,"total"?: number | null,"total_pct"?: never,"updated_at"?: string | null
-                         }
-                        Update: {
-                           "centre_exam_id"?: string | null,"centre_id"?: string | null,"certificate_date"?: string | null,"certificate_photo_path"?: string | null,"certificate_valid_until"?: never,"certificate_validity"?: never,"created_at"?: string | null,"created_by"?: string | null,"date"?: string | null,"deleted_at"?: string | null,"exam_kind"?: string | null,"has_low_module"?: never,"horen"?: number | null,"horen_pct"?: never,"id"?: string | null,"lesen"?: number | null,"lesen_pct"?: never,"level"?: Database["public"]['Enums']["level_code"] | null,"low_modules"?: never,"max_points_per_module"?: number | null,"official_exam_session_id"?: string | null,"passed"?: boolean | null,"provider"?: string | null,"schreiben"?: number | null,"schreiben_pct"?: never,"sprechen"?: number | null,"sprechen_pct"?: never,"student_id"?: string | null,"total"?: number | null,"total_pct"?: never,"updated_at"?: string | null
-                         }
-                        Relationships: [
+                  Relationships: [
                     {
       foreignKeyName: "exam_results_centre_exam_id_fkey"
       columns: ["centre_exam_id"]
@@ -3598,6 +3592,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "centres"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "exam_results_language_fkey"
+      columns: ["language"]
+isOneToOne: false
+      referencedRelation: "languages"
+      referencedColumns: ["code"]
     },{
       foreignKeyName: "exam_results_official_exam_session_id_fkey"
       columns: ["official_exam_session_id"]
@@ -3909,6 +3909,9 @@ isOneToOne: false
 "centre_pass_rule":
 { Args: { "p_centre": string }; Returns: Json
                            },
+"centre_pass_rule_base":
+{ Args: { "p_centre": string }; Returns: Json
+                           },
 "centre_trends":
 { Args: { "p_centre": string,"p_months"?: number }; Returns: Json
                            },
@@ -4049,6 +4052,9 @@ isOneToOne: false
 { Args: { "p_assignment": string,"p_rows": Json }; Returns: number
                            },
 "grade_sheet":
+{ Args: { "p_assessment"?: string,"p_class": string }; Returns: Json
+                           },
+"grade_sheet_base":
 { Args: { "p_assessment"?: string,"p_class": string }; Returns: Json
                            },
 "grade_submission":
@@ -4472,6 +4478,9 @@ isOneToOne: false
 "save_grade_sheet":
 { Args: { "p_assessment": string,"p_class": string,"p_date": string,"p_max": number,"p_old_name"?: string,"p_rows": Json }; Returns: Json
                            },
+"save_grade_sheet_base":
+{ Args: { "p_assessment": string,"p_class": string,"p_date": string,"p_max": number,"p_old_name"?: string,"p_rows": Json }; Returns: Json
+                           },
 "save_notification_template":
 { Args: { "p_body": string,"p_centre": string,"p_kind": string,"p_lang": string }; Returns: undefined
                            },
@@ -4513,6 +4522,9 @@ isOneToOne: false
                            },
 "set_enrolment_result":
 { Args: { "p_enrolment": string,"p_reason"?: string,"p_status": string }; Returns: Json
+                           },
+"set_grading_scale":
+{ Args: { "p_centre": string,"p_format": string,"p_scale": number }; Returns: Json
                            },
 "set_intake":
 { Args: { "p_capacity"?: number,"p_class": string,"p_label"?: string,"p_registration"?: string }; Returns: Json

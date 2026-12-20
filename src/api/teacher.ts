@@ -185,7 +185,7 @@ export interface CentreExamRow {
   id: string;
   centre_id: string;
   class_id: string | null;
-  type: 'placement' | 'end_of_level' | 'mock';
+  type: 'placement' | 'partial' | 'end_of_level' | 'mock';
   title: string | null;
   level: string | null;
   level_key?: string | null;
@@ -193,14 +193,57 @@ export interface CentreExamRow {
   start_time: string | null;
   room: string | null;
   max_points_per_module: number;
+  /** goethe (standard) / telc / osd; filled from the centre settings when left out */
+  format?: ExamFormat | null;
+  /** maximum points per module; filled from the centre scale and format when left out */
+  module_max?: ModuleMax | null;
   class?: { name: string } | null;
+}
+
+export const EXAM_MODULES = ['lesen', 'horen', 'schreiben', 'sprechen'] as const;
+export type ExamModule = (typeof EXAM_MODULES)[number];
+export type ModuleMax = Record<ExamModule, number>;
+export type ExamFormat = 'goethe' | 'telc' | 'osd';
+export const EXAM_FORMATS: ExamFormat[] = ['goethe', 'telc', 'osd'];
+
+/** Mirror of app.format_module_max: Goethe / ÖSD the centre scale for each module, telc the B1/B2 points. */
+export function formatModuleMax(format: ExamFormat, scale: number): ModuleMax {
+  if (format === 'telc') return { lesen: 105, horen: 75, schreiben: 45, sprechen: 75 };
+  return { lesen: scale, horen: scale, schreiben: scale, sprechen: scale };
+}
+
+/** Maximum per module of an exam (older rows without module_max: the single maximum). */
+export function examModuleMax(e: Pick<CentreExamRow, 'max_points_per_module' | 'module_max'>): ModuleMax {
+  const m = e.module_max;
+  const d = Number(e.max_points_per_module);
+  return { lesen: Number(m?.lesen ?? d), horen: Number(m?.horen ?? d), schreiben: Number(m?.schreiben ?? d), sprechen: Number(m?.sprechen ?? d) };
+}
+
+type ScoreRow = Record<ExamModule, number | null>;
+
+/**
+ * Mirror of app.format_pass. Goethe / ÖSD: overall mark and (optional) minimum per module.
+ * telc: written part (Lesen, Hören, Schreiben) and oral part (Sprechen) each reach the pass mark.
+ * null while the row is incomplete.
+ */
+export function formatPass(format: ExamFormat, rule: { pass_mark: number; module_min: number | null }, max: ModuleMax, r: ScoreRow): boolean | null {
+  if (EXAM_MODULES.some((m) => r[m] == null)) return null;
+  const v = r as Record<ExamModule, number>;
+  if (format === 'telc') {
+    const written = (100 * (v.lesen + v.horen + v.schreiben)) / (max.lesen + max.horen + max.schreiben);
+    return written >= rule.pass_mark && (100 * v.sprechen) / max.sprechen >= rule.pass_mark;
+  }
+  if (rule.module_min != null && EXAM_MODULES.some((m) => (100 * v[m]) / max[m] < (rule.module_min as number))) return false;
+  const sum = EXAM_MODULES.reduce((a, m) => a + v[m], 0);
+  const total = EXAM_MODULES.reduce((a, m) => a + max[m], 0);
+  return (100 * sum) / total >= rule.pass_mark;
 }
 
 export async function listCentreExams(centreId: string): Promise<CentreExamRow[]> {
   return unwrap(await supabase.from('centre_exams').select('*, class:classes(name)').eq('centre_id', centreId).order('date', { ascending: false })) as unknown as CentreExamRow[];
 }
 
-export async function createCentreExam(e: Omit<CentreExamRow, 'id' | 'class'>) {
+export async function createCentreExam(e: Omit<CentreExamRow, 'id' | 'class' | 'max_points_per_module'> & { max_points_per_module?: number }) {
   return unwrap(await supabase.from('centre_exams').insert(e as never).select('id').single()) as { id: string };
 }
 
@@ -216,12 +259,13 @@ export interface ExamResultFlags {
   passed: boolean | null;
   low_modules: string[];
   max_points_per_module: number;
+  module_max?: ModuleMax | null;
 }
 
 export async function getExamWithResults(examId: string) {
   const exam = unwrap(await supabase.from('centre_exams').select('*, class:classes(name)').eq('id', examId).single()) as unknown as CentreExamRow;
   const [results, enr] = await Promise.all([
-    supabase.from('exam_results_flags').select('id, student_id, lesen, horen, schreiben, sprechen, total, total_pct, passed, low_modules, max_points_per_module').eq('centre_exam_id', examId),
+    supabase.from('exam_results_flags').select('id, student_id, lesen, horen, schreiben, sprechen, total, total_pct, passed, low_modules, max_points_per_module, module_max').eq('centre_exam_id', examId),
     exam.class_id ? supabase.from('enrolments').select('student:profiles(id, full_name)').eq('class_id', exam.class_id) : Promise.resolve({ data: [], error: null }),
   ]);
   const res = unwrap(results) as unknown as ExamResultFlags[];
@@ -233,7 +277,16 @@ export async function saveExamResults(examId: string, rows: { student_id: string
   return unwrap(await supabase.rpc('save_exam_results', { p_exam: examId, p_rows: rows as never })) as number;
 }
 
-/** Client-side mirror of app.low_modules (used for live flags while typing). */
-export function lowModules(r: { lesen: number | null; horen: number | null; schreiben: number | null; sprechen: number | null }, max: number, threshold = 60): string[] {
-  return (['lesen', 'horen', 'schreiben', 'sprechen'] as const).filter((m) => r[m] != null && max > 0 && (100 * (r[m] as number)) / max < threshold);
+/** Client-side mirror of the <60 % flags of exam_results_flags (live while typing); max per module or one for all. */
+export function lowModules(r: { lesen: number | null; horen: number | null; schreiben: number | null; sprechen: number | null }, max: number | ModuleMax, threshold = 60): string[] {
+  const mx = (m: ExamModule) => (typeof max === 'number' ? max : max[m]);
+  return EXAM_MODULES.filter((m) => r[m] != null && mx(m) > 0 && (100 * (r[m] as number)) / mx(m) < threshold);
+}
+
+/** Students whose row has one to three scores (all four or none may be saved). */
+export function incompleteRows<T extends { student_id: string } & Partial<ScoreRow>>(rows: T[]): string[] {
+  return rows.filter((r) => {
+    const n = EXAM_MODULES.filter((m) => r[m] != null).length;
+    return n > 0 && n < 4;
+  }).map((r) => r.student_id);
 }

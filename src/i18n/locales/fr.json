@@ -488,7 +488,8 @@
     "type": {
       "placement": "Test de niveau",
       "end_of_level": "Fin de niveau",
-      "mock": "Examen blanc"
+      "mock": "Examen blanc",
+      "partial": "Examen partiel"
     },
     "date": "Date (JJ-MM-AAAA)",
     "max_points": "Points max par module",
@@ -540,7 +541,33 @@
       "warn_10_months": "10 mois",
       "warn_11_months": "11 mois",
       "expired": "Expiré"
-    }
+    },
+    "module_telc": {
+      "lesen": "Lesen + Sprachbausteine",
+      "horen": "Hören",
+      "schreiben": "Schreiben",
+      "sprechen": "Sprechen"
+    },
+    "format": {
+      "goethe": "Goethe (standard)",
+      "telc": "telc",
+      "osd": "ÖSD"
+    },
+    "format_label": "Format d'examen",
+    "format_hint": {
+      "goethe": "Même maximum pour les 4 modules. Réussite : moyenne et minimum par module selon la règle du centre.",
+      "osd": "Même maximum pour les 4 modules. Réussite : moyenne et minimum par module selon la règle du centre.",
+      "telc": "telc : partie écrite (Lesen + Sprachbausteine, Hören, Schreiben) et partie orale (Sprechen) doivent chacune atteindre la note de réussite."
+    },
+    "max_invalid": "Maximum par module : un nombre entre 1 et 1000.",
+    "complete_hint": "Saisissez les 4 modules d'un étudiant, ou laissez sa ligne vide s'il n'a pas encore passé l'examen.",
+    "telc_hint": "telc : la partie écrite et la partie orale doivent chacune atteindre la note de réussite.",
+    "invalid_scores": "Valeur hors barème : {{list}}. Corrigez pour pouvoir enregistrer.",
+    "incomplete_rows": "Ligne incomplète : {{names}}. Saisissez les 4 modules ou videz la ligne.",
+    "nothing_changed": "Aucune modification à enregistrer.",
+    "not_passed": "Non réussi",
+    "row_bad": "Valeur hors barème",
+    "row_incomplete": "4 modules ou aucun"
   },
   "student": {
     "hello": "Bonjour {{name}}",
@@ -2800,7 +2827,9 @@
     "language_in_use": "Cette langue a encore des niveaux : supprimez-les d'abord.",
     "language_not_offered": "Ce centre n'enseigne pas cette langue. La plateforme peut l'ajouter.",
     "language_required": "Choisissez au moins une langue.",
-    "contact_in_use": "Ce numéro ou cet e-mail appartient déjà à une autre personne. Indiquez le vôtre ou demandez au secrétariat."
+    "contact_in_use": "Ce numéro ou cet e-mail appartient déjà à une autre personne. Indiquez le vôtre ou demandez au secrétariat.",
+    "scores_incomplete": "Chaque étudiant doit avoir les 4 modules ou aucun.",
+    "score_range": "Une note dépasse le maximum du module."
   },
   "ui": {
     "group_messages": "Messages",
@@ -3245,5 +3274,16 @@
       "vocab": "Vocabulaire",
       "test": "Test général"
     }
+  },
+  "scale": {
+    "title": "Barème des notes",
+    "intro": "Points par module pour les nouveaux examens, et format d'examen. Le plus souvent : sur 60.",
+    "points": "Points par module",
+    "points_hint": "Chaque module sera noté sur {{n}}.",
+    "range": "Un nombre entre 1 et 1000.",
+    "telc": "telc : Lesen + Sprachbausteine {{lesen}}, Hören {{horen}}, Schreiben {{schreiben}}, Sprechen {{sprechen}} (modifiable par examen).",
+    "forward_only": "S'applique aux nouveaux examens ; les examens existants gardent leur barème.",
+    "saved": "Barème enregistré.",
+    "menu": "Barème et règle de réussite"
   }
 }

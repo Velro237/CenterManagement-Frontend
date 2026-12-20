@@ -42,6 +42,10 @@ Phase 2 is complete (P2-1 to P2-14, daily routine e2e for A–E). Next work come
 
 - Übungen tab (2026-12-20): `src/app/(app)/exercises.tsx`, `getExerciseCatalogue`, rule + per-area score in `ExercisePlayer`, Learn filters out global grammar/vocab/tests for students. Jest `exercises.test.tsx`, e2e `m37-exercises.spec.ts`.
 
+## Grading scales (2026-12-20)
+- Owner / branch manager: "Barème et règle de réussite" screen sets points per module (default 60) and the exam format (Goethe standard, telc, ÖSD). New exam type "Examen partiel"; teachers plan exams for their own courses. Results screen: maximum per module (telc: Lesen + Sprachbausteine 105, Hören 75, Schreiben 45, Sprechen 75), a row needs all four scores or none, out-of-range values and incomplete rows are named next to the row and above the save button. Grade sheet proposes the centre scale and refuses incomplete rows. e2e `m37-grading-scales`.
+
+
 ## Partial / known issues
 - On web, photos/audio of a queued offline submission live as blob URLs, so they survive only until the tab is closed; on Android/iOS they are file URIs in the app cache and normally survive restarts (the OS may clear the cache under storage pressure).
 - The payment method picker on the pass screen is display-only while the mock provider is active.

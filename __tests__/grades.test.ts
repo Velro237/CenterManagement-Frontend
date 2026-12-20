@@ -53,3 +53,17 @@ describe('grade sheet', () => {
     }
   });
 });
+
+describe('incompleteStudents', () => {
+  it('flags students left with one to three scores after the edits', () => {
+    const { incompleteStudents } = jest.requireActual('@/api/grades');
+    const saved = [
+      { student_id: 'a', full_name: 'A', enrolment_id: 'e', status: 'active', scores: { lesen: 20, horen: 20, schreiben: 20, sprechen: 20 }, pass: {} },
+      { student_id: 'b', full_name: 'B', enrolment_id: 'f', status: 'active', scores: {}, pass: {} },
+    ];
+    expect(incompleteStudents(saved, { a: { sprechen: '' } })).toEqual(['a']);
+    expect(incompleteStudents(saved, { a: { lesen: '', horen: '', schreiben: '', sprechen: '' } })).toEqual([]);
+    expect(incompleteStudents(saved, { b: { lesen: '40' } })).toEqual(['b']);
+    expect(incompleteStudents(saved, { b: { lesen: '40', horen: '40', schreiben: '40', sprechen: '40' } })).toEqual([]);
+  });
+});
