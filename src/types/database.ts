@@ -1639,17 +1639,23 @@ isOneToOne: false
                   ]
                 },"grades": {
                   Row: {
-                    "assessment": string,"centre_id": string,"class_assessment_id": string | null,"class_id": string,"created_at": string,"created_by": string | null,"date": string,"deleted_at": string | null,"id": string,"max_score": number,"module": Database["public"]['Enums']["skill"] | null,"score": number,"student_id": string,"updated_at": string
+                    "assessment": string,"centre_exam_id": string | null,"centre_id": string,"class_assessment_id": string | null,"class_id": string,"created_at": string,"created_by": string | null,"date": string,"deleted_at": string | null,"id": string,"max_score": number,"module": Database["public"]['Enums']["skill"] | null,"score": number,"student_id": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "assessment": string,"centre_id": string,"class_assessment_id"?: string | null,"class_id": string,"created_at"?: string,"created_by"?: string | null,"date"?: string,"deleted_at"?: string | null,"id"?: string,"max_score"?: number,"module"?: Database["public"]['Enums']["skill"] | null,"score": number,"student_id": string,"updated_at"?: string
+                    "assessment": string,"centre_exam_id"?: string | null,"centre_id": string,"class_assessment_id"?: string | null,"class_id": string,"created_at"?: string,"created_by"?: string | null,"date"?: string,"deleted_at"?: string | null,"id"?: string,"max_score"?: number,"module"?: Database["public"]['Enums']["skill"] | null,"score": number,"student_id": string,"updated_at"?: string
                   }
                   Update: {
-                    "assessment"?: string,"centre_id"?: string,"class_assessment_id"?: string | null,"class_id"?: string,"created_at"?: string,"created_by"?: string | null,"date"?: string,"deleted_at"?: string | null,"id"?: string,"max_score"?: number,"module"?: Database["public"]['Enums']["skill"] | null,"score"?: number,"student_id"?: string,"updated_at"?: string
+                    "assessment"?: string,"centre_exam_id"?: string | null,"centre_id"?: string,"class_assessment_id"?: string | null,"class_id"?: string,"created_at"?: string,"created_by"?: string | null,"date"?: string,"deleted_at"?: string | null,"id"?: string,"max_score"?: number,"module"?: Database["public"]['Enums']["skill"] | null,"score"?: number,"student_id"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "grades_centre_exam_id_fkey"
+      columns: ["centre_exam_id"]
+isOneToOne: false
+      referencedRelation: "centre_exams"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "grades_centre_id_fkey"
       columns: ["centre_id"]
 isOneToOne: false
@@ -3695,6 +3701,9 @@ isOneToOne: false
 "centre_has_module":
 { Args: { "p_centre": string,"p_key": string }; Returns: boolean
                            },
+"centre_pass_rule":
+{ Args: { "p_centre": string }; Returns: Json
+                           },
 "centre_trends":
 { Args: { "p_centre": string,"p_months"?: number }; Returns: Json
                            },
@@ -3824,6 +3833,9 @@ isOneToOne: false
                            },
 "grade_in_class":
 { Args: { "p_assignment": string,"p_rows": Json }; Returns: number
+                           },
+"grade_sheet":
+{ Args: { "p_assessment"?: string,"p_class": string }; Returns: Json
                            },
 "grade_submission":
 { Args: { "p_audio_path"?: string,"p_feedback"?: string,"p_score": number,"p_submission": string }; Returns: undefined
@@ -4189,6 +4201,9 @@ isOneToOne: false
 "save_fee_plan":
 { Args: { "p_centre": string,"p_id"?: string,"p_plan": Json }; Returns: string
                            },
+"save_grade_sheet":
+{ Args: { "p_assessment": string,"p_class": string,"p_date": string,"p_max": number,"p_old_name"?: string,"p_rows": Json }; Returns: Json
+                           },
 "save_notification_template":
 { Args: { "p_body": string,"p_centre": string,"p_kind": string,"p_lang": string }; Returns: undefined
                            },
@@ -4248,6 +4263,9 @@ isOneToOne: false
                            },
 "set_notification_pref":
 { Args: { "p_channel": string,"p_enabled": boolean,"p_kind": string }; Returns: undefined
+                           },
+"set_pass_rule":
+{ Args: { "p_apply_to_plans"?: boolean,"p_centre": string,"p_module_min": number,"p_pass_mark": number }; Returns: Json
                            },
 "set_payment_block":
 { Args: { "p_blocked": boolean,"p_centre": string,"p_exempt_until"?: string,"p_reason": string,"p_scopes"?: (string)[],"p_student": string }; Returns: Json
