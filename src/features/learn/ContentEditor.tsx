@@ -81,7 +81,7 @@ export function ContentEditor({ centreId, onSave }: { centreId: string; onSave: 
       <Picker label={t('classes.language')} value={language} onChange={setLanguage} options={LANGUAGE_CODES.map((l) => ({ value: l, label: t(`languages.${l}`) }))} testID="ce-language" />
       <Picker label={t('common.level')} value={level} onChange={setLevel} options={LEVELS.map((l) => ({ value: l, label: l }))} testID="ce-level" />
       <TextInput mode="outlined" label={t('content.title')} value={title} onChangeText={setTitle} testID="ce-title" />
-      <TextInput mode="outlined" label={t('content.book_ref')} placeholder="Leçon 5" value={bookRef} onChangeText={setBookRef} testID="ce-bookref" />
+      <TextInput mode="outlined" label={t('content.book_ref')} placeholder={t('content.book_ref_example')} value={bookRef} onChangeText={setBookRef} testID="ce-bookref" />
       <TextInput mode="outlined" multiline numberOfLines={6} label={kind === 'lesson' ? t('content.lesson_text') : t('content.reading_text')} value={text} onChangeText={setText} testID="ce-text" />
       {kind === 'exercise'
         ? questions.map((q, i) => (

@@ -35,7 +35,11 @@
     "submit": "Senden",
     "download": "Herunterladen",
     "share": "Teilen",
-    "open": "Öffnen"
+    "open": "Öffnen",
+    "label": "Bezeichnung",
+    "module": "Modul",
+    "date_dmy": "TT/MM/JJJJ",
+    "date_iso": "JJJJ-MM-TT"
   },
   "app": {
     "tagline": "Die Plattform für Deutschzentren"
@@ -275,7 +279,8 @@
     "new_level": "Neue Stufe",
     "new_level_hint": "Jede Sprache: GER, HSK, JLPT, TOPIK oder eigene Stufen des Zentrums.",
     "level_exists": "Diese Stufe gibt es für diese Sprache schon",
-    "name_hint": "Uhrzeit nicht in den Namen schreiben: Tage und Zeiten werden automatisch angezeigt und folgen Änderungen. Die Termine entstehen beim Speichern."
+    "name_hint": "Uhrzeit nicht in den Namen schreiben: Tage und Zeiten werden automatisch angezeigt und folgen Änderungen. Die Termine entstehen beim Speichern.",
+    "name_example": "B1 Klasse 4"
   },
   "teacher": {
     "today": "Meine Stunden heute",
@@ -824,7 +829,8 @@
       "text": "Text ist erforderlich",
       "questions": "Mindestens eine Frage hinzufügen",
       "options": "Jede Frage braucht 2+ Antworten und eine markierte richtige Antwort"
-    }
+    },
+    "book_ref_example": "Lektion 5"
   },
   "mock": {
     "title": "Modellprüfung",
@@ -1881,7 +1887,8 @@
       },
       "report_language": {
         "fr": "Französisch",
-        "en": "Englisch"
+        "en": "Englisch",
+        "de": "Deutsch"
       }
     }
   },

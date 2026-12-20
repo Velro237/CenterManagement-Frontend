@@ -6,6 +6,7 @@ import { callFunction } from "@/lib/functions";
 import { supabase } from "@/lib/supabase";
 import { unwrap } from "@/lib/useAsync";
 import type { PaymentMethod } from "./types";
+import { uiLanguage } from "@/i18n";
 
 export type FeeScheme =
   | "single"
@@ -515,7 +516,7 @@ export async function receiptShare(
   whatsapp_url: string | null;
   share_text: string | null;
 }> {
-  return callFunction("generate-receipt", { payment_id: paymentId });
+  return callFunction("generate-receipt", { payment_id: paymentId, lang: uiLanguage() });
 }
 
 /** Server error → i18n key for the payment screens. */

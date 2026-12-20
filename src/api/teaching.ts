@@ -3,6 +3,7 @@ import { supabase } from '@/lib/supabase';
 import { callFunction } from '@/lib/functions';
 import { unwrap } from '@/lib/useAsync';
 import type { Conflict } from './scheduling';
+import { uiLanguage } from '@/i18n';
 
 export const MODULES = ['lesen', 'horen', 'schreiben', 'sprechen'] as const;
 export type ModuleKey = (typeof MODULES)[number];
@@ -95,7 +96,7 @@ export async function reportsToComment(centreId: string): Promise<ReportsToComme
 
 /** Sends the login e-mail (invitation or password link) to a staff member added with an e-mail address. */
 export async function sendLoginLink(membershipId: string): Promise<{ sent: 'invite' | 'reset'; email: string }> {
-  return callFunction('staff-invite', { membership_id: membershipId });
+  return callFunction('staff-invite', { membership_id: membershipId, lang: uiLanguage() });
 }
 
 /** Reads the tokens of an invitation / reset link (#access_token=…&refresh_token=…&type=invite). */

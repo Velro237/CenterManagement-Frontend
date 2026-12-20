@@ -3,6 +3,7 @@ import { callFunction } from '@/lib/functions';
 import { supabase } from '@/lib/supabase';
 import { unwrap } from '@/lib/useAsync';
 import type { FeeBalance, FrontDeskDashboard, OverdueRow, OwnerDashboard, PaymentMethod, PaymentRow } from './types';
+import { uiLanguage } from '@/i18n';
 
 export async function getOwnerDashboard(centreId: string): Promise<OwnerDashboard> {
   return unwrap(await supabase.rpc('owner_dashboard', { p_centre: centreId })) as unknown as OwnerDashboard;
@@ -47,7 +48,7 @@ export async function recordPayment(feeId: string, amount: number, method: Payme
 }
 
 export async function generateReceipt(paymentId: string): Promise<{ url: string; number: string }> {
-  return callFunction('generate-receipt', { payment_id: paymentId });
+  return callFunction('generate-receipt', { payment_id: paymentId, lang: uiLanguage() });
 }
 
 export async function signedUrl(kind: string, id: string, index?: number, download?: boolean): Promise<string> {

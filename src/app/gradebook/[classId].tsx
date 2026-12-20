@@ -93,7 +93,7 @@ export default function GradebookScreen() {
           <Dialog.ScrollArea>
             <ScrollView contentContainerStyle={{ gap: 8, paddingVertical: 8 }}>
               <TextInput dense mode="outlined" label={t('gradebook.assessment')} value={g.assessment} onChangeText={(v) => setG((x) => ({ ...x, assessment: v }))} />
-              <Picker label="Module" value={g.module} onChange={(v) => setG((x) => ({ ...x, module: v }))} options={['horen', 'lesen', 'schreiben', 'sprechen', 'grammar', 'vocab'].map((m) => ({ value: m, label: m }))} />
+              <Picker label={t('common.module')} value={g.module} onChange={(v) => setG((x) => ({ ...x, module: v }))} options={['horen', 'lesen', 'schreiben', 'sprechen', 'grammar', 'vocab'].map((m) => ({ value: m, label: t(`learn.group.${m}`) }))} />
               <TextInput dense mode="outlined" label={t('assignments.max_score')} keyboardType="number-pad" value={g.max} onChangeText={(v) => setG((x) => ({ ...x, max: v.replace(/\D/g, '') }))} />
               {(state.data ?? []).map((r) => (
                 <View key={r.student_id} style={styles.gradeRow}>

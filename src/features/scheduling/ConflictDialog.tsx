@@ -3,14 +3,14 @@ import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { Button, Dialog, HelperText, Portal, Text, TextInput } from 'react-native-paper';
 
-import { WEEKDAYS_FR } from '@/api/classes';
+import { weekdayShort } from '@/api/classes';
 import type { Conflict } from '@/api/scheduling';
 import { errorText } from '@/lib/errors';
 import { formatDate } from '@/lib/format';
 
 /** When the conflict happens: "Mar 08:00–10:30, Jeu 08:00–10:30" (course) or "21/12/2026 08:00–10:30" (session). */
 export function conflictWhen(c: Conflict): string {
-  if (c.slots?.length) return [...c.slots].sort((a, b) => a.weekday - b.weekday || a.start.localeCompare(b.start)).map((s) => `${WEEKDAYS_FR[s.weekday] ?? s.weekday} ${s.start}–${s.end}`).join(', ');
+  if (c.slots?.length) return [...c.slots].sort((a, b) => a.weekday - b.weekday || a.start.localeCompare(b.start)).map((s) => `${weekdayShort(s.weekday) ?? s.weekday} ${s.start}–${s.end}`).join(', ');
   if (c.date) return [formatDate(c.date), c.start && c.end ? `${c.start}–${c.end}` : null].filter(Boolean).join(' ');
   return '';
 }

@@ -1,6 +1,7 @@
 import { callFunction } from '@/lib/functions';
 import { supabase } from '@/lib/supabase';
 import { unwrap } from '@/lib/useAsync';
+import { uiLanguage } from '@/i18n';
 
 // ---- audit -----------------------------------------------------------------------------------
 export interface AuditRow {
@@ -109,7 +110,7 @@ export async function setTeacherRate(centreId: string, teacherId: string, rate: 
   unwrap(await supabase.from('teacher_rates').insert({ centre_id: centreId, teacher_id: teacherId, rate_per_hour: rate, valid_from: validFrom, kind }).select('id'));
 }
 export function payslipPdf(entryId: string) {
-  return callFunction<{ url: string }>('generate-payslip', { entry_id: entryId });
+  return callFunction<{ url: string }>('generate-payslip', { entry_id: entryId, lang: uiLanguage() });
 }
 export const EXPORT_DATASETS = ['students', 'staff', 'classes', 'enrolments', 'fees', 'payments', 'attendance', 'grades'] as const;
 export function exportCentre(centreId: string, format: 'json' | 'csv' | 'xlsx', dataset?: string) {

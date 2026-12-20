@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { Session } from '@supabase/supabase-js';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
-import { setLanguage } from '@/i18n';
+import { isLanguage, PENDING_LANGUAGE_KEY, restoreLanguage, setLanguage } from '@/i18n';
 import { supabase } from '@/lib/supabase';
 import type { AppContext, Membership, OrganisationRef, Profile } from './types';
 
@@ -41,7 +41,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (error) throw error;
     const c = (data ?? { profile: null, memberships: [] }) as unknown as AppContext;
     setCtx(c);
-    if (c.profile?.language) setLanguage(c.profile.language);
+    // a language picked on the sign-in screen wins once and is saved on the profile; otherwise the profile language applies
+    const pending = await AsyncStorage.getItem(PENDING_LANGUAGE_KEY).catch(() => null);
+    const lang = isLanguage(pending) ? pending : isLanguage(c.profile?.language) ? c.profile.language : null;
+    if (lang) {
+      setLanguage(lang);
+      if (pending) {
+        await AsyncStorage.removeItem(PENDING_LANGUAGE_KEY).catch(() => undefined);
+        if (c.profile && c.profile.language !== lang) {
+          // Postgrest builders only send when awaited / then-ed
+          await supabase.rpc('update_my_profile', { p_language: lang }).then(() => undefined, () => undefined);
+          setCtx({ ...c, profile: { ...c.profile, language: lang } });
+        }
+      }
+      // password e-mails and SMS codes read the language from the login metadata
+      const { data: sess } = await supabase.auth.getSession();
+      const u = sess.session;
+      if (u?.user && u.user.user_metadata?.language !== lang) void supabase.auth.updateUser({ data: { language: lang } });
+    }
     const stored = await AsyncStorage.getItem(ACTIVE_KEY);
     setActiveId(pickActive(c.memberships, stored)?.id ?? null);
   }, []);
@@ -49,6 +66,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     let mounted = true;
     supabase.auth.getSession().then(async ({ data }) => {
+      // language last chosen on this device first; the profile language (below) wins for a signed-in person
+      await restoreLanguage().catch(() => undefined);
       if (!mounted) return;
       setSession(data.session);
       if (data.session) {
@@ -58,7 +77,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setReady(true);
     });
     const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
-      setSession(s);
+      // same login and token (e.g. USER_UPDATED after saving the language): keep the object so the app does not re-render
+      setSession((prev) => (prev && s && prev.access_token === s.access_token && prev.user.id === s.user.id ? prev : s));
       // SIGNED_IN is also emitted when a tab regains focus: only a new user reloads the context and logs a login.
       if (event === 'SIGNED_IN' && s && loadedUser.current !== s.user.id) {
         loadedUser.current = s.user.id;
@@ -66,7 +86,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         void loadContext()
           .catch(() => undefined)
           .finally(() => setSwitching(false));
-        void supabase.rpc('log_login');
+        void supabase.rpc('log_login').then(() => undefined, () => undefined);
       }
       if (event === 'SIGNED_OUT') {
         loadedUser.current = null;

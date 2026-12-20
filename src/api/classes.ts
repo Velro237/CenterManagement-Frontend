@@ -1,6 +1,7 @@
 import { supabase } from '@/lib/supabase';
 import { unwrap } from '@/lib/useAsync';
 import type { ClassRow, LevelRow, ScheduleSlot } from './types';
+import { uiLanguage, type Language } from '@/i18n';
 
 export async function listLevels(centreId: string): Promise<LevelRow[]> {
   return unwrap(await supabase.from('levels').select('*').eq('centre_id', centreId).is('deleted_at', null).order('language').order('sort').order('level_key')) as unknown as LevelRow[];
@@ -84,7 +85,15 @@ export async function createClass(centreId: string, c: NewClass) {
   return unwrap(await supabase.from('classes').insert({ centre_id: centreId, ...c } as never).select('id').single()) as { id: string };
 }
 
-export const WEEKDAYS_FR = ['', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
+const WEEKDAYS: Record<Language, string[]> = {
+  fr: ['', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'],
+  en: ['', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+  de: ['', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'],
+};
+/** Short weekday (1 = Monday … 7 = Sunday) in the UI language. */
+export function weekdayShort(d: number): string {
+  return WEEKDAYS[uiLanguage()][d] ?? String(d);
+}
 export function formatSchedule(s: ScheduleSlot[] | null | undefined): string {
-  return (s ?? []).map((x) => `${WEEKDAYS_FR[x.weekday] ?? x.weekday} ${x.start}-${x.end}`).join(', ');
+  return (s ?? []).map((x) => `${weekdayShort(x.weekday)} ${x.start}-${x.end}`).join(', ');
 }

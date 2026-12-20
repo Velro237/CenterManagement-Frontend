@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Button, Card, Icon, IconButton, Text } from 'react-native-paper';
 
-import { listTeachers, WEEKDAYS_FR } from '@/api/classes';
+import { listTeachers, weekdayShort } from '@/api/classes';
 import { addDays, groupByDay, mondayOf, weekTimetable } from '@/api/scheduling';
 import { useActive } from '@/auth/AuthProvider';
 import { AsyncView, EmptyState, Row, Screen, SectionTitle } from '@/components/ui';
@@ -90,7 +90,7 @@ export default function TimetableScreen() {
               {d.sessions.length === 0 ? <EmptyState title={t('sched.empty_week')} /> : null}
               {groupByDay(d.sessions).map((day) => (
                 <View key={day.date} style={{ gap: 6 }}>
-                  <SectionTitle>{`${WEEKDAYS_FR[new Date(`${day.date}T00:00:00Z`).getUTCDay() || 7]} ${formatDate(day.date)}`}</SectionTitle>
+                  <SectionTitle>{`${weekdayShort(new Date(`${day.date}T00:00:00Z`).getUTCDay() || 7)} ${formatDate(day.date)}`}</SectionTitle>
                   {day.sessions.map((s) => (
                     <Card key={s.id} mode="outlined" testID={`tt-${s.id}`} onPress={() => router.push(sessionHref(role, s))}>
                       <Card.Title

@@ -6,6 +6,7 @@ import { Button, Card, HelperText, Text, TextInput } from 'react-native-paper';
 
 import { parseAuthHash } from '@/api/teaching';
 import { useAuth } from '@/auth/AuthProvider';
+import { LanguageMenu } from '@/features/common/LanguagePicker';
 import { errorText } from '@/lib/errors';
 import { supabase } from '@/lib/supabase';
 
@@ -62,7 +63,7 @@ export default function SetPasswordScreen() {
     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 16, backgroundColor: '#F5F7FB' }}>
       <Stack.Screen options={{ headerShown: false, title: t('auth.set_password') }} />
       <Card mode="outlined" style={{ width: '100%', maxWidth: 440 }} testID="set-password">
-        <Card.Title title={kind === 'invite' ? t('auth.welcome_set_password') : t('auth.set_password')} titleNumberOfLines={2} />
+        <Card.Title title={kind === 'invite' ? t('auth.welcome_set_password') : t('auth.set_password')} titleNumberOfLines={2} right={() => <LanguageMenu signedIn={!!session} />} />
         <Card.Content style={{ gap: 8 }}>
           {linkError ? (
             <>
