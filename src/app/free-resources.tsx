@@ -8,6 +8,7 @@ import { useActive } from '@/auth/AuthProvider';
 import { Row, Screen, SectionTitle } from '@/components/ui';
 import { errorText } from '@/lib/errors';
 import { formatDate, isoDate, parseDateInput } from '@/lib/format';
+import { DateInput } from '@/components/DateInput';
 
 const STATE_COLOR: Record<string, string> = { free: '#0F9D58', busy: '#B45309', absent: '#B3261E', unavailable: '#757575' };
 
@@ -39,7 +40,7 @@ export default function FreeResourcesScreen() {
     <Screen testID="free-resources">
       <Stack.Screen options={{ headerShown: true, title: t('planning.free_title') }} />
       <Row style={{ flexWrap: 'wrap', alignItems: 'center' }}>
-        <TextInput dense mode="outlined" label={t('planning.date')} value={date} onChangeText={setDate} style={{ minWidth: 150 }} testID="fr-date" />
+        <DateInput dense mode="outlined" label={t('planning.date')} value={date} onChangeText={setDate} style={{ minWidth: 150 }} testID="fr-date" />
         <TextInput dense mode="outlined" label={t('planning.start')} value={start} onChangeText={setStart} style={{ width: 90 }} testID="fr-start" />
         <TextInput dense mode="outlined" label={t('planning.end')} value={end} onChangeText={setEnd} style={{ width: 90 }} testID="fr-end" />
         <Button mode="contained" icon="magnify" testID="fr-search" disabled={!valid || busy} loading={busy} onPress={search}>

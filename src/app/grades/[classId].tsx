@@ -27,6 +27,7 @@ import { errorText } from "@/lib/errors";
 import { formatDate, isoDate } from "@/lib/format";
 import { useAsync } from "@/lib/useAsync";
 import { ruleText } from "@/features/results/ruleText";
+import { DateInput } from '@/components/DateInput';
 
 const RED = "#B3261E";
 const GREEN = "#1B7F3B";
@@ -206,12 +207,11 @@ function Sheet({
               onChangeText={setName}
               testID="grades-name"
             />
-            <TextInput
+            <DateInput
               mode="outlined"
               dense
               style={{ flexGrow: 1, minWidth: 130 }}
               label={t("grades.date")}
-              placeholder="2026-12-19"
               value={date}
               editable={data.can_edit}
               onChangeText={setDate}

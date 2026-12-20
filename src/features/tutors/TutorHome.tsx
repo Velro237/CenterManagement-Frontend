@@ -7,12 +7,12 @@ import { List } from 'react-native-paper';
 import { tutorHome } from '@/api/tutors';
 import { useActive, useAuth } from '@/auth/AuthProvider';
 import { AsyncView, EmptyState, Hero, IconBadge, ListCard, Screen, SectionTitle, StatusChip } from '@/components/ui';
-import { formatDate, formatDateLong, formatTime, isoDate } from '@/lib/format';
+import { formatDate, formatTime, isoDate } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
 
 /** Tutor home: practice sessions (unmarked past ones first, then upcoming) and assigned courses. */
 export function TutorHome() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { centreId, membership } = useActive();
   const { profile } = useAuth();
   const state = useAsync(() => tutorHome(centreId!), [centreId], !!centreId);
@@ -21,7 +21,7 @@ export function TutorHome() {
     <Screen refreshing={state.loading} onRefresh={state.reload} testID="tutor-home">
       <Hero
         title={t('student.hello', { name: profile?.full_name?.split(' ')[0] ?? '' })}
-        subtitle={[membership?.centre_name, formatDateLong(new Date(), i18n.language)].filter(Boolean).join(' · ')}
+        subtitle={[membership?.centre_name, formatDate(new Date())].filter(Boolean).join(' · ')}
         name={profile?.full_name}
       />
       <AsyncView state={state}>

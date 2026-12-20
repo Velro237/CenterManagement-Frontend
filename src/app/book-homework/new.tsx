@@ -10,8 +10,8 @@ import { AsyncView, EmptyState, Screen, SectionTitle } from '@/components/ui';
 import { Picker } from '@/features/common/Picker';
 import { useAsync } from '@/lib/useAsync';
 import { errorText } from '@/lib/errors';
+import { parseDateInput, parseDateTimeInput } from '@/lib/format';
 
-const dueRe = /^\d{4}-\d{2}-\d{2}( \d{2}:\d{2})?$/;
 
 /** Homework for the next lesson: book → lesson → tick exercises → deadline (empty = start of the next lesson). */
 export default function NewBookHomework() {
@@ -91,18 +91,19 @@ function ExercisePicker({ classId, lesson }: { classId: string; lesson: { exerci
           onPress={() => setPicked((p) => (p.includes(x.id) ? p.filter((y) => y !== x.id) : [...p, x.id]))}
         />
       ))}
-      <TextInput mode="outlined" label={t('textbooks.deadline')} placeholder="2027-01-15 08:00" value={due} onChangeText={setDue} testID="hw-due" />
+      <TextInput mode="outlined" label={t('textbooks.deadline')} placeholder={`${t('common.date_dmy')} 08:00`} value={due} onChangeText={setDue} testID="hw-due" />
       <HelperText type="info">{t('textbooks.deadline_hint')}</HelperText>
       {error ? <HelperText type="error">{error}</HelperText> : null}
       <Button
         mode="contained"
         testID="hw-create"
-        disabled={picked.length === 0 || busy || (!!due.trim() && !dueRe.test(due.trim()))}
+        disabled={picked.length === 0 || busy || (!!due.trim() && !parseDue(due))}
         onPress={async () => {
           setBusy(true);
           setError(null);
           try {
-            const iso = due.trim() ? `${due.trim().replace(' ', 'T')}${due.trim().length === 10 ? 'T08:00' : ''}:00+01:00` : null;
+            const d = parseDue(due);
+            const iso = d ? `${d.date}T${d.time}:00+01:00` : null;
             const r = await createBookHomework(classId, picked, iso);
             router.replace(`/assignment/${r.id}`);
           } catch (e) {
@@ -116,4 +117,12 @@ function ExercisePicker({ classId, lesson }: { classId: string; lesson: { exerci
       </Button>
     </>
   );
+}
+
+/** Deadline typed as "31-12-2026 08:00" or just "31-12-2026" (08:00); ISO also accepted. */
+function parseDue(v: string): { date: string; time: string } | null {
+  const s = v.trim();
+  if (!s) return null;
+  const date = parseDateInput(s);
+  return date ? { date, time: '08:00' } : parseDateTimeInput(s);
 }

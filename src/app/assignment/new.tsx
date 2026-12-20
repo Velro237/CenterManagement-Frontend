@@ -27,6 +27,7 @@ import { QuestionEditor } from '@/features/teacher/QuestionEditor';
 import { isoDateFromToday } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
 import { errorText } from '@/lib/errors';
+import { DateInput } from '@/components/DateInput';
 
 type Mode = 'task' | 'exercise';
 type Source = 'own' | 'catalogue' | 'book';
@@ -362,7 +363,7 @@ export default function NewAssignmentScreen() {
 
       <SectionTitle>{t('assignments.deadline')}</SectionTitle>
       <Row>
-        <TextInput style={styles.flex} mode="outlined" label={t('assignments.due')} value={f.due} onChangeText={(v) => setF((x) => ({ ...x, due: v }))} testID="assignment-due" />
+        <DateInput style={styles.flex} mode="outlined" label={t('assignments.due')} value={f.due} onChangeText={(v) => setF((x) => ({ ...x, due: v }))} testID="assignment-due" />
         <TextInput
           style={styles.time}
           mode="outlined"

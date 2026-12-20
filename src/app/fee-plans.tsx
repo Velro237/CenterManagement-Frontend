@@ -34,7 +34,7 @@ import {
   SectionTitle,
 } from "@/components/ui";
 import { Picker } from "@/features/common/Picker";
-import { formatXAF } from "@/lib/format";
+import { dateToInput, formatXAF, maskDateInput } from "@/lib/format";
 import { levelLabel } from "@/lib/levels";
 import { useAsync } from "@/lib/useAsync";
 import { errorText } from '@/lib/errors';
@@ -179,14 +179,12 @@ export default function FeePlansScreen() {
                         })
                       }
                     />
-                    <TextInput
+                    <DueInput
                       testID={`plan-line-due-${i}`}
-                      style={{ width: 130 }}
-                      mode="outlined"
-                      dense
                       label={t("fees.due_short")}
-                      value={l.due_date ?? String(l.due_days ?? 0)}
-                      onChangeText={(v) =>
+                      dueDate={l.due_date}
+                      dueDays={l.due_days}
+                      onChange={(v) =>
                         set({
                           instalments: edit.instalments.map((x, j) =>
                             j === i
@@ -451,5 +449,45 @@ export default function FeePlansScreen() {
         }
       </AsyncView>
     </Screen>
+  );
+}
+
+/** Instalment due: days after the course start (14) or a date typed and shown as dd-mm-yyyy. */
+function DueInput({
+  testID,
+  label,
+  dueDate,
+  dueDays,
+  onChange,
+}: {
+  testID: string;
+  label: string;
+  dueDate?: string | null;
+  dueDays?: number | null;
+  onChange: (text: string) => void;
+}) {
+  const shown = dueDate ? dateToInput(dueDate) : String(dueDays ?? 0);
+  const [text, setText] = useState(shown);
+  const [prev, setPrev] = useState(shown);
+  if (shown !== prev) {
+    setPrev(shown);
+    if (parseDue(text).due_date !== dueDate || (!dueDate && parseDue(text).due_days !== dueDays)) setText(shown);
+  }
+  return (
+    <TextInput
+      testID={testID}
+      style={{ width: 130 }}
+      mode="outlined"
+      dense
+      label={label}
+      value={text}
+      keyboardType="numbers-and-punctuation"
+      onChangeText={(raw) => {
+        // a short number stays a day count; longer input is a date and gets its dashes
+        const next = raw.replace(/\D/g, "").length > 3 ? maskDateInput(raw, text) : raw;
+        setText(next);
+        onChange(next);
+      }}
+    />
   );
 }

@@ -5,13 +5,13 @@ import { useTranslation } from 'react-i18next';
 import { getFrontDeskDashboard } from '@/api/finance';
 import { useActive, useAuth } from '@/auth/AuthProvider';
 import { ActionTile, AsyncView, Hero, Screen, SectionTitle, StatCard, StatGrid, TileGrid } from '@/components/ui';
-import { formatDateLong } from '@/lib/format';
+import { formatDate } from '@/lib/format';
 import { DeskTasksCard } from '@/features/parents/DeskTasksCard';
 import { useAsync } from '@/lib/useAsync';
 import { useRights } from '@/features/staff/useRights';
 
 export function FrontDeskHome() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { centreId, membership } = useActive();
   const { profile } = useAuth();
   const rights = useRights();
@@ -20,7 +20,7 @@ export function FrontDeskHome() {
     <Screen refreshing={state.loading} onRefresh={state.reload} testID="frontdesk-dashboard">
       <Hero
         title={t('student.hello', { name: profile?.full_name?.split(' ')[0] ?? '' })}
-        subtitle={[membership?.centre_name, formatDateLong(new Date(), i18n.language)].filter(Boolean).join(' · ')}
+        subtitle={[membership?.centre_name, formatDate(new Date())].filter(Boolean).join(' · ')}
         name={profile?.full_name}
       />
       <SectionTitle>{t('dashboard.quick_actions')}</SectionTitle>

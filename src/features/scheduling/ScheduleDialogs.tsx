@@ -11,6 +11,7 @@ import { useAsync } from '@/lib/useAsync';
 import { ConflictDialog } from './ConflictDialog';
 import { errorText } from '@/lib/errors';
 import { isIsoDate } from '@/lib/format';
+import { DateInput } from '@/components/DateInput';
 
 const timeRe = /^\d{2}:\d{2}$/;
 
@@ -163,10 +164,10 @@ function MoveBody({
     <>
       <Dialog.Title>{t('sched.move_title')}</Dialog.Title>
       <Dialog.Content style={{ gap: 8 }}>
-        <TextInput dense mode="outlined" label={t('common.date')} value={date} onChangeText={setDate} testID="move-date" />
+        <DateInput dense mode="outlined" label={t('common.date')} value={date} onChangeText={setDate} testID="move-date" />
         <Row>
-          <TextInput dense mode="outlined" style={{ flex: 1 }} label={t('classes.start')} value={start} onChangeText={setStart} testID="move-start" />
-          <TextInput dense mode="outlined" style={{ flex: 1 }} label={t('classes.end')} value={end} onChangeText={setEnd} testID="move-end" />
+          <TextInput dense mode="outlined" style={{ flex: 1 }} label={t('planning.start')} value={start} onChangeText={setStart} testID="move-start" />
+          <TextInput dense mode="outlined" style={{ flex: 1 }} label={t('planning.end')} value={end} onChangeText={setEnd} testID="move-end" />
         </Row>
         {useRooms ? (
           <Picker

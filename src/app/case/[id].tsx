@@ -30,6 +30,7 @@ import { openUrlFrom } from '@/lib/open';
 import { supabase } from '@/lib/supabase';
 import { type PickedFile, uploadFile } from '@/lib/upload';
 import { useAsync } from '@/lib/useAsync';
+import { DateInput } from '@/components/DateInput';
 
 const DOC_COLOR: Record<DocStatus, string> = { missing: '#B45309', received: '#1565C0', checked: '#0F9D58', rejected: '#C62828' };
 
@@ -334,12 +335,11 @@ function AddAppointment({ caseId, onAdded }: { caseId: string; onAdded: () => vo
           testID="case-appt-title"
         />
         <Row>
-          <TextInput
+          <DateInput
             dense
             mode="outlined"
             style={{ flex: 1 }}
             label={t('cases.appt_date')}
-            placeholder="2027-01-15"
             value={f.date}
             onChangeText={(v) => setF((x) => ({ ...x, date: v }))}
             testID="case-appt-date"

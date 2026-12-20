@@ -13,6 +13,7 @@ import { isIsoDate } from '@/lib/format';
 import { levelLabel, withLevel } from '@/lib/levels';
 import { errorText } from '@/lib/errors';
 import { useRight } from '@/features/staff/useRights';
+import { DateInput } from '@/components/DateInput';
 
 export default function NewStudentScreen() {
   const { t } = useTranslation();
@@ -59,7 +60,7 @@ export default function NewStudentScreen() {
       {!phoneValid ? <HelperText type="error">{t('errors.phone')}</HelperText> : null}
       <TextInput mode="outlined" label={t('common.email')} value={form.email} onChangeText={set('email')} keyboardType="email-address" autoCapitalize="none" error={!emailValid} />
       {!emailValid ? <HelperText type="error">{t('errors.email')}</HelperText> : null}
-      <TextInput mode="outlined" label={t('students.dob')} value={form.date_of_birth} onChangeText={set('date_of_birth')} placeholder="2002-05-14" error={!dobValid} />
+      <DateInput mode="outlined" label={t('students.dob')} value={form.date_of_birth} onChangeText={set('date_of_birth')} error={!dobValid} />
       {!dobValid ? <HelperText type="error">{t('errors.date')}</HelperText> : null}
       <TextInput mode="outlined" label={t('students.pob')} value={form.place_of_birth} onChangeText={set('place_of_birth')} />
       <SegmentedButtons

@@ -43,7 +43,7 @@ describe('notification helpers', () => {
   });
   it('formats payment notifications', () => {
     const t = ((k: string, o: Record<string, unknown>) => `${k}|${o.amount}|${o.due_date}`) as never;
-    expect(notificationText(t, 'payment_overdue', { amount: 35000, due_date: '2027-01-05' })).toMatch(/^notif\.payment_overdue\|35.000 FCFA\|05\/01\/2027$/);
+    expect(notificationText(t, 'payment_overdue', { amount: 35000, due_date: '2027-01-05' })).toMatch(/^notif\.payment_overdue\|35.000 FCFA\|05-01-2027$/);
   });
 });
 

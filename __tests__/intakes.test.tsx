@@ -67,7 +67,7 @@ describe('IntakeBoard', () => {
   it('front desk: next start per level, no planning, waiting list', async () => {
     mockBoard.mockResolvedValue(board());
     await renderWithProviders(<IntakeBoard centreId="c1" />);
-    expect(await screen.findByTestId('intake-next-A1')).toHaveTextContent('Nächster Start: 01/02/2027');
+    expect(await screen.findByTestId('intake-next-A1')).toHaveTextContent('Nächster Start: 01-02-2027');
     expect(screen.getByTestId('intake-next-B1')).toHaveTextContent('Kein Start geplant');
     expect(screen.getByTestId('intake-owner-hint')).toBeTruthy();
     expect(screen.queryByTestId('intake-plan-A1')).toBeNull();
@@ -116,7 +116,7 @@ describe('NextIntakeCard', () => {
     mockRequest.mockResolvedValue({ id: 'q1' });
     await renderWithProviders(<NextIntakeCard centreId="c1" />);
     expect(await screen.findByText('Dein nächstes Niveau: A2')).toBeTruthy();
-    expect(screen.getByTestId('next-intake-others')).toHaveTextContent(/A1 01\/02\/2027/);
+    expect(screen.getByTestId('next-intake-others')).toHaveTextContent(/A1 01-02-2027/);
     await fireEvent.press(screen.getByTestId('next-intake-request-b2'));
     await waitFor(() => expect(mockRequest).toHaveBeenCalledWith('b2', undefined));
   });

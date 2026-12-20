@@ -21,6 +21,7 @@ import { Picker } from '@/features/common/Picker';
 import { errorText } from '@/lib/errors';
 import { formatDate, isoDate, parseDateInput } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
+import { DateInput } from '@/components/DateInput';
 
 const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7];
 
@@ -269,8 +270,8 @@ function Absences({ centreId, profileId, data, onChanged }: { centreId: string; 
         <Card.Title title={t('planning.add_absence')} />
         <Card.Content style={{ gap: 6 }}>
           <Row style={{ flexWrap: 'wrap' }}>
-            <TextInput dense mode="outlined" label={t('planning.date_from')} value={from} onChangeText={setFrom} style={{ minWidth: 140 }} testID="abs-from" />
-            <TextInput dense mode="outlined" label={t('planning.date_to')} value={to} onChangeText={setTo} style={{ minWidth: 140 }} testID="abs-to" />
+            <DateInput dense mode="outlined" label={t('planning.date_from')} value={from} onChangeText={setFrom} style={{ minWidth: 140 }} testID="abs-from" />
+            <DateInput dense mode="outlined" label={t('planning.date_to')} value={to} onChangeText={setTo} style={{ minWidth: 140 }} testID="abs-to" />
           </Row>
           {dateError && from.trim() ? <HelperText type="error" testID="abs-date-error">{dateError}</HelperText> : null}
           <Checkbox.Item label={t('planning.whole_day')} status={wholeDay ? 'checked' : 'unchecked'} onPress={() => setWholeDay((v) => !v)} testID="abs-whole-day" />

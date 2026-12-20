@@ -6,12 +6,6 @@ export function formatXAF(amount: number | null | undefined): string {
   return `${sign}${digits} FCFA`;
 }
 
-const MONTHS: Record<string, string[]> = {
-  fr: ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'],
-  en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-  de: ['Jan.', 'Feb.', 'März', 'Apr.', 'Mai', 'Juni', 'Juli', 'Aug.', 'Sept.', 'Okt.', 'Nov.', 'Dez.'],
-};
-
 export function toDate(d: string | Date): Date {
   if (d instanceof Date) return new Date(d.getTime());
   if (/^\d{4}-\d{2}-\d{2}$/.test(d)) {
@@ -21,18 +15,11 @@ export function toDate(d: string | Date): Date {
   return new Date(d);
 }
 
-/** dd/mm/yyyy (French default) */
+/** dd-mm-yyyy: the one date format shown everywhere in the app, in every language. */
 export function formatDate(d: string | Date | null | undefined): string {
   if (!d) return '';
   const x = toDate(d);
-  return `${String(x.getDate()).padStart(2, '0')}/${String(x.getMonth() + 1).padStart(2, '0')}/${x.getFullYear()}`;
-}
-
-/** "17 déc. 2026" */
-export function formatDateLong(d: string | Date | null | undefined, lang = 'fr'): string {
-  if (!d) return '';
-  const x = toDate(d);
-  return `${x.getDate()} ${(MONTHS[lang] ?? MONTHS.fr)[x.getMonth()]} ${x.getFullYear()}`;
+  return `${String(x.getDate()).padStart(2, '0')}-${String(x.getMonth() + 1).padStart(2, '0')}-${x.getFullYear()}`;
 }
 
 export function formatTime(t: string | null | undefined): string {
@@ -75,7 +62,7 @@ export function monthRange(offset = 0): [string, string] {
   return [isoDate(first), isoDate(last)];
 }
 
-/** dd/mm/yyyy hh:mm in local time */
+/** dd-mm-yyyy hh:mm in local time */
 export function formatDateTime(d: string | Date | null | undefined): string {
   if (!d) return '';
   const x = toDate(d);
@@ -97,4 +84,34 @@ export function parseDateInput(s: string): string | null {
   if (!m) return null;
   const iso = `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
   return isIsoDate(iso) ? iso : null;
+}
+
+/** What a date field shows: an ISO date as dd-mm-yyyy; anything else (half-typed text) unchanged. */
+export function dateToInput(v: string | null | undefined): string {
+  if (!v) return '';
+  return isIsoDate(v) ? formatDate(v) : v;
+}
+
+/**
+ * Typing help for a dd-mm-yyyy field: digits get their dashes (31122026 → 31-12-2026,
+ * "31" → "31-" while typing forward), doubled separators collapse. Deleting is left alone.
+ */
+export function maskDateInput(next: string, prev = ''): string {
+  if (next.length <= prev.length) return next;
+  const v = next.replace(/[./]/g, '-').replace(/-{2,}/g, '-');
+  if (/^\d+$/.test(v) && v.length <= 8) {
+    const parts = [v.slice(0, 2), v.slice(2, 4), v.slice(4)].filter(Boolean);
+    const out = parts.join('-');
+    return v.length === 2 || v.length === 4 ? `${out}-` : out;
+  }
+  if (/^\d{2}$|^\d{2}-\d{2}$/.test(v)) return `${v}-`;
+  return v;
+}
+
+/** "dd-mm-yyyy hh:mm" or "yyyy-mm-dd hh:mm" typed by a person → { date (ISO), time }, else null. */
+export function parseDateTimeInput(s: string): { date: string; time: string } | null {
+  const m = /^(\S+)\s+(\d{1,2}:\d{2})$/.exec(s.trim());
+  if (!m) return null;
+  const date = parseDateInput(m[1]);
+  return date ? { date, time: m[2].padStart(5, '0') } : null;
 }
