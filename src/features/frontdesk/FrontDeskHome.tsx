@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -7,7 +7,7 @@ import { useActive, useAuth } from '@/auth/AuthProvider';
 import { ActionTile, AsyncView, Hero, Screen, SectionTitle, StatCard, StatGrid, TileGrid } from '@/components/ui';
 import { formatDateLong } from '@/lib/format';
 import { DeskTasksCard } from '@/features/parents/DeskTasksCard';
-import { useAsync } from '@/lib/useAsync';
+import { useAsync, useReloadOnReturn } from '@/lib/useAsync';
 import { useRights } from '@/features/staff/useRights';
 
 export function FrontDeskHome() {
@@ -16,6 +16,7 @@ export function FrontDeskHome() {
   const { profile } = useAuth();
   const rights = useRights();
   const state = useAsync(() => getFrontDeskDashboard(centreId!), [centreId], !!centreId);
+  useReloadOnReturn(state.reload, useFocusEffect);
   return (
     <Screen refreshing={state.loading} onRefresh={state.reload} testID="frontdesk-dashboard">
       <Hero

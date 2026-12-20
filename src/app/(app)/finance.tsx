@@ -1,4 +1,4 @@
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button, Card, List, SegmentedButtons, Text } from "react-native-paper";
@@ -20,7 +20,7 @@ import { formatDate, formatXAF } from "@/lib/format";
 import { offlineQueue } from "@/lib/offline";
 import type { Job } from "@/lib/offlineQueue";
 import { openUrl } from "@/lib/open";
-import { useAsync } from "@/lib/useAsync";
+import { useAsync, useReloadOnReturn } from "@/lib/useAsync";
 import { useRightStatus } from "@/features/staff/useRights";
 
 export default function FinanceTab() {
@@ -38,21 +38,25 @@ export default function FinanceTab() {
     [centreId],
     !!centreId && view === "overdue" && seeFinance,
   );
+  useReloadOnReturn(overdue.reload, useFocusEffect);
   const payments = useAsync(
     () => listPayments(centreId!),
     [centreId],
     !!centreId && view === "payments",
   );
+  useReloadOnReturn(payments.reload, useFocusEffect);
   const summary = useAsync(
     () => getOwnerDashboard(centreId!),
     [centreId],
     !!centreId && isOwner && view === "summary",
   );
+  useReloadOnReturn(summary.reload, useFocusEffect);
   const month = useAsync(
     () => getFinanceMonth(centreId!),
     [centreId],
     !!centreId && isOwner && view === "summary",
   );
+  useReloadOnReturn(month.reload, useFocusEffect);
   // payments taken offline and not yet on the server
   const [pending, setPending] = useState<Job<CollectPayment>[]>([]);
   useEffect(() => {
@@ -103,6 +107,15 @@ export default function FinanceTab() {
         ) : null}
         {isOwner ? (
           <>
+            <Button
+              compact
+              mode="contained-tonal"
+              icon="chart-box-outline"
+              testID="open-revenue"
+              onPress={() => router.push("/revenue")}
+            >
+              {t("revenue.open")}
+            </Button>
             <Button
               compact
               icon="file-table-outline"

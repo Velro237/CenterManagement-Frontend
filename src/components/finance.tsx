@@ -14,14 +14,14 @@ export function FeeStatusChip({ status, overdue }: { status: string; overdue?: b
 }
 
 /** Simple horizontal bar list (no chart library: light on low-end phones). */
-export function BarList({ items, format = formatXAF }: { items: { label: string; value: number }[]; format?: (n: number) => string }) {
+export function BarList({ items, format = formatXAF, labelWidth = 70 }: { items: { label: string; value: number }[]; format?: (n: number) => string; labelWidth?: number }) {
   const theme = useTheme();
   const max = Math.max(1, ...items.map((i) => i.value));
   return (
     <View style={styles.list}>
       {items.map((i) => (
         <View key={i.label} style={styles.row}>
-          <Text style={styles.label} numberOfLines={1}>
+          <Text style={[styles.label, { width: labelWidth }]} numberOfLines={1}>
             {i.label}
           </Text>
           <View style={styles.track}>

@@ -60,3 +60,21 @@ export function useReloadOnFocus(reload: () => Promise<void>, useFocus: (cb: () 
   }, [reload]);
   useFocus(cb);
 }
+
+/**
+ * Reload when the screen gains focus again (not on the first focus, the initial load already ran).
+ * Used where another screen changes the data, e.g. back from "Encaisser" to the student or the finance tab.
+ */
+export function useReloadOnReturn(reload: () => Promise<void>, useFocus: (cb: () => void) => void) {
+  const first = useRef(true);
+  const cb = useCallback(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    void reload();
+  }, [reload]);
+  // the ref is read inside the focus callback, never during render
+  // eslint-disable-next-line react-hooks/refs
+  useFocus(cb);
+}

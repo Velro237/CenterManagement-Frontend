@@ -4355,6 +4355,9 @@ isOneToOne: false
 "retry_notification_delivery":
 { Args: { "p_id": string }; Returns: undefined
                            },
+"revenue_analysis":
+{ Args: { "p_centre": string,"p_from"?: string,"p_to"?: string }; Returns: Json
+                           },
 "review_all_exam_changes":
 { Args: { "p_approve": boolean,"p_source"?: string }; Returns: number
                            },
