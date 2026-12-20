@@ -38,3 +38,8 @@
 - **Notification settings save optimistically**: the switch moves at once and the server state is reloaded afterwards, because on weak connections a switch that waits for the network looks broken.
 - **Parent screens read one RPC (P2-4)**: the child page loads `child_overview` once (a few kB) instead of several table queries; the parent has no direct table access anyway. The parents UI, the desk-task card and the More entries render only when the module is on and the policy is not `none` (desk tasks also with an absence threshold), so a centre without parents sees no trace. `messageClass` got a fourth argument (`includeParents`, default false); the notify Jest test now expects it.
 - **Practice screen reuses the attendance sheet (P2-5)**: the tutor marks practice attendance with the same one-tap sheet; the brief comes with the sheet in one RPC (`practice_sheet`), so a cheap phone loads one request before the session.
+
+## Balance and payouts (2026-12-20)
+- Money leaving the centre is always two steps in the app: the operator's registered name is shown first (Moala KYC), then the owner confirms with the amount on the button. Withdrawals only go to a saved payout number (usable after 24 h).
+- The payout dialog is mounted only while open, so every opening starts from the person's phone on file.
+- The online payment button appears only when the centre setting is on and something is open; the screen still checks the server answer (setting off, nothing open).

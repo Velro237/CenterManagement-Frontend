@@ -8,7 +8,7 @@ import { withLevel } from '@/lib/levels';
 import { STATE_COLORS, type SubmissionState } from '@/api/assignments';
 import { formatSchedule } from '@/api/classes';
 import { getStudentHome, type StudentHomeData } from '@/api/student';
-import { useActive, useAuth, useModule } from '@/auth/AuthProvider';
+import { useActive, useAuth, useModule, useSetting } from '@/auth/AuthProvider';
 import { AsyncView, EmptyState, Hero, IconBadge, ListCard, Panel, Screen, SectionTitle, StatCard, StatGrid, StatusChip } from '@/components/ui';
 import { formatDate, formatDateTime, formatTime, formatXAF } from '@/lib/format';
 import { useAsync, useReloadOnFocus } from '@/lib/useAsync';
@@ -62,6 +62,7 @@ export function StudentHome() {
   const { centreId, membership } = useActive();
   const casesOn = useModule('contracts');
   const home = useAsync(() => getStudentHome(centreId!), [centreId], !!centreId);
+  const onlinePay = useSetting<boolean>('online_payments', false);
   useReloadOnFocus(home.reload, useFocusEffect);
   const level = home.data?.target_exam?.level ?? home.data?.enrolments[0]?.level ?? null;
   // exam sessions are German (Goethe/ÖSD); otherwise the first class's language
@@ -147,6 +148,11 @@ export function StudentHome() {
                 value={d.assignments.filter((a) => (a.state ?? (a.submission_status ? 'submitted' : 'open')) === 'open').length}
               />
             </StatGrid>
+            {onlinePay && (d.balance?.balance ?? 0) > 0 ? (
+              <Button icon="cellphone-check" mode="contained-tonal" onPress={() => router.push('/pay-fees')} testID="home-pay-fees" style={styles.start}>
+                {t('payfees.cta', { amount: formatXAF(d.balance?.balance ?? 0) })}
+              </Button>
+            ) : null}
 
             <SectionTitle>{t('student.timetable')}</SectionTitle>
             <ListCard>

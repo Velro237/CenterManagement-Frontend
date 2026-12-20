@@ -74,6 +74,9 @@ export function PlatformConsole() {
         <Button mode="outlined" icon="tag-multiple-outline" onPress={() => router.push('/platform/plans')} testID="platform-plans-open">
           {t('plan.platform_title')}
         </Button>
+        <Button mode="outlined" icon="wallet-outline" onPress={() => router.push('/platform/wallets')} testID="platform-wallets-open">
+          {t('wallet.platform_title')}
+        </Button>
       </Row>
       <SectionTitle>{t('platform.centres')}</SectionTitle>
       <Searchbar value={q} onChangeText={setQ} placeholder={t('platform.search_centres')} testID="centre-search" />

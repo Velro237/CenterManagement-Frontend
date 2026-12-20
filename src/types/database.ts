@@ -1523,6 +1523,56 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"fee_checkouts": {
+                  Row: {
+                    "allocated": number | null,"amount": number,"batch_id": string | null,"centre_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"fee_ids": (string)[] | null,"id": string,"method": Database["public"]['Enums']["payment_method"],"paid_at": string | null,"payer_id": string | null,"phone": string | null,"provider": string,"provider_ref": string,"provider_txn": string | null,"status": string,"student_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "allocated"?: number | null,"amount": number,"batch_id"?: string | null,"centre_id": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"fee_ids"?: (string)[] | null,"id"?: string,"method": Database["public"]['Enums']["payment_method"],"paid_at"?: string | null,"payer_id"?: string | null,"phone"?: string | null,"provider": string,"provider_ref": string,"provider_txn"?: string | null,"status"?: string,"student_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "allocated"?: number | null,"amount"?: number,"batch_id"?: string | null,"centre_id"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"fee_ids"?: (string)[] | null,"id"?: string,"method"?: Database["public"]['Enums']["payment_method"],"paid_at"?: string | null,"payer_id"?: string | null,"phone"?: string | null,"provider"?: string,"provider_ref"?: string,"provider_txn"?: string | null,"status"?: string,"student_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "fee_checkouts_batch_id_fkey"
+      columns: ["batch_id"]
+isOneToOne: false
+      referencedRelation: "payment_batches"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "fee_checkouts_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "fee_checkouts_payer_id_fkey"
+      columns: ["payer_id"]
+isOneToOne: false
+      referencedRelation: "centre_students"
+      referencedColumns: ["student_id"]
+    },{
+      foreignKeyName: "fee_checkouts_payer_id_fkey"
+      columns: ["payer_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "fee_checkouts_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "centre_students"
+      referencedColumns: ["student_id"]
+    },{
+      foreignKeyName: "fee_checkouts_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"fee_plans": {
                   Row: {
                     "active": boolean,"book_fee": number,"book_mode": string,"centre_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"discounts": NonNullable<Json>,"hourly_rate": number | null,"hours": number | null,"id": string,"instalments": NonNullable<Json>,"is_default": boolean,"level_id": string | null,"monthly_amount": number | null,"months": number | null,"name": string,"package_level_ids": (string)[],"registration_fee": number,"scheme": string,"shared_from": string | null,"updated_at": string
@@ -2409,6 +2459,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"payment_settings": {
+                  Row: {
+                    "account_hold_hours": number,"collect_fee_percent": number,"daily_payout_limit": number,"id": boolean,"max_payout": number,"min_payout": number,"payout_fee_fixed": number,"payout_fee_percent": number,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "account_hold_hours"?: number,"collect_fee_percent"?: number,"daily_payout_limit"?: number,"id"?: boolean,"max_payout"?: number,"min_payout"?: number,"payout_fee_fixed"?: number,"payout_fee_percent"?: number,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "account_hold_hours"?: number,"collect_fee_percent"?: number,"daily_payout_limit"?: number,"id"?: boolean,"max_payout"?: number,"min_payout"?: number,"payout_fee_fixed"?: number,"payout_fee_percent"?: number,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"payments": {
                   Row: {
                     "amount": number,"batch_id": string | null,"centre_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"fee_id": string | null,"id": string,"method": Database["public"]['Enums']["payment_method"],"note": string | null,"paid_at": string | null,"provider": string,"provider_ref": string | null,"provider_status": Database["public"]['Enums']["provider_status"],"provider_txn": string | null,"purpose": string,"received_by": string | null,"reference": string | null,"student_id": string,"updated_at": string
@@ -2471,16 +2535,104 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"payroll_entries": {
+                },"payout_accounts": {
                   Row: {
-                    "centre_id": string,"created_at": string,"created_by": string | null,"deductions": NonNullable<Json>,"deleted_at": string | null,"gross": number,"hours": number,"id": string,"net": number,"payslip_path": string | null,"period_end": string,"period_start": string,"rate": number,"status": string,"teacher_id": string,"updated_at": string
+                    "active_from": string,"added_by": string | null,"centre_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"holder_name": string,"id": string,"operator": string,"phone": string,"updated_at": string,"verified_name": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "centre_id": string,"created_at"?: string,"created_by"?: string | null,"deductions"?: NonNullable<Json>,"deleted_at"?: string | null,"gross"?: number,"hours"?: number,"id"?: string,"net"?: number,"payslip_path"?: string | null,"period_end": string,"period_start": string,"rate"?: number,"status"?: string,"teacher_id": string,"updated_at"?: string
+                    "active_from": string,"added_by"?: string | null,"centre_id": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"holder_name": string,"id"?: string,"operator": string,"phone": string,"updated_at"?: string,"verified_name"?: string | null
                   }
                   Update: {
-                    "centre_id"?: string,"created_at"?: string,"created_by"?: string | null,"deductions"?: NonNullable<Json>,"deleted_at"?: string | null,"gross"?: number,"hours"?: number,"id"?: string,"net"?: number,"payslip_path"?: string | null,"period_end"?: string,"period_start"?: string,"rate"?: number,"status"?: string,"teacher_id"?: string,"updated_at"?: string
+                    "active_from"?: string,"added_by"?: string | null,"centre_id"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"holder_name"?: string,"id"?: string,"operator"?: string,"phone"?: string,"updated_at"?: string,"verified_name"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "payout_accounts_added_by_fkey"
+      columns: ["added_by"]
+isOneToOne: false
+      referencedRelation: "centre_students"
+      referencedColumns: ["student_id"]
+    },{
+      foreignKeyName: "payout_accounts_added_by_fkey"
+      columns: ["added_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "payout_accounts_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"payouts": {
+                  Row: {
+                    "amount": number,"centre_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"error": string | null,"fee": number,"id": string,"kind": string,"operator": string,"paid_at": string | null,"payout_account_id": string | null,"payroll_entry_id": string | null,"phone": string,"provider": string,"provider_ref": string,"provider_txn": string | null,"reason": string | null,"recipient_id": string | null,"recipient_name": string | null,"requested_by": string | null,"status": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"centre_id": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"error"?: string | null,"fee"?: number,"id"?: string,"kind": string,"operator": string,"paid_at"?: string | null,"payout_account_id"?: string | null,"payroll_entry_id"?: string | null,"phone": string,"provider": string,"provider_ref": string,"provider_txn"?: string | null,"reason"?: string | null,"recipient_id"?: string | null,"recipient_name"?: string | null,"requested_by"?: string | null,"status"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "amount"?: number,"centre_id"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"error"?: string | null,"fee"?: number,"id"?: string,"kind"?: string,"operator"?: string,"paid_at"?: string | null,"payout_account_id"?: string | null,"payroll_entry_id"?: string | null,"phone"?: string,"provider"?: string,"provider_ref"?: string,"provider_txn"?: string | null,"reason"?: string | null,"recipient_id"?: string | null,"recipient_name"?: string | null,"requested_by"?: string | null,"status"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "payouts_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "payouts_payout_account_id_fkey"
+      columns: ["payout_account_id"]
+isOneToOne: false
+      referencedRelation: "payout_accounts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "payouts_payroll_entry_id_fkey"
+      columns: ["payroll_entry_id"]
+isOneToOne: false
+      referencedRelation: "payroll_entries"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "payouts_recipient_id_fkey"
+      columns: ["recipient_id"]
+isOneToOne: false
+      referencedRelation: "centre_students"
+      referencedColumns: ["student_id"]
+    },{
+      foreignKeyName: "payouts_recipient_id_fkey"
+      columns: ["recipient_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "payouts_requested_by_fkey"
+      columns: ["requested_by"]
+isOneToOne: false
+      referencedRelation: "centre_students"
+      referencedColumns: ["student_id"]
+    },{
+      foreignKeyName: "payouts_requested_by_fkey"
+      columns: ["requested_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"payroll_entries": {
+                  Row: {
+                    "centre_id": string,"created_at": string,"created_by": string | null,"deductions": NonNullable<Json>,"deleted_at": string | null,"gross": number,"hours": number,"id": string,"net": number,"paid_at": string | null,"paid_method": string | null,"paid_reference": string | null,"payout_id": string | null,"payslip_path": string | null,"period_end": string,"period_start": string,"rate": number,"status": string,"teacher_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "centre_id": string,"created_at"?: string,"created_by"?: string | null,"deductions"?: NonNullable<Json>,"deleted_at"?: string | null,"gross"?: number,"hours"?: number,"id"?: string,"net"?: number,"paid_at"?: string | null,"paid_method"?: string | null,"paid_reference"?: string | null,"payout_id"?: string | null,"payslip_path"?: string | null,"period_end": string,"period_start": string,"rate"?: number,"status"?: string,"teacher_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "centre_id"?: string,"created_at"?: string,"created_by"?: string | null,"deductions"?: NonNullable<Json>,"deleted_at"?: string | null,"gross"?: number,"hours"?: number,"id"?: string,"net"?: number,"paid_at"?: string | null,"paid_method"?: string | null,"paid_reference"?: string | null,"payout_id"?: string | null,"payslip_path"?: string | null,"period_end"?: string,"period_start"?: string,"rate"?: number,"status"?: string,"teacher_id"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -2488,6 +2640,12 @@ isOneToOne: false
       columns: ["centre_id"]
 isOneToOne: false
       referencedRelation: "centres"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "payroll_entries_payout_fk"
+      columns: ["payout_id"]
+isOneToOne: false
+      referencedRelation: "payouts"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "payroll_entries_teacher_id_fkey"
@@ -3311,6 +3469,44 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"wallet_entries": {
+                  Row: {
+                    "amount": number,"centre_id": string,"commission_id": string | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"fee_checkout_id": string | null,"id": string,"kind": string,"note": string | null,"payout_id": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"centre_id": string,"commission_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"fee_checkout_id"?: string | null,"id"?: string,"kind": string,"note"?: string | null,"payout_id"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "amount"?: number,"centre_id"?: string,"commission_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"fee_checkout_id"?: string | null,"id"?: string,"kind"?: string,"note"?: string | null,"payout_id"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "wallet_entries_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "wallet_entries_commission_id_fkey"
+      columns: ["commission_id"]
+isOneToOne: false
+      referencedRelation: "commissions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "wallet_entries_fee_checkout_fk"
+      columns: ["fee_checkout_id"]
+isOneToOne: false
+      referencedRelation: "fee_checkouts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "wallet_entries_payout_fk"
+      columns: ["payout_id"]
+isOneToOne: false
+      referencedRelation: "payouts"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
@@ -3517,6 +3713,9 @@ isOneToOne: false
                            },
 "add_mistakes":
 { Args: { "p_centre": string,"p_items": Json,"p_language"?: string,"p_level": Database["public"]['Enums']["level_code"],"p_profile": string,"p_source": string }; Returns: number
+                           },
+"add_payout_account":
+{ Args: { "p_centre": string,"p_holder_name": string,"p_operator": string,"p_phone": string,"p_verified_name"?: string }; Returns: Json
                            },
 "add_to_waitlist":
 { Args: { "p_centre": string,"p_class"?: string,"p_level": string,"p_name"?: string,"p_note"?: string,"p_phone"?: string,"p_student"?: string }; Returns: Json
@@ -3780,6 +3979,12 @@ isOneToOne: false
 "confirm_auto_scores":
 { Args: { "p_assignment": string }; Returns: number
                            },
+"confirm_fee_checkout":
+{ Args: { "p_provider": string,"p_provider_ref": string,"p_status": Database["public"]['Enums']["provider_status"] }; Returns: Json
+                           },
+"confirm_payout":
+{ Args: { "p_error"?: string,"p_provider": string,"p_provider_ref": string,"p_status": Database["public"]['Enums']["provider_status"] }; Returns: Json
+                           },
 "confirm_plan_checkout":
 { Args: { "p_provider": string,"p_provider_ref": string,"p_status": string }; Returns: Json
                            },
@@ -3929,6 +4134,9 @@ isOneToOne: false
 "login_access_target":
 { Args: { "p_centre": string,"p_profile": string }; Returns: Json
                            },
+"mark_payroll_paid":
+{ Args: { "p_entry": string,"p_method": string,"p_reference"?: string }; Returns: Json
+                           },
 "materials_statement":
 { Args: { "p_centre"?: string,"p_month"?: string }; Returns: Json
                            },
@@ -3998,8 +4206,14 @@ isOneToOne: false
 "notification_log":
 { Args: { "p_centre": string,"p_limit"?: number,"p_offset"?: number,"p_status"?: string }; Returns: Json
                            },
+"online_payment_info":
+{ Args: { "p_centre": string,"p_student": string }; Returns: Json
+                           },
 "open_case":
 { Args: { "p_centre": string,"p_product": string,"p_start"?: string,"p_student": string,"p_title"?: string }; Returns: string
+                           },
+"open_payouts":
+{ Args: { "p_limit"?: number,"p_min_age_minutes"?: number,"p_review_hours"?: number }; Returns: Json
                            },
 "org_overview":
 { Args: { "p_org": string }; Returns: Json
@@ -4024,6 +4238,12 @@ isOneToOne: false
 "owner_dashboard":
 { Args: { "p_centre": string }; Returns: Json
                            },
+"payable_staff":
+{ Args: { "p_centre": string }; Returns: Json
+                           },
+"payout_allowed":
+{ Args: { "p_centre": string }; Returns: boolean
+                           },
 "payroll_preview":
 { Args: { "p_centre": string,"p_from": string,"p_to": string }; Returns: Json
                            },
@@ -4035,6 +4255,9 @@ isOneToOne: false
                            },
 "plan_intake":
 { Args: { "p_centre": string,"p_class": Json,"p_reason"?: string }; Returns: Json
+                           },
+"platform_wallets":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "practice_sheet":
 { Args: { "p_session": string,"p_threshold"?: number }; Returns: Json
@@ -4072,6 +4295,9 @@ isOneToOne: false
 "remove_guardian_link":
 { Args: { "p_link": string,"p_reason": string }; Returns: undefined
                            },
+"remove_payout_account":
+{ Args: { "p_id": string }; Returns: boolean
+                           },
 "remove_plan_item":
 { Args: { "p_id": string }; Returns: undefined
                            },
@@ -4101,6 +4327,12 @@ isOneToOne: false
                            },
 "request_meeting":
 { Args: { "p_alert"?: string,"p_centre": string,"p_note"?: string,"p_student": string }; Returns: string
+                           },
+"request_payout":
+{ Args: { "p": Json,"p_centre": string,"p_provider": string,"p_provider_ref": string }; Returns: Json
+                           },
+"resolve_payout_review":
+{ Args: { "p_paid": boolean,"p_payout": string,"p_reason": string }; Returns: Json
                            },
 "resolve_provider_payment":
 { Args: { "p_provider": string,"p_ref"?: string,"p_txn"?: string }; Returns: Json
@@ -4279,6 +4511,9 @@ isOneToOne: false
 "set_payment_policy":
 { Args: { "p_centre": string,"p_policy": Json }; Returns: Json
                            },
+"set_payment_settings":
+{ Args: { "p": Json }; Returns: Json
+                           },
 "set_plan_item_done":
 { Args: { "p_date"?: string,"p_done"?: boolean,"p_id": string }; Returns: undefined
                            },
@@ -4317,6 +4552,9 @@ isOneToOne: false
                            },
 "staff_list":
 { Args: { "p_centre": string }; Returns: Json
+                           },
+"start_fee_checkout":
+{ Args: { "p_amount": number,"p_centre": string,"p_fee_ids"?: (string)[],"p_method": Database["public"]['Enums']["payment_method"],"p_phone": string,"p_provider": string,"p_provider_ref": string,"p_student": string }; Returns: Json
                            },
 "start_level_pass":
 { Args: { "p_level": string,"p_method"?: Database["public"]['Enums']["payment_method"],"p_provider": string,"p_provider_ref": string }; Returns: Json
@@ -4419,6 +4657,9 @@ isOneToOne: false
                            },
 "waitlist_enrol":
 { Args: { "p_class"?: string,"p_create_fees"?: boolean,"p_request": string,"p_student"?: string }; Returns: Json
+                           },
+"wallet_summary":
+{ Args: { "p_centre": string,"p_limit"?: number }; Returns: Json
                            },
 "week_timetable":
 { Args: { "p_centre": string,"p_room"?: string,"p_teacher"?: string,"p_week_start": string }; Returns: Json

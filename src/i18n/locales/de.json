@@ -753,7 +753,10 @@
     "case_document_rejected": "{{title}}: „{{label}}“ nachreichen ({{note}})",
     "student_transferred": "Du wurdest von {{from}} nach {{to}} versetzt.",
     "substitute_assigned": "Du vertrittst {{sessions}} Termin(e) von {{class_name}} vom {{from}} bis {{to}}.",
-    "reports_to_comment": "{{class_name}} ist beendet: {{count}} Bericht(e) warten auf deinen Kommentar."
+    "reports_to_comment": "{{class_name}} ist beendet: {{count}} Bericht(e) warten auf deinen Kommentar.",
+    "salary_paid": "Zahlung erhalten: {{amount}}",
+    "payout_failed": "Überweisung fehlgeschlagen ({{amount}} an {{phone}}): der Betrag ist zurück auf dem Guthaben.",
+    "payout_account_added": "Neue Auszahlungsnummer {{phone}} ({{holder_name}}) von {{by}} hinzugefügt. Nutzbar ab {{active_from}}."
   },
   "writing": {
     "overall": "KI-Bewertung: {{score}}/20",
@@ -1115,7 +1118,19 @@
     "mine": "Meine Lohnzettel",
     "none_mine": "Noch keine abgeschlossenen Lohnzettel",
     "net": "Netto",
-    "practice_rate": "Satz Übung ({{sessions}} Stunden, {{hours}} h)"
+    "practice_rate": "Satz Übung ({{sessions}} Stunden, {{hours}} h)",
+    "paid": "Bezahlt am {{date}} ({{method}})",
+    "paying": "Überweisung läuft",
+    "pay_momo": "Per Mobile Money zahlen",
+    "pay_cash": "Bar bezahlt",
+    "pay_title": "Gehalt von {{name}} (Guthaben {{balance}})",
+    "method": {
+      "momo": "MTN MoMo",
+      "orange": "Orange Money",
+      "cash": "bar",
+      "bank": "Bank",
+      "other": "sonstig"
+    }
   },
   "gami": {
     "streak_days_one": "Tag in Folge",
@@ -1753,7 +1768,8 @@
       "quiet_hours_end": "Versand bis (Uhr)",
       "report_fields": "Inhalt der Berichte",
       "report_schedule": "Wann Berichte entstehen",
-      "report_language": "Sprache der Berichte"
+      "report_language": "Sprache der Berichte",
+      "online_payments": "Online-Zahlung (Orange / MTN)"
     },
     "effect": {
       "schedule_type": "Eine Klasse pro Niveau oder mehrere parallele Gruppen.",
@@ -1788,7 +1804,8 @@
       "quiet_hours_end": "Keine Nachrichten nach dieser Uhrzeit; sie gehen am nächsten Morgen raus.",
       "report_fields": "Gedruckte Abschnitte. Gilt für die nächsten Berichte.",
       "report_schedule": "Leer = nie automatisch. Entwürfe warten auf die Unterschrift der Leitung.",
-      "report_language": "Französisch oder Englisch."
+      "report_language": "Französisch oder Englisch.",
+      "online_payments": "Schüler und Eltern zahlen Gebühren per Mobile Money in der App; das Geld kommt auf das Guthaben des Zentrums."
     },
     "opt": {
       "schedule_type": {
@@ -2933,5 +2950,116 @@
     "forgot_hint": "Passwort vergessen? Das Sekretariat oder die Leitung gibt dir ein neues Startpasswort.",
     "must_change": "Bitte wähle jetzt dein eigenes Passwort. Das Startpasswort gilt dann nicht mehr.",
     "login_label": "E-Mail oder Telefonnummer"
+  },
+  "payfees": {
+    "title": "Online bezahlen",
+    "cta": "{{amount}} per Mobile Money zahlen",
+    "off": "Das Zentrum hat Online-Zahlung nicht eingeschaltet.",
+    "nothing": "Im Moment ist nichts offen.",
+    "open": "Noch offen: {{amount}}",
+    "subtitle": "Orange Money oder MTN MoMo. Sie bestätigen auf dem Handy.",
+    "pay": "{{amount}} zahlen",
+    "waiting": "Bitte bestätigen Sie die Zahlung auf dem Handy…",
+    "pending": "Eine Zahlung über {{amount}} wartet noch auf Ihre Bestätigung.",
+    "amount_invalid": "Betrag zwischen 100 FCFA und {{max}}.",
+    "receipt": "Quittung Nr. {{number}} · offen {{balance}}",
+    "still_pending": "Noch keine Antwort des Anbieters. Die Quittung kommt, sobald bestätigt.",
+    "failed_hint": "Es wurde nichts abgebucht. Bitte erneut versuchen.",
+    "result": {
+      "paid": "Zahlung erhalten",
+      "failed": "Zahlung fehlgeschlagen",
+      "cancelled": "Zahlung abgebrochen",
+      "pending": "Wartet"
+    }
+  },
+  "wallet": {
+    "title": "Guthaben und Auszahlungen",
+    "platform_title": "Guthaben der Zentren",
+    "balance": "Guthaben",
+    "month_in": "Eingänge im Monat",
+    "month_out": "Ausgänge im Monat",
+    "open": "Laufend",
+    "hint": "Online-Zahlungen der Schüler und Anteil des Zentrums an Pässen. Auszahlungen und Gehälter gehen von diesem Guthaben ab.",
+    "online_off": "Online-Zahlung ist aus (Einstellungen → Gebühren).",
+    "limits": "Heute: {{used}} von {{daily}} erlaubt",
+    "tab_withdraw": "Auszahlung",
+    "tab_staff": "Personal bezahlen",
+    "tab_history": "Verlauf",
+    "accounts": "Auszahlungsnummern",
+    "add_account": "Nummer hinzufügen",
+    "add_account_hint": "Nutzbar nach 24 h. Alle Leiter werden informiert.",
+    "phone": "Mobile-Money-Nummer",
+    "holder": "Inhaber",
+    "check": "Namen prüfen",
+    "registered_name": "Name beim Anbieter: {{name}}",
+    "no_name": "Der Anbieter hat keinen Namen geliefert. Nummer prüfen.",
+    "check_name": "Ist das die richtige Person?",
+    "account_saved": "Nummer gespeichert, nutzbar ab {{date}}.",
+    "usable_from": "nutzbar ab {{date}}",
+    "no_account": "Zuerst eine Auszahlungsnummer hinzufügen.",
+    "to": "An",
+    "amount": "Betrag (FCFA)",
+    "fee": "Gebühr {{amount}}",
+    "withdraw": "Auszahlen",
+    "withdraw_confirm_title": "Auszahlung bestätigen",
+    "withdraw_confirm": "{{amount}} an {{phone}} ({{name}}) senden?",
+    "staff_member": "Mitarbeiter",
+    "reason": "Zweck",
+    "reason_hint": "z. B. Gehalt Dezember, Prämie",
+    "pay": "Bezahlen",
+    "pay_person": "{{name}} bezahlen",
+    "staff_hint": "Für den Empfang, eine Prämie oder einen Vorschuss. Lehrergehälter werden über die Gehaltsabrechnung gezahlt.",
+    "send": "{{amount}} senden",
+    "refused": "Vom Anbieter abgelehnt: {{reason}}. Der Betrag ist zurück auf dem Guthaben.",
+    "result": {
+      "paid": "{{amount}} gesendet.",
+      "processing": "{{amount}} wird gesendet.",
+      "failed": "Fehlgeschlagen, Betrag zurückgebucht.",
+      "review": "Wird von der Plattform geprüft."
+    },
+    "payouts": "Überweisungen",
+    "no_payouts": "Noch keine Überweisungen.",
+    "entries": "Buchungen",
+    "kind": {
+      "withdrawal": "Auszahlung",
+      "salary": "Gehalt",
+      "staff_payment": "Personalzahlung"
+    },
+    "status": {
+      "processing": "Läuft",
+      "paid": "Bezahlt",
+      "failed": "Fehlgeschlagen",
+      "review": "Prüfen"
+    },
+    "entry": {
+      "fee_online": "Online-Zahlung",
+      "collect_fee": "Zahlungsgebühr",
+      "pass_commission": "Pass-Anteil",
+      "withdrawal": "Auszahlung",
+      "salary": "Gehalt",
+      "staff_payment": "Personalzahlung",
+      "payout_fee": "Überweisungsgebühr",
+      "payout_reversal": "Überweisung zurückgebucht",
+      "adjustment": "Korrektur"
+    },
+    "errors": {
+      "amount": "Ungültiger Betrag.",
+      "min": "Mindestens {{min}}.",
+      "max": "Höchstens {{max}} pro Überweisung.",
+      "balance": "Guthaben reicht nicht.",
+      "daily": "Tageslimit erreicht.",
+      "account_hold": "Diese Nummer ist noch nicht nutzbar (24 h).",
+      "already_paid": "Bereits bezahlt.",
+      "phone": "Ungültige kamerunische Nummer (6XX XX XX XX)."
+    },
+    "owed": "Den Zentren geschuldet",
+    "provider_balance": "Moala-Kontostand",
+    "check_provider": "Moala-Kontostand lesen",
+    "review": "Zu prüfende Überweisungen",
+    "no_review": "Nichts zu prüfen.",
+    "review_reason": "Befund (Moala-Portal)",
+    "review_paid": "Angekommen",
+    "review_failed": "Nicht angekommen (zurückbuchen)",
+    "centres": "Guthaben je Zentrum"
   }
 }

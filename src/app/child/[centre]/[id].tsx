@@ -1,9 +1,10 @@
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Card, Dialog, HelperText, List, Portal, Text, TextInput } from 'react-native-paper';
 
 import { attendanceTone, childOverview, requestMeeting } from '@/api/parents';
+import { useSetting } from '@/auth/AuthProvider';
 import { AsyncView, Screen, SectionTitle, StatCard, StatGrid, StatusChip } from '@/components/ui';
 import { MyReportsCard } from '@/features/reports/MyReportsCard';
 import { NextIntakeCard } from '@/features/intakes/NextIntakeCard';
@@ -17,6 +18,7 @@ export default function ChildScreen() {
   const { t } = useTranslation();
   const { centre, id } = useLocalSearchParams<{ centre: string; id: string }>();
   const state = useAsync(() => childOverview(centre, id), [centre, id], !!centre && !!id);
+  const onlinePay = useSetting<boolean>('online_payments', false);
   const [meetingFor, setMeetingFor] = useState<string | null | undefined>(undefined);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
@@ -90,6 +92,16 @@ export default function ChildScreen() {
                 />
               ) : null}
             </StatGrid>
+            {onlinePay && d.finance && d.finance.balance > 0 ? (
+              <Button
+                icon="cellphone-check"
+                mode="contained-tonal"
+                onPress={() => router.push({ pathname: '/pay-fees', params: { studentId: id, centreId: centre } })}
+                testID="child-pay-fees"
+              >
+                {t('payfees.cta', { amount: formatXAF(d.finance.balance) })}
+              </Button>
+            ) : null}
             {d.finance?.next_due ? (
               <Text testID="child-next-due">
                 {t(d.finance.next_due.due_date && d.finance.next_due.due_date < new Date().toISOString().slice(0, 10) ? 'parents.overdue_due' : 'parents.next_due', { label: d.finance.next_due.label ?? '', amount: formatXAF(d.finance.next_due.balance), date: formatDate(d.finance.next_due.due_date) })}

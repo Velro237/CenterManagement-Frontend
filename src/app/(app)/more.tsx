@@ -210,6 +210,7 @@ export default function MoreTab() {
               onPress={() => router.push('/payroll')}
             />
           ) : null}
+          <MenuItem testID="more-wallet" title={t('wallet.title')} icon="wallet-outline" onPress={() => router.push('/wallet')} />
           <MenuItem testID="more-plan" title={t('plan.title')} icon="tag-outline" onPress={() => router.push('/plan')} />
           <MenuItem testID="more-audit" title={t('audit.title')} icon="history" onPress={() => router.push('/audit')} />
           <MenuItem

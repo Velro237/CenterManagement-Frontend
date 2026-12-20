@@ -753,7 +753,10 @@
     "case_document_rejected": "{{title}}: “{{label}}” to redo ({{note}})",
     "student_transferred": "You moved from {{from}} to {{to}}.",
     "substitute_assigned": "You substitute in {{sessions}} session(s) of {{class_name}} from {{from}} to {{to}}.",
-    "reports_to_comment": "{{class_name}} has ended: {{count}} report(s) wait for your comment."
+    "reports_to_comment": "{{class_name}} has ended: {{count}} report(s) wait for your comment.",
+    "salary_paid": "Payment received: {{amount}}",
+    "payout_failed": "Transfer failed ({{amount}} to {{phone}}): the amount is back on the balance.",
+    "payout_account_added": "New payout number {{phone}} ({{holder_name}}) added by {{by}}. Usable from {{active_from}}."
   },
   "writing": {
     "overall": "AI score: {{score}}/20",
@@ -1115,7 +1118,19 @@
     "mine": "My payslips",
     "none_mine": "No final payslips yet",
     "net": "Net",
-    "practice_rate": "Practice rate ({{sessions}} sessions, {{hours}} h)"
+    "practice_rate": "Practice rate ({{sessions}} sessions, {{hours}} h)",
+    "paid": "Paid on {{date}} ({{method}})",
+    "paying": "Transfer running",
+    "pay_momo": "Pay by mobile money",
+    "pay_cash": "Paid in cash",
+    "pay_title": "Salary of {{name}} (balance {{balance}})",
+    "method": {
+      "momo": "MTN MoMo",
+      "orange": "Orange Money",
+      "cash": "cash",
+      "bank": "bank",
+      "other": "other"
+    }
   },
   "gami": {
     "streak_days_one": "day in a row",
@@ -1753,7 +1768,8 @@
       "quiet_hours_end": "Send until (hour)",
       "report_fields": "Report content",
       "report_schedule": "When to create reports",
-      "report_language": "Report language"
+      "report_language": "Report language",
+      "online_payments": "Online payment (Orange / MTN)"
     },
     "effect": {
       "schedule_type": "One class per level, or several parallel batches.",
@@ -1788,7 +1804,8 @@
       "quiet_hours_end": "No messages after this hour; they go out the next morning.",
       "report_fields": "Sections printed. Applies to the next reports.",
       "report_schedule": "Empty = never automatically. Drafts wait for the owner’s signature.",
-      "report_language": "French or English."
+      "report_language": "French or English.",
+      "online_payments": "Students and parents pay fees by mobile money in the app; the money goes to the centre balance."
     },
     "opt": {
       "schedule_type": {
@@ -2933,5 +2950,116 @@
     "forgot_hint": "Forgot your password? The front desk or the management gives you a new start password.",
     "must_change": "Please choose your own password now. The start password then stops working.",
     "login_label": "E-mail or phone number"
+  },
+  "payfees": {
+    "title": "Pay online",
+    "cta": "Pay {{amount}} by mobile money",
+    "off": "The centre has not turned on online payment.",
+    "nothing": "Nothing to pay right now.",
+    "open": "Left to pay: {{amount}}",
+    "subtitle": "Orange Money or MTN MoMo. You confirm on your phone.",
+    "pay": "Pay {{amount}}",
+    "waiting": "Confirm the payment on your phone…",
+    "pending": "A payment of {{amount}} is still waiting for your confirmation.",
+    "amount_invalid": "Amount between 100 FCFA and {{max}}.",
+    "receipt": "Receipt no. {{number}} · left {{balance}}",
+    "still_pending": "No answer from the operator yet. The receipt comes as soon as it is confirmed.",
+    "failed_hint": "Nothing was charged. Please try again.",
+    "result": {
+      "paid": "Payment received",
+      "failed": "Payment failed",
+      "cancelled": "Payment cancelled",
+      "pending": "Waiting"
+    }
+  },
+  "wallet": {
+    "title": "Balance and withdrawals",
+    "platform_title": "Centre balances",
+    "balance": "Balance",
+    "month_in": "In this month",
+    "month_out": "Out this month",
+    "open": "Running",
+    "hint": "Online payments by students and the centre share of passes. Withdrawals and salaries are paid from this balance.",
+    "online_off": "Online payment is off (Settings → Fees).",
+    "limits": "Today: {{used}} of {{daily}} allowed",
+    "tab_withdraw": "Withdraw",
+    "tab_staff": "Pay staff",
+    "tab_history": "History",
+    "accounts": "Payout numbers",
+    "add_account": "Add a number",
+    "add_account_hint": "Usable after 24 h. All managers are told.",
+    "phone": "Mobile money number",
+    "holder": "Account holder",
+    "check": "Check the name",
+    "registered_name": "Name at the operator: {{name}}",
+    "no_name": "The operator returned no name. Check the number.",
+    "check_name": "Is this the right person?",
+    "account_saved": "Number saved, usable from {{date}}.",
+    "usable_from": "usable from {{date}}",
+    "no_account": "Add a payout number first.",
+    "to": "To",
+    "amount": "Amount (FCFA)",
+    "fee": "fee {{amount}}",
+    "withdraw": "Withdraw",
+    "withdraw_confirm_title": "Confirm withdrawal",
+    "withdraw_confirm": "Send {{amount}} to {{phone}} ({{name}})?",
+    "staff_member": "Staff member",
+    "reason": "Reason",
+    "reason_hint": "e.g. December salary, bonus",
+    "pay": "Pay",
+    "pay_person": "Pay {{name}}",
+    "staff_hint": "For the front desk, a bonus or an advance. Teacher salaries are paid from payroll.",
+    "send": "Send {{amount}}",
+    "refused": "Refused by the operator: {{reason}}. The amount is back on the balance.",
+    "result": {
+      "paid": "{{amount}} sent.",
+      "processing": "{{amount}} being sent.",
+      "failed": "Failed, amount credited back.",
+      "review": "To be checked by the platform."
+    },
+    "payouts": "Transfers",
+    "no_payouts": "No transfers yet.",
+    "entries": "Movements",
+    "kind": {
+      "withdrawal": "Withdrawal",
+      "salary": "Salary",
+      "staff_payment": "Staff payment"
+    },
+    "status": {
+      "processing": "Running",
+      "paid": "Paid",
+      "failed": "Failed",
+      "review": "To check"
+    },
+    "entry": {
+      "fee_online": "Online payment",
+      "collect_fee": "Collection fee",
+      "pass_commission": "Pass share",
+      "withdrawal": "Withdrawal",
+      "salary": "Salary",
+      "staff_payment": "Staff payment",
+      "payout_fee": "Transfer fee",
+      "payout_reversal": "Transfer credited back",
+      "adjustment": "Correction"
+    },
+    "errors": {
+      "amount": "Invalid amount.",
+      "min": "Minimum {{min}}.",
+      "max": "Maximum {{max}} per transfer.",
+      "balance": "Balance too low.",
+      "daily": "Daily limit reached.",
+      "account_hold": "This number is not usable yet (24 h).",
+      "already_paid": "Already paid.",
+      "phone": "Invalid Cameroonian number (6XX XX XX XX)."
+    },
+    "owed": "Owed to centres",
+    "provider_balance": "Moala balance",
+    "check_provider": "Read Moala balance",
+    "review": "Transfers to check",
+    "no_review": "Nothing to check.",
+    "review_reason": "Finding (Moala portal)",
+    "review_paid": "Arrived",
+    "review_failed": "Not arrived (credit back)",
+    "centres": "Balance per centre"
   }
 }
