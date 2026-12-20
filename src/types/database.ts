@@ -3678,7 +3678,7 @@ isOneToOne: false
                   ]
                 },"fee_balances": {
                   Row: {
-                    "amount": number,"balance": number | null,"centre_id": string,"days_late": number | null,"due_date": string,"enrolment_id": string | null,"fee_id": string,"label": string | null,"overdue": boolean | null,"paid": number | null,"status": string | null,"student_id": string,"type": Database["public"]['Enums']["fee_type"]
+                    "amount": number,"balance": number | null,"centre_id": string,"days_late": number | null,"due_date": string,"enrolment_id": string | null,"fee_id": string,"label": string | null,"overdue": boolean | null,"paid": number,"status": string | null,"student_id": string,"type": Database["public"]['Enums']["fee_type"]
                   }
                   ComputedFields: never
                   Relationships: [
@@ -3730,7 +3730,7 @@ isOneToOne: false
                   ]
                 },"student_balances": {
                   Row: {
-                    "balance": number | null,"centre_id": string,"oldest_overdue_date": string | null,"overdue_amount": number | null,"overdue_fees": number | null,"student_id": string,"total_due": number | null,"total_paid": number | null
+                    "balance": number | null,"centre_id": string,"oldest_overdue_date": string | null,"overdue_amount": number,"overdue_fees": number,"student_id": string,"total_due": number | null,"total_paid": number | null
                   }
                   ComputedFields: never
                   Relationships: [
