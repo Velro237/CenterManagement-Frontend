@@ -971,6 +971,8 @@
       "signature": "Signature",
       "stamp": "Stamp",
       "upload_signature": "Upload signature",
+      "logo": "Centre logo",
+      "upload_logo": "Upload logo",
       "upload_stamp": "Upload stamp",
       "bad_color": "Invalid colour: use the format #0B5FFF."
     },
@@ -1192,7 +1194,7 @@
     "city": "City",
     "address": "Address",
     "first_owner": "First owner",
-    "owner_hint": "Phone or email is required. The account is linked on the first sign-in with this number/email.",
+    "owner_hint": "Phone or email is required. With an email the owner gets a link at once to set a password.",
     "master_data": "Details",
     "commission_limits": "Commission & limits",
     "pass_price": "Level pass price (XAF)",

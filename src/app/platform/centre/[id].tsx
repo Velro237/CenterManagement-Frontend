@@ -17,12 +17,14 @@ import {
   setMembershipStatus,
   updateCentre,
 } from '@/api/admin';
+import { sendLoginLink } from '@/api/teaching';
 import { BarList } from '@/components/finance';
 import { AsyncView, Row, Screen, SectionTitle, StatCard, StatGrid, StatusChip } from '@/components/ui';
 import { CentreModulesCard } from '@/features/platform/CentreModulesCard';
 import { CENTRE_STATUS_COLORS } from '@/features/platform/PlatformConsole';
 import { useAction } from '@/features/platform/useAction';
 import { monthLabel } from '@/features/polish/BarChart';
+import { errorText } from '@/lib/errors';
 import { formatXAF } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
 
@@ -144,11 +146,21 @@ function StatusCard({ c, onSaved }: { c: AdminCentre; onSaved: () => void }) {
   );
 }
 
-function OwnersCard({ c, onSaved }: { c: AdminCentre; onSaved: () => void }) {
+function OwnersCard({ c, onSaved, info, setInfo }: { c: AdminCentre; onSaved: () => void; info: string | null; setInfo: (s: string | null) => void }) {
   const { t } = useTranslation();
   const [f, setF] = useState({ full_name: '', phone: '', email: '' });
   const [replace, setReplace] = useState(false);
   const a = useAction();
+  // login e-mail (invitation or password link): without it a new owner has no way in unless SMS login is set up
+  const sendLink = async (membershipId: string) => {
+    setInfo(null);
+    try {
+      const r = await sendLoginLink(membershipId);
+      setInfo(t(r.sent === 'invite' ? 'staff.link_sent' : 'staff.reset_sent', { email: r.email }));
+    } catch (e) {
+      setInfo(t('staff.link_failed', { error: errorText(t, e) }));
+    }
+  };
   return (
     <Card mode="outlined">
       <Card.Title title={t('platform.owners')} />
@@ -159,8 +171,16 @@ function OwnersCard({ c, onSaved }: { c: AdminCentre; onSaved: () => void }) {
             title={o.name}
             description={[o.phone, o.email, o.has_account ? null : t('staff.no_account')].filter(Boolean).join(' · ')}
             left={(p) => <List.Icon {...p} icon="account-tie" />}
+            right={() =>
+              o.email ? (
+                <Button compact icon="email-send-outline" onPress={() => void sendLink(o.membership_id)} testID={`owner-link-${o.membership_id}`}>
+                  {t('staff.send_link')}
+                </Button>
+              ) : null
+            }
           />
         ))}
+        {info ? <HelperText type="info" testID="owner-link-info">{info}</HelperText> : null}
         <TextInput testID="new-owner-name" mode="outlined" label={t('common.name')} value={f.full_name} onChangeText={(v) => setF((x) => ({ ...x, full_name: v }))} />
         <Row>
           <TextInput style={{ flex: 1 }} mode="outlined" label={t('common.phone')} value={f.phone} onChangeText={(v) => setF((x) => ({ ...x, phone: v }))} keyboardType="phone-pad" />
@@ -177,6 +197,7 @@ function OwnersCard({ c, onSaved }: { c: AdminCentre; onSaved: () => void }) {
           onPress={async () => {
             const ok = await a.run(() => addOwner(c.id, f, replace));
             if (ok) {
+              if (f.email.trim()) await sendLink(ok);
               setF({ full_name: '', phone: '', email: '' });
               setReplace(false);
             }
@@ -262,8 +283,10 @@ function SupportView({ centreId }: { centreId: string }) {
 
 export default function CentreAdminScreen() {
   const { t } = useTranslation();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, info: initialInfo } = useLocalSearchParams<{ id: string; info?: string }>();
   const list = useAsync(() => listAdminCentres(), []);
+  // result of the owner login e-mail; kept here because the owners card remounts after a reload
+  const [ownerInfo, setOwnerInfo] = useState<string | null>(initialInfo ?? null);
   const c = list.data?.find((x) => x.id === id);
   return (
     <Screen testID="centre-admin-screen" refreshing={list.loading} onRefresh={list.reload}>
@@ -280,7 +303,7 @@ export default function CentreAdminScreen() {
                 {t('plan.manage_centre')}
               </Button>
               <CentreModulesCard centreId={c.id} />
-              <OwnersCard key={`o:${c.owners.map((o) => o.membership_id).join()}`} c={c} onSaved={() => void list.reload()} />
+              <OwnersCard key={`o:${c.owners.map((o) => o.membership_id).join()}`} c={c} onSaved={() => void list.reload()} info={ownerInfo} setInfo={setOwnerInfo} />
               <SupportView centreId={c.id} />
             </>
           ) : (

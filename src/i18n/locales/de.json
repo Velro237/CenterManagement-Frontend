@@ -971,6 +971,8 @@
       "signature": "Unterschrift",
       "stamp": "Stempel",
       "upload_signature": "Unterschrift hochladen",
+      "logo": "Logo des Zentrums",
+      "upload_logo": "Logo hochladen",
       "upload_stamp": "Stempel hochladen",
       "bad_color": "Ungültige Farbe: Format #0B5FFF verwenden."
     },
@@ -1192,7 +1194,7 @@
     "city": "Stadt",
     "address": "Adresse",
     "first_owner": "Erste Leitung",
-    "owner_hint": "Telefon oder E-Mail ist Pflicht. Das Konto wird bei der ersten Anmeldung mit dieser Nummer/E-Mail verknüpft.",
+    "owner_hint": "Telefon oder E-Mail ist Pflicht. Mit E-Mail bekommt der Inhaber sofort einen Link, um sein Passwort festzulegen.",
     "master_data": "Stammdaten",
     "commission_limits": "Provision & Limits",
     "pass_price": "Preis Niveau-Pass (XAF)",

@@ -971,6 +971,8 @@
       "signature": "Signature",
       "stamp": "Cachet",
       "upload_signature": "Importer la signature",
+      "logo": "Logo du centre",
+      "upload_logo": "Importer le logo",
       "upload_stamp": "Importer le cachet",
       "bad_color": "Couleur invalide : utilisez le format #0B5FFF."
     },
@@ -1192,7 +1194,7 @@
     "city": "Ville",
     "address": "Adresse",
     "first_owner": "Premier responsable",
-    "owner_hint": "Téléphone ou e-mail obligatoire. Le compte est lié à la première connexion avec ce numéro/e-mail.",
+    "owner_hint": "Téléphone ou e-mail obligatoire. Avec un e-mail, le propriétaire reçoit aussitôt un lien pour définir son mot de passe.",
     "master_data": "Informations",
     "commission_limits": "Commission et limites",
     "pass_price": "Prix du pass niveau (XAF)",
