@@ -1,4 +1,4 @@
-import { canBePaidHourly, employmentPayload } from '@/api/staff';
+import { absenceCover, canBePaidHourly, employmentPayload } from '@/api/staff';
 import { avatarUrl } from '@/lib/avatar';
 
 const base = { job_title: ' Secrétaire ', start_date: '2026-12-01', work_time: 'part_time' as const, weekly_hours: '20', pay_type: 'monthly' as const, salary: '60 000', rate: '' };
@@ -23,5 +23,13 @@ describe('staff area', () => {
   it('builds the public picture URL', () => {
     expect(avatarUrl(null)).toBeNull();
     expect(avatarUrl('abc/x y.jpg')).toMatch(/\/storage\/v1\/object\/public\/avatars\/abc\/x%20y\.jpg$/);
+  });
+});
+
+describe('staff file absences', () => {
+  const s = (status: string, substitute_name: string | null) => ({ id: status + substitute_name, date: '2026-12-15', start_time: '13:00', end_time: '15:00', status, class_name: 'A2', substitute_name });
+  it('splits the sessions of an absence into covered, cancelled and open', () => {
+    expect(absenceCover({ sessions: [s('held', 'Prof. B'), s('cancelled', null), s('scheduled', null), s('scheduled', null)] })).toEqual({ total: 4, covered: 1, cancelled: 1, open: 2 });
+    expect(absenceCover({ sessions: [] })).toEqual({ total: 0, covered: 0, cancelled: 0, open: 0 });
   });
 });
