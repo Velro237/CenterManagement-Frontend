@@ -85,11 +85,11 @@ export async function listCohorts(
   if (filters.view === 'history') {
     query = query.or('end_date.lt.' + filters.today + ',status.eq.finished').order('end_date', { ascending: false });
   } else {
-    query = query.lt('start_date', filters.today).gte('end_date', filters.today)
+    query = query.lte('start_date', filters.today).or('end_date.gte.' + filters.today + ',end_date.is.null')
       .neq('status', 'finished').order('start_date', { ascending: false });
   }
   if (filters.levelIds) query = query.in('level_id', filters.levelIds);
-  if (filters.search) query = query.ilike('name', '%' + filters.search.replace(/[\\%_]/g, '\\export interface PlanIntakeInput') + '%');
+  if (filters.search) query = query.ilike('name', '%' + filters.search.replace(/[\\%_]/g, (character) => '\\' + character) + '%');
   if (/^[12]\d{3}$/.test(filters.year)) {
     query = query.gte('start_date', filters.year + '-01-01').lte('start_date', filters.year + '-12-31');
   }
