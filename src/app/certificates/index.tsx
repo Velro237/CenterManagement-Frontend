@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { Share } from 'react-native';
 import { Button, HelperText, SegmentedButtons, Text } from 'react-native-paper';
 
+import { ChipFilter, countActive, FilterBar } from '@/components/filters';
+import { distinctOptions, matchesSearch } from '@/lib/filters';
 import {
   approveCertificate,
   type CertificateRow,
@@ -37,6 +39,8 @@ export default function CertificatesScreen() {
   const [filter, setFilter] = useState<'draft' | 'issued' | 'all'>(isStaff ? 'draft' : 'all');
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [q, setQ] = useState('');
+  const [level, setLevel] = useState<string | null>(null);
   const list = useAsync(
     () => listCertificates({ centreId: isStaff ? centreId : null, classId: classId ?? null, studentId: isStaff ? null : profileId, status: filter === 'all' ? null : (filter as CertStatus) }),
     [centreId, classId, filter, profileId, isStaff],
@@ -115,7 +119,23 @@ export default function CertificatesScreen() {
             <EmptyState icon="certificate-outline" title={t('certs.none')} hint={isStaff ? t('certs.none_hint_staff') : t('certs.none_hint_student')} />
           ) : (
             <>
-              {rows.map((c) => (
+              {isStaff ? (
+                <FilterBar
+                  testID="certs-filters"
+                  placeholder={t('filters.search_certs')}
+                  search={q}
+                  onSearch={setQ}
+                  active={countActive(level)}
+                  onReset={() => {
+                    setLevel(null);
+                    setQ('');
+                  }}
+                  resultText={t('filters.results', { count: rows.filter((c) => (!level || c.level === level) && matchesSearch(q, c.student_name, c.number, c.class_name)).length, total: rows.length })}
+                >
+                  <ChipFilter label={t('common.level')} testID="certs-filter-level" value={level} onChange={setLevel} options={distinctOptions(rows, (c) => ({ value: c.level, label: c.level }))} />
+                </FilterBar>
+              ) : null}
+              {rows.filter((c) => (!level || c.level === level) && matchesSearch(q, c.student_name, c.number, c.class_name)).map((c) => (
                 <CertificateCard key={c.id} c={c} actions={actions} onChanged={list.reload} />
               ))}
             </>

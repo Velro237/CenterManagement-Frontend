@@ -1,12 +1,20 @@
 import { router, useFocusEffect } from "expo-router";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Button, Card, List, SegmentedButtons, Text } from "react-native-paper";
+import { Button, Card, List, SegmentedButtons } from "react-native-paper";
 
 import { type CollectPayment, getFinanceMonth } from "@/api/fees";
-import { getOverdueList, getOwnerDashboard, listPayments } from "@/api/finance";
+import { getOverdueList, getOwnerDashboard } from "@/api/finance";
+import { listPaymentsFiltered } from "@/api/listFilters";
+import type { PaymentMethod, PaymentRow } from "@/api/types";
 import { useActive, useModule } from "@/auth/AuthProvider";
 import { BarList } from "@/components/finance";
+import {
+  ChipFilter,
+  countActive,
+  FilterBar,
+  PeriodFilter,
+} from "@/components/filters";
 import {
   AsyncView,
   EmptyState,
@@ -16,12 +24,14 @@ import {
   StatCard,
   StatGrid,
 } from "@/components/ui";
+import { matchesSearch, periodRange, type Period } from "@/lib/filters";
 import { formatDate, formatXAF } from "@/lib/format";
 import { offlineQueue } from "@/lib/offline";
 import type { Job } from "@/lib/offlineQueue";
 import { openUrl } from "@/lib/open";
 import { useAsync, useReloadOnReturn } from "@/lib/useAsync";
 import { useRightStatus } from "@/features/staff/useRights";
+import { PAGE_SIZE } from "@/config";
 
 export default function FinanceTab() {
   const { t } = useTranslation();
@@ -39,12 +49,54 @@ export default function FinanceTab() {
     !!centreId && view === "overdue" && seeFinance,
   );
   useReloadOnReturn(overdue.reload, useFocusEffect);
+  // overdue list: search, class and how late
+  const [oq, setOq] = useState("");
+  const [oClass, setOClass] = useState<string | null>(null);
+  const [oLate, setOLate] = useState<"7" | "30" | "60" | null>(null);
+  const overdueClasses = useMemo(() => {
+    const names = new Set<string>();
+    for (const r of overdue.data ?? [])
+      for (const c of (r.classes ?? "").split(", "))
+        if (c.trim()) names.add(c.trim());
+    return [...names]
+      .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+      .map((c) => ({ value: c, label: c }));
+  }, [overdue.data]);
+  // payments: search by student, method and period, paged on the server
+  const [pSearch, setPSearch] = useState("");
+  const [pQuery, setPQuery] = useState("");
+  const [pMethod, setPMethod] = useState<PaymentMethod | null>(null);
+  const [pPeriod, setPPeriod] = useState<Period>("all");
+  const [pPage, setPPage] = useState(0);
+  const [pExtra, setPExtra] = useState<PaymentRow[]>([]);
+  const pFilter = useMemo(() => {
+    const r = periodRange(pPeriod);
+    return {
+      search: pQuery,
+      method: pMethod,
+      from: r?.[0] ?? null,
+      to: r?.[1] ?? null,
+    };
+  }, [pQuery, pMethod, pPeriod]);
   const payments = useAsync(
-    () => listPayments(centreId!),
-    [centreId],
+    () => listPaymentsFiltered(centreId!, pFilter, 0),
+    [centreId, pFilter],
     !!centreId && view === "payments",
   );
   useReloadOnReturn(payments.reload, useFocusEffect);
+  const resetPaging = () => {
+    setPPage(0);
+    setPExtra([]);
+  };
+  const paymentRows = [...(payments.data ?? []), ...pExtra];
+  const paymentsMore =
+    (payments.data?.length ?? 0) + pExtra.length >= (pPage + 1) * PAGE_SIZE;
+  const loadMorePayments = async () => {
+    const next = pPage + 1;
+    const more = await listPaymentsFiltered(centreId!, pFilter, next);
+    setPExtra((e) => [...e, ...more]);
+    setPPage(next);
+  };
   const summary = useAsync(
     () => getOwnerDashboard(centreId!),
     [centreId],
@@ -179,7 +231,9 @@ export default function FinanceTab() {
         onValueChange={(v) => setView(v as typeof view)}
         buttons={buttons}
       />
-      {view === "overdue" && seeFinanceState === false ? <EmptyState icon="lock-outline" title={t("errors.right_missing")} /> : null}
+      {view === "overdue" && seeFinanceState === false ? (
+        <EmptyState icon="lock-outline" title={t("errors.right_missing")} />
+      ) : null}
       {view === "overdue" && seeFinance ? (
         <AsyncView state={overdue}>
           {(rows) =>
@@ -189,56 +243,171 @@ export default function FinanceTab() {
                 icon="check-circle-outline"
               />
             ) : (
-              <>
-                <Text variant="bodyMedium">
-                  {rows.length} ·{" "}
-                  {formatXAF(rows.reduce((s, r) => s + r.overdue_amount, 0))}
-                </Text>
-                {rows.map((r) => (
-                  <List.Item
-                    key={r.student_id}
-                    testID="overdue-row"
-                    title={`${r.full_name} · ${formatXAF(r.overdue_amount)}`}
-                    titleNumberOfLines={2}
-                    descriptionNumberOfLines={3}
-                    description={`${r.classes ?? ""} · ${t("finance.days_late", { count: r.days_overdue })} · ${r.phone ?? ""}`}
-                    onPress={() => router.push(`/student/${r.student_id}`)}
-                    right={() =>
-                      r.whatsapp_url ? (
-                        <Button
-                          testID="whatsapp-remind"
-                          icon="whatsapp"
-                          mode="contained-tonal"
-                          compact
-                          onPress={() => void openUrl(r.whatsapp_url!)}
-                        >
-                          {t("finance.remind")}
-                        </Button>
-                      ) : null
-                    }
-                  />
-                ))}
-              </>
+              (() => {
+                const shown = rows.filter(
+                  (r) =>
+                    matchesSearch(oq, r.full_name, r.phone, r.classes) &&
+                    (!oClass ||
+                      (r.classes ?? "").split(", ").includes(oClass)) &&
+                    (!oLate || r.days_overdue >= Number(oLate)),
+                );
+                return (
+                  <>
+                    <FilterBar
+                      testID="overdue-filters"
+                      placeholder={t("filters.search_students")}
+                      search={oq}
+                      onSearch={setOq}
+                      active={countActive(oClass, oLate)}
+                      onReset={() => {
+                        setOClass(null);
+                        setOLate(null);
+                        setOq("");
+                      }}
+                      resultText={`${shown.length} · ${formatXAF(shown.reduce((s, r) => s + r.overdue_amount, 0))}`}
+                    >
+                      <ChipFilter
+                        label={t("common.class")}
+                        testID="overdue-filter-class"
+                        value={oClass}
+                        onChange={setOClass}
+                        options={overdueClasses}
+                      />
+                      <ChipFilter
+                        label={t("filters.late_by")}
+                        testID="overdue-filter-late"
+                        value={oLate}
+                        onChange={setOLate}
+                        options={(["7", "30", "60"] as const).map((d) => ({
+                          value: d,
+                          label: t("filters.late_more", { count: Number(d) }),
+                        }))}
+                      />
+                    </FilterBar>
+                    {shown.length === 0 ? (
+                      <EmptyState
+                        title={t("filters.no_match")}
+                        icon="filter-remove-outline"
+                      />
+                    ) : null}
+                    {shown.map((r) => (
+                      <List.Item
+                        key={r.student_id}
+                        testID="overdue-row"
+                        title={`${r.full_name} · ${formatXAF(r.overdue_amount)}`}
+                        titleNumberOfLines={2}
+                        descriptionNumberOfLines={3}
+                        description={`${r.classes ?? ""} · ${t("finance.days_late", { count: r.days_overdue })} · ${r.phone ?? ""}`}
+                        onPress={() => router.push(`/student/${r.student_id}`)}
+                        right={() =>
+                          r.whatsapp_url ? (
+                            <Button
+                              testID="whatsapp-remind"
+                              icon="whatsapp"
+                              mode="contained-tonal"
+                              compact
+                              onPress={() => void openUrl(r.whatsapp_url!)}
+                            >
+                              {t("finance.remind")}
+                            </Button>
+                          ) : null
+                        }
+                      />
+                    ))}
+                  </>
+                );
+              })()
             )
           }
         </AsyncView>
       ) : null}
       {view === "payments" ? (
-        <AsyncView state={payments}>
-          {(rows) => (
-            <>
-              {rows.map((p) => (
-                <List.Item
-                  key={p.id}
-                  title={`${p.student?.full_name ?? ""} · ${formatXAF(p.amount)}`}
-                  description={`${formatDate(p.paid_at)} · ${t(`payment.method_${p.method}`, { defaultValue: p.method })} · ${p.fee?.label ?? p.purpose}`}
-                  left={(pp) => <List.Icon {...pp} icon="cash-check" />}
-                  onPress={() => router.push(`/student/${p.student_id}`)}
+        <>
+          <FilterBar
+            testID="payments-filters"
+            placeholder={t("filters.search_students")}
+            search={pSearch}
+            onSearch={(v) => {
+              setPSearch(v);
+              if (!v) {
+                resetPaging();
+                setPQuery("");
+              }
+            }}
+            onSubmit={() => {
+              resetPaging();
+              setPQuery(pSearch);
+            }}
+            active={countActive(pMethod, pPeriod)}
+            onReset={() => {
+              resetPaging();
+              setPMethod(null);
+              setPPeriod("all");
+            }}
+            resultText={
+              payments.data
+                ? paymentsMore
+                  ? `${paymentRows.length}+`
+                  : `${paymentRows.length} · ${formatXAF(paymentRows.reduce((s, p) => s + Number(p.amount), 0))}`
+                : undefined
+            }
+          >
+            <ChipFilter
+              label={t("filters.method")}
+              testID="payments-filter-method"
+              value={pMethod}
+              onChange={(v) => {
+                resetPaging();
+                setPMethod(v);
+              }}
+              options={(
+                ["cash", "momo", "orange", "mock", "other"] as const
+              ).map((m) => ({
+                value: m,
+                label: t(`payment.method_${m}`),
+              }))}
+            />
+            <PeriodFilter
+              testID="payments-filter-period"
+              value={pPeriod}
+              onChange={(p) => {
+                resetPaging();
+                setPPeriod(p);
+              }}
+            />
+          </FilterBar>
+          <AsyncView state={payments}>
+            {() =>
+              paymentRows.length === 0 ? (
+                <EmptyState
+                  title={t("filters.no_match")}
+                  icon="filter-remove-outline"
                 />
-              ))}
-            </>
-          )}
-        </AsyncView>
+              ) : (
+                <>
+                  {paymentRows.map((p) => (
+                    <List.Item
+                      key={p.id}
+                      testID="payment-row"
+                      title={`${p.student?.full_name ?? ""} · ${formatXAF(p.amount)}`}
+                      description={`${formatDate(p.paid_at)} · ${t(`payment.method_${p.method}`, { defaultValue: p.method })} · ${p.fee?.label ?? p.purpose}${p.reference ? ` · ${p.reference}` : ""}`}
+                      left={(pp) => <List.Icon {...pp} icon="cash-check" />}
+                      onPress={() => router.push(`/student/${p.student_id}`)}
+                    />
+                  ))}
+                  {paymentsMore ? (
+                    <Button
+                      onPress={() => void loadMorePayments()}
+                      testID="payments-more"
+                    >
+                      {t("common.load_more")}
+                    </Button>
+                  ) : null}
+                </>
+              )
+            }
+          </AsyncView>
+        </>
       ) : null}
       {view === "summary" && isOwner ? (
         <AsyncView state={month}>

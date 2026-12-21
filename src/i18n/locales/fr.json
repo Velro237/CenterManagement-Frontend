@@ -40,6 +40,61 @@
     "module": "Module",
     "date_dmy": "JJ-MM-AAAA"
   },
+  "filters": {
+    "title": "Filtres",
+    "reset": "Réinitialiser les filtres",
+    "period": "Période",
+    "periods": {
+      "today": "Aujourd'hui",
+      "7d": "7 derniers jours",
+      "30d": "30 derniers jours",
+      "month": "Ce mois-ci",
+      "last_month": "Mois dernier",
+      "year": "Cette année"
+    },
+    "no_match": "Aucun résultat",
+    "no_match_hint": "Modifiez la recherche ou réinitialisez les filtres.",
+    "payment_state": "Situation de paiement",
+    "pay": {
+      "overdue": "En retard",
+      "open": "Reste à payer",
+      "paid": "À jour"
+    },
+    "results_one": "{{count}} sur {{total}}",
+    "results_other": "{{count}} sur {{total}}",
+    "search_classes": "Rechercher une classe, un niveau, un enseignant ou une salle",
+    "search_students": "Rechercher un apprenant",
+    "search_exams": "Rechercher un examen, une classe ou une salle",
+    "search_staff": "Rechercher un membre du personnel",
+    "search_certs": "Rechercher un nom, un numéro ou une classe",
+    "teacher": "Enseignant",
+    "no_teacher": "Sans enseignant",
+    "class_timing": {
+      "running": "En cours",
+      "upcoming": "À venir",
+      "past": "Terminé"
+    },
+    "late_by": "En retard depuis",
+    "late_more_one": "Plus de {{count}} jour",
+    "late_more_other": "Plus de {{count}} jours",
+    "method": "Mode de paiement",
+    "role": "Rôle",
+    "work_time": "Temps de travail",
+    "when": "Quand",
+    "type": "Type",
+    "result": "Résultat",
+    "results_state": {
+      "passed": "Réussi",
+      "failed": "Échoué",
+      "missing": "Notes manquantes"
+    },
+    "month": "Mois",
+    "payroll_state": {
+      "draft": "Brouillon",
+      "unpaid": "Non payé",
+      "paid": "Payé"
+    }
+  },
   "app": {
     "tagline": "La plateforme des centres de langue allemande"
   },

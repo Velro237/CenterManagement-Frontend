@@ -40,6 +40,61 @@
     "module": "Module",
     "date_dmy": "DD-MM-YYYY"
   },
+  "filters": {
+    "title": "Filters",
+    "reset": "Reset filters",
+    "period": "Period",
+    "periods": {
+      "today": "Today",
+      "7d": "Last 7 days",
+      "30d": "Last 30 days",
+      "month": "This month",
+      "last_month": "Last month",
+      "year": "This year"
+    },
+    "no_match": "No results",
+    "no_match_hint": "Change the search or reset the filters.",
+    "payment_state": "Payment status",
+    "pay": {
+      "overdue": "Overdue",
+      "open": "Balance due",
+      "paid": "Fully paid"
+    },
+    "results_one": "{{count}} of {{total}}",
+    "results_other": "{{count}} of {{total}}",
+    "search_classes": "Search class, level, teacher or room",
+    "search_students": "Search student",
+    "search_exams": "Search exam, class or room",
+    "search_staff": "Search staff member",
+    "search_certs": "Search name, number or class",
+    "teacher": "Teacher",
+    "no_teacher": "No teacher",
+    "class_timing": {
+      "running": "Running",
+      "upcoming": "Upcoming",
+      "past": "Finished"
+    },
+    "late_by": "Late for",
+    "late_more_one": "More than {{count}} day",
+    "late_more_other": "More than {{count}} days",
+    "method": "Payment method",
+    "role": "Role",
+    "work_time": "Working time",
+    "when": "When",
+    "type": "Type",
+    "result": "Result",
+    "results_state": {
+      "passed": "Passed",
+      "failed": "Failed",
+      "missing": "Grades missing"
+    },
+    "month": "Month",
+    "payroll_state": {
+      "draft": "Draft",
+      "unpaid": "Not paid out",
+      "paid": "Paid out"
+    }
+  },
   "app": {
     "tagline": "The platform for German language centres"
   },

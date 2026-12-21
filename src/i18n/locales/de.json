@@ -40,6 +40,61 @@
     "module": "Modul",
     "date_dmy": "TT-MM-JJJJ"
   },
+  "filters": {
+    "title": "Filter",
+    "reset": "Filter zurücksetzen",
+    "period": "Zeitraum",
+    "periods": {
+      "today": "Heute",
+      "7d": "Letzte 7 Tage",
+      "30d": "Letzte 30 Tage",
+      "month": "Dieser Monat",
+      "last_month": "Letzter Monat",
+      "year": "Dieses Jahr"
+    },
+    "no_match": "Keine Treffer",
+    "no_match_hint": "Ändere die Suche oder setze die Filter zurück.",
+    "payment_state": "Zahlungsstand",
+    "pay": {
+      "overdue": "Im Rückstand",
+      "open": "Offener Betrag",
+      "paid": "Alles bezahlt"
+    },
+    "results_one": "{{count}} von {{total}}",
+    "results_other": "{{count}} von {{total}}",
+    "search_classes": "Kurs, Niveau, Lehrkraft oder Raum suchen",
+    "search_students": "Schüler/in suchen",
+    "search_exams": "Prüfung, Kurs oder Raum suchen",
+    "search_staff": "Mitarbeiter/in suchen",
+    "search_certs": "Name, Nummer oder Kurs suchen",
+    "teacher": "Lehrkraft",
+    "no_teacher": "Ohne Lehrkraft",
+    "class_timing": {
+      "running": "Laufend",
+      "upcoming": "Geplant",
+      "past": "Beendet"
+    },
+    "late_by": "Verspätet seit",
+    "late_more_one": "Mehr als {{count}} Tag",
+    "late_more_other": "Mehr als {{count}} Tage",
+    "method": "Zahlungsart",
+    "role": "Rolle",
+    "work_time": "Arbeitszeit",
+    "when": "Zeitpunkt",
+    "type": "Art",
+    "result": "Ergebnis",
+    "results_state": {
+      "passed": "Bestanden",
+      "failed": "Nicht bestanden",
+      "missing": "Noten fehlen"
+    },
+    "month": "Monat",
+    "payroll_state": {
+      "draft": "Entwurf",
+      "unpaid": "Nicht ausgezahlt",
+      "paid": "Ausgezahlt"
+    }
+  },
   "app": {
     "tagline": "Die Plattform für Deutschzentren"
   },

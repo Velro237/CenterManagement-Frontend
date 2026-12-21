@@ -7,6 +7,8 @@ import { Button, Chip, DataTable, Dialog, Portal, SegmentedButtons, Text, TextIn
 import { getClassReadiness } from '@/api/practice';
 import { addGrade, getGradebook } from '@/api/teacher';
 import { useActive } from '@/auth/AuthProvider';
+import { FilterBar } from '@/components/filters';
+import { matchesSearch } from '@/lib/filters';
 import { AsyncView, Screen } from '@/components/ui';
 import { Picker } from '@/features/common/Picker';
 import { readinessColor } from '@/features/practice/ReadinessCard';
@@ -24,6 +26,7 @@ export default function GradebookScreen() {
   const [open, setOpen] = useState(false);
   const [g, setG] = useState({ assessment: '', module: 'grammar', max: '20', scores: {} as Record<string, string> });
   const gradeRight = useRight('grades');
+  const [q, setQ] = useState('');
   const canGrade = role === 'teacher' || role === 'owner' || (role === 'front_desk' && gradeRight);
 
   return (
@@ -37,6 +40,7 @@ export default function GradebookScreen() {
           { value: 'struggling', label: t('gradebook.struggling'), icon: 'alert', testID: 'gradebook-struggling' },
         ]}
       />
+      <FilterBar testID="gradebook-filters" placeholder={t('filters.search_students')} search={q} onSearch={setQ} active={0} onReset={() => setQ('')} />
       {canGrade ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           <Button mode="contained" icon="clipboard-edit-outline" testID="gradebook-sheet" onPress={() => router.push(`/grades/${classId}`)}>
@@ -60,7 +64,7 @@ export default function GradebookScreen() {
                 <DataTable.Title style={styles.flags}> </DataTable.Title>
               </DataTable.Header>
               {rows
-                .filter((r) => filter === 'all' || r.struggling)
+                .filter((r) => (filter === 'all' || r.struggling) && matchesSearch(q, r.full_name))
                 .map((r) => (
                   <DataTable.Row key={r.student_id} testID={r.struggling ? 'gb-struggling-row' : 'gb-row'}>
                     <DataTable.Cell style={styles.name}>{r.full_name}</DataTable.Cell>
