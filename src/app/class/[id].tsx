@@ -74,8 +74,6 @@ export default function ClassDetailScreen() {
   const [allocMsg, setAllocMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [msgOpen, setMsgOpen] = useState(false);
-  const batches = useSetting<string>('schedule_type', 'single_class') === 'batches';
-  const useSlots = useSetting('use_rooms', false) || batches;
   const [schedOpen, setSchedOpen] = useState(false);
   const [moving, setMoving] = useState<{ id: string; date: string; start_time: string; end_time: string } | null>(null);
   const today = isoDate();
@@ -371,7 +369,7 @@ export default function ClassDetailScreen() {
           key={`${cls.data.room_id}:${cls.data.time_slot_id}:${cls.data.teacher_id}`}
           cls={cls.data}
           visible={schedOpen}
-          useSlots={useSlots}
+          useSlots
           onDismiss={() => setSchedOpen(false)}
           onSaved={() => {
             setSchedOpen(false);

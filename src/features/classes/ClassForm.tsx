@@ -6,7 +6,7 @@ import { CEFR_KEYS, ensureCefrLevels, listLevels, listTeachers, weekdayShort } f
 import { planIntake } from '@/api/intakes';
 import { conflictsOf, createClassChecked, listTimeSlots, slotSchedule, type Conflict, type NewClassInput } from '@/api/scheduling';
 import type { LevelRow, ScheduleSlot } from '@/api/types';
-import { useActive, useSetting } from '@/auth/AuthProvider';
+import { useActive } from '@/auth/AuthProvider';
 import { Row, SectionTitle } from '@/components/ui';
 import { Picker } from '@/features/common/Picker';
 import { ConflictDialog } from '@/features/scheduling/ConflictDialog';
@@ -38,8 +38,6 @@ type Props = {
 export default function ClassForm({ intake, initialLevel, initialStart, initialTime, initialEndTime, initialRoom, initialTeacher, fixedLevel, onSaved, onCancel }: Props) {
   const { t } = useTranslation();
   const { centreId, role } = useActive();
-  const batches = useSetting<string>('schedule_type', 'single_class') === 'batches';
-  const useSlots = useSetting('use_rooms', false) || batches;
   const scheduleRight = useRight('schedule');
   const levels = useAsync(() => listLevels(centreId!), [centreId], !!centreId && !fixedLevel);
   const teachers = useAsync(() => listTeachers(centreId!), [centreId], !!centreId);
@@ -54,7 +52,7 @@ export default function ClassForm({ intake, initialLevel, initialStart, initialT
       .then((n) => (n > 0 ? levels.reload() : undefined))
       .catch(() => undefined);
   }, [centreId, levels, role]);
-  const timeSlots = useAsync(() => listTimeSlots(centreId!), [centreId], !!centreId && useSlots);
+  const timeSlots = useAsync(() => listTimeSlots(centreId!), [centreId], !!centreId);
   const startDate = initialStart && isIsoDate(initialStart) ? initialStart : isoDate();
   const [f, setF] = useState({
     level_id: fixedLevel?.id ?? initialLevel ?? '',
@@ -233,8 +231,7 @@ export default function ClassForm({ intake, initialLevel, initialStart, initialT
         />
       </Row>
       <SectionTitle>{t('classes.schedule')}</SectionTitle>
-      {useSlots ? (
-        <Picker
+      <Picker
           testID="class-slot"
           label={t('sched.slot')}
           value={f.time_slot_id}
@@ -243,8 +240,7 @@ export default function ClassForm({ intake, initialLevel, initialStart, initialT
             { value: MANUAL, label: t('sched.slot_manual') },
             ...(timeSlots.data ?? []).map((s) => ({ value: s.id, label: `${s.name} · ${s.start_time.slice(0, 5)}–${s.end_time.slice(0, 5)}` })),
           ]}
-        />
-      ) : null}
+      />
       {slot ? (
         <HelperText type="info">
           {slotSchedule(slot)

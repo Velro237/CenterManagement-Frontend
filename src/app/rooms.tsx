@@ -17,7 +17,7 @@ import {
   type RoomOverviewClass,
   type TimeSlot,
 } from '@/api/scheduling';
-import { useActive, useSetting } from '@/auth/AuthProvider';
+import { useActive } from '@/auth/AuthProvider';
 import { AsyncView, EmptyState, Row, Screen, SectionTitle } from '@/components/ui';
 import { useRight } from '@/features/staff/useRights';
 import { useAsync } from '@/lib/useAsync';
@@ -30,8 +30,6 @@ const timeRe = /^\d{2}:\d{2}$/;
 export default function RoomsScreen() {
   const { t } = useTranslation();
   const { centreId, role } = useActive();
-  const batches = useSetting<string>('schedule_type', 'single_class') === 'batches';
-  const useSlots = useSetting('use_rooms', false) || batches;
   const roomsRight = useRight('rooms');
   const canEdit = role === 'owner' || (role === 'front_desk' && roomsRight);
   const canRemove = role === 'owner';
@@ -41,7 +39,7 @@ export default function RoomsScreen() {
       <Stack.Screen options={{ headerShown: true, title: t('sched.rooms_title') }} />
       {centreId ? <RoomsSection centreId={centreId} canEdit={canEdit} canRemove={canRemove} onChanged={() => setVersion((v) => v + 1)} /> : null}
       {centreId ? <OccupancySection key={version} centreId={centreId} /> : null}
-      {useSlots && centreId ? <SlotsSection centreId={centreId} canEdit={canEdit} canRemove={canRemove} /> : null}
+      {centreId ? <SlotsSection centreId={centreId} canEdit={canEdit} canRemove={canRemove} /> : null}
     </Screen>
   );
 }
