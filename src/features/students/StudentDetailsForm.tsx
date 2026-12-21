@@ -9,7 +9,6 @@ import {
   CONTACT_RELATIONS,
   contactPhoneValid,
   GOALS,
-  ID_TYPES,
   OCCUPATIONS,
   type PriorCertificate,
   SOURCES,
@@ -76,11 +75,21 @@ export default function StudentDetailsForm({
           <TextInput style={styles.flex} mode="outlined" testID="details-city" label={t('sdetails.city')} value={value.city} onChangeText={set('city')} />
         </View>
         <Text variant="labelLarge">{t('sdetails.occupation')}</Text>
-        <Chips value={value.occupation} options={OCCUPATIONS} prefix="sdetails.occ" onChange={set('occupation')} testID="details-occ" />
-        <TextInput mode="outlined" testID="details-school" label={t('sdetails.school_or_employer')} value={value.school_or_employer} onChangeText={set('school_or_employer')} />
-        <Text variant="labelLarge">{t('sdetails.id_document')}</Text>
-        <Chips value={value.id_type} options={ID_TYPES} prefix="sdetails.idt" onChange={set('id_type')} testID="details-idt" />
-        {value.id_type ? <TextInput mode="outlined" testID="details-id-number" label={t('sdetails.id_number')} value={value.id_number} onChangeText={set('id_number')} autoCapitalize="characters" /> : null}
+        <Chips
+          value={value.occupation}
+          options={OCCUPATIONS}
+          prefix="sdetails.occ"
+          onChange={(occupation) => onChange({
+            ...value,
+            occupation,
+            school_or_employer: value.occupation === 'other' || occupation === 'other' ? '' : value.school_or_employer,
+          })}
+          testID="details-occ"
+        />
+        {value.occupation === 'other' && (
+          <TextInput mode="outlined" testID="details-occ-other-text" label={t('sdetails.occupation_other')}
+            value={value.school_or_employer} onChangeText={set('school_or_employer')} maxLength={200} />
+        )}
       </Panel>
 
       <Panel title={t('sdetails.contact')} icon="account-child-outline" testID="details-contact">

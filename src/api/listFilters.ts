@@ -1,4 +1,5 @@
 import { PAGE_SIZE } from '@/config';
+import { studentSearchFilter } from '@/lib/studentSearch';
 import { unwrap } from '@/lib/useAsync';
 import { supabase } from '@/lib/supabase';
 import type { PaymentMethod, PaymentRow, StudentRow } from './types';
@@ -48,9 +49,9 @@ export async function listStudentsFiltered(centreId: string, search: string, f: 
   }
   if (ids !== null && ids.length === 0) return [];
 
-  let q = supabase.from('centre_students').select('*').eq('centre_id', centreId).order('full_name').range(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE - 1);
-  const s = search.trim();
-  if (s) q = q.or(`full_name.ilike.%${s.replace(/[%,()]/g, '')}%,phone.ilike.%${s.replace(/[^0-9+]/g, '') || '#'}%,student_number.ilike.%${s.replace(/[%,()]/g, '')}%,email.ilike.%${s.replace(/[%,()]/g, '')}%`);
+  let q = supabase.from('centre_students').select('*').eq('centre_id', centreId).order('full_name').order('student_id').range(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE - 1);
+  const filter = studentSearchFilter(search);
+  if (filter) q = q.or(filter);
   if (f.status) q = q.eq('status', f.status);
   if (ids !== null) q = q.in('student_id', ids);
   if (notIn.length) q = q.not('student_id', 'in', `(${notIn.join(',')})`);

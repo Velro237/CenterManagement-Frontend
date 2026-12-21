@@ -157,7 +157,7 @@
     "occ": {
       "pupil": "Pupil",
       "student": "Student",
-      "employed": "Employed",
+      "employed": "Full-time",
       "self_employed": "Self-employed",
       "job_seeker": "Job seeker",
       "other": "Other"
@@ -210,6 +210,17 @@
       "B2": "B2",
       "C1": "C1",
       "C2": "C2"
-    }
+    },
+    "occupation_other": "Describe your situation",
+    "registration_docs": "Documents",
+    "registration_docs_hint": "Attach an ID card, passport or other document as a PDF or image. Files are uploaded when you save the student.",
+    "registration_saved": "Student saved",
+    "registration_partial": "Student saved. Some steps need attention.",
+    "registration_course_failed": "Course or waiting list",
+    "registration_details_failed": "Optional details",
+    "registration_upload_failed": "Document upload",
+    "registration_retry_upload": "Upload remaining files",
+    "registration_existing_name": "This phone number is linked to {{name}}. The student file uses that existing name.",
+    "registration_missing_id": "The server did not return a student ID."
   }
 }

@@ -157,7 +157,7 @@
     "occ": {
       "pupil": "Élève",
       "student": "Étudiant(e)",
-      "employed": "Salarié(e)",
+      "employed": "Temps plein",
       "self_employed": "Indépendant(e)",
       "job_seeker": "Sans emploi",
       "other": "Autre"
@@ -210,6 +210,17 @@
       "B2": "B2",
       "C1": "C1",
       "C2": "C2"
-    }
+    },
+    "occupation_other": "Précisez la situation",
+    "registration_docs": "Pièces justificatives",
+    "registration_docs_hint": "Joignez une CNI, un passeport ou un autre document au format PDF ou image. Les fichiers sont envoyés à l’enregistrement de l’étudiant.",
+    "registration_saved": "Étudiant enregistré",
+    "registration_partial": "Étudiant enregistré. Certaines étapes nécessitent votre attention.",
+    "registration_course_failed": "Cours ou liste d’attente",
+    "registration_details_failed": "Informations facultatives",
+    "registration_upload_failed": "Envoi du document",
+    "registration_retry_upload": "Envoyer les fichiers restants",
+    "registration_existing_name": "Ce numéro est associé à {{name}}. Le dossier utilise ce nom existant.",
+    "registration_missing_id": "Le serveur n’a pas renvoyé d’identifiant pour l’étudiant."
   }
 }

@@ -235,8 +235,7 @@ export function paymentsByDay(payments: FilePayment[]): { day: string; items: Fi
 // ---------------------------------------------------------------------------------------------
 // Registration details (optional at enrolment, editable later)
 // ---------------------------------------------------------------------------------------------
-export const OCCUPATIONS = ['pupil', 'student', 'employed', 'self_employed', 'job_seeker', 'other'] as const;
-export const ID_TYPES = ['cni', 'passport', 'residence', 'other'] as const;
+export const OCCUPATIONS = ['student', 'employed', 'self_employed', 'other'] as const;
 export const GOALS = ['study', 'ausbildung', 'work', 'family', 'exam', 'personal', 'other'] as const;
 export const SOURCES = ['friend', 'social', 'search', 'flyer', 'radio', 'school', 'other'] as const;
 export const CONTACT_RELATIONS = ['mother', 'father', 'guardian', 'spouse', 'sibling', 'other'] as const;
@@ -300,7 +299,9 @@ export function detailsEmpty(d: StudentDetails): boolean {
 /** Form → RPC payload: trimmed, empty = "" (clears), contact phone normalised to +237… */
 export function detailsPayload(d: StudentDetails): Record<string, string> {
   const out: Record<string, string> = {};
-  for (const [k, v] of Object.entries(d)) out[k] = v.trim();
+  for (const [k, v] of Object.entries(d)) {
+    if (k !== 'id_number' && k !== 'id_type') out[k] = v.trim();
+  }
   if (out.contact_phone) {
     const digits = out.contact_phone.replace(/[^0-9]/g, '');
     out.contact_phone = digits.length === 9 ? `+237${digits}` : `+${digits}`;
