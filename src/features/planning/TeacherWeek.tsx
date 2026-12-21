@@ -7,7 +7,7 @@ import { Card, Chip, Text } from 'react-native-paper';
 import { weekTimetable, type TimetableSession } from '@/api/scheduling';
 import { AsyncView, EmptyState, Row, SectionTitle } from '@/components/ui';
 import { dayLabel } from '@/features/planning/MyScheduleCard';
-import { WeekGrid, type ScheduleView } from '@/features/planning/WeekGrid';
+import { WeekGrid, type ScheduleView } from '@/features/planning/scheduleView';
 import { isoDate } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
 
@@ -36,28 +36,7 @@ export function TeacherWeek({ centreId, week, view = 'list' }: { centreId: strin
               {t('teacher_week.total', { count: rows.length, hours: (total / 60).toFixed(total % 60 ? 1 : 0), classes: new Set(rows.map((s) => s.class_id)).size })}
             </Text>
             {view === 'grid' ? (
-              <WeekGrid
-                week={week}
-                today={today}
-                items={rows.map((s) => ({
-                  id: s.id,
-                  date: s.date,
-                  start: s.start,
-                  end: s.end,
-                  title: s.class_name,
-                  lines: [
-                    s.room,
-                    t('teacher_week.students', { count: s.students ?? 0 }),
-                    s.substitute ? t('teacher_week.substitute_for', { teacher: s.class_teacher ?? '' }) : null,
-                    s.kind === 'practice' ? t('tutor.practice') : null,
-                  ],
-                  colorKey: s.class_id,
-                  cancelled: s.status === 'cancelled',
-                  conflict: s.conflict,
-                  onPress: () => router.push(`/class/${s.class_id}`),
-                  testID: `twg-${s.id}`,
-                }))}
-              />
+              <WeekGrid week={week} today={today} variant="teacher" sessions={rows} onOpen={(s) => router.push(`/class/${s.class_id}`)} />
             ) : null}
             {view === 'list' && [...days.entries()].map(([date, list]) => (
               <View key={date} style={{ gap: 6 }}>

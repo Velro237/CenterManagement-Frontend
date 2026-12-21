@@ -1,13 +1,13 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
-import { Icon, SegmentedButtons, Text } from 'react-native-paper';
+import { Icon, Text } from 'react-native-paper';
 
-import { addDays } from '@/api/scheduling';
+import type { MySession } from '@/api/planning';
+import { addDays, type TimetableSession } from '@/api/scheduling';
 import { accentCycle, palette } from '@/theme';
 
-/** One block in the week table. */
+/** Loaded on demand (see `scheduleView.tsx`) so it stays out of the initial bundle. One block in the week table: */
 export interface GridItem {
   id: string;
   date: string;
@@ -24,47 +24,11 @@ export interface GridItem {
   testID?: string;
 }
 
-export type ScheduleView = 'grid' | 'list';
-const VIEW_KEY = 'schedule_view';
 const HOUR_H = 60;
 const TIME_W = 52;
 const DAY_MIN_W = 118;
 /** narrowest readable block when sessions run in parallel */
 const LANE_MIN_W = 92;
-
-/** "Table" or "list" for the week screens; remembered on the device, table by default on wide screens. */
-export function useScheduleView(): [ScheduleView, (v: ScheduleView) => void] {
-  const { width } = useWindowDimensions();
-  const [view, setView] = useState<ScheduleView>(width >= 700 ? 'grid' : 'list');
-  useEffect(() => {
-    AsyncStorage.getItem(VIEW_KEY)
-      .then((v) => {
-        if (v === 'grid' || v === 'list') setView(v);
-      })
-      .catch(() => undefined);
-  }, []);
-  const change = (v: ScheduleView) => {
-    setView(v);
-    AsyncStorage.setItem(VIEW_KEY, v).catch(() => undefined);
-  };
-  return [view, change];
-}
-
-export function ScheduleViewToggle({ value, onChange }: { value: ScheduleView; onChange: (v: ScheduleView) => void }) {
-  const { t } = useTranslation();
-  return (
-    <SegmentedButtons
-      density="small"
-      style={{ alignSelf: 'flex-start', minWidth: 260 }}
-      value={value}
-      onValueChange={(v) => onChange(v as ScheduleView)}
-      buttons={[
-        { value: 'grid', label: t('sched.view_grid'), icon: 'table-large', testID: 'view-grid' },
-        { value: 'list', label: t('sched.view_list'), icon: 'format-list-bulleted', testID: 'view-list' },
-      ]}
-    />
-  );
-}
 
 export function toMinutes(hhmm: string): number {
   const [h, m] = hhmm.split(':').map(Number);
@@ -243,6 +207,55 @@ export function WeekGrid({ week, items, today, testID = 'week-grid' }: { week: s
       )}
     </View>
   );
+}
+
+type SessionLike = TimetableSession | MySession;
+
+/** Sessions of the centre timetable, the teacher week or a student's week as table blocks. */
+export function SessionWeekGrid({
+  week,
+  today,
+  variant,
+  sessions,
+  onOpen,
+}: {
+  week: string;
+  today: string;
+  variant: 'centre' | 'teacher' | 'student';
+  sessions: SessionLike[];
+  onOpen?: (s: SessionLike) => void;
+}) {
+  const { t } = useTranslation();
+  const items = sessions.map((s): GridItem => {
+    const tt = s as Partial<TimetableSession>;
+    const my = s as Partial<MySession>;
+    const practice = s.kind === 'practice' ? t(variant === 'student' ? 'planning.practice' : 'tutor.practice') : null;
+    const lines =
+      variant === 'centre'
+        ? [s.room, s.teacher, tt.students != null ? t('planning.students_n', { count: tt.students }) : null, practice]
+        : variant === 'teacher'
+          ? [
+              s.room,
+              t('teacher_week.students', { count: tt.students ?? 0 }),
+              tt.substitute ? t('teacher_week.substitute_for', { teacher: tt.class_teacher ?? '' }) : null,
+              practice,
+            ]
+          : [s.room, s.teacher, my.planned ?? my.topic, practice];
+    return {
+      id: s.id,
+      date: s.date,
+      start: s.start,
+      end: s.end,
+      title: s.class_name,
+      lines,
+      colorKey: s.class_id,
+      cancelled: s.status === 'cancelled',
+      conflict: !!tt.conflict,
+      onPress: onOpen ? () => onOpen(s) : undefined,
+      testID: `${variant === 'centre' ? 'ttg' : variant === 'teacher' ? 'twg' : 'msg'}-${s.id}`,
+    };
+  });
+  return <WeekGrid week={week} today={today} items={items} />;
 }
 
 const styles = StyleSheet.create({

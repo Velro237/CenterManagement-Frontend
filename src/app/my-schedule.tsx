@@ -10,7 +10,7 @@ import { useActive } from '@/auth/AuthProvider';
 import { AsyncView, EmptyState, Row, Screen, SectionTitle } from '@/components/ui';
 import { dayLabel, sessionLine } from '@/features/planning/MyScheduleCard';
 import { TeacherWeek } from '@/features/planning/TeacherWeek';
-import { ScheduleViewToggle, useScheduleView, WeekGrid } from '@/features/planning/WeekGrid';
+import { ScheduleViewToggle, useScheduleView, WeekGrid } from '@/features/planning/scheduleView';
 import { formatDate, isoDate } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
 
@@ -44,21 +44,7 @@ export default function MyScheduleScreen() {
         {(d) => {
           if (view === 'grid')
             return (
-              <WeekGrid
-                week={week}
-                today={d.today}
-                items={d.sessions.map((s) => ({
-                  id: s.id,
-                  date: s.date,
-                  start: s.start,
-                  end: s.end,
-                  title: s.class_name,
-                  lines: [s.room, s.teacher, s.planned ?? s.topic, s.kind === 'practice' ? t('planning.practice') : null],
-                  colorKey: s.class_id,
-                  cancelled: s.status === 'cancelled',
-                  testID: `msg-${s.id}`,
-                }))}
-              />
+              <WeekGrid week={week} today={d.today} variant="student" sessions={d.sessions} />
             );
           if (d.sessions.length === 0) return <EmptyState title={t('sched.empty_week')} icon="calendar-blank-outline" />;
           const days = new Map<string, MySession[]>();

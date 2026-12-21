@@ -9,7 +9,7 @@ import { addDays, groupByDay, mondayOf, weekTimetable } from '@/api/scheduling';
 import { useActive } from '@/auth/AuthProvider';
 import { AsyncView, EmptyState, Row, Screen, SectionTitle } from '@/components/ui';
 import { Picker } from '@/features/common/Picker';
-import { ScheduleViewToggle, useScheduleView, WeekGrid } from '@/features/planning/WeekGrid';
+import { ScheduleViewToggle, useScheduleView, WeekGrid } from '@/features/planning/scheduleView';
 import { formatDate, isoDate } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
 
@@ -92,28 +92,7 @@ export default function TimetableScreen() {
               <ScheduleViewToggle value={view} onChange={setView} />
               {d.sessions.length === 0 && view === 'list' ? <EmptyState title={t('sched.empty_week')} /> : null}
               {view === 'grid' ? (
-                <WeekGrid
-                  week={week}
-                  today={isoDate()}
-                  items={d.sessions.map((s) => ({
-                    id: s.id,
-                    date: s.date,
-                    start: s.start,
-                    end: s.end,
-                    title: s.class_name,
-                    lines: [
-                      s.room,
-                      s.teacher,
-                      s.students != null ? t('planning.students_n', { count: s.students }) : null,
-                      s.kind === 'practice' ? t('tutor.practice') : null,
-                    ],
-                    colorKey: s.class_id,
-                    cancelled: s.status === 'cancelled',
-                    conflict: s.conflict,
-                    onPress: () => router.push(sessionHref(role, s)),
-                    testID: `ttg-${s.id}`,
-                  }))}
-                />
+                <WeekGrid week={week} today={isoDate()} variant="centre" sessions={d.sessions} onOpen={(s) => router.push(sessionHref(role, s))} />
               ) : null}
               {view === 'list' && groupByDay(d.sessions).map((day) => (
                 <View key={day.date} style={{ gap: 6 }}>
