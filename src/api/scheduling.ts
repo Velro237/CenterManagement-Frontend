@@ -145,6 +145,20 @@ export async function saveClassSchedule(
   ) as ScheduleResult;
 }
 
+export async function assignClassTeacher(classId: string, teacherId: string, previousTeacher?: string | null): Promise<ScheduleResult> {
+  return unwrap(await supabase.rpc('assign_class_teacher', {
+    p_class: classId,
+    p_teacher: teacherId,
+    p_expected_teacher: previousTeacher ?? undefined,
+  })) as ScheduleResult;
+}
+
+export async function addPlannedSession(classId: string, date: string, start: string, end: string, roomId?: string): Promise<ScheduleResult> {
+  return unwrap(await supabase.rpc('add_planned_session', {
+    p_class: classId, p_date: date, p_start: start, p_end: end, p_room: roomId || undefined,
+  })) as ScheduleResult;
+}
+
 export async function moveSession(
   sessionId: string,
   date: string,

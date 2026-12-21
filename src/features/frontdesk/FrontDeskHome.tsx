@@ -30,6 +30,12 @@ export function FrontDeskHome() {
         <ActionTile index={5} icon="calendar-start" testID="desk-intakes" label={t('intake.title')} onPress={() => router.push('/intakes')} />
         {rights.payments ? <ActionTile index={2} icon="cash-plus" label={t('payment.title')} onPress={() => router.push('/students')} /> : null}
       </TileGrid>
+      <TileGrid>
+        <ActionTile icon="magnify" label={t('students.title')} onPress={() => router.push('/students')} />
+        <ActionTile icon="calendar-clock" label={t('dashboard.teaching_tools')} onPress={() => router.push('/timetable')} />
+        {rights.finance ? <ActionTile icon="cash-register" label={t('dashboard.desk_tools')} onPress={() => router.push('/till')} /> : null}
+        {rights.rooms ? <ActionTile icon="door" label={t('sched.rooms_title')} onPress={() => router.push('/rooms')} /> : null}
+      </TileGrid>
       <DeskTasksCard />
       <AsyncView state={state}>
         {(d) => (

@@ -15,6 +15,7 @@ import { isoDate, isIsoDate } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
 import { levelLabel } from '@/lib/levels';
 import { errorText } from '@/lib/errors';
+import { useRight } from '@/features/staff/useRights';
 import { DateInput } from '@/components/DateInput';
 import { CohortPriceFields } from './CohortPrice';
 
@@ -25,15 +26,21 @@ type Props = {
   intake: boolean;
   initialLevel?: string;
   initialStart?: string;
+  initialTime?: string;
+  initialEndTime?: string;
+  initialRoom?: string;
+  initialTeacher?: string;
   fixedLevel?: LevelRow;
   onSaved: (id: string) => void;
   onCancel?: () => void;
 };
 
-export default function ClassForm({ intake, initialLevel, initialStart, fixedLevel, onSaved, onCancel }: Props) {
+export default function ClassForm({ intake, initialLevel, initialStart, initialTime, initialEndTime, initialRoom, initialTeacher, fixedLevel, onSaved, onCancel }: Props) {
   const { t } = useTranslation();
   const { centreId, role } = useActive();
-  const useSlots = useSetting<string>('schedule_type', 'single_class') === 'batches';
+  const batches = useSetting<string>('schedule_type', 'single_class') === 'batches';
+  const useSlots = useSetting('use_rooms', false) || batches;
+  const scheduleRight = useRight('schedule');
   const levels = useAsync(() => listLevels(centreId!), [centreId], !!centreId && !fixedLevel);
   const teachers = useAsync(() => listTeachers(centreId!), [centreId], !!centreId);
   // German levels A1–C2 are always offered: add missing ones once (older centres), then reload
@@ -48,17 +55,17 @@ export default function ClassForm({ intake, initialLevel, initialStart, fixedLev
       .catch(() => undefined);
   }, [centreId, levels, role]);
   const timeSlots = useAsync(() => listTimeSlots(centreId!), [centreId], !!centreId && useSlots);
-  const today = new Date();
+  const startDate = initialStart && isIsoDate(initialStart) ? initialStart : isoDate();
   const [f, setF] = useState({
     level_id: fixedLevel?.id ?? initialLevel ?? '',
     name: '',
     intake_label: '',
     capacity: '',
-    room_id: '',
+    room_id: initialRoom || '',
     time_slot_id: MANUAL,
-    teacher_id: '',
-    start_date: initialStart && isIsoDate(initialStart) ? initialStart : isoDate(today),
-    end_date: intake ? '' : isoDate(new Date(today.getTime() + 84 * 86400000)),
+    teacher_id: initialTeacher || '',
+    start_date: startDate,
+    end_date: intake ? '' : new Date(Date.parse(startDate + 'T00:00:00Z') + 84 * 86400000).toISOString().slice(0, 10),
   });
   // price of the cohort: the central level price until the owner changes it (a new level starts again from its central price)
   const [price, setPrice] = useState<{ level: string; course: string; book: string }>({ level: '', course: '', book: '' });
@@ -71,7 +78,11 @@ export default function ClassForm({ intake, initialLevel, initialStart, fixedLev
     role === 'owner' && pickedLevel && shownPrice.course !== '' && shownPrice.book !== ''
       ? { price_course: Number(shownPrice.course), price_book: Number(shownPrice.book) }
       : {};
-  const [slots, setSlots] = useState<ScheduleSlot[]>([{ weekday: 1, start: '08:00', end: '10:00' }]);
+  const [slots, setSlots] = useState<ScheduleSlot[]>(() => [{
+    weekday: initialTime ? new Date(startDate + 'T00:00:00Z').getUTCDay() || 7 : 1,
+    start: initialTime && timeRe.test(initialTime) ? initialTime : '08:00',
+    end: initialEndTime && timeRe.test(initialEndTime) ? initialEndTime : '10:00',
+  }]);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const saving = useRef(false);
@@ -81,7 +92,7 @@ export default function ClassForm({ intake, initialLevel, initialStart, fixedLev
   // two times on the same day that overlap (or the same time twice) are one booking too many
   const overlap = slots.some((a, i) => slots.some((b, j) => j > i && a.weekday === b.weekday && a.start < b.end && b.start < a.end));
   const valid =
-    centreId && pickedLevel && (intake ? role === 'owner' : role === 'owner' || role === 'front_desk') &&
+    centreId && pickedLevel && (intake ? role === 'owner' : role === 'owner' || (role === 'front_desk' && scheduleRight)) &&
     (intake || f.name.trim()) &&
     isIsoDate(f.start_date) &&
     (intake && !f.end_date ? true : isIsoDate(f.end_date) && f.end_date >= f.start_date) &&

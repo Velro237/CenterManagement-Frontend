@@ -11,6 +11,7 @@ import { distinctOptions, matchesSearch, timingOf, type Timing } from '@/lib/fil
 import { formatDate } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
 import { languagesOf, levelLabel, withLevel } from '@/lib/levels';
+import { useRight } from '@/features/staff/useRights';
 import { LevelsEditor } from './LevelsEditor';
 import { LanguageFilter } from '@/features/common/LanguageFilter';
 import { LazyIntakeBoard as IntakeBoard } from '@/features/intakes/LazyIntakeBoard';
@@ -18,6 +19,8 @@ import { LazyIntakeBoard as IntakeBoard } from '@/features/intakes/LazyIntakeBoa
 export function StaffClasses() {
   const { t } = useTranslation();
   const { centreId, role } = useActive();
+  const scheduleRight = useRight('schedule');
+  const canSchedule = role === 'owner' || (role === 'front_desk' && scheduleRight);
   const [view, setView] = useState<'classes' | 'intakes' | 'levels'>('classes');
   const state = useAsync(() => listClasses(centreId!), [centreId], !!centreId);
   const [lang, setLang] = useState<string | null>(null);
@@ -55,14 +58,14 @@ export function StaffClasses() {
         buttons={[
           { value: 'classes', label: t('classes.title') },
           { value: 'intakes', label: t('intake.tab'), testID: 'classes-intakes' },
-          { value: 'levels', label: t('classes.levels'), testID: 'classes-levels' },
+          { value: 'levels', label: t('prices.levels_and_prices'), testID: 'classes-levels' },
         ]}
       />
       {view === 'classes' ? (
         <>
-          <Button mode="contained" icon="plus" onPress={() => router.push('/class/new')} style={{ alignSelf: 'flex-start' }}>
+          {canSchedule ? <Button mode="contained" icon="plus" onPress={() => router.push('/class/new')} style={{ alignSelf: 'flex-start' }}>
             {t('classes.new')}
-          </Button>
+          </Button> : null}
           <AsyncView state={state}>
             {(rows) =>
               rows.length === 0 ? (
@@ -109,7 +112,10 @@ export function StaffClasses() {
       ) : view === 'intakes' ? (
         <IntakeBoard centreId={centreId!} />
       ) : (
-        <LevelsEditor centreId={centreId!} editable={role === 'owner'} />
+        <>
+          <Button icon="cash" mode="contained-tonal" style={{ alignSelf: 'flex-start' }} onPress={() => router.push('/level-prices')} testID="classes-level-prices">{t('prices.open')}</Button>
+          <LevelsEditor centreId={centreId!} editable={role === 'owner'} />
+        </>
       )}
     </Screen>
   );

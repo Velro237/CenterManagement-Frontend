@@ -116,6 +116,8 @@
     "generic": "Noch nichts anzuzeigen."
   },
   "dashboard": {
+    "desk_tools": "Kasse",
+    "teaching_tools": "Unterrichtsplan",
     "title": "Übersicht",
     "active_students": "Aktive Lernende",
     "new_signups": "Neuanmeldungen (Monat)",
@@ -1304,6 +1306,18 @@
     "languages_hint": "Niveaus, Anmeldung und die Schüler-App richten sich nach diesen Sprachen."
   },
   "staff": {
+    "teaching_history": "Für diese Klasse sind Unterrichtstermine erfasst. Nutze für kommende Termine die Vertretungsfunktion.",
+    "teacher_changed": "Die Klasse wurde geändert. Schließe und öffne die Auswahl erneut.",
+    "existing_login_kept": "Bestehender Zugang bleibt gültig",
+    "back_to_list": "Zurück zum Personal",
+    "contact_match_title": "Zu diesem Kontakt gibt es bereits ein Profil",
+    "contact_match_body": "Dieser Kontakt gehört zu {{name}}. Prüfe vor der Rollenvergabe, ob es die richtige Person ist.",
+    "confirm_person": "Person bestätigen",
+    "assign_class": "Klasse zuweisen",
+    "no_assignable_classes": "Keine Klasse zur Zuweisung verfügbar.",
+    "replace_teacher": "Für kommende Unterrichtstermine wird {{name}} ersetzt.",
+    "contacts_mismatch": "Telefonnummer und E-Mail gehören zu unterschiedlichen Personen.",
+    "contact_confirmation_required": "Prüfe zuerst das bestehende Profil.",
     "title": "Personal",
     "team": "Team",
     "invite": "Person einladen",
@@ -1332,11 +1346,15 @@
     "co_manager_hint": "Alle Rechte der Leitung in diesem Zentrum: Finanzen, Personal, Einstellungen. Nur an Vertrauenspersonen vergeben.",
     "change_role": "Rolle ändern",
     "rights": {
+      "rooms": "Räume und Zeitvorlagen verwalten",
+      "schedule": "Klassen und Unterrichtstermine planen",
+      "rooms_hint": "Räume anlegen und umbenennen sowie Zeitvorlagen hinzufügen.",
+      "schedule_hint": "Unterrichtstermine planen oder verschieben und Klassenzeiten ändern.",
       "title": "Rechte",
       "hide": "Rechte ausblenden",
       "restricted_one": "{{count}} Recht entzogen",
       "restricted_other": "{{count}} Rechte entzogen",
-      "invite_hint": "Nach der Einladung können Sie dieser Person einzelne Rechte entziehen (Kassieren, Gebühren, Löschen …).",
+      "invite_hint": "Schalte zusätzliche Rechte je nach Aufgaben im Personalprofil frei.",
       "payments": "Zahlungen kassieren",
       "payments_hint": "Bargeld, Mobile Money, Überweisung",
       "fees": "Gebühren und Rabatte",
@@ -1926,6 +1944,8 @@
       "reports": "Berichte"
     },
     "key": {
+      "grade_scale": "Maximale Punktzahl",
+      "exam_format": "Prüfungsformat",
       "schedule_type": "Klassenorganisation",
       "rhythm": "Rhythmus",
       "intake": "Einstieg",
@@ -1962,6 +1982,8 @@
       "online_payments": "Online-Zahlung (Orange / MTN)"
     },
     "effect": {
+      "grade_scale": "Vorgeschlagene Höchstpunktzahl für neue Bewertungen.",
+      "exam_format": "Vorgeschlagenes Format für neue Prüfungen.",
       "schedule_type": "Eine Klasse pro Niveau oder mehrere parallele Gruppen.",
       "rhythm": "Vorgeschlagene Häufigkeit beim Anlegen einer Klasse.",
       "intake": "Fester Start oder jederzeitiger Einstieg in laufende Kurse.",
@@ -1998,6 +2020,7 @@
       "online_payments": "Schüler und Eltern zahlen Gebühren per Mobile Money in der App; das Geld kommt auf das Guthaben des Zentrums."
     },
     "opt": {
+      "exam_format": { "goethe": "Goethe", "telc": "telc", "osd": "ÖSD" },
       "schedule_type": {
         "single_class": "Eine Klasse pro Niveau",
         "batches": "Parallele Gruppen"
@@ -2612,6 +2635,10 @@
     "to_before_from": "Das Enddatum liegt vor dem Beginn"
   },
   "sched": {
+    "add_at_time": "Zu dieser Uhrzeit hinzufügen",
+    "add_session": "Unterrichtstermin hinzufügen",
+    "pick_class": "Klasse auswählen",
+    "session_date_or_conflict": "Der Termin liegt außerhalb der Kursdaten oder ist bereits belegt.",
     "view_grid": "Tabelle",
     "view_list": "Liste",
     "timetable": "Stundenplan",
@@ -3062,6 +3089,20 @@
     "owner_only": "Nur die Leitung kann die Regel ändern."
   },
   "intake": {
+    "views": {
+      "upcoming": "Bevorstehend",
+      "running": "Laufend",
+      "history": "Historie"
+    },
+    "cohort_search": "Kohorte suchen",
+    "registration_status": "Anmeldestatus",
+    "cohort_year": "Startjahr (JJJJ)",
+    "cohort_ended": "Abgeschlossen",
+    "cohort_running": "Läuft",
+    "cohorts_empty": "Keine Kohorten für diese Auswahl",
+    "cohort_students_one": "{{count}} Einschreibung",
+    "cohort_students_other": "{{count}} Einschreibungen",
+    "cohort_page": "Seite {{count}}",
     "title": "Rentrées",
     "tab": "Rentrées",
     "batches": "Geplante Rentrées",
@@ -3585,6 +3626,7 @@
     }
   },
   "prices": {
+    "levels_and_prices": "Niveaus und Preise",
     "open": "Preise pro Niveau",
     "hint": "Fester Preis je Niveau. Neue Kohorten übernehmen ihn und können ihn ändern. Änderungen gelten nur für neue Einschreibungen.",
     "course": "Kurspreis",

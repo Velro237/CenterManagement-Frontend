@@ -68,21 +68,35 @@ export function employmentPayload(
   return out;
 }
 
+export interface StaffContact {
+  id: string;
+  full_name: string;
+  has_account: boolean;
+}
+
+export async function staffContactPreview(centreId: string, phone: string, email: string): Promise<StaffContact | null> {
+  return unwrap(await supabase.rpc('staff_contact_preview', { p_centre: centreId, p_phone: phone, p_email: email })) as unknown as StaffContact | null;
+}
+
+type AddedStaff = StaffContact & { profile_id: string; phone: string | null; email: string | null };
+
 export async function addStaff(
   centreId: string,
   s: { full_name: string; role: InviteRole; phone?: string; email?: string },
   employment: EmploymentInput | null,
-): Promise<string> {
+  confirmedProfile?: string,
+): Promise<AddedStaff> {
   return unwrap(
-    await supabase.rpc('add_staff', {
+    await supabase.rpc('add_staff_confirmed', {
       p_centre: centreId,
       p_full_name: s.full_name.trim(),
       p_role: s.role,
       p_phone: s.phone?.trim() || undefined,
       p_email: s.email?.trim() || undefined,
       p_employment: (employment ?? undefined) as never,
+      p_confirmed_profile: confirmedProfile,
     }),
-  ) as string;
+  ) as unknown as AddedStaff;
 }
 
 export async function setStaffEmployment(membershipId: string, e: EmploymentInput): Promise<Employment & { hourly_rate: number | null }> {

@@ -12,6 +12,7 @@ import { useActive, useAuth, useFeature } from '@/auth/AuthProvider';
 import { AsyncView, Panel, Screen, StatCard, StatGrid, StatusChip } from '@/components/ui';
 import { AvatarPicker } from '@/features/profile/AvatarPicker';
 import { EmploymentForm, type EmploymentFields, employmentFields } from '@/features/staff/EmploymentForm';
+import { AssignTeacher } from '@/features/staff/AssignTeacher';
 import { StaffActions } from '@/features/staff/StaffActions';
 import { errorText } from '@/lib/errors';
 import { formatDate, formatDateTime, formatTime, formatXAF } from '@/lib/format';
@@ -193,7 +194,7 @@ function EmploymentPanel({ d, onSaved }: { d: StaffDetail; onSaved: () => void }
 
 function StaffFile({ d, reload }: { d: StaffDetail; reload: () => void }) {
   const { t } = useTranslation();
-  const { centreId, membership } = useActive();
+  const { centreId, membership, role } = useActive();
   const { organisations } = useAuth();
   const payrollOn = useFeature('payroll');
   const canManageOwners = !membership?.organisation_id || organisations.some((o) => o.id === membership.organisation_id);
@@ -289,7 +290,7 @@ function StaffFile({ d, reload }: { d: StaffDetail; reload: () => void }) {
       {d.role === 'teacher' || d.role === 'tutor' || d.absences?.length ? <AbsencesPanel d={{ ...d, absences: d.absences ?? [] }} /> : null}
 
       {d.classes.length || d.role === 'teacher' || d.role === 'tutor' ? (
-        <Panel title={t('staff.classes', { count: d.classes.length })} icon="google-classroom" testID="staff-classes">
+        <Panel title={t('staff.classes', { count: d.classes.length })} icon="google-classroom" testID="staff-classes" right={role === 'owner' && centreId && d.role === 'teacher' && d.status === 'active' ? <AssignTeacher centreId={centreId} teacherId={d.profile_id} onSaved={reload} /> : undefined}>
           {d.classes.length === 0 ? (
             <Text variant="bodySmall" style={styles.muted}>
               {t('staff.no_classes')}

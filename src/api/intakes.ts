@@ -1,9 +1,10 @@
 /** Rentrées: batches per level (planned by the owner / branch manager), registration and waiting list (front desk), student and guardian view. */
 import type { TFunction } from 'i18next';
 
+import { PAGE_SIZE } from '@/config';
 import { supabase } from '@/lib/supabase';
 import { unwrap } from '@/lib/useAsync';
-import type { ScheduleSlot } from './types';
+import type { ClassRow, ScheduleSlot } from './types';
 import type { ScheduleResult } from './scheduling';
 
 export type BatchState = 'open' | 'few' | 'full' | 'closed';
@@ -69,6 +70,32 @@ export interface IntakeBoard {
 
 export async function upcomingIntakes(centreId: string, levelId?: string | null): Promise<IntakeBoard> {
   return unwrap(await supabase.rpc('upcoming_intakes', { p_centre: centreId, p_level: (levelId || null) as string })) as unknown as IntakeBoard;
+}
+
+export type CohortView = 'upcoming' | 'running' | 'history';
+
+export async function listCohorts(
+  centreId: string,
+  filters: { view: Exclude<CohortView, 'upcoming'>; today: string; levelIds: string[] | null; search: string; year: string; page: number },
+): Promise<{ rows: ClassRow[]; more: boolean }> {
+  if (filters.levelIds?.length === 0) return { rows: [], more: false };
+  let query = supabase.from('classes')
+    .select('id, name, centre_id, level_id, room, teacher_id, start_date, end_date, schedule, status, level:levels(code, name, language, level_key), teacher:profiles!classes_teacher_id_fkey(full_name), enrolments(count)')
+    .eq('centre_id', centreId).is('deleted_at', null);
+  if (filters.view === 'history') {
+    query = query.or('end_date.lt.' + filters.today + ',status.eq.finished').order('end_date', { ascending: false });
+  } else {
+    query = query.lt('start_date', filters.today).gte('end_date', filters.today)
+      .neq('status', 'finished').order('start_date', { ascending: false });
+  }
+  if (filters.levelIds) query = query.in('level_id', filters.levelIds);
+  if (filters.search) query = query.ilike('name', '%' + filters.search.replace(/[\\%_]/g, '\\export interface PlanIntakeInput') + '%');
+  if (/^[12]\d{3}$/.test(filters.year)) {
+    query = query.gte('start_date', filters.year + '-01-01').lte('start_date', filters.year + '-12-31');
+  }
+  const start = filters.page * PAGE_SIZE;
+  const rows = unwrap(await query.order('id').range(start, start + PAGE_SIZE)) as unknown as ClassRow[];
+  return { rows: rows.slice(0, PAGE_SIZE), more: rows.length > PAGE_SIZE };
 }
 
 export interface PlanIntakeInput {

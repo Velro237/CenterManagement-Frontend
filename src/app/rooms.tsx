@@ -19,6 +19,7 @@ import {
 } from '@/api/scheduling';
 import { useActive, useSetting } from '@/auth/AuthProvider';
 import { AsyncView, EmptyState, Row, Screen, SectionTitle } from '@/components/ui';
+import { useRight } from '@/features/staff/useRights';
 import { useAsync } from '@/lib/useAsync';
 import { errorText } from '@/lib/errors';
 import { formatDate } from '@/lib/format';
@@ -29,20 +30,23 @@ const timeRe = /^\d{2}:\d{2}$/;
 export default function RoomsScreen() {
   const { t } = useTranslation();
   const { centreId, role } = useActive();
-  const useSlots = useSetting<string>('schedule_type', 'single_class') === 'batches';
-  const canEdit = role === 'owner' || role === 'front_desk';
+  const batches = useSetting<string>('schedule_type', 'single_class') === 'batches';
+  const useSlots = useSetting('use_rooms', false) || batches;
+  const roomsRight = useRight('rooms');
+  const canEdit = role === 'owner' || (role === 'front_desk' && roomsRight);
+  const canRemove = role === 'owner';
   const [version, setVersion] = useState(0);
   return (
     <Screen testID="rooms-screen">
       <Stack.Screen options={{ headerShown: true, title: t('sched.rooms_title') }} />
-      {centreId ? <RoomsSection centreId={centreId} canEdit={canEdit} onChanged={() => setVersion((v) => v + 1)} /> : null}
+      {centreId ? <RoomsSection centreId={centreId} canEdit={canEdit} canRemove={canRemove} onChanged={() => setVersion((v) => v + 1)} /> : null}
       {centreId ? <OccupancySection key={version} centreId={centreId} /> : null}
-      {useSlots && centreId ? <SlotsSection centreId={centreId} canEdit={canEdit} /> : null}
+      {useSlots && centreId ? <SlotsSection centreId={centreId} canEdit={canEdit} canRemove={canRemove} /> : null}
     </Screen>
   );
 }
 
-function RoomsSection({ centreId, canEdit, onChanged }: { centreId: string; canEdit: boolean; onChanged: () => void }) {
+function RoomsSection({ centreId, canEdit, canRemove, onChanged }: { centreId: string; canEdit: boolean; canRemove: boolean; onChanged: () => void }) {
   const { t } = useTranslation();
   const rooms = useAsync(() => listRooms(centreId), [centreId]);
   const [error, setError] = useState<string | null>(null);
@@ -74,7 +78,7 @@ function RoomsSection({ centreId, canEdit, onChanged }: { centreId: string; canE
                 room={r}
                 canEdit={canEdit}
                 onSave={(name, cap) => run(() => saveRoom(centreId, name, cap, r.id))}
-                onRemove={() => run(() => removeRoom(r.id))}
+                onRemove={canRemove ? () => run(() => removeRoom(r.id)) : undefined}
               />
             ))}
             {canEdit ? <NewRoom key={rows.length} onSave={(name, cap) => run(() => saveRoom(centreId, name, cap))} /> : null}
@@ -109,7 +113,7 @@ function RoomRow({
   room: Room;
   canEdit: boolean;
   onSave: (name: string, cap: number | null) => Promise<boolean>;
-  onRemove: () => void;
+  onRemove?: () => void;
 }) {
   const { t } = useTranslation();
   const [name, setName] = useState(room.name);
@@ -170,7 +174,7 @@ function RoomRow({
           {t('common.save')}
         </Button>
       ) : null}
-      <IconButton icon="delete-outline" testID={`room-remove-${room.name}`} onPress={onRemove} />
+      {onRemove ? <IconButton icon="delete-outline" testID={`room-remove-${room.name}`} onPress={onRemove} /> : null}
     </Row>
   );
 }
@@ -297,7 +301,7 @@ function ClassLine({ c, capacity }: { c: RoomOverviewClass; capacity: number | n
   );
 }
 
-function SlotsSection({ centreId, canEdit }: { centreId: string; canEdit: boolean }) {
+function SlotsSection({ centreId, canEdit, canRemove }: { centreId: string; canEdit: boolean; canRemove: boolean }) {
   const { t } = useTranslation();
   const slots = useAsync(() => listTimeSlots(centreId), [centreId]);
   const [error, setError] = useState<string | null>(null);
@@ -318,7 +322,7 @@ function SlotsSection({ centreId, canEdit }: { centreId: string; canEdit: boolea
           <>
             {rows.length === 0 ? <EmptyState title={t('sched.no_slots')} /> : null}
             {rows.map((s) => (
-              <SlotRow key={s.id} slot={s} canEdit={canEdit} onRemove={() => run(() => removeTimeSlot(s.id))} />
+              <SlotRow key={s.id} slot={s} canEdit={canRemove} onRemove={() => run(() => removeTimeSlot(s.id))} />
             ))}
             {canEdit ? <NewSlot key={rows.length} onSave={(v) => run(() => saveTimeSlot(centreId, v))} /> : null}
           </>

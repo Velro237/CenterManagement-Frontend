@@ -12,8 +12,8 @@ export interface LoginAccess {
 }
 
 /** Creates or resets the login of a person with a start password (no e-mail is sent). */
-export function giveLoginAccess(profileId: string, centreId: string): Promise<LoginAccess> {
-  return callFunction('login-access', { profile_id: profileId, centre_id: centreId });
+export function giveLoginAccess(profileId: string, centreId: string, createOnly = false): Promise<LoginAccess> {
+  return callFunction('login-access', { profile_id: profileId, centre_id: centreId, create_only: createOnly });
 }
 
 /**

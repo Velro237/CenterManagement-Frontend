@@ -33,6 +33,11 @@ export function OwnerHome() {
             <OrgBanner />
             <NewBranchCard />
             <DeskTasksCard />
+            <TileGrid>
+              <ActionTile icon="cash-register" label={t('dashboard.desk_tools')} onPress={() => router.push('/till')} />
+              <ActionTile icon="calendar-clock" label={t('dashboard.teaching_tools')} onPress={() => router.push('/timetable')} />
+              <ActionTile icon="tag-multiple-outline" testID="owner-prices" label={t('prices.open')} onPress={() => router.push('/level-prices')} />
+            </TileGrid>
             <StatGrid>
               <StatCard testID="stat-active" icon="account-group" label={t('dashboard.active_students')} value={d.active_students} />
               <StatCard icon="account-plus" label={t('dashboard.new_signups')} value={d.new_signups_month} />

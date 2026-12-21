@@ -40,6 +40,8 @@ export default function ClassDetailScreen() {
   const textbooksOn = useModule('textbooks');
   const canAllocate = useModule('materials_pack') && membership?.materials_model === 'centre_wholesale';
   const isStaff = role === 'owner' || role === 'front_desk';
+  const scheduleRight = useRight('schedule');
+  const canSchedule = isStaff && scheduleRight;
   const canTeach = role === 'teacher' || role === 'owner';
   const gradeRight = useRight('grades');
   const canGrade = canTeach || (role === 'front_desk' && gradeRight);
@@ -72,7 +74,8 @@ export default function ClassDetailScreen() {
   const [allocMsg, setAllocMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [msgOpen, setMsgOpen] = useState(false);
-  const useSlots = useSetting<string>('schedule_type', 'single_class') === 'batches';
+  const batches = useSetting<string>('schedule_type', 'single_class') === 'batches';
+  const useSlots = useSetting('use_rooms', false) || batches;
   const [schedOpen, setSchedOpen] = useState(false);
   const [moving, setMoving] = useState<{ id: string; date: string; start_time: string; end_time: string } | null>(null);
   const today = isoDate();
@@ -133,12 +136,12 @@ export default function ClassDetailScreen() {
                   {t('planning.open_plan')}
                 </Button>
               ) : null}
-              {isStaff ? (
+              {canSchedule ? (
                 <Button icon="calendar-edit" testID="change-schedule" onPress={() => setSchedOpen(true)}>
                   {t('sched.change_title')}
                 </Button>
               ) : null}
-              {isStaff ? (
+              {canSchedule ? (
                 <Button icon="account-clock" testID="open-substitute" onPress={() => setSubOpen(true)}>
                   {t('substitute.button')}
                 </Button>
@@ -165,7 +168,7 @@ export default function ClassDetailScreen() {
       {isStaff && cls.data ? <ClassPriceCard key={`${cls.data.price_course}-${cls.data.price_book}`} cls={cls.data} canEdit={role === 'owner'} onSaved={cls.reload} /> : null}
       {id && useTutors && (isStaff || canTeach) ? <TutorsSection classId={id} canAssign={isStaff} onChanged={() => void sessions.reload()} /> : null}
       {id && useReps && (isStaff || role === 'teacher') ? <ClassRepsSection classId={id} /> : null}
-      {id && assessOn && (isStaff || canTeach || role === 'tutor') ? <AssessmentsSection classId={id} canManage={isStaff || canTeach} /> : null}
+      {id && assessOn && (isStaff || canTeach || role === 'tutor') ? <AssessmentsSection classId={id} canManage={canGrade} /> : null}
       <SegmentedButtons
         value={view}
         onValueChange={(v) => setView(v as typeof view)}
@@ -229,7 +232,7 @@ export default function ClassDetailScreen() {
                       >
                         {t('attendance.title')}
                       </Button>
-                    ) : (isStaff || canTeach) && s.date > today && s.status === 'scheduled' ? (
+                    ) : (canSchedule || canTeach) && s.date > today && s.status === 'scheduled' ? (
                       <IconButton icon="calendar-arrow-right" testID={`move-session-${s.id}`} onPress={() => setMoving(s)} />
                     ) : null
                   }
@@ -363,7 +366,7 @@ export default function ClassDetailScreen() {
           )}
         </AsyncView>
       ) : null}
-      {cls.data && isStaff ? (
+      {cls.data && canSchedule ? (
         <ClassScheduleDialog
           key={`${cls.data.room_id}:${cls.data.time_slot_id}:${cls.data.teacher_id}`}
           cls={cls.data}
@@ -388,7 +391,7 @@ export default function ClassDetailScreen() {
           }}
         />
       ) : null}
-      {cls.data && isStaff ? (
+      {cls.data && canSchedule ? (
         <SubstituteDialog
           classId={cls.data.id}
           centreId={cls.data.centre_id}
