@@ -1,5 +1,5 @@
 import { router, useFocusEffect } from 'expo-router';
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, Platform, StyleSheet, View } from 'react-native';
 import { Button, FAB, List } from 'react-native-paper';
@@ -21,14 +21,28 @@ import { MAX_CONTENT_WIDTH, palette, radius, shadow } from '@/theme';
 import { useRight } from '@/features/staff/useRights';
 
 export default function StudentsTab() {
+  const { centreId } = useActive();
+  return <StudentDirectory key={centreId} centreId={centreId} />;
+}
+
+function StudentDirectory({ centreId }: { centreId: string | null }) {
   const { t } = useTranslation();
   const canCreate = useRight('students');
-  const { centreId } = useActive();
   const [search, setSearch] = useState('');
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(0);
   const [extra, setExtra] = useState<StudentRow[]>([]);
   const [filter, setFilterState] = useState<StudentFilter>(NO_STUDENT_FILTER);
+  const applySearch = useCallback((value: string) => {
+    setExtra([]);
+    setPage(0);
+    setQuery(value.trim());
+  }, []);
+  useEffect(() => {
+    if (search.trim() === query) return;
+    const timer = setTimeout(() => applySearch(search), 250);
+    return () => clearTimeout(timer);
+  }, [search, query, applySearch]);
   const filterKey = JSON.stringify(filter);
   const state = useAsync(() => listStudentsFiltered(centreId!, query, filter, 0), [centreId, query, filterKey], !!centreId);
   useReloadOnReturn(state.reload, useFocusEffect);
@@ -64,19 +78,11 @@ export default function StudentsTab() {
           searchTestID="students-search"
           placeholder={t('students.search_placeholder')}
           search={search}
-          onSearch={(v) => {
-            setSearch(v);
-            if (!v) {
-              setExtra([]);
-              setPage(0);
-              setQuery('');
-            }
+          onSearch={(value) => {
+            setSearch(value);
+            if (!value.trim()) applySearch('');
           }}
-          onSubmit={() => {
-            setExtra([]);
-            setPage(0);
-            setQuery(search);
-          }}
+          onSubmit={() => applySearch(search)}
           active={active}
           onReset={() => setFilter(NO_STUDENT_FILTER)}
           resultText={state.data ? `${t('students.count', { count: rows.length })}${hasMore ? '+' : ''}` : undefined}

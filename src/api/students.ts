@@ -1,12 +1,13 @@
 import { PAGE_SIZE } from '@/config';
+import { studentSearchFilter } from '@/lib/studentSearch';
 import { unwrap } from '@/lib/useAsync';
 import { supabase } from '@/lib/supabase';
 import type { DocumentRow, FeeBalance, PaymentRow, StudentBalance, StudentRow } from './types';
 
 export async function listStudents(centreId: string, search: string, page = 0): Promise<StudentRow[]> {
-  let q = supabase.from('centre_students').select('*').eq('centre_id', centreId).order('full_name').range(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE - 1);
-  const s = search.trim();
-  if (s) q = q.or(`full_name.ilike.%${s.replace(/[%,()]/g, '')}%,phone.ilike.%${s.replace(/[^0-9+]/g, '') || '#'}%,student_number.ilike.%${s.replace(/[%,()]/g, '')}%`);
+  let q = supabase.from('centre_students').select('*').eq('centre_id', centreId).order('full_name').order('student_id').range(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE - 1);
+  const filter = studentSearchFilter(search);
+  if (filter) q = q.or(filter);
   return unwrap(await q) as unknown as StudentRow[];
 }
 

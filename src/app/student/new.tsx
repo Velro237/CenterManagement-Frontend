@@ -1,5 +1,5 @@
-import { router, Stack } from 'expo-router';
-import React, { Suspense, useState } from 'react';
+import { Link, router, Stack } from 'expo-router';
+import React, { Suspense, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, HelperText, SegmentedButtons, Text, TextInput } from 'react-native-paper';
 
@@ -7,6 +7,9 @@ import { listLevels } from '@/api/classes';
 import { centreLanguages } from '@/api/languages';
 import { addToWaitlist, defaultChoice, intakeRegister, registerOptions, WAITLIST } from '@/api/intakes';
 import { createStudent } from '@/api/students';
+import { uploadStudentDocument, type StudentDocument } from '@/api/studentDocuments';
+import { RegistrationDocuments } from '@/features/students/RegistrationDocuments';
+import { supabase } from '@/lib/supabase';
 import { inviteGuardian, type Relation } from '@/api/parents';
 import { addPriorCertificate, detailsEmpty, detailsValid, EMPTY_DETAILS, type PriorCertificate, saveStudentDetails, type StudentDetails } from '@/api/studentFile';
 import { useStudentStrings } from '@/i18n/student';
@@ -40,7 +43,7 @@ export default function NewStudentScreen() {
   // registration needs the level when the centre has levels in that language
   const levelNeeded = !!language && levelsInLang.length > 0;
   const options = useAsync(() => registerOptions(centreId!, form.level_id), [centreId, form.level_id], !!centreId && !!form.level_id);
-  const [done, setDone] = useState<{ id: string; text: string } | null>(null);
+  const [done, setDone] = useState<{ id: string; text: string; warnings: string[] } | null>(null);
   // until the desk picks, the next open rentrée (or the waiting list when nothing is planned) is proposed
   const choice = !form.level_id || options.loading ? '' : form.class_id || defaultChoice(options.data);
   const [details, setDetails] = useState<StudentDetails>(EMPTY_DETAILS);
@@ -50,6 +53,9 @@ export default function NewStudentScreen() {
   const parentsOn = parentsModule && parentsPolicy !== 'none';
   const [linkGuardian, setLinkGuardian] = useState(true);
   const [busy, setBusy] = useState(false);
+  const saving = useRef(false);
+  const [files, setFiles] = useState<StudentDocument[]>([]);
+  const [uploadErrors, setUploadErrors] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const set = (k: keyof typeof form) => (v: string) => setForm((f) => ({ ...f, [k]: v }));
   const emailValid = !form.email.trim() || /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email.trim());
@@ -66,43 +72,97 @@ export default function NewStudentScreen() {
     levelNeeded && !form.level_id ? t('common.level') : null,
   ].filter(Boolean) as string[];
 
+  async function saveDocuments(centre: string, id: string) {
+    const remaining: StudentDocument[] = [];
+    const failures: string[] = [];
+    for (const document of files) {
+      try {
+        await uploadStudentDocument(centre, id, document);
+      } catch (e) {
+        remaining.push(document);
+        failures.push(document.file.name + ' · ' + errorText(t, e));
+      }
+    }
+    setFiles(remaining);
+    setUploadErrors(failures);
+    return failures.length > 0;
+  }
+
+  async function retryDocuments() {
+    if (!centreId || !done || saving.current) return;
+    saving.current = true;
+    setBusy(true);
+    try {
+      await saveDocuments(centreId, done.id);
+    } finally {
+      saving.current = false;
+      setBusy(false);
+    }
+  }
+
   const submit = async () => {
-    if (!centreId) return;
+    if (!centreId || done || saving.current) return;
+    saving.current = true;
     setBusy(true);
     setError(null);
     try {
-      const { language: _language, ...data } = form;
-      const id = await createStudent(centreId, { ...data, class_id: undefined });
-      const level = levels.data?.find((l) => l.id === form.level_id);
-      // optional details: the student exists already, so a failure here names what is missing and opens the file
+      const id = await createStudent(centreId, {
+        full_name: form.full_name.trim(),
+        phone: form.phone,
+        email: form.email.trim(),
+        date_of_birth: form.date_of_birth,
+        place_of_birth: form.place_of_birth,
+        gender: form.gender,
+      });
+      if (typeof id !== 'string' || !id) throw new Error(t('sdetails.registration_missing_id'));
+
+      const warnings: string[] = [];
+      let message = '';
+      // Identity is saved already. Each remaining step can report its own failure.
       try {
-        const link = parentsOn && linkGuardian && details.contact_name.trim() && details.contact_phone.trim() && ['mother', 'father', 'guardian', 'other'].includes(details.contact_relation || 'guardian');
+        const level = levels.data?.find((l) => l.id === form.level_id);
+        if (form.level_id && choice === WAITLIST) {
+          await addToWaitlist(centreId, form.level_id, { studentId: id });
+          message = t('reg.done_list', { level: levelLabel(t, level) });
+        } else if (choice) {
+          const result = await intakeRegister(choice, id);
+          if (result.waitlisted) message = t('intake.waitlisted', { position: result.position });
+        }
+      } catch (e) {
+        warnings.push(t('sdetails.registration_course_failed') + ' · ' + errorText(t, e));
+      }
+      try {
+        const relation = details.contact_relation || 'guardian';
+        const link = parentsOn && linkGuardian && details.contact_name.trim() && details.contact_phone.trim()
+          && ['mother', 'father', 'guardian', 'other'].includes(relation);
         if (link) {
           await inviteGuardian(centreId, id, {
             fullName: details.contact_name,
             phone: normalizePhone(details.contact_phone),
-            relation: (details.contact_relation || 'guardian') as Relation,
+            relation: relation as Relation,
             seesFinance: true,
           });
         }
         const rest = link ? { ...details, contact_name: '', contact_phone: '', contact_relation: '' } : details;
         if (!detailsEmpty(rest)) await saveStudentDetails(centreId, id, rest);
-        for (const c of certs) await addPriorCertificate(centreId, id, c);
+        for (const cert of certs) await addPriorCertificate(centreId, id, cert);
       } catch (e) {
-        return setDone({ id, text: t('sdetails.saved_partly', { error: errorText(t, e) }) });
+        warnings.push(t('sdetails.registration_details_failed') + ' · ' + errorText(t, e));
       }
-      if (form.level_id && choice === WAITLIST) {
-        await addToWaitlist(centreId, form.level_id, { studentId: id });
-        return setDone({ id, text: t('reg.done_list', { level: levelLabel(t, level) }) });
+      const uploadFailed = await saveDocuments(centreId, id);
+      const { data: saved } = await supabase.from('profiles').select('full_name').eq('id', id).maybeSingle();
+      if (saved?.full_name && saved.full_name.trim().toLowerCase() !== form.full_name.trim().toLowerCase()) {
+        warnings.push(t('sdetails.registration_existing_name', { name: saved.full_name }));
       }
-      if (choice) {
-        const r = await intakeRegister(choice, id);
-        if (r.waitlisted) return setDone({ id, text: t('intake.waitlisted', { position: r.position }) });
+      if (message || warnings.length || uploadFailed) {
+        setDone({ id, text: message, warnings });
+      } else {
+        router.replace({ pathname: '/student/[id]', params: { id } });
       }
-      router.replace(`/student/${id}`);
     } catch (e) {
       setError(errorText(t, e));
     } finally {
+      saving.current = false;
       setBusy(false);
     }
   };
@@ -164,6 +224,7 @@ export default function NewStudentScreen() {
           options={levelsInLang.map((l) => ({ value: l.id, label: `${levelLabel(t, l)} · ${l.name}` }))}
         />
       )}
+      {options.error && form.level_id && <HelperText type="error">{errorText(t, options.error)}</HelperText>}
       {form.level_id ? (
         <>
           <Picker
@@ -195,14 +256,22 @@ export default function NewStudentScreen() {
       <Suspense fallback={<Loading />}>
         <StudentDetailsForm value={details} onChange={setDetails} certs={certs} onCertsChange={setCerts} guardianLink={parentsOn ? { value: linkGuardian, onChange: setLinkGuardian } : undefined} />
       </Suspense>
+      {(!done || files.length > 0) && <RegistrationDocuments files={files} onChange={setFiles} disabled={busy || !!done} />}
       {done ? (
         <>
           <Text variant="bodyMedium" style={{ color: '#1B7F3B', fontWeight: '600' }} testID="student-registered">
-            {done.text}
+            {done.text || t(done.warnings.length || uploadErrors.length ? 'sdetails.registration_partial' : 'sdetails.registration_saved')}
           </Text>
-          <Button mode="outlined" testID="student-open" onPress={() => router.replace(`/student/${done.id}`)}>
-            {t('reg.open_student')}
-          </Button>
+          {done.warnings.map((warning) => <HelperText type="info" key={warning}>{warning}</HelperText>)}
+          {uploadErrors.map((failure) => <HelperText type="error" key={failure}>
+            {t('sdetails.registration_upload_failed')} · {failure}
+          </HelperText>)}
+          {!!files.length && <Button mode="outlined" testID="registration-doc-retry" disabled={busy} loading={busy} onPress={() => void retryDocuments()}>
+            {t('sdetails.registration_retry_upload')}
+          </Button>}
+          <Link href={{ pathname: '/student/[id]', params: { id: done.id } }} replace asChild>
+            <Button mode="contained" testID="student-open" disabled={busy}>{t('reg.open_student')}</Button>
+          </Link>
         </>
       ) : null}
       {error ? <HelperText type="error">{error}</HelperText> : null}
@@ -211,9 +280,9 @@ export default function NewStudentScreen() {
           {t('sdetails.missing', { list: missing.join(', ') })}
         </HelperText>
       ) : null}
-      <Button testID="student-save" mode="contained" onPress={() => void submit()} loading={busy} disabled={busy || !!done || (!!form.level_id && options.loading) || (levelNeeded && !form.level_id) || (offered.length > 1 && !language) || form.full_name.trim().length < 2 || !dobValid || !emailValid || !phoneValid || !detailsValid(details, certs) || !phoneDigits || !form.date_of_birth || !form.gender}>
+      {!done && <Button testID="student-save" mode="contained" onPress={() => void submit()} loading={busy} disabled={busy || (!!form.level_id && (options.loading || !!options.error)) || (levelNeeded && !form.level_id) || (offered.length > 1 && !language) || form.full_name.trim().length < 2 || !dobValid || !emailValid || !phoneValid || !detailsValid(details, certs) || !phoneDigits || !form.date_of_birth || !form.gender}>
         {t('common.save')}
-      </Button>
+      </Button>}
     </Screen>
   );
 }

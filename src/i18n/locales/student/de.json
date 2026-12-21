@@ -157,7 +157,7 @@
     "occ": {
       "pupil": "Schüler(in)",
       "student": "Student(in)",
-      "employed": "Angestellt",
+      "employed": "Vollzeit",
       "self_employed": "Selbstständig",
       "job_seeker": "Arbeitssuchend",
       "other": "Andere"
@@ -210,6 +210,17 @@
       "B2": "B2",
       "C1": "C1",
       "C2": "C2"
-    }
+    },
+    "occupation_other": "Situation beschreiben",
+    "registration_docs": "Nachweise",
+    "registration_docs_hint": "Lade einen Ausweis, Reisepass oder ein anderes Dokument als PDF oder Bild hoch. Die Dateien werden beim Speichern hochgeladen.",
+    "registration_saved": "Schülerprofil gespeichert",
+    "registration_partial": "Schülerprofil gespeichert. Einige Schritte sind noch offen.",
+    "registration_course_failed": "Kurs oder Warteliste",
+    "registration_details_failed": "Optionale Angaben",
+    "registration_upload_failed": "Dokument-Upload",
+    "registration_retry_upload": "Restliche Dateien hochladen",
+    "registration_existing_name": "Diese Telefonnummer gehört zu {{name}}. Dieser Name wird im bestehenden Profil verwendet.",
+    "registration_missing_id": "Der Server hat keine Schüler-ID zurückgegeben."
   }
 }

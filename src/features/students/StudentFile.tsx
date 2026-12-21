@@ -713,7 +713,7 @@ export function DetailsPanel({ f, canEdit }: { f: StudentFile; canEdit: boolean 
   const rows: [string, string | null | undefined, string?][] = [
     [t('sdetails.address'), [d.address, d.city].filter(Boolean).join(', ')],
     [t('sdetails.occupation'), [d.occupation ? t(`sdetails.occ.${d.occupation}`) : null, d.school_or_employer].filter(Boolean).join(' · ')],
-    [t('sdetails.id_document'), d.id_type ? `${t(`sdetails.idt.${d.id_type}`)}${d.id_number ? ` ${d.id_number}` : ''}` : null],
+    [t('sdetails.id_document'), d.id_type ? t(`sdetails.idt.${d.id_type}`) : null],
     [
       t('sdetails.goal_title'),
       [d.goal ? t(`sdetails.goal.${d.goal}`) : null, d.target_level, d.target_date ? t('sdetails.by_date', { date: formatDate(d.target_date) }) : null, d.goal_note].filter(Boolean).join(' · '),

@@ -11,13 +11,12 @@ import { Picker } from '@/features/common/Picker';
 import { formatDate } from '@/lib/format';
 import { downloadUrlFrom, openUrlFrom } from '@/lib/open';
 import { supabase } from '@/lib/supabase';
-import { uploadFile, type PickedFile } from '@/lib/upload';
+import type { PickedFile } from '@/lib/upload';
+import { STUDENT_DOCUMENT_LIMIT, uploadStudentDocument } from '@/api/studentDocuments';
 import { errorText } from '@/lib/errors';
 import { useRight } from '@/features/staff/useRights';
 
 const DOC_TYPES = ['id_card', 'passport', 'birth_certificate', 'photo', 'certificate', 'other'] as const;
-/** Files above the storage bucket limit (10 MB) are refused before the upload starts. */
-const MAX_BYTES = 10 * 1024 * 1024;
 
 export function DocumentsSection({
   centreId,
@@ -59,27 +58,15 @@ export function DocumentsSection({
 
   const save = async (f: PickedFile) => {
     const size = f.file?.size;
-    if (size != null && size > MAX_BYTES) {
+    if (size != null && size > STUDENT_DOCUMENT_LIMIT) {
       setError(t('students.doc_too_large', { mb: 10 }));
       return;
     }
     setBusy(true);
     setError(null);
     try {
-      const path = await uploadFile('documents', `${centreId}/${ownerProfileId}`, f);
-      const { error: err } = await supabase.from('documents').insert({
-        centre_id: centreId,
-        owner_type: 'user',
-        owner_profile_id: ownerProfileId,
-        type,
-        // no title typed: the file's own name (photos: the document type)
-        title: title.trim() || (!f.isImage && f.name ? f.name.replace(/\.[^.]+$/, '').slice(0, 120) : '') || docLabel(type),
-        storage_path: path,
-        mime_type: f.isImage ? 'image/jpeg' : f.mimeType,
-        size_bytes: size ?? null,
-        visibility,
-      });
-      if (err) throw new Error(err.message);
+      const documentTitle = title.trim() || (!f.isImage && f.name ? f.name.replace(/\.[^.]+$/, '').slice(0, 120) : '') || docLabel(type);
+      await uploadStudentDocument(centreId, ownerProfileId, { file: f, title: documentTitle, type }, visibility);
       setTitle('');
       onChanged();
     } catch (e) {
