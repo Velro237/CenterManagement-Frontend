@@ -32,10 +32,8 @@ export async function openUrlFrom(getUrl: () => Promise<string>) {
   await Linking.openURL(await getUrl());
 }
 
-/** Web: save a generated text file (e.g. an import template). Returns false where not supported (native). */
-export function downloadText(name: string, text: string, mime = 'text/csv;charset=utf-8'): boolean {
-  if (Platform.OS !== 'web' || typeof document === 'undefined') return false;
-  const url = URL.createObjectURL(new Blob([text], { type: mime }));
+function saveBlob(name: string, blob: Blob) {
+  const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
   a.download = name;
@@ -43,7 +41,27 @@ export function downloadText(name: string, text: string, mime = 'text/csv;charse
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/** Web: save a generated text file (e.g. an import template). Returns false where not supported (native). */
+export function downloadText(name: string, text: string, mime = 'text/csv;charset=utf-8'): boolean {
+  if (Platform.OS !== 'web' || typeof document === 'undefined') return false;
+  saveBlob(name, new Blob([text], { type: mime }));
   return true;
+}
+
+/** Save a private PDF in the browser. The native app uses the system's PDF handler. */
+export async function downloadPdf(url: string, name: string) {
+  if (!url) throw new Error('Missing PDF link');
+  if (Platform.OS !== 'web' || typeof document === 'undefined') {
+    await Linking.openURL(url);
+    return;
+  }
+  const response = await fetch(url);
+  if (!response.ok) throw new Error('PDF download failed');
+  const bytes = await response.blob();
+  if (await bytes.slice(0, 5).text() !== '%PDF-') throw new Error('Invalid PDF');
+  saveBlob(name, bytes);
 }
 
 /**

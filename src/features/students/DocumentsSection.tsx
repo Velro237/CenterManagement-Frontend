@@ -2,7 +2,7 @@ import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from 'expo-image-picker';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, HelperText, IconButton, List, TextInput } from 'react-native-paper';
+import { Button, HelperText, IconButton, List, Text, TextInput } from 'react-native-paper';
 
 import { signedUrl } from '@/api/finance';
 import type { DocumentRow } from '@/api/types';
@@ -35,6 +35,10 @@ export function DocumentsSection({
   const [title, setTitle] = useState('');
   const [type, setType] = useState<string>('id_card');
   const [busy, setBusy] = useState(false);
+  const [pendingName, setPendingName] = useState<string>();
+  const [saved, setSaved] = useState<string>();
+  const [recent, setRecent] = useState<DocumentRow[]>([]);
+  const displayed = [...recent.filter((row) => !documents.some((document) => document.id === row.id)), ...documents];
   const [error, setError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
   const canDelete = useRight('delete');
@@ -48,6 +52,8 @@ export function DocumentsSection({
       const { error: err } = await supabase.rpc('soft_delete', { p_table: 'documents', p_id: id });
       if (err) throw new Error(err.message);
       setConfirmDelete(null);
+      setRecent((rows) => rows.filter((row) => row.id !== id));
+      setSaved(undefined);
       onChanged();
     } catch (e) {
       setError(errorText(t, e));
@@ -56,45 +62,62 @@ export function DocumentsSection({
     }
   };
 
-  const save = async (f: PickedFile) => {
-    const size = f.file?.size;
+  const save = async (f: PickedFile, size = f.file?.size) => {
+    setSaved(undefined);
+    setError(null);
     if (size != null && size > STUDENT_DOCUMENT_LIMIT) {
       setError(t('students.doc_too_large', { mb: 10 }));
       return;
     }
     setBusy(true);
-    setError(null);
+    setPendingName(f.name);
     try {
       const documentTitle = title.trim() || (!f.isImage && f.name ? f.name.replace(/\.[^.]+$/, '').slice(0, 120) : '') || docLabel(type);
-      await uploadStudentDocument(centreId, ownerProfileId, { file: f, title: documentTitle, type }, visibility);
+      const row = await uploadStudentDocument(centreId, ownerProfileId, { file: f, title: documentTitle, type }, visibility);
+      setRecent((rows) => [row, ...rows]);
+      setSaved(row.title);
       setTitle('');
       onChanged();
     } catch (e) {
       setError(errorText(t, e));
     } finally {
       setBusy(false);
+      setPendingName(undefined);
     }
   };
 
-  const pickPhoto = async () => {
-    const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1 });
-    if (r.canceled || !r.assets[0]) return;
-    const a = r.assets[0];
-    await save({ uri: a.uri, name: a.fileName ?? 'photo.jpg', mimeType: a.mimeType ?? 'image/jpeg', isImage: true });
-  };
-  const pickFile = async () => {
-    const r = await DocumentPicker.getDocumentAsync({ type: ['application/pdf', 'image/*'], copyToCacheDirectory: true });
-    if (r.canceled || !r.assets[0]) return;
-    const a = r.assets[0];
-    const isImage = (a.mimeType ?? '').startsWith('image/');
-    await save({ uri: a.uri, name: a.name, mimeType: a.mimeType ?? 'application/octet-stream', isImage, file: a.file });
+  const pick = async (photo: boolean) => {
+    setError(null);
+    setSaved(undefined);
+    try {
+      if (photo) {
+        const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1 });
+        if (result.canceled || !result.assets[0]) return;
+        const asset = result.assets[0];
+        await save({ uri: asset.uri, name: asset.fileName ?? 'photo.jpg', mimeType: asset.mimeType ?? 'image/jpeg', isImage: true, file: asset.file }, asset.fileSize);
+        return;
+      }
+      const result = await DocumentPicker.getDocumentAsync({
+        type: ['application/pdf', 'image/*'], copyToCacheDirectory: true, base64: false,
+      });
+      if (result.canceled || !result.assets[0]) return;
+      const asset = result.assets[0];
+      const mimeType = asset.mimeType || asset.file?.type || (/\.pdf$/i.test(asset.name) ? 'application/pdf' : '');
+      if (mimeType !== 'application/pdf' && !mimeType.startsWith('image/')) {
+        setError(t('students.doc_unsupported'));
+        return;
+      }
+      await save({ uri: asset.uri, name: asset.name, mimeType, isImage: mimeType.startsWith('image/'), file: asset.file }, asset.size);
+    } catch (e) {
+      setError(errorText(t, e));
+    }
   };
 
   return (
     <>
       <SectionTitle>{t('students.documents')}</SectionTitle>
-      {documents.length === 0 ? <List.Item title={t('students.no_documents')} left={(p) => <List.Icon {...p} icon="file-hidden" />} /> : null}
-      {documents.map((d) => (
+      {displayed.length === 0 && !pendingName ? <List.Item title={t('students.no_documents')} left={(p) => <List.Icon {...p} icon="file-hidden" />} /> : null}
+      {displayed.map((d) => (
         <List.Item
           key={d.id}
           title={d.title}
@@ -135,13 +158,19 @@ export function DocumentsSection({
         <TextInput dense mode="outlined" style={{ flex: 1, minWidth: 160 }} label={t('students.document_title')} value={title} onChangeText={setTitle} />
       </Row>
       <Row>
-        <Button icon="camera" mode="outlined" testID="doc-upload-photo" onPress={() => void pickPhoto()} disabled={busy} loading={busy}>
+        <Button icon="camera" mode="outlined" testID="doc-upload-photo" onPress={() => void pick(true)} disabled={busy} loading={busy}>
           {t('students.upload_photo')}
         </Button>
-        <Button icon="paperclip" mode="outlined" testID="doc-upload-file" onPress={() => void pickFile()} disabled={busy}>
+        <Button icon="paperclip" mode="outlined" testID="doc-upload-file" onPress={() => void pick(false)} disabled={busy}>
           {t('students.upload_file')}
         </Button>
       </Row>
+      {pendingName && <Text variant="bodyMedium" accessibilityLiveRegion="polite" testID="doc-uploading">
+        {t('students.doc_uploading', { name: pendingName })}
+      </Text>}
+      {saved && <Text variant="bodyMedium" accessibilityLiveRegion="polite" testID="doc-uploaded">
+        {t('students.doc_uploaded', { name: saved })}
+      </Text>}
       {error ? <HelperText type="error" testID="doc-error">{error}</HelperText> : null}
     </>
   );

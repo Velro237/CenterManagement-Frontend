@@ -17,11 +17,11 @@ function has(lng: string): boolean {
 
 /** French (the fallback) and the given language. */
 export async function loadStudentStrings(lng: string = i18n.language): Promise<void> {
-  for (const l of [...new Set(['fr', lng])]) {
-    if (has(l)) continue;
-    const m = await loaders[l]();
-    i18n.addResourceBundle(l, 'translation', m.default, true, false);
-  }
+  const missing = [...new Set(['fr', lng])].filter((language) => !has(language));
+  const bundles = await Promise.all(missing.map((language) => loaders[language]()));
+  missing.forEach((language, index) => {
+    i18n.addResourceBundle(language, 'translation', bundles[index].default, true, false);
+  });
 }
 
 /** true once the texts of the current language are there. */

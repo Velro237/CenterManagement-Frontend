@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 import { loginEmail, seedId, studentTab, fillPersonal } from './helpers';
 
-test('front desk records a cash payment and opens the receipt PDF', async ({ page, context }) => {
+test('front desk records a cash payment and downloads the receipt PDF', async ({ page }) => {
   await loginEmail(page, 'frontdesk1@demo.cm');
   await expect(page.getByTestId('frontdesk-dashboard')).toBeVisible();
   // student 2 of A1 has paid nothing (overdue)
@@ -15,14 +15,16 @@ test('front desk records a cash payment and opens the receipt PDF', async ({ pag
   await page.getByTestId('payment-submit').click();
   await expect(page.getByTestId('payment-success')).toBeVisible();
   const receiptResponse = page.waitForResponse((r) => r.url().includes('/functions/v1/generate-receipt'));
-  const popupPromise = context.waitForEvent('page');
+  const downloadPromise = page.waitForEvent('download');
   await page.getByTestId('payment-receipt').click();
   const res = await receiptResponse;
   expect(res.status()).toBe(200);
   const body = await res.json();
   expect(body.url).toContain('/storage/v1/object/sign/receipts/');
   expect(body.number).toMatch(/^R1-\d{4}-\d{5}$/);
-  await popupPromise;
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe(`Recu-${body.number}.pdf`);
+  expect(await download.failure()).toBeNull();
 });
 
 test('front desk creates a new student and enrols them in a class', async ({ page }) => {

@@ -3,11 +3,11 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Card, Text } from 'react-native-paper';
 
-import { generateReceipt, getFee, recordPayment, type RecordPaymentResult } from '@/api/finance';
+import { getFee, recordPayment, type RecordPaymentResult } from '@/api/finance';
 import { AsyncView, Screen } from '@/components/ui';
+import { ReceiptDownloadButton } from '@/features/finance/ReceiptDownloadButton';
 import { PaymentForm } from '@/features/finance/PaymentForm';
 import { formatDate, formatXAF } from '@/lib/format';
-import { openUrlFrom } from '@/lib/open';
 import { useAsync } from '@/lib/useAsync';
 
 export default function NewPaymentScreen() {
@@ -15,7 +15,6 @@ export default function NewPaymentScreen() {
   const { feeId } = useLocalSearchParams<{ feeId: string }>();
   const fee = useAsync(() => getFee(feeId), [feeId], !!feeId);
   const [result, setResult] = useState<(RecordPaymentResult & { amount: number }) | null>(null);
-  const [opening, setOpening] = useState(false);
 
   return (
     <Screen>
@@ -35,21 +34,7 @@ export default function NewPaymentScreen() {
                   </Text>
                 </Card.Content>
                 <Card.Actions>
-                  <Button
-                    testID="payment-receipt"
-                    icon="file-pdf-box"
-                    loading={opening}
-                    onPress={async () => {
-                      setOpening(true);
-                      try {
-                        await openUrlFrom(async () => (await generateReceipt(result.payment_id)).url);
-                      } finally {
-                        setOpening(false);
-                      }
-                    }}
-                  >
-                    {t('payment.receipt_pdf')}
-                  </Button>
+                  <ReceiptDownloadButton paymentId={result.payment_id} testID="payment-receipt" />
                   <Button onPress={() => router.back()}>{t('common.close')}</Button>
                 </Card.Actions>
               </Card>

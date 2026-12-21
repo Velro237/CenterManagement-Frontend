@@ -25,12 +25,18 @@ import { useRight } from '@/features/staff/useRights';
 import { DateInput } from '@/components/DateInput';
 
 // loaded on demand: keeps the first download small
+const ClassForm = React.lazy(() => import('@/features/classes/ClassForm'));
 const StudentDetailsForm = React.lazy(() => import('@/features/students/StudentDetailsForm'));
 
 export default function NewStudentScreen() {
+  const { centreId } = useActive();
+  return <StudentRegistration key={centreId} />;
+}
+
+function StudentRegistration() {
   const { t } = useTranslation();
   const strings = useStudentStrings();
-  const { centreId } = useActive();
+  const { centreId, role } = useActive();
   const allowed = useRight('students');
   // level first, then a rentrée, a running course (late entry) or the waiting list of the level
   // language first when the centre teaches more than one (German, English …), else it is set
@@ -42,10 +48,17 @@ export default function NewStudentScreen() {
   const levelsInLang = (levels.data ?? []).filter((l) => (l.language ?? 'de') === language);
   // registration needs the level when the centre has levels in that language
   const levelNeeded = !!language && levelsInLang.length > 0;
-  const options = useAsync(() => registerOptions(centreId!, form.level_id), [centreId, form.level_id], !!centreId && !!form.level_id);
+  const options = useAsync(async () => ({
+    levelId: form.level_id,
+    courses: await registerOptions(centreId!, form.level_id),
+  }), [centreId, form.level_id], !!centreId && !!form.level_id);
+  const courses = options.data?.levelId === form.level_id ? options.data?.courses : undefined;
+  const [planning, setPlanning] = useState(false);
+  const selectedLevel = levelsInLang.find((level) => level.id === form.level_id);
+  const courseLoading = !!form.level_id && (options.loading || (!courses && !options.error));
   const [done, setDone] = useState<{ id: string; text: string; warnings: string[] } | null>(null);
   // until the desk picks, the next open rentrée (or the waiting list when nothing is planned) is proposed
-  const choice = !form.level_id || options.loading ? '' : form.class_id || defaultChoice(options.data);
+  const choice = !form.level_id || courseLoading ? '' : form.class_id || defaultChoice(courses);
   const [details, setDetails] = useState<StudentDetails>(EMPTY_DETAILS);
   const [certs, setCerts] = useState<PriorCertificate[]>([]);
   const parentsModule = useModule('parents');
@@ -101,7 +114,7 @@ export default function NewStudentScreen() {
   }
 
   const submit = async () => {
-    if (!centreId || done || saving.current) return;
+    if (!centreId || done || saving.current || planning || courseLoading || (form.level_id && options.error)) return;
     saving.current = true;
     setBusy(true);
     setError(null);
@@ -176,6 +189,25 @@ export default function NewStudentScreen() {
     );
   }
   if (!strings) return <Loading />;
+  if (planning && role === 'owner' && centreId && selectedLevel) {
+    return (
+      <Screen key="planner" testID="registration-intake-planner">
+        <Stack.Screen options={{ headerShown: true, title: t('intake.plan_title'), headerBackVisible: false }} />
+        <Suspense fallback={<Loading />}>
+          <ClassForm
+            intake
+            fixedLevel={selectedLevel}
+            onCancel={() => setPlanning(false)}
+            onSaved={(id) => {
+              setForm((draft) => ({ ...draft, class_id: id }));
+              void options.reload();
+              setPlanning(false);
+            }}
+          />
+        </Suspense>
+      </Screen>
+    );
+  }
   return (
     <Screen>
       <Stack.Screen options={{ headerShown: true, title: t('students.new') }} />
@@ -224,7 +256,12 @@ export default function NewStudentScreen() {
           options={levelsInLang.map((l) => ({ value: l.id, label: `${levelLabel(t, l)} · ${l.name}` }))}
         />
       )}
-      {options.error && form.level_id && <HelperText type="error">{errorText(t, options.error)}</HelperText>}
+      {options.error && form.level_id && (
+        <>
+          <HelperText type="error">{errorText(t, options.error)}</HelperText>
+          <Button compact onPress={() => void options.reload()}>{t('common.retry')}</Button>
+        </>
+      )}
       {form.level_id ? (
         <>
           <Picker
@@ -232,17 +269,21 @@ export default function NewStudentScreen() {
             label={t('reg.course')}
             value={choice}
             onChange={set('class_id')}
+            action={role === 'owner' && selectedLevel && !busy && !done ? {
+              label: t('reg.create_intake'), icon: 'calendar-plus', testID: 'registration-add-intake',
+              onPress: () => setPlanning(true),
+            } : undefined}
             options={[
-              ...courseOptions(t, options.data),
-              { value: WAITLIST, label: t('reg.waitlist', { level: levelLabel(t, levels.data?.find((l) => l.id === form.level_id)), count: options.data?.waiting ?? 0 }) },
+              ...courseOptions(t, courses),
+              { value: WAITLIST, label: t('reg.waitlist', { level: levelLabel(t, levels.data?.find((l) => l.id === form.level_id)), count: courses?.waiting ?? 0 }) },
             ]}
           />
-          {options.data && !options.data.upcoming.length && !options.data.running.length ? (
+          {courses && !courses.upcoming.length && !courses.running.length ? (
             <HelperText type="info" testID="student-no-course">
               {t('reg.no_course')}
             </HelperText>
           ) : null}
-          {options.data?.running.some((r) => r.id === choice) ? <HelperText type="info">{t('reg.late_hint')}</HelperText> : null}
+          {courses?.running.some((r) => r.id === choice) ? <HelperText type="info">{t('reg.late_hint')}</HelperText> : null}
         </>
       ) : (
         <HelperText type="info" testID="student-level-hint">
@@ -280,7 +321,7 @@ export default function NewStudentScreen() {
           {t('sdetails.missing', { list: missing.join(', ') })}
         </HelperText>
       ) : null}
-      {!done && <Button testID="student-save" mode="contained" onPress={() => void submit()} loading={busy} disabled={busy || (!!form.level_id && (options.loading || !!options.error)) || (levelNeeded && !form.level_id) || (offered.length > 1 && !language) || form.full_name.trim().length < 2 || !dobValid || !emailValid || !phoneValid || !detailsValid(details, certs) || !phoneDigits || !form.date_of_birth || !form.gender}>
+      {!done && <Button testID="student-save" mode="contained" onPress={() => void submit()} loading={busy} disabled={busy || (!!form.level_id && (courseLoading || !!options.error)) || (levelNeeded && !form.level_id) || (offered.length > 1 && !language) || form.full_name.trim().length < 2 || !dobValid || !emailValid || !phoneValid || !detailsValid(details, certs) || !phoneDigits || !form.date_of_birth || !form.gender}>
         {t('common.save')}
       </Button>}
     </Screen>

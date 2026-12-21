@@ -5,12 +5,13 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { Button, Dialog, HelperText, Portal, Text, TextInput } from 'react-native-paper';
 
+import type { DocumentRow } from '@/api/types';
 import { listClasses } from '@/api/classes';
 import { averagePct, type StudentFile } from '@/api/studentFile';
-import { addFee, enrolStudent, type StudentDetail } from '@/api/students';
+import { addFee, enrolStudent, type StudentIdentity } from '@/api/students';
 import { useActive, useModule, useSetting } from '@/auth/AuthProvider';
 import { FeeStatusChip } from '@/components/finance';
-import { Panel, StatCard, StatGrid, StatusChip } from '@/components/ui';
+import { AsyncView, ErrorView, Loading, Panel, StatCard, StatGrid, StatusChip } from '@/components/ui';
 import { LoginAccessButton } from '@/features/access/LoginAccess';
 import { StudentCasesSection } from '@/features/cases/StudentCasesSection';
 import { Picker } from '@/features/common/Picker';
@@ -44,7 +45,7 @@ import {
 import { errorText } from '@/lib/errors';
 import { formatDate, formatDateTime, formatXAF, isoDate } from '@/lib/format';
 import { levelLabel, withLevel } from '@/lib/levels';
-import { useAsync } from '@/lib/useAsync';
+import { type AsyncState, useAsync } from '@/lib/useAsync';
 import { palette, spacing } from '@/theme';
 
 export const STAFF_TABS: FileTab[] = ['overview', 'school', 'attendance', 'exams', 'payments', 'family', 'history', 'documents'];
@@ -53,15 +54,15 @@ const pct = (n: number | null | undefined) => (n == null ? '–' : `${Number(n).
 
 export default function StaffFile({
   d,
-  f,
-  fileError,
+  file,
+  documents,
   tab,
   setTab,
   reload,
 }: {
-  d: StudentDetail;
-  f: StudentFile | undefined;
-  fileError?: Error;
+  d: StudentIdentity;
+  file: AsyncState<StudentFile>;
+  documents: AsyncState<DocumentRow[]>;
   tab: FileTab;
   setTab: (t: FileTab) => void;
   reload: () => void;
@@ -74,8 +75,8 @@ export default function StaffFile({
   const parentsPolicy = useSetting<string>('parents', 'none');
   const casesOn = useModule('contracts');
   const canEditStudents = useRight('students');
-  const classes = useAsync(() => listClasses(centreId!), [centreId], !!centreId);
   const [enrolOpen, setEnrolOpen] = useState(false);
+  const classes = useAsync(() => listClasses(centreId!), [centreId], !!centreId && enrolOpen);
   const [classId, setClassId] = useState('');
   const [enrolError, setEnrolError] = useState<string | null>(null);
   const [feeOpen, setFeeOpen] = useState(false);
@@ -84,21 +85,22 @@ export default function StaffFile({
   // remount the fee list after an enrolment or an added fee
   const [feesKey, setFeesKey] = useState(0);
   const p = d.profile;
-  const b = d.balance;
-  const seesFinance = f?.sees_finance ?? true;
+  const f = file.data;
+  const b = f?.balance;
+  const seesFinance = f?.sees_finance ?? (rights.finance || rights.fees || rights.payments);
   const activeCourses = (f?.courses ?? []).filter((c) => c.status === 'active');
   const nextExam = f?.upcoming_exams[0];
   const avg = f ? (activeCourses.find((c) => c.result?.running_pct != null)?.result?.running_pct ?? averagePct(f.grades)) : null;
   const nextDue = (f?.fees ?? []).find((x) => x.balance > 0);
   const tabs = STAFF_TABS.filter((k) => (k === 'payments' ? seesFinance : true));
-  const badges: Partial<Record<FileTab, number>> = f
-    ? {
+  const badges: Partial<Record<FileTab, number>> = {
+    documents: documents.data?.length,
+    ...(f ? {
         school: f.courses.length,
         exams: f.exam_results.length + f.certificates.length,
         family: f.guardians.length,
-        documents: d.documents.length,
-      }
-    : {};
+    } : {}),
+  };
   const changed = () => {
     setFeesKey((k) => k + 1);
     reload();
@@ -123,7 +125,7 @@ export default function StaffFile({
               ) : null}
               {f?.block ? <StatusChip label={t('fees.blocked')} color={palette.danger} /> : null}
               {f?.student.no_smartphone ? <StatusChip label={t('students.no_smartphone')} color={palette.muted} /> : null}
-              {f && !f.student.has_login ? <StatusChip label={t('sfile.no_login')} color={palette.muted} /> : null}
+              {!p.user_id ? <StatusChip label={t('sfile.no_login')} color={palette.muted} /> : null}
             </View>
             <View style={styles.contactRow}>
               <Text variant="bodyMedium" style={styles.muted}>
@@ -134,7 +136,7 @@ export default function StaffFile({
           </View>
         </View>
         <View style={styles.facts}>
-          <Fact label={t('sfile.registered')} value={formatDate(f?.student.registered_at ?? null)} testID="student-registered" />
+          <Fact label={t('sfile.registered')} value={formatDate(f?.student.registered_at ?? d.membership?.created_at)} testID="student-registered" />
           <Fact label={t('sfile.first_course')} value={formatDate(f?.student.first_enrolment ?? null)} />
           <Fact label={t('students.dob').split(' (')[0]} value={p.date_of_birth ? `${formatDate(p.date_of_birth)}${p.place_of_birth ? ` · ${p.place_of_birth}` : ''}` : '–'} />
           <Fact label={t('sfile.last_login')} value={f?.student.last_login ? formatDateTime(f.student.last_login) : '–'} />
@@ -156,7 +158,7 @@ export default function StaffFile({
         </View>
       </Panel>
 
-      {seesFinance ? (
+      {seesFinance && f ? (
         <StatGrid>
           <StatCard label={t('students.total_due')} value={formatXAF(b?.total_due ?? 0)} icon="receipt-text-outline" />
           <StatCard label={t('students.total_paid')} value={formatXAF(b?.total_paid ?? 0)} tone="good" icon="cash-check" />
@@ -172,7 +174,8 @@ export default function StaffFile({
 
       <FileTabs tabs={tabs} value={tab} onChange={setTab} badges={badges} />
 
-      {fileError ? <HelperText type="error">{errorText(t, fileError)}</HelperText> : null}
+      {tab !== 'documents' && file.error ? <ErrorView error={file.error} onRetry={file.reload} /> : null}
+      {tab !== 'documents' && !f && !file.error ? <Loading /> : null}
 
       {/* ------------------------------------------------------------------ tabs */}
       {tab === 'overview' && f ? (
@@ -226,7 +229,7 @@ export default function StaffFile({
         </>
       ) : null}
 
-      {tab === 'payments' && seesFinance ? (
+      {tab === 'payments' && seesFinance && f ? (
         <>
           {f ? <CourseDeadlines f={f} /> : null}
           <FeesSection
@@ -234,7 +237,10 @@ export default function StaffFile({
             studentId={p.id}
             studentName={p.full_name}
             centreId={centreId!}
-            enrolments={d.enrolments.map((e) => ({ id: e.id, label: `${levelLabel(t, e.class?.level)} · ${e.class?.name ?? ''}` }))}
+            enrolments={f.courses.map((course) => ({
+              id: course.enrolment_id,
+              label: withLevel(levelLabel(t, { code: course.level, level_key: course.level_key, language: course.language }), course.class),
+            }))}
             onChanged={reload}
           />
           {f?.payments ? <PaymentHistory payments={f.payments} /> : null}
@@ -257,7 +263,11 @@ export default function StaffFile({
         </>
       ) : null}
 
-      {tab === 'documents' ? <DocumentsSection centreId={centreId!} ownerProfileId={p.id} documents={d.documents} onChanged={reload} /> : null}
+      {tab === 'documents' && (
+        <AsyncView state={documents}>
+          {(docs) => <DocumentsSection centreId={centreId!} ownerProfileId={p.id} documents={docs} onChanged={documents.reload} />}
+        </AsyncView>
+      )}
 
       {/* ------------------------------------------------------------------ dialogs */}
       <Portal>

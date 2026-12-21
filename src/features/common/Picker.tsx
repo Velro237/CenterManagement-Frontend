@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ScrollView } from 'react-native';
-import { Button, Dialog, List, Portal } from 'react-native-paper';
+import { Button, Dialog, List, Portal, useTheme } from 'react-native-paper';
 
 /**
  * Dropdown replacement: a button that opens a dialog with the options.
@@ -12,13 +12,16 @@ export function Picker<T extends string>({
   options,
   onChange,
   testID,
+  action,
 }: {
   label: string;
   value: T | null | undefined;
   options: { value: T; label: string; description?: string }[];
   onChange: (v: T) => void;
   testID?: string;
+  action?: { label: string; icon: string; testID?: string; onPress: () => void };
 }) {
+  const theme = useTheme();
   const [open, setOpen] = useState(false);
   const current = options.find((o) => o.value === value);
   return (
@@ -51,6 +54,18 @@ export function Picker<T extends string>({
                   }}
                 />
               ))}
+              {action && (
+                <List.Item
+                  testID={action.testID}
+                  title={action.label}
+                  titleStyle={{ color: theme.colors.primary, fontWeight: '600' }}
+                  left={(props) => <List.Icon {...props} icon={action.icon} color={theme.colors.primary} />}
+                  onPress={() => {
+                    setOpen(false);
+                    action.onPress();
+                  }}
+                />
+              )}
             </ScrollView>
           </Dialog.ScrollArea>
         </Dialog>
