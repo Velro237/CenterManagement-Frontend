@@ -1,0 +1,359 @@
+/** Student file for owner / front desk (loaded on demand: keeps the first download small). */
+import { router } from 'expo-router';
+import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { StyleSheet, View } from 'react-native';
+import { Button, Dialog, HelperText, Portal, Text, TextInput } from 'react-native-paper';
+
+import { listClasses } from '@/api/classes';
+import { averagePct, type StudentFile } from '@/api/studentFile';
+import { addFee, enrolStudent, type StudentDetail } from '@/api/students';
+import { useActive, useModule, useSetting } from '@/auth/AuthProvider';
+import { FeeStatusChip } from '@/components/finance';
+import { Panel, StatCard, StatGrid, StatusChip } from '@/components/ui';
+import { LoginAccessButton } from '@/features/access/LoginAccess';
+import { StudentCasesSection } from '@/features/cases/StudentCasesSection';
+import { Picker } from '@/features/common/Picker';
+import { FeesSection } from '@/features/finance/FeesSection';
+import { TransferCard } from '@/features/gaps/TransferCard';
+import { AvatarPicker } from '@/features/profile/AvatarPicker';
+import { NoSmartphoneToggle } from '@/features/settings/NoSmartphoneToggle';
+import { useRight, useRights } from '@/features/staff/useRights';
+import { DocumentsSection } from '@/features/students/DocumentsSection';
+import { GuardiansSection } from '@/features/students/GuardiansSection';
+import { HistorySection } from '@/features/students/HistorySection';
+import {
+  AttendancePanel,
+  CertificatesPanel,
+  ContactButtons,
+  ContactPerson,
+  DetailsPanel,
+  CourseCard,
+  CourseDeadlines,
+  ExamResults,
+  FileAlerts,
+  type FileTab,
+  FileTabs,
+  GradesPanel,
+  GuardianContacts,
+  PaymentHistory,
+  TeachingStaff,
+  Timeline,
+  UpcomingExams,
+} from '@/features/students/StudentFile';
+import { errorText } from '@/lib/errors';
+import { formatDate, formatDateTime, formatXAF, isoDate } from '@/lib/format';
+import { levelLabel, withLevel } from '@/lib/levels';
+import { useAsync } from '@/lib/useAsync';
+import { palette, spacing } from '@/theme';
+
+export const STAFF_TABS: FileTab[] = ['overview', 'school', 'attendance', 'exams', 'payments', 'family', 'history', 'documents'];
+
+const pct = (n: number | null | undefined) => (n == null ? '–' : `${Number(n).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} %`);
+
+export default function StaffFile({
+  d,
+  f,
+  fileError,
+  tab,
+  setTab,
+  reload,
+}: {
+  d: StudentDetail;
+  f: StudentFile | undefined;
+  fileError?: Error;
+  tab: FileTab;
+  setTab: (t: FileTab) => void;
+  reload: () => void;
+}) {
+  const { t } = useTranslation();
+  const { centreId, role } = useActive();
+  const rights = useRights();
+  const deskPay = useModule('front_desk_payments') && rights.payments;
+  const parentsModule = useModule('parents');
+  const parentsPolicy = useSetting<string>('parents', 'none');
+  const casesOn = useModule('contracts');
+  const canEditStudents = useRight('students');
+  const classes = useAsync(() => listClasses(centreId!), [centreId], !!centreId);
+  const [enrolOpen, setEnrolOpen] = useState(false);
+  const [classId, setClassId] = useState('');
+  const [enrolError, setEnrolError] = useState<string | null>(null);
+  const [feeOpen, setFeeOpen] = useState(false);
+  const [fee, setFee] = useState({ type: 'exam', amount: '', label: '' });
+  const [feeError, setFeeError] = useState<string | null>(null);
+  // remount the fee list after an enrolment or an added fee
+  const [feesKey, setFeesKey] = useState(0);
+  const p = d.profile;
+  const b = d.balance;
+  const seesFinance = f?.sees_finance ?? true;
+  const activeCourses = (f?.courses ?? []).filter((c) => c.status === 'active');
+  const nextExam = f?.upcoming_exams[0];
+  const avg = f ? (activeCourses.find((c) => c.result?.running_pct != null)?.result?.running_pct ?? averagePct(f.grades)) : null;
+  const nextDue = (f?.fees ?? []).find((x) => x.balance > 0);
+  const tabs = STAFF_TABS.filter((k) => (k === 'payments' ? seesFinance : true));
+  const badges: Partial<Record<FileTab, number>> = f
+    ? {
+        school: f.courses.length,
+        exams: f.exam_results.length + f.certificates.length,
+        family: f.guardians.length,
+        documents: d.documents.length,
+      }
+    : {};
+  const changed = () => {
+    setFeesKey((k) => k + 1);
+    reload();
+  };
+
+  return (
+    <>
+      {/* ------------------------------------------------------------------ header */}
+      <Panel testID="student-head">
+        <View style={styles.headRow}>
+          <AvatarPicker profileId={p.id} name={p.full_name} path={p.avatar_path} size={84} editable={canEditStudents} onChanged={reload} testID="student-avatar" />
+          <View style={{ flex: 1, minWidth: 220, gap: 4 }}>
+            <Text variant="headlineSmall" style={{ fontWeight: '800' }} testID="student-name">
+              {p.full_name}
+            </Text>
+            <View style={styles.chips}>
+              {d.membership?.student_number ? <StatusChip label={d.membership.student_number} color={palette.brand} /> : null}
+              {b && b.total_due > 0 ? (
+                <View testID="student-pay-status">
+                  <FeeStatusChip status={b.balance <= 0 ? 'paid' : b.total_paid > 0 ? 'partial' : 'unpaid'} overdue={b.overdue_amount > 0} />
+                </View>
+              ) : null}
+              {f?.block ? <StatusChip label={t('fees.blocked')} color={palette.danger} /> : null}
+              {f?.student.no_smartphone ? <StatusChip label={t('students.no_smartphone')} color={palette.muted} /> : null}
+              {f && !f.student.has_login ? <StatusChip label={t('sfile.no_login')} color={palette.muted} /> : null}
+            </View>
+            <View style={styles.contactRow}>
+              <Text variant="bodyMedium" style={styles.muted}>
+                {[p.phone, p.email].filter(Boolean).join(' · ') || t('sfile.no_contact')}
+              </Text>
+              <ContactButtons phone={p.phone} testID="student-contact" />
+            </View>
+          </View>
+        </View>
+        <View style={styles.facts}>
+          <Fact label={t('sfile.registered')} value={formatDate(f?.student.registered_at ?? null)} testID="student-registered" />
+          <Fact label={t('sfile.first_course')} value={formatDate(f?.student.first_enrolment ?? null)} />
+          <Fact label={t('students.dob').split(' (')[0]} value={p.date_of_birth ? `${formatDate(p.date_of_birth)}${p.place_of_birth ? ` · ${p.place_of_birth}` : ''}` : '–'} />
+          <Fact label={t('sfile.last_login')} value={f?.student.last_login ? formatDateTime(f.student.last_login) : '–'} />
+        </View>
+        <View style={styles.actions}>
+          {deskPay && b && b.balance > 0 ? (
+            <Button mode="contained" icon="cash-plus" testID="student-collect" onPress={() => router.push({ pathname: '/payment/collect', params: { studentId: p.id, name: p.full_name } })}>
+              {t('fees.collect')}
+            </Button>
+          ) : null}
+          <Button mode="outlined" icon="plus" testID="student-enrol" onPress={() => setEnrolOpen(true)}>
+            {t('students.enrol')}
+          </Button>
+          {seesFinance && rights.fees ? (
+            <Button mode="outlined" icon="receipt-text-plus-outline" testID="student-add-fee" onPress={() => setFeeOpen(true)}>
+              {t('students.add_fee')}
+            </Button>
+          ) : null}
+        </View>
+      </Panel>
+
+      {seesFinance ? (
+        <StatGrid>
+          <StatCard label={t('students.total_due')} value={formatXAF(b?.total_due ?? 0)} icon="receipt-text-outline" />
+          <StatCard label={t('students.total_paid')} value={formatXAF(b?.total_paid ?? 0)} tone="good" icon="cash-check" />
+          <StatCard
+            testID="student-balance"
+            label={t('students.balance')}
+            value={formatXAF(b?.balance ?? 0)}
+            tone={(b?.overdue_amount ?? 0) > 0 ? 'bad' : undefined}
+            icon="cash-clock"
+          />
+        </StatGrid>
+      ) : null}
+
+      <FileTabs tabs={tabs} value={tab} onChange={setTab} badges={badges} />
+
+      {fileError ? <HelperText type="error">{errorText(t, fileError)}</HelperText> : null}
+
+      {/* ------------------------------------------------------------------ tabs */}
+      {tab === 'overview' && f ? (
+        <>
+          <FileAlerts f={f} />
+          <StatGrid>
+            <StatCard label={t('sfile.attendance_rate')} value={pct(f.attendance.rate)} icon="calendar-check" tone={f.attendance.rate == null ? undefined : f.attendance.rate >= 80 ? 'good' : f.attendance.rate >= 60 ? 'warn' : 'bad'} />
+            <StatCard label={t('sfile.result')} value={pct(avg)} icon="chart-line" tone={avg == null ? undefined : avg >= 60 ? 'good' : 'bad'} />
+            <StatCard label={t('sfile.next_exam')} value={nextExam ? formatDate(nextExam.date) : '–'} icon="calendar-star" />
+            {seesFinance ? (
+              <StatCard testID="student-next-due" label={nextDue ? t('sfile.next_due_label', { label: nextDue.label ?? t(`fee.${nextDue.type}`) }) : t('sfile.next_due')} value={nextDue ? formatDate(nextDue.due_date) : '–'} icon="calendar-clock" tone={nextDue?.overdue ? 'bad' : undefined} />
+            ) : null}
+          </StatGrid>
+          {activeCourses.length === 0 ? <Text style={styles.muted}>{t('sfile.no_active_course')}</Text> : null}
+          {activeCourses.map((c) => (
+            <CourseCard key={c.enrolment_id} c={c} showFees={seesFinance} />
+          ))}
+          {f.guardians.length ? <GuardianContacts f={f} /> : null}
+          <ContactPerson f={f} />
+          <DetailsPanel f={f} canEdit={canEditStudents} />
+          <Panel title={t('sfile.account')} icon="account-cog-outline" testID="student-admin">
+            <NoSmartphoneToggle studentId={p.id} centreId={centreId!} />
+            {p.phone || p.email ? (
+              <View style={{ alignSelf: 'flex-start' }}>
+                <LoginAccessButton profileId={p.id} centreId={centreId!} name={p.full_name} phone={p.phone} hasLogin={!!p.user_id} onDone={reload} testID="student-access" />
+              </View>
+            ) : null}
+          </Panel>
+          {role === 'owner' ? <TransferCard centreId={centreId!} studentId={p.id} onDone={reload} /> : null}
+        </>
+      ) : null}
+
+      {tab === 'school' && f ? (
+        <>
+          {f.courses.length === 0 ? <Text style={styles.muted}>{t('sfile.no_course')}</Text> : null}
+          {f.courses.map((c) => (
+            <CourseCard key={c.enrolment_id} c={c} showFees={seesFinance} />
+          ))}
+          <GradesPanel f={f} />
+          <UpcomingExams f={f} />
+        </>
+      ) : null}
+
+      {tab === 'attendance' && f ? <AttendancePanel f={f} /> : null}
+
+      {tab === 'exams' && f ? (
+        <>
+          <UpcomingExams f={f} />
+          <ExamResults f={f} />
+          <CertificatesPanel f={f} />
+        </>
+      ) : null}
+
+      {tab === 'payments' && seesFinance ? (
+        <>
+          {f ? <CourseDeadlines f={f} /> : null}
+          <FeesSection
+            key={feesKey}
+            studentId={p.id}
+            studentName={p.full_name}
+            centreId={centreId!}
+            enrolments={d.enrolments.map((e) => ({ id: e.id, label: `${levelLabel(t, e.class?.level)} · ${e.class?.name ?? ''}` }))}
+            onChanged={reload}
+          />
+          {f?.payments ? <PaymentHistory payments={f.payments} /> : null}
+          {casesOn ? <StudentCasesSection centreId={centreId!} studentId={p.id} /> : null}
+        </>
+      ) : null}
+
+      {tab === 'family' && f ? (
+        <>
+          {parentsModule && parentsPolicy !== 'none' ? <GuardiansSection centreId={centreId!} studentId={p.id} /> : <GuardianContacts f={f} />}
+          <ContactPerson f={f} />
+          <TeachingStaff f={f} />
+        </>
+      ) : null}
+
+      {tab === 'history' && f ? (
+        <>
+          <Timeline f={f} />
+          <HistorySection centreId={centreId!} studentId={p.id} />
+        </>
+      ) : null}
+
+      {tab === 'documents' ? <DocumentsSection centreId={centreId!} ownerProfileId={p.id} documents={d.documents} onChanged={reload} /> : null}
+
+      {/* ------------------------------------------------------------------ dialogs */}
+      <Portal>
+        <Dialog visible={enrolOpen} onDismiss={() => setEnrolOpen(false)}>
+          <Dialog.Title>{t('students.enrol')}</Dialog.Title>
+          <Dialog.Content>
+            <Picker
+              testID="enrol-class"
+              label={t('common.class')}
+              value={classId}
+              onChange={setClassId}
+              options={(classes.data ?? []).map((c) => ({ value: c.id, label: withLevel(levelLabel(t, c.level), c.name) }))}
+            />
+            {enrolError ? (
+              <HelperText type="error" testID="enrol-error">
+                {enrolError}
+              </HelperText>
+            ) : null}
+          </Dialog.Content>
+          <Dialog.Actions>
+            <Button onPress={() => setEnrolOpen(false)}>{t('common.cancel')}</Button>
+            <Button
+              testID="enrol-confirm"
+              disabled={!classId}
+              onPress={async () => {
+                setEnrolError(null);
+                try {
+                  await enrolStudent(p.id, classId);
+                  setEnrolOpen(false);
+                  changed();
+                } catch (e) {
+                  setEnrolError(errorText(t, e));
+                }
+              }}
+            >
+              {t('common.confirm')}
+            </Button>
+          </Dialog.Actions>
+        </Dialog>
+        <Dialog visible={feeOpen} onDismiss={() => setFeeOpen(false)}>
+          <Dialog.Title>{t('students.add_fee')}</Dialog.Title>
+          <Dialog.Content style={{ gap: 8 }}>
+            <Picker
+              label={t('students.document_type')}
+              value={fee.type}
+              onChange={(v) => setFee((x) => ({ ...x, type: v }))}
+              options={['exam', 'registration', 'book', 'course', 'other'].map((v) => ({ value: v, label: t(`fee.${v}`) }))}
+            />
+            <TextInput mode="outlined" label={t('payment.amount')} keyboardType="number-pad" value={fee.amount} onChangeText={(v) => setFee((x) => ({ ...x, amount: v.replace(/\D/g, '') }))} />
+            <TextInput mode="outlined" label={t('common.label')} value={fee.label} onChangeText={(v) => setFee((x) => ({ ...x, label: v }))} />
+            {feeError ? <HelperText type="error">{feeError}</HelperText> : null}
+          </Dialog.Content>
+          <Dialog.Actions>
+            <Button onPress={() => setFeeOpen(false)}>{t('common.cancel')}</Button>
+            <Button
+              disabled={!fee.amount}
+              onPress={async () => {
+                setFeeError(null);
+                try {
+                  await addFee(centreId!, p.id, fee.type, Number(fee.amount), fee.label || t(`fee.${fee.type}`), isoDate());
+                  setFeeOpen(false);
+                  setFee({ type: 'exam', amount: '', label: '' });
+                  changed();
+                } catch (e) {
+                  setFeeError(errorText(t, e));
+                }
+              }}
+            >
+              {t('common.save')}
+            </Button>
+          </Dialog.Actions>
+        </Dialog>
+      </Portal>
+    </>
+  );
+}
+
+function Fact({ label, value, testID }: { label: string; value: string; testID?: string }) {
+  return (
+    <View style={styles.fact} testID={testID}>
+      <Text variant="labelSmall" style={styles.muted}>
+        {label}
+      </Text>
+      <Text variant="bodyMedium" style={{ fontWeight: '600' }}>
+        {value || '–'}
+      </Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  headRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg, flexWrap: 'wrap' },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, alignItems: 'center' },
+  contactRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, flexWrap: 'wrap' },
+  muted: { color: palette.muted },
+  facts: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: palette.line, paddingTop: spacing.md },
+  fact: { flexGrow: 1, flexBasis: 150, gap: 2 },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+});

@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 
 import { expect, test } from '@playwright/test';
 
-import { adminRest, loginEmail, seedId } from './helpers';
+import { adminRest, loginEmail, payCourse, seedId } from './helpers';
 
 const STUDENT = seedId('profile:student1:1:1');
 const CLASS_A1 = seedId('class:1:A1');
@@ -42,6 +42,8 @@ test('owner marks a student passed → owner approves → PDF; verify shows vali
   await expect(page.getByTestId('certificates-screen')).toBeVisible();
   const card = page.getByTestId(/^cert-[0-9a-f-]{36}$/).filter({ hasText: student.full_name });
   await expect(card).toContainText('Brouillon');
+  // a certificate is issued only once the course is paid (rule: level_paid_required)
+  await payCourse(STUDENT, CLASS_A1);
   const generated = page.waitForResponse((r) => r.url().includes('/generate-certificate'));
   await card.getByTestId('cert-approve').click();
   // results below 60 % ask for a second, explicit confirmation

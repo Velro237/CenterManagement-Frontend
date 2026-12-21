@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { adminRest, loginEmail, logout, seedId } from './helpers';
+import { adminRest, loginEmail, logout, seedId, fillPersonal } from './helpers';
 
 /** Languages a centre teaches: set by the platform; registration and the student app follow them. */
 const NEW_CENTRE = 'Centre Anglais E2E';
@@ -42,6 +42,7 @@ test('front desk of a German + English centre picks the language, then only leve
   await expect(page.getByTestId('student-level-hint')).toBeVisible();
   await page.getByTestId('student-name').fill(`Student English ${Date.now()}`);
   await page.getByTestId('student-phone').fill(`6${String(Date.now()).slice(-8)}`);
+  await fillPersonal(page);
   await expect(page.getByTestId('student-save')).toBeDisabled();
   await page.getByTestId('student-language').click();
   await page.getByTestId('student-language-opt-en').click();

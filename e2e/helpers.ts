@@ -12,6 +12,25 @@ export async function loginEmail(page: Page, email: string) {
   await expect(page.getByTestId('tab-home')).toBeVisible();
 }
 
+/** Settle the open fees of a student's course (service role), e.g. before a certificate or the next level. */
+export async function payCourse(studentId: string, classId: string) {
+  const [e] = (await adminRest(`enrolments?student_id=eq.${studentId}&class_id=eq.${classId}&deleted_at=is.null&select=id,centre_id`)) as { id: string; centre_id: string }[];
+  const open = (await adminRest(`fee_balances?enrolment_id=eq.${e.id}&balance=gt.0&select=fee_id,balance`)) as { fee_id: string; balance: number }[];
+  for (const f of open)
+    await adminRest('payments', { method: 'POST', body: { centre_id: e.centre_id, student_id: studentId, fee_id: f.fee_id, amount: f.balance, method: 'cash', paid_at: new Date().toISOString() } });
+}
+
+/** New student form: the required personal data besides name and phone (date of birth, gender). */
+export async function fillPersonal(page: Page) {
+  await page.getByTestId('student-dob').fill('12-03-2002');
+  await page.getByTestId('student-gender-f').click();
+}
+
+/** Student file: open one of its tabs (overview, school, attendance, exams, payments, family, history, documents). */
+export async function studentTab(page: Page, tab: string) {
+  await page.getByTestId(`student-tab-${tab}`).click();
+}
+
 export async function logout(page: Page) {
   await page.getByTestId('tab-more').click();
   await page.getByTestId('sign-out').click();

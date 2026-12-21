@@ -6,7 +6,7 @@ import { loginEmail, seedId } from './helpers';
 
 test('A: secretariat takes one payment over several instalments, shares the receipt on WhatsApp', async ({ page }) => {
   await loginEmail(page, 'frontdesk.a@demo.cm');
-  await page.goto(`/student/${seedId('profile:studentA:B1-1:4')}`); // pays nothing so far
+  await page.goto(`/student/${seedId('profile:studentA:B1-1:4')}?tab=payments`); // pays nothing so far
   await expect(page.getByTestId('fees-next')).toBeVisible();
   await page.getByTestId('fees-collect').click();
   await expect(page.getByTestId('collect-screen')).toBeVisible();
@@ -25,7 +25,7 @@ test('A: secretariat takes one payment over several instalments, shares the rece
 
 test('A: a payment taken offline waits on the device and is booked once when back online', async ({ page, context }) => {
   await loginEmail(page, 'frontdesk.a@demo.cm');
-  await page.goto(`/student/${seedId('profile:studentA:B1-2:8')}`);
+  await page.goto(`/student/${seedId('profile:studentA:B1-2:8')}?tab=payments`);
   await page.getByTestId('fees-collect').click();
   await page.getByTestId('payment-amount').fill('10000');
   await context.setOffline(true);
@@ -37,7 +37,7 @@ test('A: a payment taken offline waits on the device and is booked once when bac
   const pending = page.getByTestId('pending-payments');
   if (await pending.isVisible()) await pending.getByRole('button').last().click();
   await expect(pending).toBeHidden({ timeout: 20_000 });
-  await page.goto(`/student/${seedId('profile:studentA:B1-2:8')}`);
+  await page.goto(`/student/${seedId('profile:studentA:B1-2:8')}?tab=payments`);
   await expect(page.getByText(/10 000 FCFA · Espèces/)).toHaveCount(1);
 });
 
@@ -56,7 +56,7 @@ test('A: owner abroad sees expected vs collected, overdue by course, the till an
 
 test('B: the owner alone takes a monthly fee and closes the till', async ({ page }) => {
   await loginEmail(page, 'owner.b@demo.cm');
-  await page.goto(`/student/${seedId('profile:studentB:A1:4')}`);
+  await page.goto(`/student/${seedId('profile:studentB:A1:4')}?tab=payments`);
   await page.getByTestId('fees-collect').click();
   await page.getByTestId('payment-amount').fill('15000');
   await page.getByTestId('payment-submit').click();

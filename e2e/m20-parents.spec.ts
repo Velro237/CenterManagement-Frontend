@@ -51,7 +51,7 @@ test('C: front desk links a parent by phone; an adult student must agree first',
   for (const g of guardians) await adminRest(`guardianships?guardian_id=eq.${g.id}`, { method: 'DELETE' });
 
   await loginEmail(page, 'frontdesk.c@demo.cm');
-  await page.goto(`/student/${student}`);
+  await page.goto(`/student/${student}?tab=family`);
   await expect(page.getByTestId('guardian-add')).toBeVisible();
   await page.getByTestId('guardian-add').click();
   await page.getByTestId('guardian-name').fill('Tante Démo Test');
@@ -69,7 +69,7 @@ test('B: parents switched off – no parent section, no desk tasks', async ({ pa
   await page.goto('/more');
   await expect(page.getByTestId('more-screen')).toBeVisible();
   await expect(page.getByTestId('more-desk-tasks')).toHaveCount(0);
-  await page.goto(`/student/${seedId('profile:studentB:A1:2')}`);
+  await page.goto(`/student/${seedId('profile:studentB:A1:2')}?tab=family`);
   await expect(page.getByTestId('student-detail')).toBeVisible();
   await expect(page.getByTestId('guardian-add')).toHaveCount(0);
 });

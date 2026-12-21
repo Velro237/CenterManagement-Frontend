@@ -1871,7 +1871,11 @@
     "blocked_student_hint": "Your access is blocked for non-payment. Please see the front desk; access comes back as soon as you pay.",
     "block_reason_auto": "automatic: more than {{days}} days overdue",
     "block_impact_one": "Note: {{count}} student is already more than {{days}} days overdue and will be blocked at the next daily check (8 am).",
-    "block_impact_other": "Note: {{count}} students are already more than {{days}} days overdue and will be blocked at the next daily check (8 am)."
+    "block_impact_other": "Note: {{count}} students are already more than {{days}} days overdue and will be blocked at the next daily check (8 am).",
+    "level_deadline": "Deadline per level",
+    "level_deadline_hint": "Every course, registration and book fee of a level falls due at the latest this many days before the course ends.",
+    "level_deadline_days": "Days before the course ends",
+    "level_paid": "Certificate and next level only when the level is paid"
   },
   "settings": {
     "title": "Centre settings",
@@ -2921,7 +2925,11 @@
     "scores_incomplete": "Each student needs all 4 modules or none.",
     "score_range": "A score is above the module maximum.",
     "account_exists": "An account with this address already exists. Please sign in.",
-    "weak_password": "Password too weak: at least 8 characters."
+    "weak_password": "Password too weak: at least 8 characters.",
+    "level_fees_open": "The level is not paid yet: certificate and next level only after payment (or adjust the fee with a reason).",
+    "previous_level_unpaid": "The previous level is not paid yet: collect the balance before enrolling in the next level.",
+    "due_after_level_deadline": "This due date is after the level deadline (before the course ends).",
+    "target_past": "The target date has passed."
   },
   "ui": {
     "group_messages": "Messages",

@@ -1871,7 +1871,11 @@
     "blocked_student_hint": "Votre accès est bloqué pour impayé. Passez à l'accueil du centre pour régulariser ; l'accès revient dès le paiement.",
     "block_reason_auto": "automatique : plus de {{days}} jours de retard",
     "block_impact_one": "Attention : {{count}} élève a déjà plus de {{days}} jours de retard et sera bloqué demain matin à 8 h (contrôle quotidien).",
-    "block_impact_other": "Attention : {{count}} élèves ont déjà plus de {{days}} jours de retard et seront bloqués demain matin à 8 h (contrôle quotidien)."
+    "block_impact_other": "Attention : {{count}} élèves ont déjà plus de {{days}} jours de retard et seront bloqués demain matin à 8 h (contrôle quotidien).",
+    "level_deadline": "Date limite par niveau",
+    "level_deadline_hint": "Chaque frais de cours, d’inscription et de livre d’un niveau tombe au plus tard ce nombre de jours avant la fin du cours.",
+    "level_deadline_days": "Jours avant la fin du cours",
+    "level_paid": "Certificat et niveau suivant seulement si le niveau est payé"
   },
   "settings": {
     "title": "Paramètres du centre",
@@ -2921,7 +2925,11 @@
     "scores_incomplete": "Chaque étudiant doit avoir les 4 modules ou aucun.",
     "score_range": "Une note dépasse le maximum du module.",
     "account_exists": "Un compte existe déjà avec cette adresse. Connectez-vous.",
-    "weak_password": "Mot de passe trop faible : au moins 8 caractères."
+    "weak_password": "Mot de passe trop faible : au moins 8 caractères.",
+    "level_fees_open": "Le niveau n’est pas encore payé : certificat et passage au niveau suivant seulement après paiement (ou ajustez le frais avec un motif).",
+    "previous_level_unpaid": "Le niveau précédent n’est pas encore payé : encaissez le solde avant l’inscription au niveau suivant.",
+    "due_after_level_deadline": "Cette échéance tombe après la date limite du niveau (avant la fin du cours).",
+    "target_past": "La date visée est déjà passée."
   },
   "ui": {
     "group_messages": "Messages",

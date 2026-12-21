@@ -69,6 +69,7 @@ test('platform switches homework and desk payments off for C: the UI shows no tr
     await page.goto(`/student/${seedId('profile:studentC:A1:4')}`);
     await expect(page.getByTestId('no-smartphone')).toBeVisible();
     await expect(page.getByTestId('fees-collect')).toHaveCount(0);
+    await expect(page.getByTestId('student-collect')).toHaveCount(0);
   } finally {
     await adminRest(`centres?id=eq.${centre}`, { method: 'PATCH', body: { modules: before.modules } });
   }
