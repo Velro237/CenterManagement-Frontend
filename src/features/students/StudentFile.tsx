@@ -6,7 +6,6 @@ import { useTranslation } from 'react-i18next';
 import { Linking, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Button, IconButton, ProgressBar, Text } from 'react-native-paper';
 
-import { generateReceipt } from '@/api/finance';
 import {
   averagePct,
   deadlineState,
@@ -20,7 +19,7 @@ import {
 import { Panel, StatCard, StatGrid, StatusChip } from '@/components/ui';
 import { formatDate, formatDateTime, formatTime, formatXAF, isoDate } from '@/lib/format';
 import { levelLabel } from '@/lib/levels';
-import { openUrlFrom } from '@/lib/open';
+import { ReceiptDownloadButton } from '@/features/finance/ReceiptDownloadButton';
 import { palette, radius, spacing } from '@/theme';
 
 export type FileTab = 'overview' | 'school' | 'attendance' | 'exams' | 'payments' | 'family' | 'history' | 'documents';
@@ -290,9 +289,7 @@ export function PaymentHistory({ payments }: { payments: FilePayment[] }) {
               <View style={{ alignItems: 'flex-end', gap: 4 }}>
                 {p.status !== 'paid' ? <StatusChip label={t(`sfile.pay_status.${p.status}`)} color={statusColor[p.status]} /> : null}
                 {p.status === 'paid' ? (
-                  <Button compact icon="file-pdf-box" testID={`payment-${p.id}-receipt`} onPress={() => openUrlFrom(async () => (await generateReceipt(p.receipt_payment_id)).url)}>
-                    {t('payment.receipt')}
-                  </Button>
+                  <ReceiptDownloadButton compact paymentId={p.receipt_payment_id} testID={'payment-' + p.id + '-receipt'} />
                 ) : null}
               </View>
             </View>

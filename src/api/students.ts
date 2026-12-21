@@ -2,7 +2,7 @@ import { PAGE_SIZE } from '@/config';
 import { studentSearchFilter } from '@/lib/studentSearch';
 import { unwrap } from '@/lib/useAsync';
 import { supabase } from '@/lib/supabase';
-import type { DocumentRow, FeeBalance, PaymentRow, StudentBalance, StudentRow } from './types';
+import type { StudentRow } from './types';
 
 export async function listStudents(centreId: string, search: string, page = 0): Promise<StudentRow[]> {
   let q = supabase.from('centre_students').select('*').eq('centre_id', centreId).order('full_name').order('student_id').range(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE - 1);
@@ -18,40 +18,33 @@ export async function listStudentBalances(centreId: string, ids: string[]): Prom
   return Object.fromEntries((data ?? []).map((r) => [r.student_id as string, { balance: Number(r.balance ?? 0), overdue_amount: Number(r.overdue_amount ?? 0) }]));
 }
 
-export interface StudentDetail {
-  profile: { id: string; full_name: string; phone: string | null; email: string | null; date_of_birth: string | null; place_of_birth: string | null; gender: string | null; user_id: string | null; avatar_path?: string | null };
-  membership: { student_number: string | null } | null;
-  enrolments: { id: string; status: string; enrolled_at: string; class: { id: string; name: string; level: { code: string } | null } | null }[];
-  fees: FeeBalance[];
-  balance: StudentBalance | null;
-  payments: PaymentRow[];
-  documents: DocumentRow[];
+export interface StudentIdentity {
+  profile: {
+    id: string;
+    full_name: string;
+    phone: string | null;
+    email: string | null;
+    date_of_birth: string | null;
+    place_of_birth: string | null;
+    user_id: string | null;
+    avatar_path: string | null;
+  };
+  membership: { student_number: string | null; created_at: string } | null;
 }
 
-export async function getStudent(centreId: string, studentId: string): Promise<StudentDetail> {
-  const [profile, membership, enrolments, fees, balance, payments, documents] = await Promise.all([
-    supabase.from('profiles').select('id, full_name, phone, email, date_of_birth, place_of_birth, gender, user_id, avatar_path').eq('id', studentId).single(),
-    supabase.from('memberships').select('student_number').eq('profile_id', studentId).eq('centre_id', centreId).eq('role', 'student').maybeSingle(),
-    supabase.from('enrolments').select('id, status, enrolled_at, class:classes(id, name, level:levels(code, language, level_key))').eq('student_id', studentId).eq('centre_id', centreId).order('enrolled_at', { ascending: false }),
-    supabase.from('fee_balances').select('*').eq('student_id', studentId).eq('centre_id', centreId).order('due_date'),
-    supabase.from('student_balances').select('*').eq('student_id', studentId).eq('centre_id', centreId).maybeSingle(),
-    supabase
-      .from('payments')
-      .select('id, amount, method, reference, paid_at, provider_status, purpose, fee_id, student_id, fee:fees(label, type), receipt:receipts(id, number, pdf_path)')
-      .eq('student_id', studentId)
-      .eq('centre_id', centreId)
-      .order('paid_at', { ascending: false }),
-    supabase.from('documents').select('id, title, type, storage_path, mime_type, visibility, created_at').eq('owner_profile_id', studentId).eq('centre_id', centreId).order('created_at', { ascending: false }),
+export async function getStudentIdentity(centreId: string, studentId: string): Promise<StudentIdentity> {
+  const [profile, membership] = await Promise.all([
+    supabase.from('profiles').select('id, full_name, phone, email, date_of_birth, place_of_birth, user_id, avatar_path').eq('id', studentId).single(),
+    supabase.from('memberships').select('student_number, created_at').eq('profile_id', studentId).eq('centre_id', centreId)
+      .eq('role', 'student').is('deleted_at', null).maybeSingle(),
   ]);
-  return {
-    profile: unwrap(profile) as StudentDetail['profile'],
-    membership: unwrap(membership) as StudentDetail['membership'],
-    enrolments: unwrap(enrolments) as unknown as StudentDetail['enrolments'],
-    fees: unwrap(fees) as unknown as FeeBalance[],
-    balance: unwrap(balance) as unknown as StudentBalance | null,
-    payments: unwrap(payments) as unknown as PaymentRow[],
-    documents: unwrap(documents) as unknown as DocumentRow[],
-  };
+  return { profile: unwrap(profile), membership: membership.error ? null : membership.data };
+}
+
+export async function getStudentEnrolments(centreId: string, studentId: string) {
+  return unwrap(await supabase.from('enrolments')
+    .select('id, status, enrolled_at, class:classes(id, name, level:levels(code, language, level_key))')
+    .eq('student_id', studentId).eq('centre_id', centreId).is('deleted_at', null).order('enrolled_at', { ascending: false }));
 }
 
 export interface NewStudent {

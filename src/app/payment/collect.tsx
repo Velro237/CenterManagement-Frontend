@@ -15,11 +15,12 @@ import {
 } from "@/api/fees";
 import { useActive } from "@/auth/AuthProvider";
 import { AsyncView, Row, Screen, StatusChip } from "@/components/ui";
+import { ReceiptDownloadButton } from "@/features/finance/ReceiptDownloadButton";
 import { PaymentForm } from "@/features/finance/PaymentForm";
 import { formatDate, formatXAF } from "@/lib/format";
 import { offlineQueue } from "@/lib/offline";
 import { isNetworkError } from "@/lib/offlineQueue";
-import { openUrl, openUrlFrom } from "@/lib/open";
+import { openUrl } from "@/lib/open";
 import { useAsync } from "@/lib/useAsync";
 
 /**
@@ -43,7 +44,6 @@ export default function CollectPaymentScreen() {
     (CollectResult & { amount: number }) | null
   >(null);
   const [queued, setQueued] = useState<CollectPayment | null>(null);
-  const [busy, setBusy] = useState(false);
 
   const open = useMemo(
     () => (fees.data?.fees ?? []).filter((f) => f.balance > 0),
@@ -84,23 +84,7 @@ export default function CollectPaymentScreen() {
                 ))}
               </Card.Content>
               <Card.Actions>
-                <Button
-                  testID="collect-receipt"
-                  icon="file-pdf-box"
-                  loading={busy}
-                  onPress={async () => {
-                    setBusy(true);
-                    try {
-                      await openUrlFrom(
-                        async () => (await receiptShare(result.payment_id)).url,
-                      );
-                    } finally {
-                      setBusy(false);
-                    }
-                  }}
-                >
-                  {t("payment.receipt_pdf")}
-                </Button>
+                <ReceiptDownloadButton paymentId={result.payment_id} testID="collect-receipt" />
                 <Button
                   testID="collect-whatsapp"
                   icon="whatsapp"
