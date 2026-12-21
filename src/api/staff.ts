@@ -145,11 +145,56 @@ export interface StaffDetail {
     hours_month: number;
     payments_month: number;
     payments_month_amount: number;
-    last_sessions: { id: string; date: string; start_time: string; end_time: string; status: string; kind: string; class_name: string }[];
+    last_sessions: StaffSession[];
     recent: { at: string; action: string; table_name: string | null }[];
   };
+  absences: StaffAbsence[];
   payroll: StaffPayrollEntry[];
   contracts: StaffContractRow[];
+}
+/** cover: 'covered' = own lesson given by a substitute (other_name), 'gave' = covered for other_name; absent = inside an own absence */
+export interface StaffSession {
+  id: string;
+  date: string;
+  start_time: string;
+  end_time: string;
+  status: string;
+  kind: string;
+  class_name: string;
+  cover?: 'covered' | 'gave' | null;
+  other_name?: string | null;
+  absent?: boolean;
+}
+export interface StaffAbsenceSession {
+  id: string;
+  date: string;
+  start_time: string;
+  end_time: string;
+  status: string;
+  class_name: string;
+  substitute_name: string | null;
+}
+export interface StaffAbsence {
+  id: string;
+  date_from: string;
+  date_to: string;
+  start_time: string | null;
+  end_time: string | null;
+  reason: string | null;
+  created_at: string;
+  upcoming: boolean;
+  sessions: StaffAbsenceSession[];
+}
+
+/** Sessions an absence hits: covered by a substitute, cancelled, or still without cover. */
+export function absenceCover(a: Pick<StaffAbsence, 'sessions'>): { total: number; covered: number; cancelled: number; open: number } {
+  let covered = 0;
+  let cancelled = 0;
+  for (const s of a.sessions) {
+    if (s.status === 'cancelled') cancelled++;
+    else if (s.substitute_name) covered++;
+  }
+  return { total: a.sessions.length, covered, cancelled, open: a.sessions.length - covered - cancelled };
 }
 
 export async function getStaffDetail(membershipId: string): Promise<StaffDetail> {
