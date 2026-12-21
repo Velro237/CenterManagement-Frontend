@@ -2998,7 +2998,8 @@
     "scores_incomplete": "Jeder Schüler braucht alle 4 Module oder keines.",
     "score_range": "Eine Note liegt über dem Maximum des Moduls.",
     "account_exists": "Mit dieser Adresse gibt es schon ein Konto. Bitte melde dich an.",
-    "weak_password": "Passwort zu schwach: mindestens 8 Zeichen."
+    "weak_password": "Passwort zu schwach: mindestens 8 Zeichen.",
+    "schedule_overlap": "Zwei Zeiten am selben Tag überschneiden sich. Bitte jede Zeit nur einmal eintragen."
   },
   "ui": {
     "group_messages": "Nachrichten",
