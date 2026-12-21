@@ -3,9 +3,9 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Card, HelperText, Text, TextInput } from 'react-native-paper';
 
-import { levelPrices, setLevelPrices, type LevelPrice } from '@/api/classes';
+import { levelPrices, setLevelPrices, type LevelPrice } from '@/api/prices';
 import { useActive } from '@/auth/AuthProvider';
-import { AsyncView, EmptyState, Row, Screen, SectionTitle } from '@/components/ui';
+import { AsyncView, Row, Screen, SectionTitle } from '@/components/ui';
 import { errorText } from '@/lib/errors';
 import { formatXAF } from '@/lib/format';
 import { levelLabel } from '@/lib/levels';
@@ -61,7 +61,7 @@ function LevelPriceRow({ level, editable, onSaved }: { level: LevelPrice; editab
                 }
               }}
             >
-              {t('prices.save')}
+              {t('common.save')}
             </Button>
           </Row>
           {msg ? <HelperText type={msg.type}>{msg.text}</HelperText> : null}
@@ -79,14 +79,13 @@ export default function LevelPricesScreen() {
   const editable = role === 'owner';
   return (
     <Screen testID="level-prices-screen" refreshing={state.loading} onRefresh={state.reload}>
-      <Stack.Screen options={{ headerShown: true, title: t('prices.title') }} />
+      <Stack.Screen options={{ headerShown: true, title: t('prices.open') }} />
       <Text variant="bodyMedium" testID="level-prices-hint">
         {t('prices.hint')}
       </Text>
       {!editable ? <HelperText type="info">{t('prices.read_only')}</HelperText> : null}
       <AsyncView state={state}>
         {(rows) => {
-          if (rows.length === 0) return <EmptyState title={t('prices.no_levels')} />;
           const langs = [...new Set(rows.map((r) => r.language))];
           return (
             <>

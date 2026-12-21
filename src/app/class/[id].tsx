@@ -10,7 +10,7 @@ import { generateSessions, listSessions } from '@/api/teacher';
 import { allocatePasses } from '@/api/centreConfig';
 import { useActive, useModule, useSetting } from '@/auth/AuthProvider';
 import { MessageClassDialog } from '@/features/classes/MessageClassDialog';
-import { ClassPriceCard } from '@/features/classes/CohortPrice';
+import { ClassPriceCard } from '@/features/classes/ClassPriceCard';
 import { TutorsSection } from '@/features/tutors/TutorsSection';
 import { ClassRepsSection } from '@/features/classReps/ClassRepsSection';
 import { AssessmentsSection } from '@/features/assessments/AssessmentsSection';
