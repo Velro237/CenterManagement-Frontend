@@ -10,6 +10,7 @@ import { useActive } from '@/auth/AuthProvider';
 import { AsyncView, EmptyState, Row, Screen, SectionTitle } from '@/components/ui';
 import { dayLabel, sessionLine } from '@/features/planning/MyScheduleCard';
 import { TeacherWeek } from '@/features/planning/TeacherWeek';
+import { ScheduleViewToggle, useScheduleView, WeekGrid } from '@/features/planning/scheduleView';
 import { formatDate, isoDate } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
 
@@ -22,6 +23,7 @@ export default function MyScheduleScreen() {
   const centreId = params.centre || activeCentre;
   const teaching = !params.student && (role === 'teacher' || role === 'tutor');
   const [week, setWeek] = useState(() => mondayOf(isoDate()));
+  const [view, setView] = useScheduleView();
   const state = useAsync(
     () => mySchedule(centreId!, { from: week, days: 7, studentId: params.student }),
     [centreId, week, params.student],
@@ -35,10 +37,15 @@ export default function MyScheduleScreen() {
         <Text testID="week-label" style={{ flex: 1, textAlign: 'center' }}>{t('sched.week_of', { from: formatDate(week), to: formatDate(addDays(week, 6)) })}</Text>
         <IconButton icon="chevron-right" testID="week-next" onPress={() => setWeek((w) => addDays(w, 7))} />
       </Row>
-      {teaching && centreId ? <TeacherWeek centreId={centreId} week={week} /> : null}
+      <ScheduleViewToggle value={view} onChange={setView} />
+      {teaching && centreId ? <TeacherWeek centreId={centreId} week={week} view={view} /> : null}
       {teaching ? null : (
       <AsyncView state={state}>
         {(d) => {
+          if (view === 'grid')
+            return (
+              <WeekGrid week={week} today={d.today} variant="student" sessions={d.sessions} />
+            );
           if (d.sessions.length === 0) return <EmptyState title={t('sched.empty_week')} icon="calendar-blank-outline" />;
           const days = new Map<string, MySession[]>();
           for (const s of d.sessions) days.set(s.date, [...(days.get(s.date) ?? []), s]);

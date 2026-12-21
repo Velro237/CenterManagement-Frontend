@@ -7,6 +7,7 @@ import { Card, Chip, Text } from 'react-native-paper';
 import { weekTimetable, type TimetableSession } from '@/api/scheduling';
 import { AsyncView, EmptyState, Row, SectionTitle } from '@/components/ui';
 import { dayLabel } from '@/features/planning/MyScheduleCard';
+import { WeekGrid, type ScheduleView } from '@/features/planning/scheduleView';
 import { isoDate } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
 
@@ -17,7 +18,7 @@ function minutes(a: string, b: string): number {
 }
 
 /** Teacher / tutor: the week as it is taught — which course, when, where, how many students; substitutions and conflicts marked. */
-export function TeacherWeek({ centreId, week }: { centreId: string; week: string }) {
+export function TeacherWeek({ centreId, week, view = 'list' }: { centreId: string; week: string; view?: ScheduleView }) {
   const { t } = useTranslation();
   const state = useAsync(() => weekTimetable(centreId, week), [centreId, week], !!centreId);
   const today = isoDate();
@@ -25,7 +26,7 @@ export function TeacherWeek({ centreId, week }: { centreId: string; week: string
     <AsyncView state={state}>
       {(d) => {
         const rows = d.sessions;
-        if (rows.length === 0) return <EmptyState title={t('sched.empty_week')} icon="calendar-blank-outline" />;
+        if (rows.length === 0 && view === 'list') return <EmptyState title={t('sched.empty_week')} icon="calendar-blank-outline" />;
         const days = new Map<string, TimetableSession[]>();
         for (const s of rows) days.set(s.date, [...(days.get(s.date) ?? []), s]);
         const total = rows.filter((s) => s.status !== 'cancelled').reduce((n, s) => n + minutes(s.start, s.end), 0);
@@ -34,7 +35,10 @@ export function TeacherWeek({ centreId, week }: { centreId: string; week: string
             <Text testID="tw-total">
               {t('teacher_week.total', { count: rows.length, hours: (total / 60).toFixed(total % 60 ? 1 : 0), classes: new Set(rows.map((s) => s.class_id)).size })}
             </Text>
-            {[...days.entries()].map(([date, list]) => (
+            {view === 'grid' ? (
+              <WeekGrid week={week} today={today} variant="teacher" sessions={rows} onOpen={(s) => router.push(`/class/${s.class_id}`)} />
+            ) : null}
+            {view === 'list' && [...days.entries()].map(([date, list]) => (
               <View key={date} style={{ gap: 6 }}>
                 <SectionTitle>{`${t(`planning.wd_${new Date(`${date}T00:00:00Z`).getUTCDay() || 7}`)} · ${dayLabel(t, date, today)}`}</SectionTitle>
                 {list.map((s) => (

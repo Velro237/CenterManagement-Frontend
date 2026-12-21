@@ -15,6 +15,7 @@ test('student: next session with time, room and teacher; full timetable', async 
   await page.screenshot({ path: 'test-results/planning-student-home.png', fullPage: false });
   await page.getByTestId('my-schedule-open').click();
   await expect(page.getByTestId('my-schedule-screen')).toBeVisible();
+  await page.getByTestId('view-list').click();
   // planned lessons start with the next lesson; look in this week and the next one
   const screen = page.getByTestId('my-schedule-screen');
   // earlier specs may already have promoted student.a from A1 to A2 (m23), so look for any planned topic

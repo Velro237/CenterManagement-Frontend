@@ -78,6 +78,7 @@ test('owner: a substitute takes Tue/Thu; the substitute sees them in their week'
     await logout(page);
     await loginEmail(page, 'teacher.a3@demo.cm');
     await page.getByTestId('tp-week').click();
+    await page.getByTestId('view-list').click();
     // the first substituted lesson may be next week
     for (let i = 0; i < 3 && !(await page.locator('[data-testid^="tw-sub-"]').count()); i++) {
       await page.getByTestId('week-next').click();
