@@ -2658,6 +2658,8 @@
     "to_before_from": "La date de fin est avant la date de début"
   },
   "sched": {
+    "view_grid": "Tableau",
+    "view_list": "Liste",
     "timetable": "Emploi du temps",
     "rooms_title": "Salles et créneaux",
     "rooms": "Salles",
@@ -2998,7 +3000,8 @@
     "scores_incomplete": "Chaque étudiant doit avoir les 4 modules ou aucun.",
     "score_range": "Une note dépasse le maximum du module.",
     "account_exists": "Un compte existe déjà avec cette adresse. Connectez-vous.",
-    "weak_password": "Mot de passe trop faible : au moins 8 caractères."
+    "weak_password": "Mot de passe trop faible : au moins 8 caractères.",
+    "schedule_overlap": "Deux créneaux du même jour se chevauchent. Indiquez chaque créneau une seule fois."
   },
   "ui": {
     "group_messages": "Messages",

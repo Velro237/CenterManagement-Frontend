@@ -2658,6 +2658,8 @@
     "to_before_from": "The end date is before the start date"
   },
   "sched": {
+    "view_grid": "Table",
+    "view_list": "List",
     "timetable": "Timetable",
     "rooms_title": "Rooms and time slots",
     "rooms": "Rooms",
@@ -2998,7 +3000,8 @@
     "scores_incomplete": "Each student needs all 4 modules or none.",
     "score_range": "A score is above the module maximum.",
     "account_exists": "An account with this address already exists. Please sign in.",
-    "weak_password": "Password too weak: at least 8 characters."
+    "weak_password": "Password too weak: at least 8 characters.",
+    "schedule_overlap": "Two times on the same day overlap. Enter each time only once."
   },
   "ui": {
     "group_messages": "Messages",

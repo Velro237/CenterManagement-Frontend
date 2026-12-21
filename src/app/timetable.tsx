@@ -9,6 +9,7 @@ import { addDays, groupByDay, mondayOf, weekTimetable } from '@/api/scheduling';
 import { useActive } from '@/auth/AuthProvider';
 import { AsyncView, EmptyState, Row, Screen, SectionTitle } from '@/components/ui';
 import { Picker } from '@/features/common/Picker';
+import { ScheduleViewToggle, useScheduleView, WeekGrid } from '@/features/planning/scheduleView';
 import { formatDate, isoDate } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
 
@@ -26,6 +27,7 @@ export default function TimetableScreen() {
   const [week, setWeek] = useState(() => mondayOf(isoDate()));
   const [room, setRoom] = useState('');
   const [teacher, setTeacher] = useState('');
+  const [view, setView] = useScheduleView();
   const tt = useAsync(() => weekTimetable(centreId!, week, room, teacher), [centreId, week, room, teacher], !!centreId);
   const teachers = useAsync(() => listTeachers(centreId!), [centreId], !!centreId && isStaff);
   return (
@@ -87,8 +89,12 @@ export default function TimetableScreen() {
                   {t('planning.my_availability')}
                 </Button>
               )}
-              {d.sessions.length === 0 ? <EmptyState title={t('sched.empty_week')} /> : null}
-              {groupByDay(d.sessions).map((day) => (
+              <ScheduleViewToggle value={view} onChange={setView} />
+              {d.sessions.length === 0 && view === 'list' ? <EmptyState title={t('sched.empty_week')} /> : null}
+              {view === 'grid' ? (
+                <WeekGrid week={week} today={isoDate()} variant="centre" sessions={d.sessions} onOpen={(s) => router.push(sessionHref(role, s))} />
+              ) : null}
+              {view === 'list' && groupByDay(d.sessions).map((day) => (
                 <View key={day.date} style={{ gap: 6 }}>
                   <SectionTitle>{`${weekdayShort(new Date(`${day.date}T00:00:00Z`).getUTCDay() || 7)} ${formatDate(day.date)}`}</SectionTitle>
                   {day.sessions.map((s) => (

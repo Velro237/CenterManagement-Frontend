@@ -1,5 +1,5 @@
 import { router, Stack } from 'expo-router';
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Button, Card, Chip, HelperText, IconButton, Text, TextInput } from 'react-native-paper';
@@ -21,6 +21,7 @@ import { useActive, useSetting } from '@/auth/AuthProvider';
 import { AsyncView, EmptyState, Row, Screen, SectionTitle } from '@/components/ui';
 import { useAsync } from '@/lib/useAsync';
 import { errorText } from '@/lib/errors';
+import { formatDate } from '@/lib/format';
 
 const timeRe = /^\d{2}:\d{2}$/;
 
@@ -45,14 +46,19 @@ function RoomsSection({ centreId, canEdit, onChanged }: { centreId: string; canE
   const { t } = useTranslation();
   const rooms = useAsync(() => listRooms(centreId), [centreId]);
   const [error, setError] = useState<string | null>(null);
-  const run = async (fn: () => Promise<unknown>) => {
+  const [saved, setSaved] = useState(false);
+  const run = async (fn: () => Promise<unknown>): Promise<boolean> => {
     setError(null);
+    setSaved(false);
     try {
       await fn();
       await rooms.reload();
       onChanged();
+      setSaved(true);
+      return true;
     } catch (e) {
       setError(errorText(t, e));
+      return false;
     }
   };
   return (
@@ -64,7 +70,7 @@ function RoomsSection({ centreId, canEdit, onChanged }: { centreId: string; canE
             {rows.length === 0 ? <EmptyState title={t('sched.no_rooms')} hint={t('rooms.empty_hint')} /> : null}
             {rows.map((r) => (
               <RoomRow
-                key={`${r.id}:${r.name}:${r.capacity}`}
+                key={r.id}
                 room={r}
                 canEdit={canEdit}
                 onSave={(name, cap) => run(() => saveRoom(centreId, name, cap, r.id))}
@@ -79,11 +85,21 @@ function RoomsSection({ centreId, canEdit, onChanged }: { centreId: string; canE
         <HelperText type="error" testID="rooms-error">
           {error}
         </HelperText>
+      ) : saved ? (
+        <HelperText type="info" testID="rooms-saved">
+          {t('common.saved')}
+        </HelperText>
       ) : null}
     </>
   );
 }
 
+const capText = (c: number | null) => (c == null ? '' : String(c));
+
+/**
+ * One room: name and capacity are saved when a field is left or Enter is pressed (QA 2026-12-21:
+ * a renamed room came back unchanged because the small save icon was not noticed), and with the Save button.
+ */
 function RoomRow({
   room,
   canEdit,
@@ -92,13 +108,30 @@ function RoomRow({
 }: {
   room: Room;
   canEdit: boolean;
-  onSave: (name: string, cap: number | null) => void;
+  onSave: (name: string, cap: number | null) => Promise<boolean>;
   onRemove: () => void;
 }) {
   const { t } = useTranslation();
   const [name, setName] = useState(room.name);
-  const [cap, setCap] = useState(room.capacity == null ? '' : String(room.capacity));
-  const changed = name.trim() !== room.name || cap !== (room.capacity == null ? '' : String(room.capacity));
+  const [cap, setCap] = useState(capText(room.capacity));
+  const saving = useRef(false);
+  // the list reloads after a save: take over what the server now holds
+  const [seen, setSeen] = useState(`${room.name}|${room.capacity}`);
+  if (seen !== `${room.name}|${room.capacity}`) {
+    setSeen(`${room.name}|${room.capacity}`);
+    setName(room.name);
+    setCap(capText(room.capacity));
+  }
+  const changed = name.trim() !== room.name || cap !== capText(room.capacity);
+  const commit = async () => {
+    if (!changed || !name.trim() || saving.current) return;
+    saving.current = true;
+    try {
+      await onSave(name.trim(), cap ? Number(cap) : null);
+    } finally {
+      saving.current = false;
+    }
+  };
   if (!canEdit)
     return (
       <Text testID={`room-${room.name}`}>
@@ -108,7 +141,17 @@ function RoomRow({
     );
   return (
     <Row>
-      <TextInput dense mode="outlined" style={{ flex: 1 }} value={name} onChangeText={setName} testID={`room-name-${room.name}`} />
+      <TextInput
+        dense
+        mode="outlined"
+        style={{ flex: 1 }}
+        value={name}
+        onChangeText={setName}
+        onBlur={commit}
+        onSubmitEditing={commit}
+        returnKeyType="done"
+        testID={`room-name-${room.name}`}
+      />
       <TextInput
         dense
         mode="outlined"
@@ -117,20 +160,39 @@ function RoomRow({
         label={t('sched.capacity')}
         value={cap}
         onChangeText={(v) => setCap(v.replace(/\D/g, ''))}
+        onBlur={commit}
+        onSubmitEditing={commit}
+        returnKeyType="done"
+        testID={`room-capacity-${room.name}`}
       />
-      {changed ? <IconButton icon="content-save" onPress={() => onSave(name.trim(), cap ? Number(cap) : null)} /> : null}
+      {changed ? (
+        <Button compact mode="contained" icon="content-save" disabled={!name.trim()} onPress={commit} testID={`room-save-${room.name}`}>
+          {t('common.save')}
+        </Button>
+      ) : null}
       <IconButton icon="delete-outline" testID={`room-remove-${room.name}`} onPress={onRemove} />
     </Row>
   );
 }
 
-function NewRoom({ onSave }: { onSave: (name: string, cap: number | null) => void }) {
+function NewRoom({ onSave }: { onSave: (name: string, cap: number | null) => Promise<boolean> }) {
   const { t } = useTranslation();
   const [name, setName] = useState('');
   const [cap, setCap] = useState('');
+  const add = () => (name.trim() ? onSave(name.trim(), cap ? Number(cap) : null) : undefined);
   return (
     <Row>
-      <TextInput dense mode="outlined" style={{ flex: 1 }} label={t('sched.new_room')} value={name} onChangeText={setName} testID="room-new-name" />
+      <TextInput
+        dense
+        mode="outlined"
+        style={{ flex: 1 }}
+        label={t('sched.new_room')}
+        value={name}
+        onChangeText={setName}
+        onSubmitEditing={add}
+        returnKeyType="done"
+        testID="room-new-name"
+      />
       <TextInput
         dense
         mode="outlined"
@@ -139,9 +201,11 @@ function NewRoom({ onSave }: { onSave: (name: string, cap: number | null) => voi
         label={t('sched.capacity')}
         value={cap}
         onChangeText={(v) => setCap(v.replace(/\D/g, ''))}
+        onSubmitEditing={add}
+        returnKeyType="done"
         testID="room-new-capacity"
       />
-      <IconButton icon="plus" testID="room-add" disabled={!name.trim()} onPress={() => onSave(name.trim(), cap ? Number(cap) : null)} />
+      <IconButton icon="plus" testID="room-add" disabled={!name.trim()} onPress={add} />
     </Row>
   );
 }
@@ -207,14 +271,14 @@ function OccupancySection({ centreId }: { centreId: string }) {
 
 function ClassLine({ c, capacity }: { c: RoomOverviewClass; capacity: number | null }) {
   const { t } = useTranslation();
-  const times = (c.schedule ?? []).map((s) => `${weekdayShort(s.weekday)} ${s.start}-${s.end}`).join(', ');
+  const times = [...new Set((c.schedule ?? []).map((s) => `${weekdayShort(s.weekday)} ${s.start}-${s.end}`))].join(', ');
   const warn = c.clashes_with.length > 0 || c.over_capacity;
   return (
     <View>
       <Text variant="bodyMedium" onPress={() => router.push(`/class/${c.id}`)} testID={`occupancy-class-${c.name}`} style={{ fontWeight: '600' }}>
         {c.level ? `${c.level} · ` : ''}
         {c.name}
-        {c.running ? '' : ` · ${t('rooms.starts', { date: c.start_date })}`}
+        {c.running ? '' : ` · ${t('rooms.starts', { date: formatDate(c.start_date) })}`}
       </Text>
       <Text variant="bodySmall">
         {[times, c.teacher, capacity ? `${c.students}/${capacity}` : t('rooms.students_n', { count: c.students })].filter(Boolean).join(' · ')}

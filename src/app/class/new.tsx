@@ -71,13 +71,15 @@ export default function NewClassScreen() {
   const [conflicts, setConflicts] = useState<Conflict[] | null>(null);
   const slot = (timeSlots.data ?? []).find((s) => s.id === f.time_slot_id);
   const manual = !slot;
+  // two times on the same day that overlap (or the same time twice) are one booking too many
+  const overlap = slots.some((a, i) => slots.some((b, j) => j > i && a.weekday === b.weekday && a.start < b.end && b.start < a.end));
   const valid =
     f.level_id &&
     (intake || f.name.trim()) &&
     isIsoDate(f.start_date) &&
     (intake && !f.end_date ? true : isIsoDate(f.end_date) && f.end_date >= f.start_date) &&
     (!f.capacity || (Number.isInteger(Number(f.capacity)) && Number(f.capacity) >= 1)) &&
-    (!manual || slots.every((s) => timeRe.test(s.start) && timeRe.test(s.end) && s.end > s.start));
+    (!manual || (slots.every((s) => timeRe.test(s.start) && timeRe.test(s.end) && s.end > s.start) && !overlap));
 
   const input = (): NewClassInput => ({
     level_id: f.level_id,
@@ -255,7 +257,12 @@ export default function NewClassScreen() {
               <IconButton icon="delete" onPress={() => setSlots((x) => x.filter((_, j) => j !== i))} />
             </Row>
           ))}
-          <Button icon="plus" onPress={() => setSlots((x) => [...x, { weekday: 3, start: '08:00', end: '10:00' }])} style={{ alignSelf: 'flex-start' }}>
+          {overlap ? (
+            <HelperText type="error" testID="class-slot-overlap">
+              {t('planning.err_overlap')}
+            </HelperText>
+          ) : null}
+          <Button icon="plus" testID="class-add-slot" onPress={() => setSlots(addSlot)} style={{ alignSelf: 'flex-start' }}>
             {t('classes.add_slot')}
           </Button>
         </>
@@ -279,4 +286,15 @@ export default function NewClassScreen() {
       <ConflictDialog conflicts={conflicts} onCancel={() => setConflicts(null)} onOverride={(reason) => save(reason)} />
     </Screen>
   );
+}
+
+/** Next time slot: same hours as the last one, on the next weekday that has none yet. */
+function addSlot(x: ScheduleSlot[]): ScheduleSlot[] {
+  const last = x[x.length - 1];
+  const start = last?.start ?? '08:00';
+  const end = last?.end ?? '10:00';
+  const from = last?.weekday ?? 0;
+  const used = new Set(x.map((s) => s.weekday));
+  const day = [1, 2, 3, 4, 5, 6, 7].map((k) => ((from + k - 1) % 7) + 1).find((d) => !used.has(d)) ?? ((from % 7) + 1);
+  return [...x, { weekday: day, start, end }];
 }
