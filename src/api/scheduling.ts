@@ -120,6 +120,9 @@ export interface NewClassInput {
   schedule?: ScheduleSlot[];
   start_date: string;
   end_date: string;
+  /** owner only: own price of the cohort (a value equal to the central price is not stored) */
+  price_course?: number;
+  price_book?: number;
 }
 export async function createClassChecked(centreId: string, c: NewClassInput, reason?: string): Promise<ScheduleResult> {
   return unwrap(await supabase.rpc('create_class', { p_centre: centreId, p_class: c as never, p_reason: reason as string })) as ScheduleResult;

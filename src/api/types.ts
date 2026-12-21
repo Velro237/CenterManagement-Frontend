@@ -127,7 +127,10 @@ export interface ClassRow {
   end_date: string;
   schedule: ScheduleSlot[];
   status: string;
-  level?: { code: string | null; name: string; language?: string; level_key?: string } | null;
+  /** own price of the cohort; null = central price of the level */
+  price_course?: number | null;
+  price_book?: number | null;
+  level?: { code: string | null; name: string; language?: string; level_key?: string; price_course?: number; price_book?: number } | null;
   teacher?: { full_name: string } | null;
   enrolments?: { count: number }[];
 }

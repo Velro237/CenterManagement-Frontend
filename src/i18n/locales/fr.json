@@ -3567,5 +3567,25 @@
     "tpl_reset": "Revenir au modèle standard",
     "tpl_reset_confirm": "Confirmer : modèle standard",
     "tpl_reset_done": "Le modèle standard est de nouveau utilisé."
+  },
+  "prices": {
+    "title": "Prix par niveau",
+    "open": "Prix par niveau",
+    "hint": "Prix fixe par niveau. Chaque nouvelle cohorte le reprend et peut le modifier pour elle seule. Un changement ne vaut que pour les nouvelles inscriptions : les élèves déjà inscrits ou qui ont déjà payé gardent leur prix.",
+    "course": "Prix du cours",
+    "book": "Prix du livre",
+    "save": "Enregistrer",
+    "saved": "Enregistré. Valable dès la prochaine inscription.",
+    "following": "{{count}} cohorte(s) en cours ou prévue(s) reprennent ce prix",
+    "own": "{{count}} cohorte(s) avec leur propre prix restent inchangées",
+    "read_only": "Seule la direction modifie les prix.",
+    "cohort_title": "Prix de cette cohorte",
+    "cohort_hint": "Prix central pour {{level}} : {{price}}. Si vous le modifiez ici, le nouveau prix ne vaut que pour cette cohorte.",
+    "cohort_own": "Prix propre (central : {{price}})",
+    "cohort_central": "Prix central du niveau",
+    "cohort_edit": "Modifier le prix",
+    "cohort_reset": "Reprendre le prix central",
+    "cohort_saved": "Enregistré. {{count}} élève(s) déjà inscrit(s) gardent leur prix.",
+    "no_levels": "Aucun niveau créé."
   }
 }

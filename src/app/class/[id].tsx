@@ -10,6 +10,7 @@ import { generateSessions, listSessions } from '@/api/teacher';
 import { allocatePasses } from '@/api/centreConfig';
 import { useActive, useModule, useSetting } from '@/auth/AuthProvider';
 import { MessageClassDialog } from '@/features/classes/MessageClassDialog';
+import { ClassPriceCard } from '@/features/classes/CohortPrice';
 import { TutorsSection } from '@/features/tutors/TutorsSection';
 import { ClassRepsSection } from '@/features/classReps/ClassRepsSection';
 import { AssessmentsSection } from '@/features/assessments/AssessmentsSection';
@@ -161,6 +162,7 @@ export default function ClassDetailScreen() {
           </Card>
         )}
       </AsyncView>
+      {isStaff && cls.data ? <ClassPriceCard key={`${cls.data.price_course}-${cls.data.price_book}`} cls={cls.data} canEdit={role === 'owner'} onSaved={cls.reload} /> : null}
       {id && useTutors && (isStaff || canTeach) ? <TutorsSection classId={id} canAssign={isStaff} onChanged={() => void sessions.reload()} /> : null}
       {id && useReps && (isStaff || role === 'teacher') ? <ClassRepsSection classId={id} /> : null}
       {id && assessOn && (isStaff || canTeach || role === 'tutor') ? <AssessmentsSection classId={id} canManage={isStaff || canTeach} /> : null}

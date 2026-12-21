@@ -1071,14 +1071,14 @@ isOneToOne: false
                   ]
                 },"classes": {
                   Row: {
-                    "capacity": number | null,"centre_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"end_date": string,"id": string,"intake_label": string | null,"lesson_count": number | null,"level_id": string,"name": string,"registration": string,"room": string | null,"room_id": string | null,"schedule": NonNullable<Json>,"start_date": string,"status": string,"teacher_id": string | null,"time_slot_id": string | null,"updated_at": string
+                    "capacity": number | null,"centre_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"end_date": string,"id": string,"intake_label": string | null,"lesson_count": number | null,"level_id": string,"name": string,"price_book": number | null,"price_course": number | null,"registration": string,"room": string | null,"room_id": string | null,"schedule": NonNullable<Json>,"start_date": string,"status": string,"teacher_id": string | null,"time_slot_id": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "capacity"?: number | null,"centre_id": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"end_date": string,"id"?: string,"intake_label"?: string | null,"lesson_count"?: number | null,"level_id": string,"name": string,"registration"?: string,"room"?: string | null,"room_id"?: string | null,"schedule"?: NonNullable<Json>,"start_date": string,"status"?: string,"teacher_id"?: string | null,"time_slot_id"?: string | null,"updated_at"?: string
+                    "capacity"?: number | null,"centre_id": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"end_date": string,"id"?: string,"intake_label"?: string | null,"lesson_count"?: number | null,"level_id": string,"name": string,"price_book"?: number | null,"price_course"?: number | null,"registration"?: string,"room"?: string | null,"room_id"?: string | null,"schedule"?: NonNullable<Json>,"start_date": string,"status"?: string,"teacher_id"?: string | null,"time_slot_id"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "capacity"?: number | null,"centre_id"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"end_date"?: string,"id"?: string,"intake_label"?: string | null,"lesson_count"?: number | null,"level_id"?: string,"name"?: string,"registration"?: string,"room"?: string | null,"room_id"?: string | null,"schedule"?: NonNullable<Json>,"start_date"?: string,"status"?: string,"teacher_id"?: string | null,"time_slot_id"?: string | null,"updated_at"?: string
+                    "capacity"?: number | null,"centre_id"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"end_date"?: string,"id"?: string,"intake_label"?: string | null,"lesson_count"?: number | null,"level_id"?: string,"name"?: string,"price_book"?: number | null,"price_course"?: number | null,"registration"?: string,"room"?: string | null,"room_id"?: string | null,"schedule"?: NonNullable<Json>,"start_date"?: string,"status"?: string,"teacher_id"?: string | null,"time_slot_id"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -4274,6 +4274,9 @@ isOneToOne: false
 "level_assessment_plan":
 { Args: { "p_level": string }; Returns: Json
                            },
+"level_prices":
+{ Args: { "p_centre": string }; Returns: Json
+                           },
 "link_login":
 { Args: { "p_profile": string,"p_user": string }; Returns: undefined
                            },
@@ -4707,6 +4710,9 @@ isOneToOne: false
 "set_case_stage":
 { Args: { "p_case": string,"p_note"?: string,"p_stage": string }; Returns: undefined
                            },
+"set_class_prices":
+{ Args: { "p_class": string,"p_price_book"?: number,"p_price_course"?: number }; Returns: Json
+                           },
 "set_class_reps":
 { Args: { "p_class": string,"p_students": (string)[] }; Returns: number
                            },
@@ -4721,6 +4727,9 @@ isOneToOne: false
                            },
 "set_lesson_audio":
 { Args: { "p_lesson": string,"p_path": string }; Returns: undefined
+                           },
+"set_level_prices":
+{ Args: { "p_level": string,"p_price_book"?: number,"p_price_course": number }; Returns: Json
                            },
 "set_member_notification_pref":
 { Args: { "p_centre": string,"p_channel": string,"p_enabled": boolean,"p_kind": string,"p_profile": string,"p_reason": string }; Returns: undefined

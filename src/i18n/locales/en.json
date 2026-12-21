@@ -3567,5 +3567,25 @@
     "tpl_reset": "Back to the standard template",
     "tpl_reset_confirm": "Confirm: standard template",
     "tpl_reset_done": "The standard template is used again."
+  },
+  "prices": {
+    "title": "Prices per level",
+    "open": "Prices per level",
+    "hint": "Fixed price per level. Every new cohort takes it over and can change it for itself. A change only applies to new enrolments: students already enrolled or who have paid keep their price.",
+    "course": "Course price",
+    "book": "Book price",
+    "save": "Save",
+    "saved": "Saved. Applies from the next enrolment.",
+    "following": "{{count}} running/planned cohort(s) use this price",
+    "own": "{{count}} cohort(s) with their own price stay unchanged",
+    "read_only": "Only the management changes prices.",
+    "cohort_title": "Price of this cohort",
+    "cohort_hint": "Central price for {{level}}: {{price}}. If you change it here, the new price applies to this cohort only.",
+    "cohort_own": "Own price (central: {{price}})",
+    "cohort_central": "Central price of the level",
+    "cohort_edit": "Change price",
+    "cohort_reset": "Use central price",
+    "cohort_saved": "Saved. {{count}} student(s) already enrolled keep their former price.",
+    "no_levels": "No levels yet."
   }
 }
