@@ -2607,6 +2607,8 @@
     "to_before_from": "Das Enddatum liegt vor dem Beginn"
   },
   "sched": {
+    "view_grid": "Tabelle",
+    "view_list": "Liste",
     "timetable": "Stundenplan",
     "rooms_title": "Räume und Zeitfenster",
     "rooms": "Räume",

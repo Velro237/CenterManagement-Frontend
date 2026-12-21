@@ -2607,6 +2607,8 @@
     "to_before_from": "La date de fin est avant la date de début"
   },
   "sched": {
+    "view_grid": "Tableau",
+    "view_list": "Liste",
     "timetable": "Emploi du temps",
     "rooms_title": "Salles et créneaux",
     "rooms": "Salles",
