@@ -83,11 +83,12 @@ function colorFor(key: string | undefined): { fg: string; bg: string } {
 }
 
 /** Classic week table: Monday to Sunday across, hours down the left side, one coloured block per session. */
-export function WeekGrid({ week, items, today, testID = 'week-grid' }: { week: string; items: GridItem[]; today: string; testID?: string }) {
+export function WeekGrid({ week, items, today, onAdd, testID = 'week-grid' }: { week: string; items: GridItem[]; today: string; onAdd?: (date: string, time: string) => void; testID?: string }) {
   const { t } = useTranslation();
   const { width } = useWindowDimensions();
   const { from, to } = hourRange(items);
-  const hours = Array.from({ length: to - from }, (_, i) => from + i);
+  const endHour = onAdd ? Math.max(to, 21) : to;
+  const hours = Array.from({ length: endHour - from }, (_, i) => from + i);
   const bodyH = hours.length * HOUR_H;
   const days = Array.from({ length: 7 }, (_, i) => addDays(week, i)).map((date) => {
     const placed = layoutDay(items.filter((s) => s.date === date));
@@ -120,9 +121,20 @@ export function WeekGrid({ week, items, today, testID = 'week-grid' }: { week: s
         {days.map(({ date: d, placed, lanes: dayLanes, minW: w }) => {
           return (
             <View key={d} style={[styles.dayCol, { flex: dayLanes, minWidth: w }, d === today && { backgroundColor: palette.brandSoft }, d < today && { opacity: 0.75 }]}>
-              {hours.map((h) => (
-                <View key={h} style={[styles.hourLine, { top: (h - from) * HOUR_H }]} />
-              ))}
+              {hours.map((h) => {
+                const time = String(h).padStart(2, '0') + ':00';
+                const top = (h - from) * HOUR_H;
+                const available = onAdd && d >= today && !placed.some(({ item }) =>
+                  toMinutes(item.start) < (h + 1) * 60 && toMinutes(item.end) > h * 60);
+                return available ? (
+                  <Pressable key={h} onPress={() => onAdd?.(d, time)} accessibilityRole="button"
+                    accessibilityLabel={t('sched.add_at_time') + ' ' + d + ' ' + time}
+                    testID={'timetable-add-' + d + '-' + time}
+                    style={({ pressed }) => [styles.addCell, { top }, pressed && styles.headToday]}>
+                    <Icon source="plus" color={palette.muted} size={14} />
+                  </Pressable>
+                ) : <View key={h} style={[styles.hourLine, { top }]} />;
+              })}
               {placed.map(({ item: s, lane, lanes }) => {
                 const top = ((toMinutes(s.start) - from * 60) / 60) * HOUR_H;
                 const height = Math.max(((toMinutes(s.end) - toMinutes(s.start)) / 60) * HOUR_H, 22);
@@ -218,12 +230,14 @@ export function SessionWeekGrid({
   variant,
   sessions,
   onOpen,
+  onAdd,
 }: {
   week: string;
   today: string;
   variant: 'centre' | 'teacher' | 'student';
   sessions: SessionLike[];
   onOpen?: (s: SessionLike) => void;
+  onAdd?: (date: string, time: string) => void;
 }) {
   const { t } = useTranslation();
   const items = sessions.map((s): GridItem => {
@@ -255,7 +269,7 @@ export function SessionWeekGrid({
       testID: `${variant === 'centre' ? 'ttg' : variant === 'teacher' ? 'twg' : 'msg'}-${s.id}`,
     };
   });
-  return <WeekGrid week={week} today={today} items={items} />;
+  return <WeekGrid week={week} today={today} items={items} onAdd={onAdd} />;
 }
 
 const styles = StyleSheet.create({
@@ -266,6 +280,7 @@ const styles = StyleSheet.create({
   hourLabel: { position: 'absolute', right: 6, marginTop: 2, color: palette.muted, fontSize: 11 },
   dayCol: { flex: 1, minWidth: DAY_MIN_W, borderLeftWidth: 1, borderLeftColor: palette.line, position: 'relative' },
   hourLine: { position: 'absolute', left: 0, right: 0, height: 1, backgroundColor: palette.line },
+  addCell: { position: 'absolute', left: 0, right: 0, height: HOUR_H, borderTopWidth: 1, borderTopColor: palette.line, alignItems: 'center', justifyContent: 'center' },
   block: { position: 'absolute', paddingHorizontal: 2 },
   blockInner: { flex: 1, borderRadius: 6, borderLeftWidth: 3, paddingHorizontal: 6, paddingVertical: 3, overflow: 'hidden', gap: 1 },
   blockLine: { color: palette.muted, fontSize: 11, lineHeight: 14 },

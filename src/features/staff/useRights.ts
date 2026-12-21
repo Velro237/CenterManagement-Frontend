@@ -4,6 +4,7 @@ import { getMyRights, STAFF_RIGHTS, type StaffRight, type StaffRights } from '@/
 import { useActive } from '@/auth/AuthProvider';
 
 const ALL: StaffRights = Object.fromEntries(STAFF_RIGHTS.map((r) => [r, true])) as StaffRights;
+const PENDING: StaffRights = Object.fromEntries(STAFF_RIGHTS.map((r) => [r, false])) as StaffRights;
 const cache = new Map<string, StaffRights>();
 
 /**
@@ -11,8 +12,8 @@ const cache = new Map<string, StaffRights>();
  * everyone else gets all of them (the server checks again on every call).
  */
 export function useRights(): StaffRights {
-  const { centreId, role } = useActive();
-  const key = centreId ?? '';
+  const { centreId, role, profileId } = useActive();
+  const key = JSON.stringify([profileId, centreId]);
   const restricted = !!centreId && role === 'front_desk';
   const [fetched, setFetched] = useState<{ key: string; rights: StaffRights } | null>(null);
   useEffect(() => {
@@ -29,7 +30,7 @@ export function useRights(): StaffRights {
     };
   }, [restricted, centreId, key]);
   if (!restricted) return ALL;
-  return (fetched?.key === key ? fetched.rights : cache.get(key)) ?? ALL;
+  return (fetched?.key === key ? fetched.rights : cache.get(key)) ?? PENDING;
 }
 
 export function useRight(r: StaffRight): boolean {
@@ -38,8 +39,8 @@ export function useRight(r: StaffRight): boolean {
 
 /** Like useRight, but null while a front-desk member's rights are still loading (use before calling a checked function). */
 export function useRightStatus(r: StaffRight): boolean | null {
-  const { centreId, role } = useActive();
+  const { centreId, role, profileId } = useActive();
   const rights = useRights();
-  if (centreId && role === 'front_desk' && !cache.has(centreId)) return null;
+  if (centreId && role === 'front_desk' && !cache.has(JSON.stringify([profileId, centreId]))) return null;
   return rights[r];
 }

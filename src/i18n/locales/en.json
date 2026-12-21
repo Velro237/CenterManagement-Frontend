@@ -116,6 +116,8 @@
     "generic": "Nothing to show yet."
   },
   "dashboard": {
+    "desk_tools": "Cash desk",
+    "teaching_tools": "Class timetable",
     "title": "Dashboard",
     "active_students": "Active students",
     "new_signups": "New sign-ups (month)",
@@ -1304,6 +1306,18 @@
     "languages_hint": "Levels, registration and the student app follow these languages."
   },
   "staff": {
+    "teaching_history": "This class already has recorded lessons. Use a substitute for upcoming sessions.",
+    "teacher_changed": "The class changed. Close and reopen the selection.",
+    "existing_login_kept": "Existing login kept",
+    "back_to_list": "Back to staff",
+    "contact_match_title": "An existing profile matches this contact",
+    "contact_match_body": "This contact belongs to {{name}}. Check that this is the right person before assigning the role.",
+    "confirm_person": "Confirm person",
+    "assign_class": "Assign a class",
+    "no_assignable_classes": "No classes available to assign.",
+    "replace_teacher": "This assignment will replace {{name}} for upcoming sessions.",
+    "contacts_mismatch": "The phone number and email match different people.",
+    "contact_confirmation_required": "Review the existing profile before continuing.",
     "title": "Staff",
     "team": "Team",
     "invite": "Invite a person",
@@ -1332,11 +1346,15 @@
     "co_manager_hint": "All owner rights in this centre: finance, staff, settings. Only give this role to someone you trust.",
     "change_role": "Change role",
     "rights": {
+      "rooms": "Manage rooms and time templates",
+      "schedule": "Schedule classes and sessions",
+      "rooms_hint": "Create and rename rooms and add weekly time templates.",
+      "schedule_hint": "Plan or move sessions and change class schedules.",
       "title": "Rights",
       "hide": "Hide rights",
       "restricted_one": "{{count}} right removed",
       "restricted_other": "{{count}} rights removed",
-      "invite_hint": "After the invitation you can remove rights from this person (payments, fees, deleting …).",
+      "invite_hint": "Use the staff profile to grant any additional permissions needed for the person’s duties.",
       "payments": "Take payments",
       "payments_hint": "Cash, mobile money, bank transfer",
       "fees": "Fees and discounts",
@@ -1926,6 +1944,8 @@
       "reports": "Reports"
     },
     "key": {
+      "grade_scale": "Maximum score",
+      "exam_format": "Exam format",
       "schedule_type": "Class organisation",
       "rhythm": "Rhythm",
       "intake": "Intake",
@@ -1962,6 +1982,8 @@
       "online_payments": "Online payment (Orange / MTN)"
     },
     "effect": {
+      "grade_scale": "Default maximum score for new assessments.",
+      "exam_format": "Default format for new exams.",
       "schedule_type": "One class per level, or several parallel batches.",
       "rhythm": "Course frequency suggested when creating a class.",
       "intake": "Fixed start, or joining a running class at any time.",
@@ -1998,6 +2020,7 @@
       "online_payments": "Students and parents pay fees by mobile money in the app; the money goes to the centre balance."
     },
     "opt": {
+      "exam_format": { "goethe": "Goethe", "telc": "telc", "osd": "ÖSD" },
       "schedule_type": {
         "single_class": "One class per level",
         "batches": "Parallel batches"
@@ -2612,6 +2635,10 @@
     "to_before_from": "The end date is before the start date"
   },
   "sched": {
+    "add_at_time": "Add at this time",
+    "add_session": "Add a session",
+    "pick_class": "Choose a class",
+    "session_date_or_conflict": "Outside the class dates or this time is already booked.",
     "view_grid": "Table",
     "view_list": "List",
     "timetable": "Timetable",
@@ -3062,6 +3089,20 @@
     "owner_only": "Only the management can change the rule."
   },
   "intake": {
+    "views": {
+      "upcoming": "Upcoming",
+      "running": "In progress",
+      "history": "History"
+    },
+    "cohort_search": "Search cohorts",
+    "registration_status": "Registration status",
+    "cohort_year": "Start year (YYYY)",
+    "cohort_ended": "Ended",
+    "cohort_running": "In progress",
+    "cohorts_empty": "No cohorts match this selection",
+    "cohort_students_one": "{{count}} enrolment",
+    "cohort_students_other": "{{count}} enrolments",
+    "cohort_page": "Page {{count}}",
     "title": "Intakes",
     "tab": "Intakes",
     "batches": "Planned intakes",
@@ -3585,6 +3626,7 @@
     }
   },
   "prices": {
+    "levels_and_prices": "Levels and prices",
     "open": "Prices per level",
     "hint": "Fixed price per level. New cohorts take it over and can change it. Changes only apply to new enrolments.",
     "course": "Course price",

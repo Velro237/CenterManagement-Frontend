@@ -3912,6 +3912,10 @@ isOneToOne: false
 "add_prior_certificate":
 { Args: { "p_centre": string,"p_date": string,"p_level": Database["public"]['Enums']["level_code"],"p_provider": string,"p_student": string }; Returns: string
                            },
+"add_planned_session": { Args: { p_class: string; p_date: string; p_start: string; p_end: string; p_room?: string }; Returns: Json };
+"assign_class_teacher": { Args: { p_class: string; p_teacher: string; p_expected_teacher?: string }; Returns: Json };
+"staff_contact_preview": { Args: { p_centre: string; p_phone?: string; p_email?: string }; Returns: Json };
+"add_staff_confirmed": { Args: { p_centre: string; p_full_name: string; p_role: string; p_phone?: string; p_email?: string; p_employment?: Json; p_confirmed_profile?: string }; Returns: Json };
 "add_staff":
 { Args: { "p_centre": string,"p_email"?: string,"p_employment"?: Json,"p_full_name": string,"p_phone"?: string,"p_role": string }; Returns: string
                            },

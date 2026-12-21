@@ -1,5 +1,5 @@
 import { router, useFocusEffect } from 'expo-router';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { Button, Dialog, HelperText, List, Portal, Text, TextInput } from 'react-native-paper';
@@ -16,19 +16,27 @@ import {
   upcomingIntakes,
   waitlistEnrol,
   type Batch,
+  type CohortView,
   type IntakeLevel,
   type WaitEntry,
 } from '@/api/intakes';
 import { createStudent, listStudents } from '@/api/students';
 import type { StudentRow } from '@/api/types';
 import { AsyncView, EmptyState, Panel, Row, StatCard, StatGrid, StatusChip } from '@/components/ui';
+import { ChipFilter, countActive, FilterBar } from '@/components/filters';
 import { LanguageFilter } from '@/features/common/LanguageFilter';
 import { Picker } from '@/features/common/Picker';
+import { matchesSearch } from '@/lib/filters';
 import { errorText } from '@/lib/errors';
 import { formatDate } from '@/lib/format';
 import { languagesOf } from '@/lib/levels';
-import { useAsync, useReloadOnFocus } from '@/lib/useAsync';
+import { useAsync, useReloadOnReturn } from '@/lib/useAsync';
+import { CohortList } from './CohortList';
 import { PromotionPanel } from './PromotionPanel';
+
+const VIEWS: CohortView[] = ['upcoming', 'running', 'history'];
+type RegistrationFilter = 'open' | 'full' | 'closed';
+const REGISTRATION_FILTERS: RegistrationFilter[] = ['open', 'full', 'closed'];
 
 type Dlg =
   | { kind: 'register'; batch: Batch }
@@ -48,7 +56,28 @@ export function IntakeBoard({ centreId }: { centreId: string }) {
   const [dlg, setDlg] = useState<Dlg | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [lang, setLang] = useState<string | null>(null);
-  useReloadOnFocus(state.reload, useFocusEffect);
+  const [view, setView] = useState<CohortView>('upcoming');
+  const [selectedLevel, setSelectedLevel] = useState<string | null>(null);
+  const [registration, setRegistration] = useState<RegistrationFilter | null>(null);
+  const [yearInput, setYearInput] = useState('');
+  const [search, setSearch] = useState('');
+  const [query, setQuery] = useState('');
+  useEffect(() => {
+    const timer = setTimeout(() => setQuery(search.trim()), 250);
+    return () => clearTimeout(timer);
+  }, [search]);
+  useReloadOnReturn(state.reload, useFocusEffect);
+  const year = /^[12]\d{3}$/.test(yearInput) ? yearInput : '';
+  const onlyMatchingBatches = !!search.trim() || !!registration;
+
+  const reset = () => {
+    setLang(null);
+    setSelectedLevel(null);
+    setRegistration(null);
+    setYearInput('');
+    setSearch('');
+    setQuery('');
+  };
   const done = (msg: string) => {
     setDlg(null);
     setToast(msg);
@@ -63,34 +92,117 @@ export function IntakeBoard({ centreId }: { centreId: string }) {
         </Text>
       ) : null}
       <AsyncView state={state}>
-        {(d) => (
-          <>
-            <StatGrid>
-              <StatCard icon="calendar-start" label={t('intake.batches')} value={d.totals.batches} testID="intake-total-batches" />
-              <StatCard icon="calendar-alert" label={t('intake.starting_14d')} value={d.totals.starting_14d} tone={d.totals.starting_14d ? 'warn' : undefined} />
-              <StatCard icon="seat" label={t('intake.seats_free')} value={d.totals.seats_free} tone="good" />
-              <StatCard icon="account-clock" label={t('intake.waiting')} value={d.totals.waiting} testID="intake-total-waiting" />
-            </StatGrid>
-            <PromotionPanel centreId={centreId} onChanged={state.reload} />
-            {!d.can_plan ? (
-              <Text variant="bodySmall" testID="intake-owner-hint">
-                {t('intake.owner_plans')}
-              </Text>
-            ) : null}
-            {d.levels.length === 0 ? <EmptyState title={t('intake.no_levels')} /> : null}
-            <LanguageFilter languages={languagesOf(d.levels)} value={lang} onChange={setLang} testID="intake-lang" />
-            {d.levels.filter((l) => !lang || (l.language ?? 'de') === lang).map((l) => (
-              <LevelPanel
-                key={l.level_id}
-                level={l}
-                canPlan={d.can_plan}
-                waitlist={d.waitlist.filter((w) => w.level_id === l.level_id)}
-                onDialog={setDlg}
-                onChanged={state.reload}
-              />
-            ))}
-          </>
-        )}
+        {(d) => {
+          const languageLevels = d.levels.filter((level) => !lang || (level.language ?? 'de') === lang);
+          const eligibleLevels = languageLevels.filter((level) => !selectedLevel || level.level_id === selectedLevel);
+          const levelIds = lang || selectedLevel ? eligibleLevels.map((level) => level.level_id) : null;
+          const visible = eligibleLevels.map((level) => ({
+            level,
+            batches: level.batches.filter((batch) => (
+              matchesSearch(search, batch.name) &&
+              (!registration || (registration === 'open' ? batch.state === 'open' || batch.state === 'few' : batch.state === registration))
+            )),
+          })).filter(({ batches }) => !onlyMatchingBatches || batches.length > 0);
+          return (
+            <>
+              <Row style={{ flexWrap: 'wrap', gap: 8 }}>
+                {VIEWS.map((option) => (
+                  <Button
+                    key={option}
+                    mode={view === option ? 'contained' : 'outlined'}
+                    icon={option === 'history' ? 'history' : option === 'running' ? 'calendar-clock' : 'calendar-start'}
+                    accessibilityState={{ selected: view === option }}
+                    testID={'intake-view-' + option}
+                    onPress={() => setView(option)}
+                  >
+                    {t('intake.views.' + option)}
+                  </Button>
+                ))}
+              </Row>
+              <FilterBar
+                search={search}
+                onSearch={(value) => {
+                  setSearch(value);
+                  if (!value.trim()) setQuery('');
+                }}
+                onSubmit={() => setQuery(search.trim())}
+                placeholder={t('intake.cohort_search')}
+                active={countActive(lang, selectedLevel, search.trim(), view === 'upcoming' ? registration : yearInput)}
+                onReset={reset}
+                testID="intake-filters"
+                searchTestID="intake-search"
+              >
+                <LanguageFilter languages={languagesOf(d.levels)} value={lang} onChange={(value) => {
+                  setLang(value);
+                  setSelectedLevel(null);
+                }} testID="intake-lang" />
+                <Picker
+                  label={t('common.level')}
+                  testID="intake-filter-level"
+                  value={selectedLevel ?? '__all'}
+                  options={[{ value: '__all', label: t('common.all') }, ...languageLevels.map((level) => ({ value: level.level_id, label: level.label }))]}
+                  onChange={(value) => setSelectedLevel(value === '__all' ? null : value)}
+                />
+                {view === 'upcoming' ? (
+                  <ChipFilter
+                    label={t('intake.registration_status')}
+                    testID="intake-filter-status"
+                    value={registration}
+                    onChange={setRegistration}
+                    options={REGISTRATION_FILTERS.map((value) => ({ value, label: t('intake.state.' + value) }))}
+                  />
+                ) : (
+                  <TextInput
+                    mode="outlined"
+                    dense
+                    label={t('intake.cohort_year')}
+                    keyboardType="number-pad"
+                    maxLength={4}
+                    testID="intake-filter-year"
+                    value={yearInput}
+                    onChangeText={(value) => setYearInput(value.replace(/\D/g, ''))}
+                    style={{ maxWidth: 200 }}
+                  />
+                )}
+              </FilterBar>
+              {view === 'upcoming' ? (
+                <>
+                  <StatGrid>
+                    <StatCard icon="calendar-start" label={t('intake.batches')} value={d.totals.batches} testID="intake-total-batches" />
+                    <StatCard icon="calendar-alert" label={t('intake.starting_14d')} value={d.totals.starting_14d} tone={d.totals.starting_14d ? 'warn' : undefined} />
+                    <StatCard icon="seat" label={t('intake.seats_free')} value={d.totals.seats_free} tone="good" />
+                    <StatCard icon="account-clock" label={t('intake.waiting')} value={d.totals.waiting} testID="intake-total-waiting" />
+                  </StatGrid>
+                  <PromotionPanel centreId={centreId} onChanged={state.reload} />
+                  {!d.can_plan && <Text variant="bodySmall" testID="intake-owner-hint">{t('intake.owner_plans')}</Text>}
+                  {!d.levels.length ? <EmptyState title={t('intake.no_levels')} /> : null}
+                  {d.levels.length > 0 && !visible.length ? <EmptyState title={t('filters.no_match')} hint={t('filters.no_match_hint')} /> : null}
+                  {visible.map(({ level, batches }) => (
+                    <LevelPanel
+                      key={level.level_id}
+                      level={level}
+                      batches={batches}
+                      canPlan={d.can_plan}
+                      waitlist={d.waitlist.filter((w) => w.level_id === level.level_id)}
+                      onDialog={setDlg}
+                      onChanged={state.reload}
+                    />
+                  ))}
+                </>
+              ) : (
+                <CohortList
+                  key={JSON.stringify([centreId, view, query, levelIds, year])}
+                  view={view}
+                  centreId={centreId}
+                  today={d.today}
+                  search={query}
+                  levelIds={levelIds}
+                  year={year}
+                />
+              )}
+            </>
+          );
+        }}
       </AsyncView>
       <Portal>
         {dlg?.kind === 'register' ? (
@@ -116,7 +228,7 @@ export function IntakeBoard({ centreId }: { centreId: string }) {
   );
 }
 
-function LevelPanel({ level: l, canPlan, waitlist, onDialog, onChanged }: { level: IntakeLevel; canPlan: boolean; waitlist: WaitEntry[]; onDialog: (d: Dlg) => void; onChanged: () => void }) {
+function LevelPanel({ level: l, batches, canPlan, waitlist, onDialog, onChanged }: { level: IntakeLevel; batches: Batch[]; canPlan: boolean; waitlist: WaitEntry[]; onDialog: (d: Dlg) => void; onChanged: () => void }) {
   const { t } = useTranslation();
   const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -156,7 +268,7 @@ function LevelPanel({ level: l, canPlan, waitlist, onDialog, onChanged }: { leve
       {!l.next_start && canPlan ? (
         <Text variant="bodySmall">{t('intake.suggested', { date: formatDate(l.suggested_start) })}</Text>
       ) : null}
-      {l.batches.map((b) => (
+      {batches.map((b) => (
         <View key={b.id} style={{ borderTopWidth: 1, borderTopColor: '#0000000F', paddingTop: 8, gap: 4 }} testID={`intake-batch-${b.id}`}>
           <Row style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
             <Text variant="titleSmall" style={{ flexShrink: 1 }} onPress={() => router.push(`/class/${b.id}`)}>

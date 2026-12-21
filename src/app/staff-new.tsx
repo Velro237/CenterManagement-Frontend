@@ -3,11 +3,11 @@ import { router, Stack } from 'expo-router';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { Button, Card, HelperText, Text, TextInput } from 'react-native-paper';
+import { Button, Card, Dialog, HelperText, IconButton, Portal, Text, TextInput } from 'react-native-paper';
 
 import { giveLoginAccess, type LoginAccess } from '@/api/access';
 import type { InviteRole } from '@/api/admin';
-import { addStaff, employmentPayload } from '@/api/staff';
+import { addStaff, employmentPayload, staffContactPreview, type StaffContact } from '@/api/staff';
 import { sendLoginLink } from '@/api/teaching';
 import { useActive, useAuth, useSetting } from '@/auth/AuthProvider';
 import { Screen, SectionTitle } from '@/components/ui';
@@ -15,7 +15,6 @@ import { EMAIL_LOGIN } from '@/config';
 import { AccessResultDialog } from '@/features/access/LoginAccess';
 import { EmploymentForm, type EmploymentFields, emptyEmployment } from '@/features/staff/EmploymentForm';
 import { errorText } from '@/lib/errors';
-import { supabase } from '@/lib/supabase';
 import { palette, radius, spacing } from '@/theme';
 
 const ROLE_ICONS: Record<InviteRole, string> = {
@@ -64,6 +63,7 @@ export default function StaffNewScreen() {
   const [error, setError] = useState<string | null>(null);
   const [empError, setEmpError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
+  const [matchingPerson, setMatchingPerson] = useState<StaffContact | null>(null);
   const [created, setCreated] = useState<{ id: string; name: string } | null>(null);
   const [access, setAccess] = useState<{ name: string; phone: string | null; a: LoginAccess } | null>(null);
   const roles: InviteRole[] = ['teacher', 'front_desk', ...(useTutors ? (['tutor'] as const) : []), 'director_viewer', ...(canManageOwners ? (['owner'] as const) : [])];
@@ -75,8 +75,8 @@ export default function StaffNewScreen() {
     setEmp((e) => ({ ...emptyEmployment(r), ...e, pay_type: r === 'teacher' || r === 'tutor' ? e.pay_type : 'monthly' }));
   };
 
-  const save = async () => {
-    if (!centreId) return;
+  const save = async (confirmedProfile?: string) => {
+    if (!centreId || busy) return;
     setError(null);
     setEmpError(null);
     setInfo(null);
@@ -91,21 +91,27 @@ export default function StaffNewScreen() {
     }
     setBusy(true);
     try {
-      const id = await addStaff(centreId, { ...f, role }, payload);
-      const person = { name: f.full_name.trim(), phone: f.phone.trim() || null };
-      const email = f.email.trim();
-      setCreated({ id: String(id), name: person.name });
-      if (!EMAIL_LOGIN) {
-        // no e-mail login: the account is created at once with a start password to pass on
+      if (!confirmedProfile) {
+        const match = await staffContactPreview(centreId, f.phone, f.email);
+        if (match) {
+          setMatchingPerson(match);
+          return;
+        }
+      }
+      const staff = await addStaff(centreId, { ...f, role }, payload, confirmedProfile);
+      const person = { name: staff.full_name, phone: staff.phone };
+      setCreated({ id: staff.id, name: person.name });
+      if (staff.has_account) {
+        setInfo(t('staff.existing_login_kept'));
+      } else if (!EMAIL_LOGIN) {
         try {
-          const { data: m } = await supabase.from('memberships').select('profile_id').eq('id', String(id)).single();
-          setAccess({ ...person, a: await giveLoginAccess(m!.profile_id as string, centreId) });
+          setAccess({ ...person, a: await giveLoginAccess(staff.profile_id, centreId, true) });
         } catch (e) {
           setInfo(t('staff.link_failed', { error: errorText(t, e) }));
         }
-      } else if (email) {
+      } else if (staff.email) {
         try {
-          const r = await sendLoginLink(String(id));
+          const r = await sendLoginLink(staff.id);
           setInfo(t(r.sent === 'invite' ? 'staff.link_sent' : 'staff.reset_sent', { email: r.email }));
         } catch (e) {
           setInfo(t('staff.link_failed', { error: errorText(t, e) }));
@@ -122,8 +128,29 @@ export default function StaffNewScreen() {
 
   return (
     <Screen testID="staff-new-screen">
-      <Stack.Screen options={{ headerShown: true, title: t('staff.add') }} />
+      <Stack.Screen options={{
+        headerShown: true,
+        title: t('staff.add'),
+        headerLeft: () => <IconButton icon="arrow-left" accessibilityLabel={t('staff.back_to_list')}
+          onPress={() => router.canGoBack() ? router.back() : router.replace('/staff')} />,
+      }} />
       <AccessResultDialog name={access?.name ?? ''} phone={access?.phone} access={access?.a ?? null} onClose={() => setAccess(null)} />
+      <Portal>
+        <Dialog visible={!!matchingPerson} onDismiss={() => setMatchingPerson(null)} style={{ width: '92%', maxWidth: 480, alignSelf: 'center' }}>
+          <Dialog.Title>{t('staff.contact_match_title')}</Dialog.Title>
+          {matchingPerson && <Dialog.Content>
+            <Text>{t('staff.contact_match_body', { name: matchingPerson.full_name })}</Text>
+          </Dialog.Content>}
+          <Dialog.Actions>
+            <Button onPress={() => setMatchingPerson(null)}>{t('common.cancel')}</Button>
+            <Button mode="contained" testID="staff-confirm-person" onPress={() => {
+              const profile = matchingPerson?.id;
+              setMatchingPerson(null);
+              if (profile) void save(profile);
+            }}>{t('staff.confirm_person')}</Button>
+          </Dialog.Actions>
+        </Dialog>
+      </Portal>
       {created ? (
         <Card mode="outlined" testID="staff-new-done" style={{ borderColor: palette.success }}>
           <Card.Title title={t('staff.added', { name: created.name })} titleNumberOfLines={2} left={() => <MaterialCommunityIcons name="check-circle" size={28} color={palette.success} />} />
@@ -134,7 +161,8 @@ export default function StaffNewScreen() {
               </HelperText>
             ) : null}
           </Card.Content>
-          <Card.Actions>
+          <Card.Actions style={{ flexWrap: 'wrap' }}>
+            <Button onPress={() => router.replace('/staff')}>{t('staff.back_to_list')}</Button>
             <Button onPress={() => setCreated(null)} testID="staff-new-another">
               {t('staff.add_another')}
             </Button>
@@ -143,7 +171,7 @@ export default function StaffNewScreen() {
             </Button>
           </Card.Actions>
         </Card>
-      ) : null}
+      ) : <>
 
       <SectionTitle>{t('staff.step_role')}</SectionTitle>
       <View style={styles.roles}>
@@ -158,9 +186,9 @@ export default function StaffNewScreen() {
       <SectionTitle>{t('staff.step_person')}</SectionTitle>
       <Card mode="outlined">
         <Card.Content style={{ gap: 8, paddingTop: 12 }}>
-          <TextInput testID="invite-name" mode="outlined" label={`${t('common.name')} *`} value={f.full_name} onChangeText={(v) => setF((x) => ({ ...x, full_name: v }))} />
+          <TextInput testID="invite-name" autoComplete="off" mode="outlined" label={`${t('common.name')} *`} value={f.full_name} onChangeText={(v) => setF((x) => ({ ...x, full_name: v }))} />
           <TextInput
-            testID="invite-phone"
+            testID="invite-phone" autoComplete="off"
             mode="outlined"
             label={t('common.phone')}
             value={f.phone}
@@ -169,7 +197,7 @@ export default function StaffNewScreen() {
             left={<TextInput.Affix text="+237" />}
           />
           <TextInput
-            testID="invite-email"
+            testID="invite-email" autoComplete="off"
             mode="outlined"
             label={t('common.email')}
             value={f.email}
@@ -198,6 +226,7 @@ export default function StaffNewScreen() {
       <Button testID="invite-save" mode="contained" icon="account-plus" loading={busy} disabled={busy || !valid} onPress={() => void save()} style={{ marginTop: spacing.sm }}>
         {t('staff.add')}
       </Button>
+      </>}
     </Screen>
   );
 }

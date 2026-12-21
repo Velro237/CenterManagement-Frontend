@@ -10,6 +10,12 @@ import { planErrorText } from '@/lib/planError';
  * database messages such as "not allowed" in a French or German UI.
  */
 const GENERIC: [RegExp, string][] = [
+  [/^invalid session date or time|^session time is already booked/i, 'sched.session_date_or_conflict'],
+  [/^class has teaching history/i, 'staff.teaching_history'],
+  [/^class teacher changed/i, 'staff.teacher_changed'],
+  [/^staff contact matches different people/i, 'staff.contacts_mismatch'],
+  [/^staff contact already in use/i, 'errors.contact_in_use'],
+  [/^staff contact confirmation required/i, 'staff.contact_confirmation_required'],
   [/^right_missing/i, 'errors.right_missing'],
   [/user already registered|email.*already.*registered/i, 'errors.account_exists'],
   [/password should be at least|weak.?password/i, 'errors.weak_password'],
