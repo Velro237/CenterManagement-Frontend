@@ -3570,5 +3570,22 @@
     "tpl_reset": "Zurück zur Standardvorlage",
     "tpl_reset_confirm": "Bestätigen: Standardvorlage",
     "tpl_reset_done": "Die Standardvorlage wird wieder verwendet."
+  },
+  "prices": {
+    "open": "Preise pro Niveau",
+    "hint": "Fester Preis je Niveau. Neue Kohorten übernehmen ihn und können ihn ändern. Änderungen gelten nur für neue Einschreibungen.",
+    "course": "Kurspreis",
+    "book": "Buchpreis",
+    "saved": "Gespeichert, gilt für neue Einschreibungen.",
+    "following": "{{count}} Kohorte(n) mit diesem Preis",
+    "own": "{{count}} Kohorte(n) mit eigenem Preis",
+    "read_only": "Nur die Leitung ändert Preise.",
+    "cohort_title": "Preis dieser Kohorte",
+    "cohort_hint": "Zentral für {{level}}: {{price}}. Eine Änderung gilt nur für diese Kohorte.",
+    "cohort_own": "Eigener Preis (zentral: {{price}})",
+    "cohort_central": "Zentraler Preis des Niveaus",
+    "cohort_edit": "Preis ändern",
+    "cohort_reset": "Zentralen Preis übernehmen",
+    "cohort_saved": "Gespeichert. {{count}} Eingeschriebene behalten ihren Preis."
   }
 }

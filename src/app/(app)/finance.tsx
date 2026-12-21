@@ -157,6 +157,17 @@ export default function FinanceTab() {
             {t("fees.till")}
           </Button>
         ) : null}
+        {isOwner || seeFinance ? (
+          <Button
+            compact
+            mode={isOwner ? "contained" : "text"}
+            icon="tag-multiple-outline"
+            testID="open-level-prices"
+            onPress={() => router.push("/level-prices")}
+          >
+            {t("prices.open")}
+          </Button>
+        ) : null}
         {isOwner ? (
           <>
             <Button

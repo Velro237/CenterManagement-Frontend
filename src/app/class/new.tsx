@@ -17,6 +17,7 @@ import { useAsync } from '@/lib/useAsync';
 import { levelLabel } from '@/lib/levels';
 import { errorText } from '@/lib/errors';
 import { DateInput } from '@/components/DateInput';
+import { CohortPriceFields } from '@/features/classes/CohortPrice';
 
 const timeRe = /^\d{2}:\d{2}$/;
 const MANUAL = '';
@@ -54,6 +55,17 @@ export default function NewClassScreen() {
     start_date: params.start && isIsoDate(params.start) ? params.start : isoDate(today),
     end_date: intake ? '' : isoDate(new Date(today.getTime() + 84 * 86400000)),
   });
+  // price of the cohort: the central level price until the owner changes it (a new level starts again from its central price)
+  const [price, setPrice] = useState<{ level: string; course: string; book: string }>({ level: '', course: '', book: '' });
+  const pickedLevel = (levels.data ?? []).find((l) => l.id === f.level_id);
+  const shownPrice =
+    pickedLevel && price.level !== pickedLevel.id
+      ? { level: pickedLevel.id, course: String(pickedLevel.price_course), book: String(pickedLevel.price_book) }
+      : price;
+  const ownPrice =
+    role === 'owner' && pickedLevel && shownPrice.course !== '' && shownPrice.book !== ''
+      ? { price_course: Number(shownPrice.course), price_book: Number(shownPrice.book) }
+      : {};
   const [slots, setSlots] = useState<ScheduleSlot[]>([{ weekday: 1, start: '08:00', end: '10:00' }]);
   const [error, setError] = useState<string | null>(null);
   const [conflicts, setConflicts] = useState<Conflict[] | null>(null);
@@ -77,6 +89,7 @@ export default function NewClassScreen() {
     end_date: f.end_date,
     room_id: f.room_id || undefined,
     ...(slot ? { time_slot_id: slot.id } : { schedule: slots }),
+    ...ownPrice,
   });
   const save = async (reason?: string) => {
     const r = intake
@@ -119,6 +132,15 @@ export default function NewClassScreen() {
         <HelperText type="error" testID="class-level-error">
           {errorText(t, levels.error)}
         </HelperText>
+      ) : null}
+      {pickedLevel ? (
+        <CohortPriceFields
+          level={pickedLevel}
+          course={shownPrice.course}
+          book={shownPrice.book}
+          editable={role === 'owner'}
+          onChange={(v) => setPrice({ level: pickedLevel.id, ...v })}
+        />
       ) : null}
       <TextInput
         testID="class-name"
