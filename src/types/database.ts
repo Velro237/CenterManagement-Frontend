@@ -3257,6 +3257,44 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"student_details": {
+                  Row: {
+                    "address": string | null,"centre_id": string,"city": string | null,"contact_name": string | null,"contact_phone": string | null,"contact_relation": string | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"goal": string | null,"goal_note": string | null,"id_number": string | null,"id_type": string | null,"membership_id": string,"notes": string | null,"occupation": string | null,"school_or_employer": string | null,"source": string | null,"student_id": string,"target_date": string | null,"target_level": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "address"?: string | null,"centre_id": string,"city"?: string | null,"contact_name"?: string | null,"contact_phone"?: string | null,"contact_relation"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"goal"?: string | null,"goal_note"?: string | null,"id_number"?: string | null,"id_type"?: string | null,"membership_id": string,"notes"?: string | null,"occupation"?: string | null,"school_or_employer"?: string | null,"source"?: string | null,"student_id": string,"target_date"?: string | null,"target_level"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "address"?: string | null,"centre_id"?: string,"city"?: string | null,"contact_name"?: string | null,"contact_phone"?: string | null,"contact_relation"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"goal"?: string | null,"goal_note"?: string | null,"id_number"?: string | null,"id_type"?: string | null,"membership_id"?: string,"notes"?: string | null,"occupation"?: string | null,"school_or_employer"?: string | null,"source"?: string | null,"student_id"?: string,"target_date"?: string | null,"target_level"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "student_details_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "student_details_membership_id_fkey"
+      columns: ["membership_id"]
+isOneToOne: true
+      referencedRelation: "memberships"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "student_details_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "centre_students"
+      referencedColumns: ["student_id"]
+    },{
+      foreignKeyName: "student_details_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"student_transfers": {
                   Row: {
                     "centre_id": string,"closed_enrolments": (string)[],"created_at": string,"created_by": string | null,"deleted_at": string | null,"from_centre_id": string,"id": string,"open_balance": number,"reason": string,"student_id": string,"to_enrolment_id": string | null,"updated_at": string
@@ -3870,6 +3908,9 @@ isOneToOne: false
                            },
 "add_payout_account":
 { Args: { "p_centre": string,"p_holder_name": string,"p_operator": string,"p_phone": string,"p_verified_name"?: string }; Returns: Json
+                           },
+"add_prior_certificate":
+{ Args: { "p_centre": string,"p_date": string,"p_level": Database["public"]['Enums']["level_code"],"p_provider": string,"p_student": string }; Returns: string
                            },
 "add_staff":
 { Args: { "p_centre": string,"p_email"?: string,"p_employment"?: Json,"p_full_name": string,"p_phone"?: string,"p_role": string }; Returns: string
@@ -4683,6 +4724,9 @@ isOneToOne: false
 "save_staff_contract_template":
 { Args: { "p_body": string,"p_centre": string,"p_title": string }; Returns: undefined
                            },
+"save_student_details":
+{ Args: { "p_centre": string,"p_details": Json,"p_student": string }; Returns: Json
+                           },
 "save_textbook":
 { Args: { "p_centre": string,"p_id"?: string,"p_isbn"?: string,"p_language"?: string,"p_level"?: string,"p_note"?: string,"p_publisher"?: string,"p_title": string }; Returns: string
                            },
@@ -4825,6 +4869,9 @@ isOneToOne: false
 { Args: { "p_centre"?: string,"p_free_per_week"?: number,"p_language"?: string,"p_level": Database["public"]['Enums']["level_code"],"p_target_minutes"?: number,"p_topic": string,"p_topic_item"?: string }; Returns: Json
                            },
 "student_fees":
+{ Args: { "p_centre": string,"p_student": string }; Returns: Json
+                           },
+"student_file":
 { Args: { "p_centre": string,"p_student": string }; Returns: Json
                            },
 "student_guardians":

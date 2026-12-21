@@ -9,7 +9,7 @@ const SHOTS = process.env.E2E_SHOTS_DIR;
 
 test('desk payment by MoMo updates status and amount due on return, owner sees it as mobile money', async ({ page }) => {
   await loginEmail(page, 'frontdesk.a@demo.cm');
-  await page.goto(`/student/${seedId('profile:studentA:B1-1:5')}`);
+  await page.goto(`/student/${seedId('profile:studentA:B1-1:5')}?tab=payments`);
   const balance = page.getByTestId('student-balance');
   await expect(balance).toBeVisible();
   const before = Number((await balance.innerText()).replace(/\D/g, ''));

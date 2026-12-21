@@ -40,61 +40,6 @@
     "module": "Modul",
     "date_dmy": "TT-MM-JJJJ"
   },
-  "filters": {
-    "title": "Filter",
-    "reset": "Filter zurücksetzen",
-    "period": "Zeitraum",
-    "periods": {
-      "today": "Heute",
-      "7d": "Letzte 7 Tage",
-      "30d": "Letzte 30 Tage",
-      "month": "Dieser Monat",
-      "last_month": "Letzter Monat",
-      "year": "Dieses Jahr"
-    },
-    "no_match": "Keine Treffer",
-    "no_match_hint": "Ändere die Suche oder setze die Filter zurück.",
-    "payment_state": "Zahlungsstand",
-    "pay": {
-      "overdue": "Im Rückstand",
-      "open": "Offener Betrag",
-      "paid": "Alles bezahlt"
-    },
-    "results_one": "{{count}} von {{total}}",
-    "results_other": "{{count}} von {{total}}",
-    "search_classes": "Kurs, Niveau, Lehrkraft oder Raum suchen",
-    "search_students": "Schüler/in suchen",
-    "search_exams": "Prüfung, Kurs oder Raum suchen",
-    "search_staff": "Mitarbeiter/in suchen",
-    "search_certs": "Name, Nummer oder Kurs suchen",
-    "teacher": "Lehrkraft",
-    "no_teacher": "Ohne Lehrkraft",
-    "class_timing": {
-      "running": "Laufend",
-      "upcoming": "Geplant",
-      "past": "Beendet"
-    },
-    "late_by": "Verspätet seit",
-    "late_more_one": "Mehr als {{count}} Tag",
-    "late_more_other": "Mehr als {{count}} Tage",
-    "method": "Zahlungsart",
-    "role": "Rolle",
-    "work_time": "Arbeitszeit",
-    "when": "Zeitpunkt",
-    "type": "Art",
-    "result": "Ergebnis",
-    "results_state": {
-      "passed": "Bestanden",
-      "failed": "Nicht bestanden",
-      "missing": "Noten fehlen"
-    },
-    "month": "Monat",
-    "payroll_state": {
-      "draft": "Entwurf",
-      "unpaid": "Nicht ausgezahlt",
-      "paid": "Ausgezahlt"
-    }
-  },
   "app": {
     "tagline": "Die Plattform für Deutschzentren"
   },
@@ -1448,28 +1393,6 @@
       "recent": "Letzte Aktionen in der App",
       "none": "Noch keine Aktivität."
     },
-    "absences": {
-      "title": "Abwesenheiten",
-      "upcoming_n_one": "{{count}} bevorstehend",
-      "upcoming_n_other": "{{count}} bevorstehend",
-      "manage": "Verwalten",
-      "none": "Keine Abwesenheit in den letzten 90 Tagen und keine geplante.",
-      "upcoming": "Bevorstehend",
-      "past": "Vergangen",
-      "absent": "abwesend",
-      "covered_by": "vertreten durch {{name}}",
-      "covering": "vertritt {{name}}",
-      "no_cover": "ohne Vertretung",
-      "no_sessions": "kein Termin betroffen",
-      "sessions_n_one": "{{count}} Termin betroffen",
-      "sessions_n_other": "{{count}} Termine betroffen",
-      "covered_n_one": "{{count}} vertreten",
-      "covered_n_other": "{{count}} vertreten",
-      "cancelled_n_one": "{{count}} abgesagt",
-      "cancelled_n_other": "{{count}} abgesagt",
-      "open_n_one": "{{count}} ohne Vertretung",
-      "open_n_other": "{{count}} ohne Vertretung"
-    },
     "classes_one": "{{count}} Klasse",
     "classes_other": "{{count}} Klassen",
     "no_classes": "Keine Klassen zugewiesen.",
@@ -1491,6 +1414,28 @@
       "planned": "Geplant",
       "active": "Läuft",
       "finished": "Beendet"
+    },
+    "absences": {
+      "title": "Abwesenheiten",
+      "upcoming_n_one": "{{count}} bevorstehend",
+      "upcoming_n_other": "{{count}} bevorstehend",
+      "manage": "Verwalten",
+      "none": "Keine Abwesenheit in den letzten 90 Tagen und keine geplante.",
+      "upcoming": "Bevorstehend",
+      "past": "Vergangen",
+      "absent": "abwesend",
+      "covered_by": "vertreten durch {{name}}",
+      "covering": "vertritt {{name}}",
+      "no_cover": "ohne Vertretung",
+      "no_sessions": "kein Termin betroffen",
+      "sessions_n_one": "{{count}} Termin betroffen",
+      "sessions_n_other": "{{count}} Termine betroffen",
+      "covered_n_one": "{{count}} vertreten",
+      "covered_n_other": "{{count}} vertreten",
+      "cancelled_n_one": "{{count}} abgesagt",
+      "cancelled_n_other": "{{count}} abgesagt",
+      "open_n_one": "{{count}} ohne Vertretung",
+      "open_n_other": "{{count}} ohne Vertretung"
     }
   },
   "languages": {
@@ -1948,7 +1893,11 @@
     "blocked_student_hint": "Dein Zugang ist wegen offener Zahlung gesperrt. Bitte beim Sekretariat begleichen; der Zugang kommt nach der Zahlung sofort zurück.",
     "block_reason_auto": "automatisch: mehr als {{days}} Tage überfällig",
     "block_impact_one": "Achtung: {{count}} Schüler ist schon mehr als {{days}} Tage im Verzug und wird beim nächsten täglichen Lauf (8 Uhr) gesperrt.",
-    "block_impact_other": "Achtung: {{count}} Schüler sind schon mehr als {{days}} Tage im Verzug und werden beim nächsten täglichen Lauf (8 Uhr) gesperrt."
+    "block_impact_other": "Achtung: {{count}} Schüler sind schon mehr als {{days}} Tage im Verzug und werden beim nächsten täglichen Lauf (8 Uhr) gesperrt.",
+    "level_deadline": "Frist pro Niveau",
+    "level_deadline_hint": "Jede Kurs-, Anmelde- und Buchgebühr eines Niveaus ist spätestens so viele Tage vor Kursende fällig.",
+    "level_deadline_days": "Tage vor Kursende",
+    "level_paid": "Zertifikat und nächstes Niveau nur, wenn das Niveau bezahlt ist"
   },
   "settings": {
     "title": "Einstellungen des Zentrums",
@@ -3001,6 +2950,10 @@
     "score_range": "Eine Note liegt über dem Maximum des Moduls.",
     "account_exists": "Mit dieser Adresse gibt es schon ein Konto. Bitte melde dich an.",
     "weak_password": "Passwort zu schwach: mindestens 8 Zeichen.",
+    "level_fees_open": "Das Niveau ist noch nicht bezahlt: Zertifikat und nächstes Niveau erst nach Zahlung (oder Gebühr mit Begründung anpassen).",
+    "previous_level_unpaid": "Das vorherige Niveau ist noch nicht bezahlt: erst den Rest kassieren, dann ins nächste Niveau einschreiben.",
+    "due_after_level_deadline": "Diese Fälligkeit liegt nach der Frist des Niveaus (vor Kursende).",
+    "target_past": "Das Zieldatum liegt in der Vergangenheit.",
     "schedule_overlap": "Zwei Zeiten am selben Tag überschneiden sich. Bitte jede Zeit nur einmal eintragen."
   },
   "ui": {
@@ -3570,6 +3523,61 @@
     "tpl_reset": "Zurück zur Standardvorlage",
     "tpl_reset_confirm": "Bestätigen: Standardvorlage",
     "tpl_reset_done": "Die Standardvorlage wird wieder verwendet."
+  },
+  "filters": {
+    "title": "Filter",
+    "reset": "Filter zurücksetzen",
+    "period": "Zeitraum",
+    "periods": {
+      "today": "Heute",
+      "7d": "Letzte 7 Tage",
+      "30d": "Letzte 30 Tage",
+      "month": "Dieser Monat",
+      "last_month": "Letzter Monat",
+      "year": "Dieses Jahr"
+    },
+    "no_match": "Keine Treffer",
+    "no_match_hint": "Ändere die Suche oder setze die Filter zurück.",
+    "payment_state": "Zahlungsstand",
+    "pay": {
+      "overdue": "Im Rückstand",
+      "open": "Offener Betrag",
+      "paid": "Alles bezahlt"
+    },
+    "results_one": "{{count}} von {{total}}",
+    "results_other": "{{count}} von {{total}}",
+    "search_classes": "Kurs, Niveau, Lehrkraft oder Raum suchen",
+    "search_students": "Schüler/in suchen",
+    "search_exams": "Prüfung, Kurs oder Raum suchen",
+    "search_staff": "Mitarbeiter/in suchen",
+    "search_certs": "Name, Nummer oder Kurs suchen",
+    "teacher": "Lehrkraft",
+    "no_teacher": "Ohne Lehrkraft",
+    "class_timing": {
+      "running": "Laufend",
+      "upcoming": "Geplant",
+      "past": "Beendet"
+    },
+    "late_by": "Verspätet seit",
+    "late_more_one": "Mehr als {{count}} Tag",
+    "late_more_other": "Mehr als {{count}} Tage",
+    "method": "Zahlungsart",
+    "role": "Rolle",
+    "work_time": "Arbeitszeit",
+    "when": "Zeitpunkt",
+    "type": "Art",
+    "result": "Ergebnis",
+    "results_state": {
+      "passed": "Bestanden",
+      "failed": "Nicht bestanden",
+      "missing": "Noten fehlen"
+    },
+    "month": "Monat",
+    "payroll_state": {
+      "draft": "Entwurf",
+      "unpaid": "Nicht ausgezahlt",
+      "paid": "Ausgezahlt"
+    }
   },
   "prices": {
     "open": "Preise pro Niveau",

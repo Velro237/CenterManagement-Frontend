@@ -132,6 +132,36 @@ function PolicyForm({
           {t("fees.block_impact", { count: wouldBlock, days: p.block_after_days })}
         </HelperText>
       ) : null}
+      <Text variant="titleSmall" style={{ marginTop: 8 }}>
+        {t("fees.level_deadline")}
+      </Text>
+      <Row style={{ justifyContent: "space-between" }}>
+        <Text style={{ flex: 1 }}>{t("fees.level_deadline_days")}</Text>
+        <Switch
+          testID="policy-level-deadline-switch"
+          value={p.level_deadline_days != null}
+          onValueChange={(v) => setP({ ...p, level_deadline_days: v ? 14 : null })}
+        />
+      </Row>
+      {p.level_deadline_days != null ? (
+        <TextInput
+          testID="policy-level-deadline"
+          mode="outlined"
+          label={t("fees.level_deadline_days")}
+          keyboardType="number-pad"
+          value={String(p.level_deadline_days)}
+          onChangeText={(v) => setP({ ...p, level_deadline_days: Math.min(120, Number(v.replace(/\D/g, "")) || 0) })}
+        />
+      ) : null}
+      <HelperText type="info">{t("fees.level_deadline_hint")}</HelperText>
+      <Row style={{ justifyContent: "space-between" }}>
+        <Text style={{ flex: 1 }}>{t("fees.level_paid")}</Text>
+        <Switch
+          testID="policy-level-paid"
+          value={p.level_paid_required ?? true}
+          onValueChange={(v) => setP({ ...p, level_paid_required: v })}
+        />
+      </Row>
       <HelperText type="info">{t("fees.policy_hint")}</HelperText>
       {msg ? (
         <HelperText type="info" testID="policy-saved">

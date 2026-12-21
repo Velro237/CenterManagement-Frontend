@@ -380,6 +380,10 @@ export interface PaymentPolicy {
   overdue_notice: boolean;
   block_after_days: number | null;
   block_scopes: ("app" | "pass" | "certificate")[];
+  /** fees of a level fall due at the latest N days before the course ends (null = no rule) */
+  level_deadline_days?: number | null;
+  /** certificate and next level only when the level is paid */
+  level_paid_required?: boolean;
 }
 export async function setPaymentPolicy(
   centreId: string,
@@ -530,5 +534,7 @@ export function feeErrorKey(message: string): string {
   if (/reason required/.test(message)) return "fees.errors.reason";
   if (/client key already used/.test(message)) return "fees.errors.key_reuse";
   if (/payment_blocked/.test(message)) return "fees.blocked";
+  if (/due_after_level_deadline/.test(message)) return "errors.due_after_level_deadline";
+  if (/level_fees_open/.test(message)) return "errors.level_fees_open";
   return "common.error";
 }

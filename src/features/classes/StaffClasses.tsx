@@ -13,7 +13,7 @@ import { useAsync } from '@/lib/useAsync';
 import { languagesOf, levelLabel, withLevel } from '@/lib/levels';
 import { LevelsEditor } from './LevelsEditor';
 import { LanguageFilter } from '@/features/common/LanguageFilter';
-import { IntakeBoard } from '@/features/intakes/IntakeBoard';
+import { LazyIntakeBoard as IntakeBoard } from '@/features/intakes/LazyIntakeBoard';
 
 export function StaffClasses() {
   const { t } = useTranslation();

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useActive } from '@/auth/AuthProvider';
 import { Screen } from '@/components/ui';
-import { IntakeBoard } from '@/features/intakes/IntakeBoard';
+import { LazyIntakeBoard as IntakeBoard } from '@/features/intakes/LazyIntakeBoard';
 
 export default function IntakesScreen() {
   const { t } = useTranslation();

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { adminRest, loginEmail, logout, seedId } from './helpers';
+import { adminRest, fillPersonal, loginEmail, logout, payCourse, seedId } from './helpers';
 
 /**
  * Rentrées on profile centre A: the owner / branch manager plans batches per level, the front desk registers
@@ -12,7 +12,7 @@ test('owner: board with next start per level, plans a B1 rentrée, closes and re
   await loginEmail(page, 'manager.a@demo.cm');
   await page.getByTestId('owner-intakes').click();
   const board = page.getByTestId('intake-board');
-  await expect(board.getByTestId('intake-next-A1')).toContainText(/\d{2}\/\d{2}\/\d{4}/);
+  await expect(board.getByTestId('intake-next-A1')).toContainText(/\d{2}[-/]\d{2}[-/]\d{4}/);
   await expect(board.getByTestId(`intake-batch-${a1Next}`)).toBeVisible();
   await page.screenshot({ path: 'test-results/intakes-owner-board.png', fullPage: true });
 
@@ -21,7 +21,7 @@ test('owner: board with next start per level, plans a B1 rentrée, closes and re
   await page.getByTestId('intake-capacity').fill('2');
   await page.getByTestId('class-save').click();
   await expect(page.getByTestId('intake-board')).toBeVisible();
-  await expect(page.getByTestId('intake-next-B1')).toContainText(/\d{2}\/\d{2}\/\d{4}/);
+  await expect(page.getByTestId('intake-next-B1')).toContainText(/\d{2}[-/]\d{2}[-/]\d{4}/);
   await expect(page.getByTestId('intake-level-B1')).toContainText('0 / 2');
 
   await page.getByTestId(`intake-toggle-${a1Next}`).click();
@@ -80,6 +80,7 @@ test('front desk: new student → level A1 → next rentrée proposed; late entr
     const name = `Inscription ${late ? 'Quereinstieg' : 'Rentrée'} ${Date.now()}`;
     await page.getByTestId('student-name').fill(name);
     await page.getByTestId('student-phone').fill(`6${String(Date.now()).slice(-8)}`);
+    await fillPersonal(page);
     await page.getByTestId('student-level').click();
     await page.getByTestId(`student-level-opt-${a1}`).click();
     // the first open A1 rentrée is proposed; a running course is a late entry
@@ -110,6 +111,10 @@ test('owner: a student passes A1 → listed for the move up, confirmed into the 
   const row = page.getByTestId(`promo-${enr.id}`);
   await expect(row).toContainText('A2');
   await page.screenshot({ path: 'test-results/promotion-panel.png', fullPage: true });
+  await page.getByTestId(`promo-go-${enr.id}`).click();
+  // the A1 course is not paid yet: the move up waits for the payment
+  await expect(page.getByText(/pas encore payé/)).toBeVisible();
+  await payCourse(enr.student_id, seedId('class:A:A1'));
   await page.getByTestId(`promo-go-${enr.id}`).click();
   await expect(page.getByTestId('promo-msg')).toBeVisible();
   await expect(row).toHaveCount(0);

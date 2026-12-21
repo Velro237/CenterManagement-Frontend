@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { adminRest, loginEmail, logout, seedId } from './helpers';
+import { adminRest, loginEmail, logout, payCourse, seedId } from './helpers';
 
 // P2-7: owner previews and saves the plan; teacher enters the final; front desk confirms the promotion with the next level's first instalment;
 // the student sees the calendar; centres without the module show nothing
@@ -34,6 +34,10 @@ test('A: plan preview and save, final scores, promotion to A2 with first instalm
   await page.getByTestId(`result-promote-${st}`).click();
   await page.getByTestId('next-class').click();
   await page.getByTestId(`next-class-opt-${seedId('class:A:A2')}`).click();
+  await page.getByTestId('decision-save').click();
+  // the A1 course is not paid yet: no promotion before the level is settled
+  await expect(page.getByText(/pas encore payé/)).toBeVisible();
+  await payCourse(st, seedId('class:A:A1'));
   await page.getByTestId('decision-save').click();
   await expect(page.getByTestId('results-msg')).toContainText(/Première échéance/);
   const enr = (await adminRest(`enrolments?student_id=eq.${st}&class_id=eq.${seedId('class:A:A2')}&select=id`)) as { id: string }[];

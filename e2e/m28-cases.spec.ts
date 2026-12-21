@@ -25,7 +25,7 @@ async function cleanup() {
 test('A: front desk opens a contract file and works it', async ({ page }) => {
   await cleanup();
   await loginEmail(page, 'frontdesk.a@demo.cm');
-  await page.goto(`/student/${STUDENT2}`);
+  await page.goto(`/student/${STUDENT2}?tab=payments`);
   await page.getByTestId('student-case-new').click();
   await page.getByTestId('case-open-product').click();
   await page.getByTestId(`case-open-product-opt-${seedId('cprod:A:contract')}`).click();

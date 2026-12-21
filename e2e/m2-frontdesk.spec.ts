@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test';
 
-import { loginEmail, seedId } from './helpers';
+import { loginEmail, seedId, studentTab, fillPersonal } from './helpers';
 
 test('front desk records a cash payment and opens the receipt PDF', async ({ page, context }) => {
   await loginEmail(page, 'frontdesk1@demo.cm');
   await expect(page.getByTestId('frontdesk-dashboard')).toBeVisible();
   // student 2 of A1 has paid nothing (overdue)
-  await page.goto(`/student/${seedId('profile:student1:1:2')}`);
+  await page.goto(`/student/${seedId('profile:student1:1:2')}?tab=payments`);
   await expect(page.getByTestId('student-detail')).toBeVisible();
   const payButton = page.locator('[data-testid^="pay-fee-"]').first();
   await payButton.click();
@@ -32,6 +32,7 @@ test('front desk creates a new student and enrols them in a class', async ({ pag
   const name = `E2E Étudiant ${Date.now()}`;
   await page.getByTestId('student-name').fill(name);
   await page.getByTestId('student-phone').fill(`6${String(Date.now()).slice(-8)}`);
+  await fillPersonal(page);
   // level first, then a rentrée or a running course of that level
   await page.getByTestId('student-level').click();
   await page.locator('[data-testid^="student-level-opt-"]').first().click();
@@ -40,6 +41,7 @@ test('front desk creates a new student and enrols them in a class', async ({ pag
   await page.getByTestId('student-save').click();
   await expect(page.getByTestId('student-detail')).toBeVisible();
   await expect(page.getByText(name).first()).toBeVisible();
+  await studentTab(page, 'payments');
   await expect(page.getByTestId(/^fee-row-[0-9a-f-]{36}$/)).toHaveCount(2); // course + book fees from level prices
 });
 

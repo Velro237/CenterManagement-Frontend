@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 import type { Page } from '@playwright/test';
 
-import { adminRest, loginEmail, logout as logoutFromTab, seedId } from './helpers';
+import { adminRest, loginEmail, logout as logoutFromTab, seedId, fillPersonal } from './helpers';
 
 // Definition of done of phase 2: the daily routine in every profile centre A–E
 // (enrol → payment → attendance → result), and every module the centre has switched off leaves no trace.
@@ -80,12 +80,16 @@ async function expectModules(page: Page, p: Profile, where: 'more' | 'class' | '
     textbooks: { more: 'more-textbooks' },
     parents: { student: 'guardian-add' },
   };
+  // on the student file each marker lives in its tab
+  const tabs: Partial<Record<ModuleKey, string>> = { contracts: 'payments', parents: 'family' };
   for (const m of p.off) {
     const id = markers[m][where];
+    if (id && where === 'student' && tabs[m]) await page.getByTestId(`student-tab-${tabs[m]}`).click();
     if (id) await expect(page.getByTestId(id), `${m} is off: ${id} must not exist`).toHaveCount(0);
   }
   for (const m of p.on) {
     const id = markers[m][where];
+    if (id && where === 'student' && tabs[m]) await page.getByTestId(`student-tab-${tabs[m]}`).click();
     if (id) await expect(page.getByTestId(id).first(), `${m} is on: ${id} is shown`).toBeVisible();
   }
 }
@@ -106,6 +110,7 @@ for (const [key, p] of Object.entries(PROFILES)) {
     const name = `Élève Routine ${key} ${Date.now()}`;
     await page.getByTestId('student-name').fill(name);
     await page.getByTestId('student-phone').fill(`6${String(Date.now()).slice(-8)}`);
+    await fillPersonal(page);
     const [{ level_id }] = (await adminRest(`classes?id=eq.${classId}&select=level_id`)) as { level_id: string }[];
     await page.getByTestId('student-level').click();
     await page.getByTestId(`student-level-opt-${level_id}`).click();
@@ -124,6 +129,7 @@ for (const [key, p] of Object.entries(PROFILES)) {
     await expectModules(page, p, 'student');
 
     // 2. payment at the desk
+    await page.getByTestId('student-tab-payments').click();
     await page.locator('[data-testid^="pay-fee-"]').first().click();
     await expect(page.getByTestId('payment-form')).toBeVisible();
     await page.getByTestId('payment-amount').fill('5000');
