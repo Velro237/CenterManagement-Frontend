@@ -1,13 +1,19 @@
 import { router, useFocusEffect } from 'expo-router';
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, Platform, StyleSheet, View } from 'react-native';
-import { Button, FAB, List, Searchbar, Text } from 'react-native-paper';
+import { Button, FAB, List } from 'react-native-paper';
 
-import { listStudentBalances, listStudents } from '@/api/students';
+import { listClasses } from '@/api/classes';
+import { listStudentsFiltered, NO_STUDENT_FILTER, type StudentFilter } from '@/api/listFilters';
+import { listStudentBalances } from '@/api/students';
 import type { StudentRow } from '@/api/types';
 import { useActive } from '@/auth/AuthProvider';
+import { ChipFilter, countActive, FilterBar } from '@/components/filters';
 import { Avatar, EmptyState, ErrorView, Loading, StatusChip } from '@/components/ui';
+import { Picker } from '@/features/common/Picker';
+import { distinctOptions } from '@/lib/filters';
+import { levelLabel, withLevel } from '@/lib/levels';
 import { PAGE_SIZE } from '@/config';
 import { useAsync, useReloadOnReturn } from '@/lib/useAsync';
 import { formatXAF } from '@/lib/format';
@@ -22,12 +28,26 @@ export default function StudentsTab() {
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(0);
   const [extra, setExtra] = useState<StudentRow[]>([]);
-  const state = useAsync(() => listStudents(centreId!, query, 0), [centreId, query], !!centreId);
+  const [filter, setFilterState] = useState<StudentFilter>(NO_STUDENT_FILTER);
+  const filterKey = JSON.stringify(filter);
+  const state = useAsync(() => listStudentsFiltered(centreId!, query, filter, 0), [centreId, query, filterKey], !!centreId);
   useReloadOnReturn(state.reload, useFocusEffect);
+  const classes = useAsync(() => listClasses(centreId!), [centreId], !!centreId);
+  const classOptions = useMemo(
+    () => [{ value: '__all', label: t('common.all') }, ...(classes.data ?? []).filter((c) => c.status !== 'finished').map((c) => ({ value: c.id, label: withLevel(levelLabel(t, c.level), c.name) }))],
+    [classes.data, t],
+  );
+  const levelOptions = useMemo(() => distinctOptions(classes.data ?? [], (c) => ({ value: c.level_id, label: levelLabel(t, c.level) })), [classes.data, t]);
+  const setFilter = (patch: Partial<StudentFilter>) => {
+    setExtra([]);
+    setPage(0);
+    setFilterState((f) => ({ ...f, ...patch }));
+  };
+  const active = countActive(filter.status, filter.classId, filter.levelId, filter.pay);
 
   const loadMore = async () => {
     const next = page + 1;
-    const rows = await listStudents(centreId!, query, next);
+    const rows = await listStudentsFiltered(centreId!, query, filter, next);
     setExtra((e) => [...e, ...rows]);
     setPage(next);
   };
@@ -39,29 +59,53 @@ export default function StudentsTab() {
   return (
     <View style={styles.root}>
       <View style={styles.inner}>
-        <Searchbar
-          testID="students-search"
+        <FilterBar
+          testID="students-filters"
+          searchTestID="students-search"
           placeholder={t('students.search_placeholder')}
-          value={search}
-          onChangeText={setSearch}
-          onSubmitEditing={() => {
+          search={search}
+          onSearch={(v) => {
+            setSearch(v);
+            if (!v) {
+              setExtra([]);
+              setPage(0);
+              setQuery('');
+            }
+          }}
+          onSubmit={() => {
             setExtra([]);
             setPage(0);
             setQuery(search);
           }}
-          onClearIconPress={() => {
-            setSearch('');
-            setQuery('');
-          }}
-        />
+          active={active}
+          onReset={() => setFilter(NO_STUDENT_FILTER)}
+          resultText={state.data ? `${t('students.count', { count: rows.length })}${hasMore ? '+' : ''}` : undefined}
+        >
+          <ChipFilter
+            label={t('common.status')}
+            testID="students-filter-status"
+            value={filter.status}
+            onChange={(v) => setFilter({ status: v })}
+            options={(['active', 'invited', 'suspended'] as const).map((v) => ({ value: v, label: t(`staff.status.${v}`) }))}
+          />
+          <ChipFilter label={t('common.level')} testID="students-filter-level" value={filter.levelId} onChange={(v) => setFilter({ levelId: v })} options={levelOptions} />
+          <Picker
+            label={t('common.class')}
+            testID="students-filter-class"
+            value={filter.classId ?? '__all'}
+            options={classOptions}
+            onChange={(v) => setFilter({ classId: v === '__all' ? null : v })}
+          />
+          <ChipFilter
+            label={t('filters.payment_state')}
+            testID="students-filter-pay"
+            value={filter.pay}
+            onChange={(v) => setFilter({ pay: v })}
+            options={(['overdue', 'open', 'paid'] as const).map((v) => ({ value: v, label: t(`filters.pay.${v}`) }))}
+          />
+        </FilterBar>
         {state.error ? <ErrorView error={state.error} onRetry={state.reload} /> : null}
         {!state.data && !state.error ? <Loading /> : null}
-        {state.data ? (
-          <Text variant="bodySmall" style={styles.count} testID="students-count">
-            {t('students.count', { count: rows.length })}
-            {hasMore ? '+' : ''}
-          </Text>
-        ) : null}
         {state.data ? (
           <FlatList
             style={styles.list}
@@ -74,7 +118,7 @@ export default function StudentsTab() {
             removeClippedSubviews={Platform.OS === 'android'}
             onRefresh={state.reload}
             refreshing={state.loading}
-            ListEmptyComponent={<EmptyState title={t('students.empty')} hint={t('students.empty_hint')} icon="account-search" />}
+            ListEmptyComponent={active || query ? <EmptyState title={t('filters.no_match')} hint={t('filters.no_match_hint')} icon="filter-remove-outline" /> : <EmptyState title={t('students.empty')} hint={t('students.empty_hint')} icon="account-search" />}
             renderItem={({ item }) => {
               const b = balances.data?.[item.student_id];
               return (
@@ -120,7 +164,6 @@ const styles = StyleSheet.create({
   inner: { flex: 1, width: '100%', maxWidth: MAX_CONTENT_WIDTH, alignSelf: 'center', padding: 12, gap: 8 },
   fab: { position: 'absolute', right: 16, bottom: 16 },
   more: { margin: 12 },
-  count: { color: palette.muted, marginLeft: 4 },
   list: { backgroundColor: '#FFFFFF', borderRadius: radius.lg, ...shadow },
   item: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: palette.line },
   name: { fontWeight: '600' },

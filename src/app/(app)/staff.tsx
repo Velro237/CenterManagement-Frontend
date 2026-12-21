@@ -4,11 +4,13 @@ import type { TFunction } from 'i18next';
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { Button, Chip, Searchbar, Text } from 'react-native-paper';
+import { Button, Text } from 'react-native-paper';
 
 import { listStaff, type StaffRow } from '@/api/admin';
 import { useActive, useFeature } from '@/auth/AuthProvider';
+import { ChipFilter, countActive, FilterBar } from '@/components/filters';
 import { AsyncView, Avatar, EmptyState, ListCard, Screen, StatCard, StatGrid, StatusChip } from '@/components/ui';
+import { matchesSearch } from '@/lib/filters';
 import { formatDate, formatXAF } from '@/lib/format';
 import { useAsync, useReloadOnReturn } from '@/lib/useAsync';
 import { palette, spacing } from '@/theme';
@@ -79,6 +81,8 @@ export default function StaffScreen() {
   useReloadOnReturn(staff.reload, useFocusEffect);
   const [filter, setFilter] = useState<Filter>('all');
   const [q, setQ] = useState('');
+  const [status, setStatus] = useState<StaffRow['status'] | null>(null);
+  const [workTime, setWorkTime] = useState<'full_time' | 'part_time' | 'flexible' | null>(null);
   const rows = useMemo(() => staff.data ?? [], [staff.data]);
   const stats = useMemo(() => {
     const active = rows.filter((s) => s.status === 'active');
@@ -89,8 +93,14 @@ export default function StaffScreen() {
       missing: active.filter((s) => s.role !== 'owner' && s.role !== 'director_viewer' && !(s.employment?.pay_type === 'monthly' ? s.employment.monthly_salary != null : s.hourly_rate != null)).length,
     };
   }, [rows]);
-  const needle = q.trim().toLowerCase();
-  const shown = rows.filter((s) => matchesFilter(s, filter) && (!needle || [s.full_name, s.phone, s.email, s.employment?.job_title].some((v) => v?.toLowerCase().includes(needle))));
+  const shown = rows.filter(
+    (s) =>
+      matchesFilter(s, filter) &&
+      (!status || s.status === status) &&
+      (!workTime || s.employment?.work_time === workTime) &&
+      matchesSearch(q, s.full_name, s.phone, s.email, s.employment?.job_title),
+  );
+  const active = countActive(filter, status, workTime);
 
   return (
     <Screen testID="staff-screen" refreshing={staff.loading} onRefresh={staff.reload}>
@@ -123,14 +133,42 @@ export default function StaffScreen() {
         <StatCard label={t('staff.stats.monthly')} value={formatXAF(stats.payroll)} icon="cash" testID="staff-monthly-total" />
         <StatCard label={t('staff.stats.missing')} value={stats.missing} icon="alert-circle-outline" tone={stats.missing ? 'warn' : 'good'} />
       </StatGrid>
-      <Searchbar placeholder={t('staff.search')} value={q} onChangeText={setQ} testID="staff-search" />
-      <View style={styles.chips}>
-        {FILTERS.map((f) => (
-          <Chip key={f} mode={filter === f ? 'flat' : 'outlined'} selected={filter === f} showSelectedCheck={false} onPress={() => setFilter(f)} testID={`staff-filter-${f}`} compact>
-            {t(`staff.filter.${f}`)} ({rows.filter((s) => matchesFilter(s, f)).length})
-          </Chip>
-        ))}
-      </View>
+      <FilterBar
+        testID="staff-filters"
+        searchTestID="staff-search"
+        placeholder={t('staff.search')}
+        search={q}
+        onSearch={setQ}
+        active={active}
+        onReset={() => {
+          setFilter('all');
+          setStatus(null);
+          setWorkTime(null);
+        }}
+        resultText={t('filters.results', { count: shown.length, total: rows.length })}
+      >
+        <ChipFilter
+          label={t('filters.role')}
+          testID="staff-filter"
+          value={filter === 'all' ? null : filter}
+          onChange={(v) => setFilter(v ?? 'all')}
+          options={FILTERS.filter((f) => f !== 'all').map((f) => ({ value: f, label: t(`staff.filter.${f}`), count: rows.filter((s) => matchesFilter(s, f)).length }))}
+        />
+        <ChipFilter
+          label={t('common.status')}
+          testID="staff-filter-status"
+          value={status}
+          onChange={setStatus}
+          options={(['active', 'invited', 'suspended'] as const).map((v) => ({ value: v, label: t(`staff.status.${v}`), count: rows.filter((s) => s.status === v).length }))}
+        />
+        <ChipFilter
+          label={t('filters.work_time')}
+          testID="staff-filter-worktime"
+          value={workTime}
+          onChange={setWorkTime}
+          options={(['full_time', 'part_time', 'flexible'] as const).map((v) => ({ value: v, label: t(`employment.work_time.${v}`) }))}
+        />
+      </FilterBar>
       <AsyncView state={staff}>
         {() =>
           shown.length ? (
@@ -153,7 +191,6 @@ const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, flexWrap: 'wrap' },
   title: { fontWeight: '700' },
   tools: { flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap' },
-  chips: { flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap' },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: 12, paddingHorizontal: spacing.md, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: palette.line },
   pressed: { backgroundColor: palette.canvas },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' },

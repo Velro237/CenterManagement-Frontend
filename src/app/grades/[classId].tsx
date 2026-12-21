@@ -23,7 +23,9 @@ import {
   type SheetValues,
 } from "@/api/grades";
 import { MODULES, type ModuleKey } from "@/api/teaching";
+import { ChipFilter, countActive, FilterBar } from "@/components/filters";
 import { AsyncView, EmptyState, Row, Screen } from "@/components/ui";
+import { matchesSearch } from "@/lib/filters";
 import { errorText } from "@/lib/errors";
 import { formatDate, isoDate } from "@/lib/format";
 import { useAsync } from "@/lib/useAsync";
@@ -99,6 +101,10 @@ function Sheet({
   const [edits, setEdits] = useState<SheetValues>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [q, setQ] = useState("");
+  const [result, setResult] = useState<"passed" | "failed" | "missing" | null>(
+    null,
+  );
   const maxN = parseScore(max);
   const maxOk =
     maxN != null && !Number.isNaN(maxN) && maxN >= 1 && maxN <= 1000;
@@ -239,6 +245,29 @@ function Sheet({
           {data.students.length === 0 ? (
             <EmptyState title={t("grades.no_students")} />
           ) : null}
+          {data.students.length > 1 ? (
+            <FilterBar
+              testID="grades-filters"
+              placeholder={t("filters.search_students")}
+              search={q}
+              onSearch={setQ}
+              active={countActive(result)}
+              onReset={() => {
+                setResult(null);
+                setQ("");
+              }}
+            >
+              <ChipFilter
+                label={t("filters.result")}
+                testID="grades-filter-result"
+                value={result}
+                onChange={setResult}
+                options={(["passed", "failed", "missing"] as const).map(
+                  (v) => ({ value: v, label: t(`filters.results_state.${v}`) }),
+                )}
+              />
+            </FilterBar>
+          ) : null}
           {data.students.map((s) => {
             const scores = Object.fromEntries(
               MODULES.map((m) => [
@@ -249,6 +278,15 @@ function Sheet({
             const p = maxOk
               ? previewExam(scores, maxN as number, data.rule)
               : null;
+            // filters only hide rows: entered scores of hidden students are kept and saved
+            if (!matchesSearch(q, s.full_name)) return null;
+            if (
+              result &&
+              (result === "missing"
+                ? p?.complete !== false
+                : !p?.complete || p.ok !== (result === "passed"))
+            )
+              return null;
             return (
               <Card
                 key={s.student_id}
