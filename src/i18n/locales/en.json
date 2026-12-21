@@ -3578,5 +3578,22 @@
       "unpaid": "Not paid out",
       "paid": "Paid out"
     }
+  },
+  "prices": {
+    "open": "Prices per level",
+    "hint": "Fixed price per level. New cohorts take it over and can change it. Changes only apply to new enrolments.",
+    "course": "Course price",
+    "book": "Book price",
+    "saved": "Saved, applies to new enrolments.",
+    "following": "{{count}} cohort(s) at this price",
+    "own": "{{count}} cohort(s) with own price",
+    "read_only": "Only the management changes prices.",
+    "cohort_title": "Price of this cohort",
+    "cohort_hint": "Central for {{level}}: {{price}}. A change applies to this cohort only.",
+    "cohort_own": "Own price (central: {{price}})",
+    "cohort_central": "Central price of the level",
+    "cohort_edit": "Change price",
+    "cohort_reset": "Use central price",
+    "cohort_saved": "Saved. {{count}} enrolled student(s) keep their price."
   }
 }

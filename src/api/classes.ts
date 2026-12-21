@@ -60,7 +60,7 @@ export async function listClasses(centreId: string): Promise<ClassRow[]> {
 
 export async function getClass(id: string): Promise<ClassRow> {
   return unwrap(
-    await supabase.from('classes').select('*, level:levels(code, name, language, level_key), teacher:profiles!classes_teacher_id_fkey(full_name), enrolments(count)').eq('id', id).single(),
+    await supabase.from('classes').select('*, level:levels(code, name, language, level_key, price_course, price_book), teacher:profiles!classes_teacher_id_fkey(full_name), enrolments(count)').eq('id', id).single(),
   ) as unknown as ClassRow;
 }
 

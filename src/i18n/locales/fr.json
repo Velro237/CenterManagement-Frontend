@@ -3578,5 +3578,22 @@
       "unpaid": "Non payé",
       "paid": "Payé"
     }
+  },
+  "prices": {
+    "open": "Prix par niveau",
+    "hint": "Prix fixe par niveau. Les nouvelles cohortes le reprennent et peuvent le modifier. Un changement ne vaut que pour les nouvelles inscriptions.",
+    "course": "Prix du cours",
+    "book": "Prix du livre",
+    "saved": "Enregistré, valable pour les nouvelles inscriptions.",
+    "following": "{{count}} cohorte(s) à ce prix",
+    "own": "{{count}} cohorte(s) à prix propre",
+    "read_only": "Seule la direction modifie les prix.",
+    "cohort_title": "Prix de cette cohorte",
+    "cohort_hint": "Central pour {{level}} : {{price}}. Un changement ne vaut que pour cette cohorte.",
+    "cohort_own": "Prix propre (central : {{price}})",
+    "cohort_central": "Prix central du niveau",
+    "cohort_edit": "Modifier le prix",
+    "cohort_reset": "Reprendre le prix central",
+    "cohort_saved": "Enregistré. {{count}} inscrit(s) gardent leur prix."
   }
 }

@@ -1,4 +1,4 @@
-import { Stack } from "expo-router";
+import { router, Stack } from "expo-router";
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -66,6 +66,15 @@ export default function FeePlansScreen() {
     >
       <Stack.Screen options={{ headerShown: true, title: t("fees.plans") }} />
       <Text variant="bodySmall">{t("fees.plans_hint")}</Text>
+      <Button
+        compact
+        icon="tag-multiple-outline"
+        testID="fee-plans-level-prices"
+        style={{ alignSelf: "flex-start" }}
+        onPress={() => router.push("/level-prices")}
+      >
+        {t("prices.open")}
+      </Button>
       {edit ? (
         <Card mode="outlined" testID="plan-editor">
           <Card.Content style={{ gap: 8 }}>

@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Card, HelperText, TextInput } from 'react-native-paper';
@@ -143,11 +144,18 @@ export function NewLevelForm({ centreId, onSaved }: { centreId: string; onSaved:
 }
 
 export function LevelsEditor({ centreId, editable }: { centreId: string; editable: boolean }) {
+  const { t } = useTranslation();
   const state = useAsync(() => listLevels(centreId), [centreId]);
   return (
     <AsyncView state={state}>
       {(levels) => (
         <>
+          <HelperText type="info" testID="levels-price-hint">
+            {t('prices.hint')}
+          </HelperText>
+          <Button mode="contained" icon="tag-multiple-outline" testID="levels-open-prices" style={{ alignSelf: 'flex-start' }} onPress={() => router.push('/level-prices')}>
+            {t('prices.open')}
+          </Button>
           {editable ? <NewLevelForm centreId={centreId} onSaved={() => void state.reload()} /> : null}
           {levels.map((l) => (
             <LevelCard key={`${l.id}-${l.price_course}-${l.price_app_pass}`} level={l} editable={editable} onSaved={state.reload} />
