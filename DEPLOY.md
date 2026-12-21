@@ -34,6 +34,8 @@ Profiles are in `eas.json`. Package id `cm.centermanagement.app`. The Play Store
 EXPO_OFFLINE=1 npx expo export -p web            # writes dist/
 node scripts/bundle-budget.js                    # first-visit JS must stay under 700 KB gzipped
 ```
+**Vercel** (project `centermanagement-frontend`): `vercel.json` sets install, build (`scripts/vercel-build.sh`), output `dist` and the single-page fallback. Set `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` for Production and Preview (the Supabase integration's `NEXT_PUBLIC_SUPABASE_*` also work). `EXPO_PUBLIC_APP_URL` defaults to the production domain. Every push builds a preview; the production branch builds the live site.
+
 Serve `dist/` from any static host (Netlify, Cloudflare Pages, S3 + CloudFront) with a fallback of every unknown path to `index.html` (single-page app). Use HTTPS. Long cache headers for `/_expo/static/*`, no cache for `index.html`.
 
 ## CI
