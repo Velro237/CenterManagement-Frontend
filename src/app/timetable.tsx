@@ -9,6 +9,7 @@ import { addDays, groupByDay, mondayOf, weekTimetable } from '@/api/scheduling';
 import { useActive } from '@/auth/AuthProvider';
 import { AsyncView, EmptyState, Row, Screen, SectionTitle } from '@/components/ui';
 import { Picker } from '@/features/common/Picker';
+import { ScheduleViewToggle, useScheduleView, WeekGrid } from '@/features/planning/WeekGrid';
 import { formatDate, isoDate } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
 
@@ -26,6 +27,7 @@ export default function TimetableScreen() {
   const [week, setWeek] = useState(() => mondayOf(isoDate()));
   const [room, setRoom] = useState('');
   const [teacher, setTeacher] = useState('');
+  const [view, setView] = useScheduleView();
   const tt = useAsync(() => weekTimetable(centreId!, week, room, teacher), [centreId, week, room, teacher], !!centreId);
   const teachers = useAsync(() => listTeachers(centreId!), [centreId], !!centreId && isStaff);
   return (
@@ -87,8 +89,33 @@ export default function TimetableScreen() {
                   {t('planning.my_availability')}
                 </Button>
               )}
-              {d.sessions.length === 0 ? <EmptyState title={t('sched.empty_week')} /> : null}
-              {groupByDay(d.sessions).map((day) => (
+              <ScheduleViewToggle value={view} onChange={setView} />
+              {d.sessions.length === 0 && view === 'list' ? <EmptyState title={t('sched.empty_week')} /> : null}
+              {view === 'grid' ? (
+                <WeekGrid
+                  week={week}
+                  today={isoDate()}
+                  items={d.sessions.map((s) => ({
+                    id: s.id,
+                    date: s.date,
+                    start: s.start,
+                    end: s.end,
+                    title: s.class_name,
+                    lines: [
+                      s.room,
+                      s.teacher,
+                      s.students != null ? t('planning.students_n', { count: s.students }) : null,
+                      s.kind === 'practice' ? t('tutor.practice') : null,
+                    ],
+                    colorKey: s.class_id,
+                    cancelled: s.status === 'cancelled',
+                    conflict: s.conflict,
+                    onPress: () => router.push(sessionHref(role, s)),
+                    testID: `ttg-${s.id}`,
+                  }))}
+                />
+              ) : null}
+              {view === 'list' && groupByDay(d.sessions).map((day) => (
                 <View key={day.date} style={{ gap: 6 }}>
                   <SectionTitle>{`${weekdayShort(new Date(`${day.date}T00:00:00Z`).getUTCDay() || 7)} ${formatDate(day.date)}`}</SectionTitle>
                   {day.sessions.map((s) => (
