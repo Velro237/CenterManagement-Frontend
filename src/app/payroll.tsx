@@ -7,7 +7,10 @@ import { createPayroll, finalizePayroll, getPayrollPreview, listPayrollEntries, 
 import { getWallet, markPayrollPaid, payoutFee } from '@/api/wallet';
 import { PayoutDialog } from '@/features/wallet/PayoutDialog';
 import { useActive } from '@/auth/AuthProvider';
+import { ChipFilter, countActive, FilterBar } from '@/components/filters';
 import { AsyncView, Row, Screen, SectionTitle, StatusChip } from '@/components/ui';
+import { Picker } from '@/features/common/Picker';
+import { matchesSearch } from '@/lib/filters';
 import { formatDate, formatXAF, monthRange } from '@/lib/format';
 import { openUrlFrom } from '@/lib/open';
 import { useAsync } from '@/lib/useAsync';
@@ -175,6 +178,9 @@ export default function PayrollScreen() {
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const isFinal = (entries.data ?? []).some((e) => e.status === 'final');
+  const [q, setQ] = useState('');
+  const [state, setState] = useState<'draft' | 'unpaid' | 'paid' | null>(null);
+  const entryState = (e: PayrollEntry) => (e.status !== 'final' ? 'draft' : e.paid_at ? 'paid' : 'unpaid');
 
   const run = async (fn: () => Promise<string>) => {
     setBusy(true);
@@ -205,6 +211,20 @@ export default function PayrollScreen() {
           { value: '0', label: t('payroll.this_month'), testID: 'payroll-this-month' },
         ]}
       />
+      <Picker
+        label={t('filters.month')}
+        testID="payroll-month"
+        value={String(offset)}
+        options={Array.from({ length: 12 }, (_, i) => -i).map((o) => {
+          const [a] = monthRange(o);
+          return { value: String(o), label: `${a.slice(5, 7)}-${a.slice(0, 4)}` };
+        })}
+        onChange={(v) => {
+          setOffset(Number(v));
+          setDed({});
+          setMsg(null);
+        }}
+      />
       <Text variant="labelLarge">
         {formatDate(from)} → {formatDate(to)}
       </Text>
@@ -234,7 +254,18 @@ export default function PayrollScreen() {
         {(rows) => (
           <>
             {rows.length === 0 ? <Text variant="bodySmall">{t('payroll.no_entries')}</Text> : null}
-            {rows.map((e) => (
+            {rows.length > 1 ? (
+              <FilterBar testID="payroll-filters" placeholder={t('filters.search_staff')} search={q} onSearch={setQ} active={countActive(state)} onReset={() => { setState(null); setQ(''); }}>
+                <ChipFilter
+                  label={t('common.status')}
+                  testID="payroll-filter-state"
+                  value={state}
+                  onChange={setState}
+                  options={(['draft', 'unpaid', 'paid'] as const).map((v) => ({ value: v, label: t(`filters.payroll_state.${v}`), count: rows.filter((e) => entryState(e) === v).length }))}
+                />
+              </FilterBar>
+            ) : null}
+            {rows.filter((e) => (!state || entryState(e) === state) && matchesSearch(q, e.teacher?.full_name, e.teacher?.phone)).map((e) => (
               <Card key={e.id} mode="outlined" testID="payroll-entry">
                 <Card.Title
                   title={e.teacher?.full_name ?? ''}

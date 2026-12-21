@@ -28,6 +28,7 @@ const GENERIC: [RegExp, string][] = [
   [/^scores_incomplete/i, 'errors.scores_incomplete'],
   [/^score out of range/i, 'errors.score_range'],
   [/^absence in the past$/i, 'errors.absence_past'],
+  [/^schedule slots overlap$/i, 'errors.schedule_overlap'],
   [/^substitute (must be|is the class teacher)/i, 'errors.substitute_teacher'],
   [/^network: the network head/i, 'errors.network_owner'],
   [/^(not yourself|you cannot change your own membership)$/i, 'errors.not_yourself'],

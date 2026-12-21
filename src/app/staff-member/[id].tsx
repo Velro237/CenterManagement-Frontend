@@ -1,12 +1,13 @@
 import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import React, { useState } from 'react';
+import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { Button, Divider, List, Text } from 'react-native-paper';
 
 import type { StaffRow } from '@/api/admin';
 import { payslipPdf } from '@/api/polish';
-import { employmentPayload, getStaffDetail, setStaffEmployment, type StaffDetail } from '@/api/staff';
+import { absenceCover, employmentPayload, getStaffDetail, setStaffEmployment, type StaffDetail, type StaffSession } from '@/api/staff';
 import { useActive, useAuth, useFeature } from '@/auth/AuthProvider';
 import { AsyncView, Panel, Screen, StatCard, StatGrid, StatusChip } from '@/components/ui';
 import { AvatarPicker } from '@/features/profile/AvatarPicker';
@@ -28,6 +29,89 @@ function Field({ label, value, testID }: { label: string; value: string; testID?
         {value}
       </Text>
     </View>
+  );
+}
+
+/** Status of a past session plus who covered it and whether it fell into an absence. */
+function sessionLine(t: TFunction, s: StaffSession): string {
+  const parts = [`${formatDate(s.date)} · ${formatTime(s.start_time)}–${formatTime(s.end_time)}`, t(`staff.session_status.${s.status}`, { defaultValue: s.status })];
+  if (s.absent) parts.push(t('staff.absences.absent'));
+  if (s.cover === 'covered') parts.push(t('staff.absences.covered_by', { name: s.other_name ?? '?' }));
+  else if (s.cover === 'gave') parts.push(t('staff.absences.covering', { name: s.other_name ?? '?' }));
+  else if (s.absent && s.status !== 'cancelled') parts.push(t('staff.absences.no_cover'));
+  return parts.join(' · ');
+}
+
+function AbsencesPanel({ d }: { d: StaffDetail }) {
+  const { t } = useTranslation();
+  const upcoming = d.absences.filter((a) => a.upcoming).length;
+  return (
+    <Panel
+      title={upcoming ? `${t('staff.absences.title')} · ${t('staff.absences.upcoming_n', { count: upcoming })}` : t('staff.absences.title')}
+      icon="calendar-remove"
+      testID="staff-absences"
+      right={
+        <Button compact icon="calendar-edit" onPress={() => router.push(`/availability?profile=${d.profile_id}`)} testID="staff-absences-manage">
+          {t('staff.absences.manage')}
+        </Button>
+      }
+    >
+      {d.absences.length === 0 ? (
+        <Text variant="bodySmall" style={styles.muted} testID="staff-absences-none">
+          {t('staff.absences.none')}
+        </Text>
+      ) : (
+        d.absences.map((a, i) => {
+          const c = absenceCover(a);
+          return (
+            <View key={a.id} testID={`staff-absence-${a.id}`}>
+              {i ? <Divider /> : null}
+              <View style={styles.payRow}>
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Text variant="titleSmall">
+                    {formatDate(a.date_from)}
+                    {a.date_to !== a.date_from ? ` → ${formatDate(a.date_to)}` : ''}
+                    {a.start_time ? ` · ${a.start_time}–${a.end_time}` : ` · ${t('planning.whole_day')}`}
+                  </Text>
+                  <Text variant="bodySmall" style={styles.muted}>
+                    {[
+                      a.reason,
+                      c.total
+                        ? [
+                            t('staff.absences.sessions_n', { count: c.total }),
+                            c.covered ? t('staff.absences.covered_n', { count: c.covered }) : null,
+                            c.cancelled ? t('staff.absences.cancelled_n', { count: c.cancelled }) : null,
+                            c.open ? t('staff.absences.open_n', { count: c.open }) : null,
+                          ]
+                            .filter(Boolean)
+                            .join(', ')
+                        : t('staff.absences.no_sessions'),
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </Text>
+                  {a.sessions.map((s) => (
+                    <Text key={s.id} variant="bodySmall" testID={`staff-absence-session-${s.id}`} style={{ color: s.status !== 'cancelled' && !s.substitute_name ? palette.danger : palette.muted }}>
+                      {`${formatDate(s.date)} ${formatTime(s.start_time)}–${formatTime(s.end_time)} · ${s.class_name} · ${
+                        s.status === 'cancelled'
+                          ? t('staff.session_status.cancelled')
+                          : s.substitute_name
+                            ? t('staff.absences.covered_by', { name: s.substitute_name })
+                            : t('staff.absences.no_cover')
+                      }`}
+                    </Text>
+                  ))}
+                </View>
+                <StatusChip
+                  label={a.upcoming ? t('staff.absences.upcoming') : t('staff.absences.past')}
+                  color={a.upcoming ? (c.open ? palette.danger : palette.warning) : palette.muted}
+                />
+              </View>
+            </View>
+          );
+        })
+      )}
+    </Panel>
   );
 }
 
@@ -168,8 +252,16 @@ function StaffFile({ d, reload }: { d: StaffDetail; reload: () => void }) {
               <List.Item
                 key={s.id}
                 title={s.class_name}
-                description={`${formatDate(s.date)} · ${formatTime(s.start_time)}–${formatTime(s.end_time)} · ${t(`staff.session_status.${s.status}`, { defaultValue: s.status })}`}
-                left={(p) => <List.Icon {...p} icon={s.kind === 'practice' ? 'account-school-outline' : 'human-male-board'} />}
+                testID={`staff-session-${s.id}`}
+                description={sessionLine(t, s)}
+                descriptionNumberOfLines={2}
+                left={(p) =>
+                  s.absent || s.cover === 'covered' ? (
+                    <List.Icon {...p} icon={s.cover === 'covered' ? 'account-switch' : 'calendar-remove'} color={s.cover === 'covered' || s.status === 'cancelled' ? palette.warning : palette.danger} />
+                  ) : (
+                    <List.Icon {...p} icon={s.cover === 'gave' ? 'account-arrow-right' : s.kind === 'practice' ? 'account-school-outline' : 'human-male-board'} />
+                  )
+                }
               />
             ))}
           </>
@@ -193,6 +285,8 @@ function StaffFile({ d, reload }: { d: StaffDetail; reload: () => void }) {
           </Text>
         ) : null}
       </Panel>
+
+      {d.role === 'teacher' || d.role === 'tutor' || d.absences?.length ? <AbsencesPanel d={{ ...d, absences: d.absences ?? [] }} /> : null}
 
       {d.classes.length || d.role === 'teacher' || d.role === 'tutor' ? (
         <Panel title={t('staff.classes', { count: d.classes.length })} icon="google-classroom" testID="staff-classes">

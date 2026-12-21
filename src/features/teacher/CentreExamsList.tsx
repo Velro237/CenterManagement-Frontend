@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Dialog, HelperText, List, Portal, SegmentedButtons, Text, TextInput } from 'react-native-paper';
 
@@ -7,7 +7,9 @@ import { listClasses } from '@/api/classes';
 import { centrePassRule } from '@/api/grades';
 import { createCentreExam, EXAM_FORMATS, EXAM_MODULES, formatModuleMax, listCentreExams, type CentreExamRow, type ExamFormat, type ExamModule } from '@/api/teacher';
 import { useActive } from '@/auth/AuthProvider';
+import { ChipFilter, countActive, FilterBar } from '@/components/filters';
 import { AsyncView, EmptyState, SectionTitle } from '@/components/ui';
+import { distinctOptions, matchesSearch, timingOf } from '@/lib/filters';
 import { Picker } from '@/features/common/Picker';
 import { formatDate, isoDateFromToday } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
@@ -31,6 +33,23 @@ export function CentreExamsList() {
   const [format, setFormat] = useState<ExamFormat>('goethe');
   const [max, setMax] = useState<MaxText>(maxText('goethe', 60));
   const [error, setError] = useState<string | null>(null);
+  const [q, setQ] = useState('');
+  const [fType, setFType] = useState<CentreExamRow['type'] | null>(null);
+  const [fWhen, setFWhen] = useState<'upcoming' | 'past' | null>(null);
+  const [fClass, setFClass] = useState<string | null>(null);
+  const [fLevel, setFLevel] = useState<string | null>(null);
+  const examRows = useMemo(() => exams.data ?? [], [exams.data]);
+  const classOpts = useMemo(() => distinctOptions(examRows, (e) => ({ value: e.class_id, label: e.class?.name })), [examRows]);
+  const levelOpts = useMemo(() => distinctOptions(examRows, (e) => ({ value: e.level_key ?? e.level, label: e.level_key ?? e.level })), [examRows]);
+  const examWhen = (e: CentreExamRow) => (timingOf(e.date, e.date) === 'past' ? 'past' : 'upcoming');
+  const shownExams = examRows.filter(
+    (e) =>
+      (!fType || e.type === fType) &&
+      (!fWhen || examWhen(e) === fWhen) &&
+      (!fClass || e.class_id === fClass) &&
+      (!fLevel || (e.level_key ?? e.level) === fLevel) &&
+      matchesSearch(q, e.title, t(`exams.type.${e.type}`), e.class?.name, e.level_key ?? e.level, e.room),
+  );
   const canCreate = role === 'teacher' || role === 'owner' || role === 'front_desk';
   // a teacher creates exams for their own courses
   const myClasses = (classes.data ?? []).filter((c) => role !== 'teacher' || !c.teacher_id || c.teacher_id === profileId);
@@ -62,7 +81,34 @@ export function CentreExamsList() {
             <EmptyState title={t('exams.none')} />
           ) : (
             <>
-              {rows.map((e) => (
+              <FilterBar
+                testID="exam-filters"
+                placeholder={t('filters.search_exams')}
+                search={q}
+                onSearch={setQ}
+                active={countActive(fType, fWhen, fClass, fLevel)}
+                onReset={() => {
+                  setFType(null);
+                  setFWhen(null);
+                  setFClass(null);
+                  setFLevel(null);
+                  setQ('');
+                }}
+                resultText={t('filters.results', { count: shownExams.length, total: rows.length })}
+              >
+                <ChipFilter
+                  label={t('filters.when')}
+                  testID="exam-filter-when"
+                  value={fWhen}
+                  onChange={setFWhen}
+                  options={(['upcoming', 'past'] as const).map((v) => ({ value: v, label: t(`filters.class_timing.${v}`), count: rows.filter((e) => examWhen(e) === v).length }))}
+                />
+                <ChipFilter label={t('filters.type')} testID="exam-filter-type" value={fType} onChange={setFType} options={TYPES.map((v) => ({ value: v, label: t(`exams.type.${v}`) }))} />
+                <ChipFilter label={t('common.level')} testID="exam-filter-level" value={fLevel} onChange={setFLevel} options={levelOpts} />
+                <ChipFilter label={t('common.class')} testID="exam-filter-class" value={fClass} onChange={setFClass} options={classOpts} />
+              </FilterBar>
+              {shownExams.length === 0 ? <EmptyState title={t('filters.no_match')} icon="filter-remove-outline" /> : null}
+              {shownExams.map((e) => (
                 <List.Item
                   key={e.id}
                   testID={`centre-exam-${e.id}`}

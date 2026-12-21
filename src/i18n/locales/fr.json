@@ -1414,6 +1414,28 @@
       "planned": "Prévue",
       "active": "En cours",
       "finished": "Terminée"
+    },
+    "absences": {
+      "title": "Absences",
+      "upcoming_n_one": "{{count}} à venir",
+      "upcoming_n_other": "{{count}} à venir",
+      "manage": "Gérer",
+      "none": "Aucune absence ces 90 derniers jours ni à venir.",
+      "upcoming": "À venir",
+      "past": "Passée",
+      "absent": "absent(e)",
+      "covered_by": "remplacé(e) par {{name}}",
+      "covering": "remplace {{name}}",
+      "no_cover": "sans remplaçant",
+      "no_sessions": "aucune séance concernée",
+      "sessions_n_one": "{{count}} séance concernée",
+      "sessions_n_other": "{{count}} séances concernées",
+      "covered_n_one": "{{count}} remplacée",
+      "covered_n_other": "{{count}} remplacées",
+      "cancelled_n_one": "{{count}} annulée",
+      "cancelled_n_other": "{{count}} annulées",
+      "open_n_one": "{{count}} sans remplaçant",
+      "open_n_other": "{{count}} sans remplaçant"
     }
   },
   "languages": {
@@ -2929,7 +2951,8 @@
     "level_fees_open": "Le niveau n’est pas encore payé : certificat et passage au niveau suivant seulement après paiement (ou ajustez le frais avec un motif).",
     "previous_level_unpaid": "Le niveau précédent n’est pas encore payé : encaissez le solde avant l’inscription au niveau suivant.",
     "due_after_level_deadline": "Cette échéance tombe après la date limite du niveau (avant la fin du cours).",
-    "target_past": "La date visée est déjà passée."
+    "target_past": "La date visée est déjà passée.",
+    "schedule_overlap": "Deux créneaux du même jour se chevauchent. Indiquez chaque créneau une seule fois."
   },
   "ui": {
     "group_messages": "Messages",
@@ -3498,5 +3521,60 @@
     "tpl_reset": "Revenir au modèle standard",
     "tpl_reset_confirm": "Confirmer : modèle standard",
     "tpl_reset_done": "Le modèle standard est de nouveau utilisé."
+  },
+  "filters": {
+    "title": "Filtres",
+    "reset": "Réinitialiser les filtres",
+    "period": "Période",
+    "periods": {
+      "today": "Aujourd'hui",
+      "7d": "7 derniers jours",
+      "30d": "30 derniers jours",
+      "month": "Ce mois-ci",
+      "last_month": "Mois dernier",
+      "year": "Cette année"
+    },
+    "no_match": "Aucun résultat",
+    "no_match_hint": "Modifiez la recherche ou réinitialisez les filtres.",
+    "payment_state": "Situation de paiement",
+    "pay": {
+      "overdue": "En retard",
+      "open": "Reste à payer",
+      "paid": "À jour"
+    },
+    "results_one": "{{count}} sur {{total}}",
+    "results_other": "{{count}} sur {{total}}",
+    "search_classes": "Rechercher une classe, un niveau, un enseignant ou une salle",
+    "search_students": "Rechercher un apprenant",
+    "search_exams": "Rechercher un examen, une classe ou une salle",
+    "search_staff": "Rechercher un membre du personnel",
+    "search_certs": "Rechercher un nom, un numéro ou une classe",
+    "teacher": "Enseignant",
+    "no_teacher": "Sans enseignant",
+    "class_timing": {
+      "running": "En cours",
+      "upcoming": "À venir",
+      "past": "Terminé"
+    },
+    "late_by": "En retard depuis",
+    "late_more_one": "Plus de {{count}} jour",
+    "late_more_other": "Plus de {{count}} jours",
+    "method": "Mode de paiement",
+    "role": "Rôle",
+    "work_time": "Temps de travail",
+    "when": "Quand",
+    "type": "Type",
+    "result": "Résultat",
+    "results_state": {
+      "passed": "Réussi",
+      "failed": "Échoué",
+      "missing": "Notes manquantes"
+    },
+    "month": "Mois",
+    "payroll_state": {
+      "draft": "Brouillon",
+      "unpaid": "Non payé",
+      "paid": "Payé"
+    }
   }
 }

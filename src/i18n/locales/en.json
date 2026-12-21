@@ -1414,6 +1414,28 @@
       "planned": "Planned",
       "active": "Running",
       "finished": "Finished"
+    },
+    "absences": {
+      "title": "Absences",
+      "upcoming_n_one": "{{count}} coming",
+      "upcoming_n_other": "{{count}} coming",
+      "manage": "Manage",
+      "none": "No absence in the last 90 days and none planned.",
+      "upcoming": "Coming",
+      "past": "Past",
+      "absent": "absent",
+      "covered_by": "covered by {{name}}",
+      "covering": "covers for {{name}}",
+      "no_cover": "no cover",
+      "no_sessions": "no session affected",
+      "sessions_n_one": "{{count}} session affected",
+      "sessions_n_other": "{{count}} sessions affected",
+      "covered_n_one": "{{count}} covered",
+      "covered_n_other": "{{count}} covered",
+      "cancelled_n_one": "{{count}} cancelled",
+      "cancelled_n_other": "{{count}} cancelled",
+      "open_n_one": "{{count}} without cover",
+      "open_n_other": "{{count}} without cover"
     }
   },
   "languages": {
@@ -2929,7 +2951,8 @@
     "level_fees_open": "The level is not paid yet: certificate and next level only after payment (or adjust the fee with a reason).",
     "previous_level_unpaid": "The previous level is not paid yet: collect the balance before enrolling in the next level.",
     "due_after_level_deadline": "This due date is after the level deadline (before the course ends).",
-    "target_past": "The target date has passed."
+    "target_past": "The target date has passed.",
+    "schedule_overlap": "Two times on the same day overlap. Enter each time only once."
   },
   "ui": {
     "group_messages": "Messages",
@@ -3498,5 +3521,60 @@
     "tpl_reset": "Back to the standard template",
     "tpl_reset_confirm": "Confirm: standard template",
     "tpl_reset_done": "The standard template is used again."
+  },
+  "filters": {
+    "title": "Filters",
+    "reset": "Reset filters",
+    "period": "Period",
+    "periods": {
+      "today": "Today",
+      "7d": "Last 7 days",
+      "30d": "Last 30 days",
+      "month": "This month",
+      "last_month": "Last month",
+      "year": "This year"
+    },
+    "no_match": "No results",
+    "no_match_hint": "Change the search or reset the filters.",
+    "payment_state": "Payment status",
+    "pay": {
+      "overdue": "Overdue",
+      "open": "Balance due",
+      "paid": "Fully paid"
+    },
+    "results_one": "{{count}} of {{total}}",
+    "results_other": "{{count}} of {{total}}",
+    "search_classes": "Search class, level, teacher or room",
+    "search_students": "Search student",
+    "search_exams": "Search exam, class or room",
+    "search_staff": "Search staff member",
+    "search_certs": "Search name, number or class",
+    "teacher": "Teacher",
+    "no_teacher": "No teacher",
+    "class_timing": {
+      "running": "Running",
+      "upcoming": "Upcoming",
+      "past": "Finished"
+    },
+    "late_by": "Late for",
+    "late_more_one": "More than {{count}} day",
+    "late_more_other": "More than {{count}} days",
+    "method": "Payment method",
+    "role": "Role",
+    "work_time": "Working time",
+    "when": "When",
+    "type": "Type",
+    "result": "Result",
+    "results_state": {
+      "passed": "Passed",
+      "failed": "Failed",
+      "missing": "Grades missing"
+    },
+    "month": "Month",
+    "payroll_state": {
+      "draft": "Draft",
+      "unpaid": "Not paid out",
+      "paid": "Paid out"
+    }
   }
 }
