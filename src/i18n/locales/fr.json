@@ -197,6 +197,7 @@
       "transferred": "Transféré"
     },
     "doc_download": "Télécharger",
+    "doc_download_failed": "Le téléchargement a échoué. Réessayez.",
     "doc_tap_to_open": "toucher pour ouvrir",
     "my_documents": "Mes documents",
     "my_documents_hint": "Vos documents au centre : ouvrez-les, téléchargez-les ou ajoutez-en (pièce d'identité, diplômes…).",
@@ -498,6 +499,8 @@
   },
   "exams": {
     "title": "Examens",
+    "upcoming_centre": "Examens à venir",
+    "past_centre": "Examens passés",
     "centre_exams": "Examens du centre",
     "new_exam": "Planifier un examen",
     "type": {

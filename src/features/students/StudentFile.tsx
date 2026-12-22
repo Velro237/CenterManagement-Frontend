@@ -750,25 +750,25 @@ export function DetailsPanel({ f, canEdit }: { f: StudentFile; canEdit: boolean 
 export function ContactPerson({ f }: { f: StudentFile }) {
   const { t } = useTranslation();
   const d = f.details;
-  if (!d?.contact_name && !d?.contact_phone) return null;
+  const contacts = [
+    { key: 'file-contact-person', name: d?.contact_name, phone: d?.contact_phone, relation: d?.contact_relation },
+    { key: 'file-secondary-contact', name: d?.secondary_contact_name, phone: d?.secondary_contact_phone, relation: d?.secondary_contact_relation },
+  ].filter((contact) => contact.name || contact.phone);
+  if (!contacts.length) return null;
   return (
     <Panel title={t('sdetails.contact')} icon="card-account-phone-outline" testID="file-contact-person">
-      <View style={styles.personRow}>
-        <View style={{ flex: 1 }}>
-          <Text variant="labelSmall" style={styles.muted}>
-            {d.contact_relation ? t(`sdetails.rel.${d.contact_relation}`) : t('sdetails.contact_name')}
-          </Text>
-          <Text variant="bodyMedium" style={{ fontWeight: '600' }}>
-            {d.contact_name}
-          </Text>
-          {d.contact_phone ? (
-            <Text variant="bodySmall" style={styles.muted}>
-              {d.contact_phone}
+      {contacts.map(({ key, name, phone, relation }) => (
+        <View key={key} style={styles.personRow}>
+          <View style={{ flex: 1 }}>
+            <Text variant="labelSmall" style={styles.muted}>
+              {relation ? t(`sdetails.rel.${relation}`) : t('sdetails.contact_name')}
             </Text>
-          ) : null}
+            <Text variant="bodyMedium" style={{ fontWeight: '600' }}>{name}</Text>
+            {phone ? <Text variant="bodySmall" style={styles.muted}>{phone}</Text> : null}
+          </View>
+          <ContactButtons phone={phone} testID={key} />
         </View>
-        <ContactButtons phone={d.contact_phone} testID="file-contact-person" />
-      </View>
+      ))}
     </Panel>
   );
 }

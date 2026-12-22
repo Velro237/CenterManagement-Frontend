@@ -136,6 +136,8 @@
     "contact": "Parent / tuteur / personne à contacter",
     "contact_hint": "Pour un mineur : un parent ou le tuteur. Pour un adulte : une personne à joindre en cas d’urgence.",
     "contact_name": "Nom de la personne",
+    "secondary_contact": "Deuxième personne de contact",
+    "add_secondary_contact": "Ajouter une deuxième personne de contact",
     "link_guardian": "Lier comme parent dans l’application (il voit présences, notes et paiements)",
     "goal_title": "Objectif",
     "target_level": "Niveau visé (ex. B1)",
@@ -220,7 +222,8 @@
     "registration_details_failed": "Informations facultatives",
     "registration_upload_failed": "Envoi du document",
     "registration_retry_upload": "Envoyer les fichiers restants",
-    "registration_existing_name": "Ce numéro est associé à {{name}}. Le dossier utilise ce nom existant.",
+    "registration_contact_conflict": "Ce numéro de téléphone ou cette adresse e-mail est déjà associé à un autre profil. Vérifiez les informations de l’étudiant.",
+    "registration_verify_failed": "Le profil de l’étudiant n’a pas pu être vérifié. Réessayez.",
     "registration_missing_id": "Le serveur n’a pas renvoyé d’identifiant pour l’étudiant."
   }
 }

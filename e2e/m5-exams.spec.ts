@@ -54,6 +54,7 @@ test('student sees only exams of their language and level, sets a target exam an
   await page.getByTestId('tab-exams').click();
   await expect(page.getByTestId('exams-screen')).toBeVisible();
   // student1 learns German A1: no language or level choice, only German A1 sessions
+  await page.getByTestId('official-exam-filters-toggle').click();
   await expect(page.getByTestId('flt-provider-goethe')).toBeVisible();
   await expect(page.getByTestId('flt-level-B1')).toHaveCount(0);
   await expect(page.getByTestId('flt-lang-en')).toHaveCount(0);

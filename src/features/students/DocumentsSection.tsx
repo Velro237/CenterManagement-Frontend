@@ -40,9 +40,24 @@ export function DocumentsSection({
   const [recent, setRecent] = useState<DocumentRow[]>([]);
   const displayed = [...recent.filter((row) => !documents.some((document) => document.id === row.id)), ...documents];
   const [error, setError] = useState<string | null>(null);
+  const [downloading, setDownloading] = useState<string>();
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
   const canDelete = useRight('delete');
   const docLabel = (type: string) => t(`students.doc_type.${type}`, { defaultValue: type });
+
+  const download = async (document: DocumentRow) => {
+    setError(null);
+    setDownloading(document.id);
+    try {
+      const extension = document.storage_path.match(/\.[a-z0-9]{1,8}$/i)?.[0] ?? '';
+      const name = document.title.toLowerCase().endsWith(extension.toLowerCase()) ? document.title : document.title + extension;
+      await downloadUrlFrom(() => signedUrl('document', document.id, undefined, true), name);
+    } catch (e) {
+      setError(errorText(t, e));
+    } finally {
+      setDownloading(undefined);
+    }
+  };
 
   const remove = async (id: string) => {
     setBusy(true);
@@ -131,7 +146,12 @@ export function DocumentsSection({
                 icon="download"
                 accessibilityLabel={t('students.doc_download')}
                 testID={`doc-download-${d.id}`}
-                onPress={() => downloadUrlFrom(() => signedUrl('document', d.id, undefined, true)).catch((e) => setError(errorText(t, e)))}
+                disabled={!!downloading}
+                loading={downloading === d.id}
+                onPress={(event) => {
+                  event.stopPropagation();
+                  void download(d);
+                }}
               />
               {visibility === 'staff' && canDelete ? (
                 confirmDelete === d.id ? (

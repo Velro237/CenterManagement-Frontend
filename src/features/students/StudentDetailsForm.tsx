@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { Button, Chip, HelperText, IconButton, Switch, Text, TextInput } from 'react-native-paper';
@@ -11,7 +11,6 @@ import {
   GOALS,
   OCCUPATIONS,
   type PriorCertificate,
-  SOURCES,
   type StudentDetails,
 } from '@/api/studentFile';
 import { DateInput } from '@/components/DateInput';
@@ -43,7 +42,26 @@ function Chips({ value, options, prefix, onChange, testID }: { value: string; op
   );
 }
 
-/** Everything is optional: wrong values are named, nothing blocks the registration except an invalid phone or date. */
+type Contact = { name: string; phone: string; relation: string };
+
+function ContactFields({ contact, onChange, testID }: { contact: Contact; onChange: (value: Contact) => void; testID: string }) {
+  const { t } = useTranslation();
+  const phoneOk = contactPhoneValid(contact.phone);
+  return (
+    <>
+      <View style={styles.row2}>
+        <TextInput style={styles.flex} mode="outlined" testID={`${testID}-name`} label={t('sdetails.contact_name')}
+          value={contact.name} onChangeText={(name) => onChange({ ...contact, name })} />
+        <TextInput style={styles.flex} mode="outlined" testID={`${testID}-phone`} label={t('common.phone')} keyboardType="phone-pad"
+          left={<TextInput.Affix text="+237" />} value={contact.phone} onChangeText={(phone) => onChange({ ...contact, phone })} error={!phoneOk} />
+      </View>
+      {!phoneOk ? <HelperText type="error">{t('errors.phone')}</HelperText> : null}
+      <Chips value={contact.relation} options={CONTACT_RELATIONS} prefix="sdetails.rel"
+        onChange={(relation) => onChange({ ...contact, relation })} testID={testID === 'details-contact' ? 'details-rel' : `${testID}-rel`} />
+    </>
+  );
+}
+
 /**
  * Optional registration details: address and situation, contact person / parent, goal, certificates already held, notes.
  * Used on "New student" and on the student file ("Edit details").
@@ -65,8 +83,7 @@ export default function StudentDetailsForm({
   const { t } = useTranslation();
   const set = (k: keyof StudentDetails) => (v: string) => onChange({ ...value, [k]: v });
   const today = new Date().toISOString().slice(0, 10);
-  const phoneOk = contactPhoneValid(value.contact_phone);
-  const targetOk = !value.target_date || (isIsoDate(value.target_date) && value.target_date >= today);
+  const [showSecondary, setShowSecondary] = useState(() => !!(value.secondary_contact_name || value.secondary_contact_phone || value.secondary_contact_relation));
   return (
     <>
       <Panel title={t('sdetails.situation')} icon="map-marker-outline" testID="details-situation">
@@ -96,42 +113,38 @@ export default function StudentDetailsForm({
         <Text variant="bodySmall" style={styles.muted}>
           {t('sdetails.contact_hint')}
         </Text>
-        <View style={styles.row2}>
-          <TextInput style={styles.flex} mode="outlined" testID="details-contact-name" label={t('sdetails.contact_name')} value={value.contact_name} onChangeText={set('contact_name')} />
-          <TextInput
-            style={styles.flex}
-            mode="outlined"
-            testID="details-contact-phone"
-            label={t('common.phone')}
-            keyboardType="phone-pad"
-            left={<TextInput.Affix text="+237" />}
-            value={value.contact_phone}
-            onChangeText={set('contact_phone')}
-            error={!phoneOk}
-          />
-        </View>
-        {!phoneOk ? <HelperText type="error">{t('errors.phone')}</HelperText> : null}
-        <Chips value={value.contact_relation} options={CONTACT_RELATIONS} prefix="sdetails.rel" onChange={set('contact_relation')} testID="details-rel" />
+        <ContactFields testID="details-contact"
+          contact={{ name: value.contact_name, phone: value.contact_phone, relation: value.contact_relation }}
+          onChange={({ name, phone, relation }) => onChange({ ...value, contact_name: name, contact_phone: phone, contact_relation: relation })} />
         {guardianLink && value.contact_name.trim() && value.contact_phone.trim() ? (
           <View style={styles.switchRow}>
             <Text style={styles.flex}>{t('sdetails.link_guardian')}</Text>
             <Switch testID="details-link-guardian" value={guardianLink.value} onValueChange={guardianLink.onChange} />
           </View>
         ) : null}
+        {showSecondary ? (
+          <>
+            <View style={styles.switchRow}>
+              <Text variant="labelLarge" style={styles.flex}>{t('sdetails.secondary_contact')}</Text>
+              <IconButton icon="close" accessibilityLabel={t('common.delete')} onPress={() => {
+                onChange({ ...value, secondary_contact_name: '', secondary_contact_phone: '', secondary_contact_relation: '' });
+                setShowSecondary(false);
+              }} />
+            </View>
+            <ContactFields testID="details-secondary-contact"
+              contact={{ name: value.secondary_contact_name, phone: value.secondary_contact_phone, relation: value.secondary_contact_relation }}
+              onChange={({ name, phone, relation }) => onChange({
+                ...value, secondary_contact_name: name, secondary_contact_phone: phone, secondary_contact_relation: relation,
+              })} />
+          </>
+        ) : (
+          <Button compact icon="account-plus-outline" style={{ alignSelf: 'flex-start' }} testID="details-add-secondary-contact"
+            onPress={() => setShowSecondary(true)}>{t('sdetails.add_secondary_contact')}</Button>
+        )}
       </Panel>
 
       <Panel title={t('sdetails.goal_title')} icon="flag-checkered" testID="details-goal">
         <Chips value={value.goal} options={GOALS} prefix="sdetails.goal" onChange={set('goal')} testID="details-goal" />
-        <View style={styles.row2}>
-          <TextInput style={styles.flex} mode="outlined" testID="details-target-level" label={t('sdetails.target_level')} value={value.target_level} onChangeText={set('target_level')} autoCapitalize="characters" />
-          <View style={styles.flex}>
-            <DateInput mode="outlined" testID="details-target-date" label={t('sdetails.target_date')} value={value.target_date} onChangeText={set('target_date')} error={!targetOk} />
-          </View>
-        </View>
-        {!targetOk ? <HelperText type="error">{t('sdetails.target_date_past')}</HelperText> : null}
-        <TextInput mode="outlined" testID="details-goal-note" label={t('sdetails.goal_note')} value={value.goal_note} onChangeText={set('goal_note')} />
-        <Text variant="labelLarge">{t('sdetails.source')}</Text>
-        <Chips value={value.source} options={SOURCES} prefix="sdetails.src" onChange={set('source')} testID="details-src" />
       </Panel>
 
       {certs && onCertsChange ? (

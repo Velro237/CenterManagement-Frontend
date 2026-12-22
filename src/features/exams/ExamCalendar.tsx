@@ -5,6 +5,7 @@ import { Button, Card, Chip, Text } from 'react-native-paper';
 
 import { LEVELS, listOfficialSessions, PROVIDER_LABELS, providersFor, registrationStatus, type CalendarFilters, type OfficialSession } from '@/api/exams';
 import { AsyncView, EmptyState, Row, SectionTitle, StatusChip } from '@/components/ui';
+import { countActive, FilterBar } from '@/components/filters';
 import { formatDate, formatXAF, isoDateFromToday } from '@/lib/format';
 import { openUrl } from '@/lib/open';
 import { useAsync } from '@/lib/useAsync';
@@ -101,6 +102,8 @@ export function ExamCalendar({ targetId, onTarget, initialLevel, scope }: { targ
   return (
     <>
       <SectionTitle>{t('exams.calendar')}</SectionTitle>
+      <FilterBar testID="official-exam-filters" active={countActive(filters.language, filters.provider, filters.level, filters.city)}
+        onReset={() => setFilters({ language: null, provider: null, level: null, city: null })}>
       {langValues.length > 1 ? (
         <FilterRow label={t('classes.language')} values={langValues} value={filters.language ?? null} onChange={(v) => setFilters((f) => ({ ...f, language: v, provider: null }))} render={(v) => t(`languages.${v}`)} testPrefix="flt-lang" />
       ) : null}
@@ -116,6 +119,7 @@ export function ExamCalendar({ targetId, onTarget, initialLevel, scope }: { targ
         <FilterRow label={t('common.level')} values={levelValues} value={(filters.level ?? null) as (typeof LEVELS)[number] | null} onChange={(v) => setFilters((f) => ({ ...f, level: v }))} testPrefix="flt-level" />
       ) : null}
       <FilterRow label={t('exams.city')} values={CITIES} value={filters.city ?? null} onChange={(v) => setFilters((f) => ({ ...f, city: v }))} testPrefix="flt-city" />
+      </FilterBar>
       <AsyncView state={sessions}>
         {(rows) =>
           rows.length === 0 ? (

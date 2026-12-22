@@ -136,6 +136,8 @@
     "contact": "Parent / guardian / contact person",
     "contact_hint": "For a minor: a parent or the guardian. For an adult: someone to call in an emergency.",
     "contact_name": "Name of the person",
+    "secondary_contact": "Second contact",
+    "add_secondary_contact": "Add a second contact",
     "link_guardian": "Link as a parent in the app (sees attendance, grades and payments)",
     "goal_title": "Goal",
     "target_level": "Target level (e.g. B1)",
@@ -220,7 +222,8 @@
     "registration_details_failed": "Optional details",
     "registration_upload_failed": "Document upload",
     "registration_retry_upload": "Upload remaining files",
-    "registration_existing_name": "This phone number is linked to {{name}}. The student file uses that existing name.",
+    "registration_contact_conflict": "This phone number or email is already linked to another profile. Check the student’s details.",
+    "registration_verify_failed": "The student’s profile could not be verified. Try again.",
     "registration_missing_id": "The server did not return a student ID."
   }
 }

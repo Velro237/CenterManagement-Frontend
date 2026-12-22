@@ -197,6 +197,7 @@
       "transferred": "Transferred"
     },
     "doc_download": "Download",
+    "doc_download_failed": "Download failed. Try again.",
     "doc_tap_to_open": "tap to open",
     "my_documents": "My documents",
     "my_documents_hint": "Your documents at the centre: open, download or add them (ID, certificates…).",
@@ -498,6 +499,8 @@
   },
   "exams": {
     "title": "Exams",
+    "upcoming_centre": "Upcoming exams",
+    "past_centre": "Past exams",
     "centre_exams": "Centre exams",
     "new_exam": "Schedule an exam",
     "type": {

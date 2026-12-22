@@ -128,6 +128,14 @@ function StudentRegistration() {
         gender: form.gender,
       });
       if (typeof id !== 'string' || !id) throw new Error(t('sdetails.registration_missing_id'));
+      const { data: saved, error: identityError } = await supabase.from('profiles')
+        .select('full_name, date_of_birth').eq('id', id).single();
+      if (identityError || !saved) throw new Error(t('sdetails.registration_verify_failed'));
+      const normalizedName = (name: string) => name.trim().replace(/\s+/g, ' ').toLowerCase();
+      if (normalizedName(saved.full_name) !== normalizedName(form.full_name)
+        || (saved.date_of_birth && saved.date_of_birth !== form.date_of_birth)) {
+        throw new Error(t('sdetails.registration_contact_conflict'));
+      }
 
       const warnings: string[] = [];
       let message = '';
@@ -163,10 +171,6 @@ function StudentRegistration() {
         warnings.push(t('sdetails.registration_details_failed') + ' · ' + errorText(t, e));
       }
       const uploadFailed = await saveDocuments(centreId, id);
-      const { data: saved } = await supabase.from('profiles').select('full_name').eq('id', id).maybeSingle();
-      if (saved?.full_name && saved.full_name.trim().toLowerCase() !== form.full_name.trim().toLowerCase()) {
-        warnings.push(t('sdetails.registration_existing_name', { name: saved.full_name }));
-      }
       if (message || warnings.length || uploadFailed) {
         setDone({ id, text: message, warnings });
       } else {
@@ -215,10 +219,10 @@ function StudentRegistration() {
       <Text variant="bodySmall" style={{ color: '#64748B' }}>
         {t('sdetails.required_hint')}
       </Text>
-      <TextInput testID="student-name" mode="outlined" label={`${t('students.full_name')} *`} value={form.full_name} onChangeText={set('full_name')} />
-      <TextInput testID="student-phone" mode="outlined" label={`${t('common.phone')} *`} value={form.phone} onChangeText={set('phone')} keyboardType="phone-pad" left={<TextInput.Affix text="+237" />} error={!phoneValid} />
+      <TextInput testID="student-name" mode="outlined" autoComplete="off" label={`${t('students.full_name')} *`} value={form.full_name} onChangeText={set('full_name')} />
+      <TextInput testID="student-phone" mode="outlined" autoComplete="off" label={`${t('common.phone')} *`} value={form.phone} onChangeText={set('phone')} keyboardType="phone-pad" left={<TextInput.Affix text="+237" />} error={!phoneValid} />
       {!phoneValid ? <HelperText type="error">{t('errors.phone')}</HelperText> : null}
-      <TextInput mode="outlined" label={t('common.email')} value={form.email} onChangeText={set('email')} keyboardType="email-address" autoCapitalize="none" error={!emailValid} />
+      <TextInput testID="student-email" mode="outlined" autoComplete="off" label={t('common.email')} value={form.email} onChangeText={set('email')} keyboardType="email-address" autoCapitalize="none" error={!emailValid} />
       {!emailValid ? <HelperText type="error">{t('errors.email')}</HelperText> : null}
       <DateInput mode="outlined" testID="student-dob" label={`${t('students.dob')} *`} value={form.date_of_birth} onChangeText={set('date_of_birth')} error={!dobValid} />
       {!dobValid ? <HelperText type="error">{t('errors.date')}</HelperText> : null}

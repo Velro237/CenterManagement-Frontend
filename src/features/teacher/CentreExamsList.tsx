@@ -1,26 +1,68 @@
 import { router } from 'expo-router';
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Dialog, HelperText, List, Portal, SegmentedButtons, Text, TextInput } from 'react-native-paper';
+import { StyleSheet, View } from 'react-native';
+import { Button, Dialog, Divider, HelperText, List, Portal, SegmentedButtons, Text, TextInput } from 'react-native-paper';
 
 import { listClasses } from '@/api/classes';
 import { centrePassRule } from '@/api/grades';
 import { createCentreExam, EXAM_FORMATS, EXAM_MODULES, formatModuleMax, listCentreExams, type CentreExamRow, type ExamFormat, type ExamModule } from '@/api/teacher';
 import { useActive } from '@/auth/AuthProvider';
 import { ChipFilter, countActive, FilterBar } from '@/components/filters';
-import { AsyncView, EmptyState, SectionTitle } from '@/components/ui';
+import { AsyncView, EmptyState, Panel } from '@/components/ui';
 import { distinctOptions, matchesSearch, timingOf } from '@/lib/filters';
 import { Picker } from '@/features/common/Picker';
-import { formatDate, isoDateFromToday } from '@/lib/format';
+import { formatDate, formatTime, isoDateFromToday } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
 import { levelLabel, withLevel } from '@/lib/levels';
 import { DateInput } from '@/components/DateInput';
 import { errorText } from '@/lib/errors';
+import { palette, radius, spacing } from '@/theme';
 
 const TYPES = ['partial', 'end_of_level', 'mock', 'placement'] as const;
 type MaxText = Record<ExamModule, string>;
 const maxText = (format: ExamFormat, scale: number): MaxText =>
   Object.fromEntries(Object.entries(formatModuleMax(format, scale)).map(([k, v]) => [k, String(v)])) as MaxText;
+
+function ExamGroup({ exams, when }: { exams: CentreExamRow[]; when: 'upcoming' | 'past' }) {
+  const { t } = useTranslation();
+  if (!exams.length) return null;
+  return (
+    <Panel title={t(when === 'upcoming' ? 'exams.upcoming_centre' : 'exams.past_centre')}
+      icon={when === 'upcoming' ? 'calendar-clock' : 'history'} testID={`centre-exams-${when}`}>
+      {exams.map((exam, index) => {
+        const type = t(`exams.type.${exam.type}`);
+        const title = exam.title ?? type;
+        const level = exam.level_key ?? exam.level;
+        const description = [exam.class?.name, exam.room, level && !title.includes(level) ? level : null].filter(Boolean).join(' · ');
+        return (
+          <React.Fragment key={exam.id}>
+            {index ? <Divider /> : null}
+            <List.Item
+              style={styles.examRow}
+              testID={`centre-exam-${exam.id}`}
+              title={title}
+              titleStyle={styles.examTitle}
+              titleNumberOfLines={2}
+              description={description || undefined}
+              descriptionNumberOfLines={2}
+              left={() => (
+                <View style={[styles.examDate, when === 'past' && styles.pastDate]}>
+                  <Text variant="labelMedium" style={{ color: when === 'past' ? palette.muted : palette.brand }}>
+                    {formatDate(exam.date)}
+                  </Text>
+                  {exam.start_time ? <Text variant="bodySmall" style={{ color: palette.muted }}>{formatTime(exam.start_time)}</Text> : null}
+                </View>
+              )}
+              right={(props) => <List.Icon {...props} icon="chevron-right" />}
+              onPress={() => router.push(`/centre-exam/${exam.id}`)}
+            />
+          </React.Fragment>
+        );
+      })}
+    </Panel>
+  );
+}
 
 export function CentreExamsList() {
   const { t } = useTranslation();
@@ -50,6 +92,9 @@ export function CentreExamsList() {
       (!fLevel || (e.level_key ?? e.level) === fLevel) &&
       matchesSearch(q, e.title, t(`exams.type.${e.type}`), e.class?.name, e.level_key ?? e.level, e.room),
   );
+  const upcoming = shownExams.filter((exam) => examWhen(exam) === 'upcoming')
+    .sort((a, b) => a.date.localeCompare(b.date) || (a.start_time ?? '').localeCompare(b.start_time ?? ''));
+  const past = shownExams.filter((exam) => examWhen(exam) === 'past');
   const canCreate = role === 'teacher' || role === 'owner' || role === 'front_desk';
   // a teacher creates exams for their own courses
   const myClasses = (classes.data ?? []).filter((c) => role !== 'teacher' || !c.teacher_id || c.teacher_id === profileId);
@@ -64,17 +109,11 @@ export function CentreExamsList() {
 
   return (
     <>
-      <SectionTitle
-        right={
-          canCreate ? (
-            <Button testID="exam-new" icon="plus" compact onPress={openDialog}>
-              {t('exams.new_exam')}
-            </Button>
-          ) : undefined
-        }
-      >
-        {t('exams.centre_exams')}
-      </SectionTitle>
+      {canCreate ? (
+        <Button testID="exam-new" icon="plus" mode="contained" style={{ alignSelf: 'flex-end' }} onPress={openDialog}>
+          {t('exams.new_exam')}
+        </Button>
+      ) : null}
       <AsyncView state={exams}>
         {(rows) =>
           rows.length === 0 ? (
@@ -108,16 +147,8 @@ export function CentreExamsList() {
                 <ChipFilter label={t('common.class')} testID="exam-filter-class" value={fClass} onChange={setFClass} options={classOpts} />
               </FilterBar>
               {shownExams.length === 0 ? <EmptyState title={t('filters.no_match')} icon="filter-remove-outline" /> : null}
-              {shownExams.map((e) => (
-                <List.Item
-                  key={e.id}
-                  testID={`centre-exam-${e.id}`}
-                  title={e.title ?? t(`exams.type.${e.type}`)}
-                  description={`${t(`exams.type.${e.type}`)} · ${e.level_key ?? e.level ?? ''} · ${e.class?.name ?? ''} · ${formatDate(e.date)}${e.room ? ` · ${e.room}` : ''}`}
-                  left={(p) => <List.Icon {...p} icon="file-document-edit-outline" />}
-                  onPress={() => router.push(`/centre-exam/${e.id}`)}
-                />
-              ))}
+              <ExamGroup when="upcoming" exams={upcoming} />
+              <ExamGroup when="past" exams={past} />
             </>
           )
         }
@@ -211,3 +242,10 @@ export function CentreExamsList() {
     </>
   );
 }
+
+const styles = StyleSheet.create({
+  examRow: { paddingVertical: spacing.xs, paddingHorizontal: 0 },
+  examTitle: { fontWeight: '700' },
+  examDate: { minWidth: 88, alignItems: 'center', justifyContent: 'center', padding: spacing.sm, backgroundColor: palette.brandSoft, borderRadius: radius.md },
+  pastDate: { backgroundColor: palette.canvas },
+});

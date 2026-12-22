@@ -12,6 +12,8 @@ test('owner filters students by payment state, level and status', async ({ page 
   const count = page.getByTestId('students-filters-count');
   const all = (await count.textContent()) ?? '';
 
+  await expect(page.getByTestId('students-filter-pay-overdue')).toHaveCount(0);
+  await page.getByTestId('students-filters-toggle').click();
   await page.getByTestId('students-filter-pay-overdue').click();
   await expect(page.getByTestId('students-filters-active')).toHaveText('1');
   await expect(rows.first()).toBeVisible();
@@ -19,6 +21,10 @@ test('owner filters students by payment state, level and status', async ({ page 
   const n = await rows.count();
   for (let i = 0; i < Math.min(n, 5); i++) await expect(rows.nth(i)).toContainText(/retard/i);
 
+  await page.getByTestId('students-filters-toggle').click();
+  await expect(page.getByTestId('students-filter-pay-paid')).toHaveCount(0);
+  await expect(page.getByTestId('students-filters-active')).toHaveText('1');
+  await page.getByTestId('students-filters-toggle').click();
   await page.getByTestId('students-filter-pay-paid').click();
   await expect(rows.first()).toBeVisible();
   await expect(rows.first()).not.toContainText(/retard/i);
@@ -46,6 +52,7 @@ test('owner filters classes, payments and staff', async ({ page }) => {
   const classes = page.getByTestId(/^class-row-[0-9a-f-]{36}$/);
   await expect(classes.first()).toBeVisible();
   const total = await classes.count();
+  await page.getByTestId('classes-filters-toggle').click();
   await page.getByTestId('classes-filter-timing-running').click();
   expect(await classes.count()).toBeLessThanOrEqual(total);
   await page.getByTestId('classes-filters-search').fill('zzzz-nothing');
@@ -57,6 +64,7 @@ test('owner filters classes, payments and staff', async ({ page }) => {
   await page.getByTestId('finance-payments').click();
   const pays = page.getByTestId('payment-row');
   await expect(pays.first()).toBeVisible();
+  await page.getByTestId('payments-filters-toggle').click();
   await page.getByTestId('payments-filter-method-cash').click();
   await expect(pays.first()).toBeVisible();
   const n = await pays.count();
@@ -66,6 +74,7 @@ test('owner filters classes, payments and staff', async ({ page }) => {
   await expect(pays.first()).toBeVisible();
 
   await page.goto('/staff');
+  await page.getByTestId('staff-filters-toggle').click();
   await page.getByTestId('staff-filter-teacher').click();
   const staff = page.locator('[data-testid^="staff-"][role="button"]');
   await expect(staff.first()).toBeVisible();

@@ -237,7 +237,6 @@ export function paymentsByDay(payments: FilePayment[]): { day: string; items: Fi
 // ---------------------------------------------------------------------------------------------
 export const OCCUPATIONS = ['student', 'employed', 'self_employed', 'other'] as const;
 export const GOALS = ['study', 'ausbildung', 'work', 'family', 'exam', 'personal', 'other'] as const;
-export const SOURCES = ['friend', 'social', 'search', 'flyer', 'radio', 'school', 'other'] as const;
 export const CONTACT_RELATIONS = ['mother', 'father', 'guardian', 'spouse', 'sibling', 'other'] as const;
 export const CERT_PROVIDERS = ['goethe', 'telc', 'osd', 'ecl', 'testdaf', 'dsh', 'other'] as const;
 export const CERT_LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const;
@@ -257,6 +256,9 @@ export interface StudentDetails {
   contact_name: string;
   contact_phone: string;
   contact_relation: string;
+  secondary_contact_name: string;
+  secondary_contact_phone: string;
+  secondary_contact_relation: string;
   notes: string;
 }
 
@@ -275,6 +277,9 @@ export const EMPTY_DETAILS: StudentDetails = {
   contact_name: '',
   contact_phone: '',
   contact_relation: '',
+  secondary_contact_name: '',
+  secondary_contact_phone: '',
+  secondary_contact_relation: '',
   notes: '',
 };
 
@@ -291,20 +296,26 @@ export function detailsToForm(d: Partial<Record<keyof StudentDetails, string | n
   return out;
 }
 
+// Omit retired enrolment questions so existing answers stay intact when staff edit details.
+const EDITABLE_DETAILS = [
+  'address', 'city', 'occupation', 'school_or_employer', 'goal',
+  'contact_name', 'contact_phone', 'contact_relation',
+  'secondary_contact_name', 'secondary_contact_phone', 'secondary_contact_relation', 'notes',
+] as const satisfies readonly (keyof StudentDetails)[];
+
 /** True when nothing optional was filled in (no call needed). */
 export function detailsEmpty(d: StudentDetails): boolean {
-  return Object.values(d).every((v) => !v.trim());
+  return EDITABLE_DETAILS.every((key) => !d[key].trim());
 }
 
 /** Form → RPC payload: trimmed, empty = "" (clears), contact phone normalised to +237… */
 export function detailsPayload(d: StudentDetails): Record<string, string> {
   const out: Record<string, string> = {};
-  for (const [k, v] of Object.entries(d)) {
-    if (k !== 'id_number' && k !== 'id_type') out[k] = v.trim();
-  }
-  if (out.contact_phone) {
-    const digits = out.contact_phone.replace(/[^0-9]/g, '');
-    out.contact_phone = digits.length === 9 ? `+237${digits}` : `+${digits}`;
+  for (const key of EDITABLE_DETAILS) out[key] = d[key].trim();
+  for (const key of ['contact_phone', 'secondary_contact_phone']) {
+    if (!out[key]) continue;
+    const digits = out[key].replace(/\D/g, '');
+    out[key] = digits.length === 9 ? `+237${digits}` : `+${digits}`;
   }
   return out;
 }
@@ -326,12 +337,12 @@ export async function addPriorCertificate(centreId: string, studentId: string, c
   ) as string;
 }
 
-/** Optional details are valid: contact phone, target date not in the past, prior certificates complete and not in the future. */
+/** Validate the contact phone and any prior certificates entered. */
 export function detailsValid(d: StudentDetails, certs: PriorCertificate[]): boolean {
   const today = new Date().toISOString().slice(0, 10);
   return (
     contactPhoneValid(d.contact_phone) &&
-    (!d.target_date || (isIsoDate(d.target_date) && d.target_date >= today)) &&
+    contactPhoneValid(d.secondary_contact_phone) &&
     certs.every((c) => c.provider && c.level && isIsoDate(c.date) && c.date <= today)
   );
 }

@@ -64,6 +64,7 @@ test('super admin enters an HSK session; the calendar filters by language', asyn
   expect(s).toEqual({ language: 'zh', level: null, level_key: 'HSK4' });
 
   await page.goto('/exams');
+  await page.getByTestId('official-exam-filters-toggle').click();
   await page.getByTestId('flt-lang-zh').click();
   await expect(page.getByText('HSK HSK4 · Yaoundé')).toBeVisible();
 });
