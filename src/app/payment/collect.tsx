@@ -13,14 +13,16 @@ import {
   receiptShare,
   recordStudentPayment,
 } from "@/api/fees";
-import { useActive } from "@/auth/AuthProvider";
-import { AsyncView, Row, Screen, StatusChip } from "@/components/ui";
+import { useRightStatus } from "@/features/staff/useRights";
+import { useActive, useModule } from "@/auth/AuthProvider";
+import { AsyncView, EmptyState, Loading, Row, Screen, StatusChip } from "@/components/ui";
 import { ReceiptDownloadButton } from "@/features/finance/ReceiptDownloadButton";
 import { PaymentForm } from "@/features/finance/PaymentForm";
 import { formatDate, formatXAF } from "@/lib/format";
-import { offlineQueue } from "@/lib/offline";
+import { useOfflineQueue } from "@/lib/offline";
 import { isNetworkError } from "@/lib/offlineQueue";
-import { openUrl } from "@/lib/open";
+import { errorText } from "@/lib/errors";
+import { openUrlFrom } from "@/lib/open";
 import { useAsync } from "@/lib/useAsync";
 
 /**
@@ -33,11 +35,18 @@ export default function CollectPaymentScreen() {
     studentId: string;
     name?: string;
   }>();
+  const offlineQueue = useOfflineQueue();
   const { centreId } = useActive();
+  const permission = useRightStatus("payments");
+  const enabled = useModule("front_desk_payments");
+  const [shareError, setShareError] = useState("");
+  const [sharing, setSharing] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const close = () => router.canGoBack() ? router.back() : router.replace({ pathname: "/student/[id]", params: { id: studentId, tab: "payments" } });
   const fees = useAsync(
     () => getStudentFees(studentId, centreId!),
     [studentId, centreId],
-    !!studentId && !!centreId,
+    !!studentId && !!centreId && enabled && !!permission,
   );
   const [chosen, setChosen] = useState<string[]>([]);
   const [result, setResult] = useState<
@@ -63,7 +72,9 @@ export default function CollectPaymentScreen() {
           title: name ? `${t("fees.collect")} · ${name}` : t("fees.collect"),
         }}
       />
-      <AsyncView state={fees}>
+      {permission === null ? <Loading /> : !permission || !enabled || !studentId ? (
+        <EmptyState title={t(!studentId ? "errors.not_found" : !enabled ? "errors.module_disabled" : "errors.right_missing")} icon="lock-outline" />
+      ) : <AsyncView state={fees}>
         {(d) =>
           result ? (
             <Card mode="contained" testID="collect-success">
@@ -82,20 +93,34 @@ export default function CollectPaymentScreen() {
                     {formatXAF(a.amount)}
                   </Text>
                 ))}
+                {shareError ? <Text accessibilityLiveRegion="polite" testID="collect-share-error">{shareError}</Text> : null}
               </Card.Content>
-              <Card.Actions>
+              <Card.Actions style={{ flexWrap: "wrap" }}>
                 <ReceiptDownloadButton paymentId={result.payment_id} testID="collect-receipt" />
                 <Button
                   testID="collect-whatsapp"
                   icon="whatsapp"
+                  loading={sharing}
+                  disabled={sharing}
                   onPress={async () => {
-                    const r = await receiptShare(result.payment_id);
-                    if (r.whatsapp_url) await openUrl(r.whatsapp_url);
+                    setShareError("");
+                    setSharing(true);
+                    try {
+                      await openUrlFrom(async () => {
+                        const r = await receiptShare(result.payment_id);
+                        if (!r.whatsapp_url) throw new Error(t("notify.missing.whatsapp"));
+                        return r.whatsapp_url;
+                      });
+                    } catch (e) {
+                      setShareError(errorText(t, e));
+                    } finally {
+                      setSharing(false);
+                    }
                   }}
                 >
                   WhatsApp
                 </Button>
-                <Button onPress={() => router.back()}>
+                <Button onPress={close}>
                   {t("common.close")}
                 </Button>
               </Card.Actions>
@@ -110,7 +135,7 @@ export default function CollectPaymentScreen() {
                 <Text>{t("fees.not_synced_hint")}</Text>
               </Card.Content>
               <Card.Actions>
-                <Button onPress={() => router.back()}>
+                <Button onPress={close}>
                   {t("common.close")}
                 </Button>
               </Card.Actions>
@@ -133,6 +158,7 @@ export default function CollectPaymentScreen() {
                       <Chip
                         key={f.fee_id}
                         testID={`collect-fee-${f.instalment_no ?? 0}`}
+                        disabled={saving}
                         selected={chosen.includes(f.fee_id)}
                         onPress={() =>
                           setChosen((c) =>
@@ -164,6 +190,7 @@ export default function CollectPaymentScreen() {
                       clientKey: newClientKey(),
                       capturedAt: new Date().toISOString(),
                     };
+                    setSaving(true);
                     try {
                       const r = await recordStudentPayment(job);
                       setResult({ ...r, amount: v.amount });
@@ -174,6 +201,8 @@ export default function CollectPaymentScreen() {
                         return;
                       }
                       throw new Error(t(feeErrorKey((e as Error).message)));
+                    } finally {
+                      setSaving(false);
                     }
                   }}
                 />
@@ -190,7 +219,7 @@ export default function CollectPaymentScreen() {
             </>
           )
         }
-      </AsyncView>
+      </AsyncView>}
     </Screen>
   );
 }

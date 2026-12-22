@@ -15,7 +15,7 @@ import {
 } from '@/api/studentFile';
 import { DateInput } from '@/components/DateInput';
 import { Panel } from '@/components/ui';
-import { isIsoDate } from '@/lib/format';
+import { isoDate, isIsoDate } from '@/lib/format';
 import { palette, spacing } from '@/theme';
 
 function Chips({ value, options, prefix, onChange, testID }: { value: string; options: readonly string[]; prefix: string; onChange: (v: string) => void; testID: string }) {
@@ -82,7 +82,7 @@ export default function StudentDetailsForm({
 }) {
   const { t } = useTranslation();
   const set = (k: keyof StudentDetails) => (v: string) => onChange({ ...value, [k]: v });
-  const today = new Date().toISOString().slice(0, 10);
+  const today = isoDate();
   const [showSecondary, setShowSecondary] = useState(() => !!(value.secondary_contact_name || value.secondary_contact_phone || value.secondary_contact_relation));
   return (
     <>

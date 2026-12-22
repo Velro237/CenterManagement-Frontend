@@ -3,24 +3,28 @@ import '@/i18n';
 import { Redirect, Stack, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
-import { PaperProvider } from 'react-native-paper';
+import { useTranslation } from 'react-i18next';
+import { Button, PaperProvider } from 'react-native-paper';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import React, { useEffect } from 'react';
 
 import { AuthProvider, useAuth } from '@/auth/AuthProvider';
-import { Loading } from '@/components/ui';
+import { ErrorView, Screen, Loading } from '@/components/ui';
 import { LanguageMenu } from '@/features/common/LanguagePicker';
 import { OfflineBanner } from '@/features/common/OfflineBanner';
 import { AccountMenu } from '@/features/profile/AccountMenu';
 import { SideNav, WIDE_MIN } from '@/navigation/SideNav';
-import { offlineQueue, useOfflineSync } from '@/lib/offline';
+import { hasLegacyJobs, OfflineContext, useSessionQueue, useOfflineQueue, useOfflineSync } from '@/lib/offline';
+import { useAsync } from '@/lib/useAsync';
 import { registerForPush } from '@/lib/push';
 import { theme } from '@/theme';
 
 function OfflineSync() {
+  const offlineQueue = useOfflineQueue();
+  const legacy = useAsync(hasLegacyJobs, []);
   const jobs = useOfflineSync();
-  return <OfflineBanner jobs={jobs} onRetry={() => void offlineQueue.flush()} />;
+  return <OfflineBanner legacy={legacy.data} jobs={jobs} onRetry={() => void offlineQueue.flush()} />;
 }
 
 /** Registers the device for push once per signed-in user (asks for permission the first time). */
@@ -50,7 +54,8 @@ function HeaderAccount() {
 }
 
 function AuthGate() {
-  const { ready, session, active } = useAuth();
+  const { ready, session, active, contextError, refresh, signOut } = useAuth();
+  const { t } = useTranslation();
   const { width } = useWindowDimensions();
   const segments = useSegments() as string[];
   const first = segments[0];
@@ -59,6 +64,11 @@ function AuthGate() {
   if (!session && first !== undefined && !PUBLIC_ROUTES.has(first)) return <Redirect href="/login" />;
   // a login made with a start password: the person chooses their own password before anything else
   if (session?.user.user_metadata?.must_change_password === true && first !== 'set-password') return <Redirect href="/set-password" />;
+  if (session && contextError && first !== 'set-password' && first !== 'verify') {
+    return <Screen><ErrorView error={contextError} onRetry={refresh} /><Button onPress={() => void signOut()}>{t('auth.sign_out')}</Button></Screen>;
+  }
+  if (session && !active && first && first !== '(app)' && first !== 'onboarding' && !PUBLIC_ROUTES.has(first)) return <Redirect href="/home" />;
+  if (active?.centre_status === 'suspended' && active.role !== 'super_admin' && first && first !== '(app)' && !PUBLIC_ROUTES.has(first)) return <Redirect href="/home" />;
   const signedInScreen = !!session && !!active && first !== undefined && !PUBLIC_ROUTES.has(first);
   const stack = <Stack screenOptions={{ headerShown: false, headerRight: signedInScreen ? () => <HeaderAccount /> : undefined }} />;
   // wide screen, screen outside the tabs (they bring their own side bar): keep the side bar on the left.
@@ -78,15 +88,23 @@ const styles = StyleSheet.create({
   headerRight: { flexDirection: 'row', alignItems: 'center', gap: 10, marginRight: 16 },
 });
 
+function SessionApp() {
+  const queue = useSessionQueue();
+  const { active, session } = useAuth();
+  return <OfflineContext.Provider value={queue}>
+    <AuthGate />
+    {queue ? <OfflineSync key={JSON.stringify([session?.user.id, active?.id, active?.role])} /> : null}
+    <PushRegistrar />
+  </OfflineContext.Provider>;
+}
+
 export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <PaperProvider theme={theme}>
         <AuthProvider>
           <StatusBar style="dark" />
-          <AuthGate />
-          <OfflineSync />
-          <PushRegistrar />
+          <SessionApp />
         </AuthProvider>
       </PaperProvider>
     </SafeAreaProvider>

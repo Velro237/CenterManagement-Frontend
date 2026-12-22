@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { Button, HelperText, SegmentedButtons, Text, TextInput } from 'react-native-paper';
@@ -26,7 +26,10 @@ export function PaymentForm({ balance, onSubmit }: { balance: number; onSubmit: 
   const n = Number(amount);
   const errorKey = amount === '' ? null : validatePayment(n, balance, method, reference);
 
+  const submitting = useRef(false);
   const submit = async () => {
+    if (submitting.current || errorKey || !amount) return;
+    submitting.current = true;
     setBusy(true);
     setServerError(null);
     try {
@@ -34,6 +37,7 @@ export function PaymentForm({ balance, onSubmit }: { balance: number; onSubmit: 
     } catch (e) {
       setServerError(errorText(t, e));
     } finally {
+      submitting.current = false;
       setBusy(false);
     }
   };

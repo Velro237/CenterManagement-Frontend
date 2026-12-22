@@ -15,7 +15,7 @@ import { AsyncView, EmptyState, Row, Screen, SectionTitle, StatusChip } from '@/
 import { ExercisePlayer } from '@/features/learn/ExercisePlayer';
 import { AiFeedbackCard } from '@/features/teacher/GradingPanel';
 import { formatDateTime } from '@/lib/format';
-import { offlineQueue, type SubmissionJob } from '@/lib/offline';
+import { useOfflineQueue, type SubmissionJob } from '@/lib/offline';
 import { openUrlFrom } from '@/lib/open';
 import { type PickedFile } from '@/lib/upload';
 import { useAsync } from '@/lib/useAsync';
@@ -126,6 +126,7 @@ function AssignmentExercise({
 
 export function StudentAssignment({ id }: { id: string }) {
   const { t, i18n } = useTranslation();
+  const offlineQueue = useOfflineQueue();
   const { centreId, profileId } = useActive();
   const a = useAsync(() => getAssignment(id), [id], !!id);
   const sub = useAsync(() => getMySubmission(id, profileId!), [id, profileId], !!id && !!profileId);

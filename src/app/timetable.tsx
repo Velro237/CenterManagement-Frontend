@@ -36,6 +36,7 @@ export default function TimetableScreen() {
   const tt = useAsync(() => weekTimetable(centreId!, week, room, teacher), [centreId, week, room, teacher], !!centreId);
   useReloadOnReturn(tt.reload, useFocusEffect);
   const teachers = useAsync(() => listTeachers(centreId!), [centreId], !!centreId && isStaff);
+  useReloadOnReturn(teachers.reload, useFocusEffect);
   return (
     <Screen testID="timetable-screen" refreshing={tt.loading} onRefresh={tt.reload}>
       <Stack.Screen options={{ headerShown: true, title: t('sched.timetable') }} />

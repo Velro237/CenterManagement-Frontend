@@ -10,6 +10,7 @@ const ACTIVE_KEY = 'cm.activeMembership';
 
 export interface AuthState {
   ready: boolean;
+  contextError?: Error;
   session: Session | null;
   profile: Profile | null;
   memberships: Membership[];
@@ -34,57 +35,80 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [activeId, setActiveId] = useState<string | null>(null);
   /** true while the context of a freshly signed-in user loads (screens must not render with an unknown role). */
   const [switching, setSwitching] = useState(false);
+  const [contextError, setContextError] = useState<Error>();
+  const generation = useRef(0);
   const loadedUser = useRef<string | null>(null);
 
   const loadContext = useCallback(async () => {
+    const request = ++generation.current;
+    const user = loadedUser.current;
+    const current = () => generation.current === request && user === loadedUser.current;
     const { data, error } = await supabase.rpc('my_context');
-    if (error) throw error;
-    let c = (data ?? { profile: null, memberships: [] }) as unknown as AppContext;
+    if (!current()) return;
+    if (error || !data) throw new Error(error?.message ?? 'Network request failed');
+    let c = data as unknown as AppContext;
     // a learner who signed up without a centre (e-mail confirmed later): finish the registration on the first sign-in
     if (c.memberships.length === 0) {
       // loaded on demand: keeps the sign-up code out of the start bundle
       const done = await import('@/api/learner').then((m) => m.finishPendingSignup()).catch(() => false);
+      if (!current()) return;
       if (done) {
         const again = await supabase.rpc('my_context');
-        if (!again.error && again.data) c = again.data as unknown as AppContext;
+        if (again.error || !again.data) throw new Error(again.error?.message ?? 'Network request failed');
+        c = again.data as unknown as AppContext;
       }
     }
+    const stored = await AsyncStorage.getItem(ACTIVE_KEY).catch(() => null);
+    if (!current()) return;
     setCtx(c);
+    setActiveId(pickActive(c.memberships, stored)?.id ?? null);
+    setContextError(undefined);
     // a language picked on the sign-in screen wins once and is saved on the profile; otherwise the profile language applies
     const pending = await AsyncStorage.getItem(PENDING_LANGUAGE_KEY).catch(() => null);
+    if (!current()) return;
     const lang = isLanguage(pending) ? pending : isLanguage(c.profile?.language) ? c.profile.language : null;
     if (lang) {
       setLanguage(lang);
       if (pending) {
         await AsyncStorage.removeItem(PENDING_LANGUAGE_KEY).catch(() => undefined);
-        if (c.profile && c.profile.language !== lang) {
+        if (current() && c.profile && c.profile.language !== lang) {
           // Postgrest builders only send when awaited / then-ed
           await supabase.rpc('update_my_profile', { p_language: lang }).then(() => undefined, () => undefined);
-          setCtx({ ...c, profile: { ...c.profile, language: lang } });
+          if (current()) setCtx({ ...c, profile: { ...c.profile, language: lang } });
         }
       }
       // password e-mails and SMS codes read the language from the login metadata
       const { data: sess } = await supabase.auth.getSession();
       const u = sess.session;
-      if (u?.user && u.user.user_metadata?.language !== lang) void supabase.auth.updateUser({ data: { language: lang } });
+      if (current() && u?.user.id === user && u.user.user_metadata?.language !== lang) void supabase.auth.updateUser({ data: { language: lang } });
     }
-    const stored = await AsyncStorage.getItem(ACTIVE_KEY);
-    setActiveId(pickActive(c.memberships, stored)?.id ?? null);
   }, []);
+
+  const initialise = useCallback(async () => {
+    const request = loadContext();
+    const version = generation.current;
+    try {
+      await request;
+    } catch (e) {
+      if (version === generation.current) setContextError(e instanceof Error ? e : new Error(String(e)));
+    }
+  }, [loadContext]);
 
   useEffect(() => {
     let mounted = true;
+    const initial = generation.current;
     supabase.auth.getSession().then(async ({ data }) => {
       // language last chosen on this device first; the profile language (below) wins for a signed-in person
       await restoreLanguage().catch(() => undefined);
       if (!mounted) return;
+      if (initial !== generation.current) { setReady(true); return; }
       setSession(data.session);
       if (data.session) {
         loadedUser.current = data.session.user.id;
-        await loadContext().catch(() => undefined);
+        await initialise();
       }
-      setReady(true);
-    });
+      if (mounted) setReady(true);
+    }).catch(() => { if (mounted) setReady(true); });
     const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
       // same login and token (e.g. USER_UPDATED after saving the language): keep the object so the app does not re-render
       setSession((prev) =>
@@ -97,25 +121,32 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (event === 'SIGNED_IN' && s && loadedUser.current !== s.user.id) {
         loadedUser.current = s.user.id;
         setSwitching(true);
-        void loadContext()
-          .catch(() => undefined)
-          .finally(() => setSwitching(false));
+        setCtx({ profile: null, memberships: [] });
+        setContextError(undefined);
+        void initialise().finally(() => { if (loadedUser.current === s.user.id) setSwitching(false); });
         void supabase.rpc('log_login').then(() => undefined, () => undefined);
       }
       if (event === 'SIGNED_OUT') {
+        generation.current++;
         loadedUser.current = null;
+        setContextError(undefined);
+        setSwitching(false);
         setCtx({ profile: null, memberships: [] });
       }
     });
     return () => {
       mounted = false;
+      // Invalidate pending context requests, including on development remounts.
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      generation.current++;
       sub.subscription.unsubscribe();
     };
-  }, [loadContext]);
+  }, [initialise]);
 
   const value = useMemo<AuthState>(
     () => ({
       ready: ready && !switching,
+      contextError,
       session,
       profile: ctx.profile,
       memberships: ctx.memberships,
@@ -125,14 +156,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         await AsyncStorage.setItem(ACTIVE_KEY, id);
         setActiveId(id);
       },
-      refresh: loadContext,
+      refresh: contextError ? initialise : loadContext,
       signOut: async () => {
         await supabase.auth.signOut();
         await AsyncStorage.removeItem(ACTIVE_KEY);
         setCtx({ profile: null, memberships: [] });
       },
     }),
-    [ready, switching, session, ctx, activeId, loadContext],
+    [ready, switching, session, ctx, activeId, loadContext, initialise, contextError],
   );
 
   return <AuthCtx.Provider value={value}>{children}</AuthCtx.Provider>;

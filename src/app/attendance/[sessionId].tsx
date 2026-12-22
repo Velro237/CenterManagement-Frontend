@@ -7,12 +7,13 @@ import { getSessionRoster } from '@/api/teacher';
 import { AsyncView, Screen } from '@/components/ui';
 import { AttendanceWithDraft } from '@/features/classReps/AttendanceWithDraft';
 import { formatDate, formatTime } from '@/lib/format';
-import { offlineQueue } from '@/lib/offline';
+import { useOfflineQueue } from '@/lib/offline';
 import { useAsync } from '@/lib/useAsync';
 import { levelLabel } from '@/lib/levels';
 
 export default function AttendanceScreen() {
   const { t } = useTranslation();
+  const offlineQueue = useOfflineQueue();
   const { sessionId } = useLocalSearchParams<{ sessionId: string }>();
   const state = useAsync(() => getSessionRoster(sessionId), [sessionId], !!sessionId);
   return (

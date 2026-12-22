@@ -1,4 +1,4 @@
-import { router, Stack } from 'expo-router';
+import { router, Stack, useFocusEffect } from 'expo-router';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Chip, List, Searchbar } from 'react-native-paper';
@@ -7,7 +7,7 @@ import { type CaseKind, listCases, PAGE, stageLabel } from '@/api/cases';
 import { useActive } from '@/auth/AuthProvider';
 import { AsyncView, EmptyState, Row, Screen } from '@/components/ui';
 import { formatDate, formatXAF } from '@/lib/format';
-import { useAsync } from '@/lib/useAsync';
+import { useAsync, useReloadOnReturn } from '@/lib/useAsync';
 
 /** Contracts and visa files of the centre (owner, front desk), one page at a time. */
 export default function CasesScreen() {
@@ -18,6 +18,7 @@ export default function CasesScreen() {
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(0);
   const list = useAsync(() => listCases(centreId!, { kind, status, search, page }), [centreId, kind, status, search, page], !!centreId);
+  useReloadOnReturn(list.reload, useFocusEffect);
   const filter = (fn: () => void) => {
     fn();
     setPage(0);

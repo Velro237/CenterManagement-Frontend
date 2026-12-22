@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { List } from 'react-native-paper';
@@ -6,11 +6,12 @@ import { List } from 'react-native-paper';
 import { listToGrade } from '@/api/teacher';
 import { AsyncView, EmptyState, Screen } from '@/components/ui';
 import { formatDate } from '@/lib/format';
-import { useAsync } from '@/lib/useAsync';
+import { useAsync, useReloadOnReturn } from '@/lib/useAsync';
 
 export default function GradingTab() {
   const { t } = useTranslation();
   const state = useAsync(() => listToGrade(), []);
+  useReloadOnReturn(state.reload, useFocusEffect);
   return (
     <Screen refreshing={state.loading} onRefresh={state.reload} testID="grading-screen">
       <AsyncView state={state}>

@@ -534,7 +534,6 @@
     "sample": "Sample data – check with the provider",
     "source": "Source",
     "reg": {
-    "create_intake": "Create a new intake",
       "open": "Registration open",
       "closing": "Closing soon",
       "not_open": "Opens soon",
@@ -1061,6 +1060,7 @@
     "disclaimer": "Course attestation issued by the language centre. This is not an official exam certificate."
   },
   "offline": {
+    "legacy": "Older offline entries on this device have no account attached. Check with management before entering them again.",
     "pending_one": "{{count}} action waiting for a connection",
     "pending_other": "{{count}} actions waiting for a connection",
     "retry": "Retry",
@@ -3333,6 +3333,7 @@
     "over_capacity": "More learners than seats"
   },
   "reg": {
+    "create_intake": "Create a new intake",
     "title": "Enrolment",
     "level_hint": "First choose the level (placement), then the intake or course.",
     "no_levels": "No levels in this centre yet. The owner creates them in Classes → Levels.",

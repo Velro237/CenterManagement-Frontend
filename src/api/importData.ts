@@ -1,3 +1,4 @@
+import { isIsoDate } from '@/lib/format';
 import { supabase } from '@/lib/supabase';
 import type { Table } from '@/lib/sheet';
 import { unwrap } from '@/lib/useAsync';
@@ -78,7 +79,7 @@ export function autoMap(headers: string[], kind: ImportKind): Record<string, num
 export function normaliseDate(v: string): string | null {
   const s = v.trim();
   if (!s) return '';
-  if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+  if (/^\d{4}-\d{2}-\d{2}/.test(s)) return isIsoDate(s.slice(0, 10)) ? s.slice(0, 10) : null;
   let m = /^(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{2}|\d{4})$/.exec(s);
   if (m) {
     const y = m[3].length === 2 ? (Number(m[3]) > 40 ? 1900 : 2000) + Number(m[3]) : Number(m[3]);
@@ -86,10 +87,13 @@ export function normaliseDate(v: string): string | null {
     const mo = Number(m[2]);
     if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
     const iso = `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-    return new Date(`${iso}T00:00:00Z`).toISOString().slice(0, 10) === iso ? iso : null;
+    return isIsoDate(iso) ? iso : null;
   }
   m = /^(\d{4})[/.](\d{1,2})[/.](\d{1,2})$/.exec(s);
-  if (m) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+  if (m) {
+    const iso = `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+    return isIsoDate(iso) ? iso : null;
+  }
   if (/^\d{5}(\.\d+)?$/.test(s)) return new Date(Math.round((Number(s) - 25569) * 86400000)).toISOString().slice(0, 10);
   return null;
 }

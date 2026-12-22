@@ -21,8 +21,7 @@ type Handler = (payload: never) => Promise<unknown>;
 export function isNetworkError(e: unknown): boolean {
   const m = String((e as { message?: string })?.message ?? e).toLowerCase();
   return (
-    e instanceof TypeError ||
-    /network request failed|failed to fetch|networkerror|load failed|timeout|offline/.test(
+    /network request failed|failed to fetch|fetch failed|networkerror|\bload failed|timeout|offline|network error|connection (lost|failed)/.test(
       m,
     )
   );
@@ -40,21 +39,28 @@ export function createQueue(opts: {
   handlers: Record<string, Handler>;
   now?: () => Date;
   keepKinds?: string[];
+  canReplay?: () => boolean;
 }) {
   const key = opts.key ?? "offline-queue:v1";
   const listeners = new Set<(jobs: Job[]) => void>();
   let flushing: Promise<{ done: number; failed: number }> | null = null;
 
   const read = async (): Promise<Job[]> => {
-    try {
-      return JSON.parse((await opts.storage.getItem(key)) ?? "[]") as Job[];
-    } catch {
-      return [];
-    }
+    const jobs: unknown = JSON.parse((await opts.storage.getItem(key)) ?? "[]");
+    if (!Array.isArray(jobs)) throw new Error("Invalid offline queue");
+    return jobs as Job[];
   };
   const write = async (jobs: Job[]) => {
     await opts.storage.setItem(key, JSON.stringify(jobs));
     listeners.forEach((l) => l(jobs));
+  };
+
+  // Serialize only storage updates. Network calls must not block new entries.
+  let tail = Promise.resolve();
+  const update = (apply: (jobs: Job[]) => Job[]) => {
+    const result = tail.then(async () => write(apply(await read())));
+    tail = result.catch(() => undefined);
+    return result;
   };
 
   const enqueue = async <P>(kind: string, payload: P): Promise<Job<P>> => {
@@ -66,7 +72,7 @@ export function createQueue(opts: {
       createdAt: (opts.now?.() ?? new Date()).toISOString(),
       attempts: 0,
     };
-    await write([...(await read()), job]);
+    await update((jobs) => [...jobs, job]);
     return job;
   };
 
@@ -80,40 +86,26 @@ export function createQueue(opts: {
     flushing = (async () => {
       let done = 0;
       let failed = 0;
-      const processed = new Map<string, Job | null>();
-      const persist = async () => {
-        const cur = await read();
-        await write(
-          cur.flatMap((j) =>
-            processed.has(j.id)
-              ? processed.get(j.id)
-                ? [processed.get(j.id)!]
-                : []
-              : [j],
-          ),
-        );
-      };
       for (const job of await read()) {
+        if (opts.canReplay && !opts.canReplay()) break;
+        let replacement: Job | null = null;
         try {
           await opts.handlers[job.kind](job.payload as never);
-          processed.set(job.id, null);
           done++;
         } catch (e) {
           if (isNetworkError(e)) break;
           failed++;
           const attempts = job.attempts + 1;
-          processed.set(
-            job.id,
+          replacement =
             attempts >= MAX_ATTEMPTS && !opts.keepKinds?.includes(job.kind)
               ? null
               : {
                   ...job,
                   attempts,
                   lastError: String((e as Error).message ?? e),
-                },
-          );
+                };
         }
-        await persist();
+        await update((jobs) => jobs.flatMap((j) => j.id !== job.id ? [j] : replacement ? [replacement] : []));
       }
       return { done, failed };
     })().finally(() => {
@@ -139,13 +131,13 @@ export function createQueue(opts: {
 
   const subscribe = (l: (jobs: Job[]) => void) => {
     listeners.add(l);
-    void read().then(l);
+    void read().then((jobs) => { if (listeners.has(l)) l(jobs); }).catch(() => undefined);
     return () => listeners.delete(l);
   };
 
   /** Remove one job on purpose (staff decision), e.g. a payment that the server refuses. */
   const remove = async (id: string) => {
-    await write((await read()).filter((j) => j.id !== id));
+    await update((jobs) => jobs.filter((j) => j.id !== id));
   };
 
   return { enqueue, flush, runOrQueue, list: read, subscribe, remove };

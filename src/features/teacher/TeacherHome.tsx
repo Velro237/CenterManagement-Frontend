@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet } from 'react-native';
@@ -11,7 +11,7 @@ import { getTeacherOverview } from '@/api/teacher';
 import { useActive, useAuth } from '@/auth/AuthProvider';
 import { AsyncView, Hero, IconBadge, ListCard, Panel, Screen, SectionTitle, StatCard, StatGrid } from '@/components/ui';
 import { formatDate, formatDateTime, formatTime } from '@/lib/format';
-import { useAsync } from '@/lib/useAsync';
+import { useAsync, useReloadOnReturn } from '@/lib/useAsync';
 import { TeachingPlanCard } from '@/features/planning/TeachingPlanCard';
 import { ReportsToCommentCard } from '@/features/teacher/ReportsToCommentCard';
 
@@ -19,6 +19,8 @@ export function TeacherHome() {
   const { t } = useTranslation();
   const state = useAsync(() => getTeacherOverview(), []);
   const digest = useAsync(() => assignmentStats(null), []);
+  useReloadOnReturn(state.reload, useFocusEffect);
+  useReloadOnReturn(digest.reload, useFocusEffect);
   const { profile } = useAuth();
   const { membership } = useActive();
   return (

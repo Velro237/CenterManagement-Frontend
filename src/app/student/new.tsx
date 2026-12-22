@@ -18,10 +18,10 @@ import { EmptyState, Loading, Panel, Screen } from '@/components/ui';
 import { courseOptions } from '@/features/intakes/PromotionPanel';
 import { Picker } from '@/features/common/Picker';
 import { useAsync } from '@/lib/useAsync';
-import { isIsoDate, normalizePhone } from '@/lib/format';
+import { isoDate, isIsoDate, normalizePhone } from '@/lib/format';
 import { levelLabel } from '@/lib/levels';
 import { errorText } from '@/lib/errors';
-import { useRight } from '@/features/staff/useRights';
+import { useRightStatus } from '@/features/staff/useRights';
 import { DateInput } from '@/components/DateInput';
 
 // loaded on demand: keeps the first download small
@@ -37,7 +37,8 @@ function StudentRegistration() {
   const { t } = useTranslation();
   const strings = useStudentStrings();
   const { centreId, role } = useActive();
-  const allowed = useRight('students');
+  const studentRight = useRightStatus('students');
+  const allowed = (role === 'owner' || role === 'front_desk') && studentRight;
   // level first, then a rentrée, a running course (late entry) or the waiting list of the level
   // language first when the centre teaches more than one (German, English …), else it is set
   const langs = useAsync(() => centreLanguages(centreId!), [centreId], !!centreId);
@@ -75,9 +76,11 @@ function StudentRegistration() {
   const phoneDigits = form.phone.replace(/\D/g, '');
   // local numbers have 9 digits (+237 is shown in front); a number typed with + is international
   const phoneValid = !phoneDigits || (form.phone.trim().startsWith('+') ? phoneDigits.length >= 8 && phoneDigits.length <= 15 : phoneDigits.length === 9 || (phoneDigits.startsWith('237') && phoneDigits.length === 12));
-  const dobValid = !form.date_of_birth || (isIsoDate(form.date_of_birth) && form.date_of_birth <= new Date().toISOString().slice(0, 10));
+  const dobValid = !form.date_of_birth || (isIsoDate(form.date_of_birth) && form.date_of_birth <= isoDate());
 
+  const cataloguePending = !langs.data || !levels.data;
   const missing = [
+    offered.length > 1 && !language ? t('reg.language') : null,
     form.full_name.trim().length < 2 ? t('students.full_name') : null,
     !phoneDigits ? t('common.phone') : null,
     !form.date_of_birth ? t('students.dob').split(' (')[0] : null,
@@ -114,7 +117,7 @@ function StudentRegistration() {
   }
 
   const submit = async () => {
-    if (!centreId || done || saving.current || planning || courseLoading || (form.level_id && options.error)) return;
+    if (!allowed || cataloguePending || !centreId || done || saving.current || planning || courseLoading || (form.level_id && options.error)) return;
     saving.current = true;
     setBusy(true);
     setError(null);
@@ -184,6 +187,7 @@ function StudentRegistration() {
     }
   };
 
+  if (allowed === null) return <Loading />;
   if (!allowed) {
     return (
       <Screen>
@@ -237,7 +241,12 @@ function StudentRegistration() {
       />
       </Panel>
       <Panel title={t('reg.title')} icon="school-outline" testID="new-registration">
-      {levels.error ? <HelperText type="error">{errorText(t, levels.error)}</HelperText> : null}
+      {[langs, levels].map((state, index) => state.error ? (
+        <React.Fragment key={index}>
+          <HelperText type="error">{errorText(t, state.error)}</HelperText>
+          <Button compact onPress={() => void state.reload()}>{t('common.retry')}</Button>
+        </React.Fragment>
+      ) : null)}
       {offered.length > 1 ? (
         <Picker
           testID="student-language"
@@ -325,7 +334,7 @@ function StudentRegistration() {
           {t('sdetails.missing', { list: missing.join(', ') })}
         </HelperText>
       ) : null}
-      {!done && <Button testID="student-save" mode="contained" onPress={() => void submit()} loading={busy} disabled={busy || (!!form.level_id && (courseLoading || !!options.error)) || (levelNeeded && !form.level_id) || (offered.length > 1 && !language) || form.full_name.trim().length < 2 || !dobValid || !emailValid || !phoneValid || !detailsValid(details, certs) || !phoneDigits || !form.date_of_birth || !form.gender}>
+      {!done && <Button testID="student-save" mode="contained" onPress={() => void submit()} loading={busy} disabled={busy || cataloguePending || (!!form.level_id && (courseLoading || !!options.error)) || (levelNeeded && !form.level_id) || (offered.length > 1 && !language) || form.full_name.trim().length < 2 || !dobValid || !emailValid || !phoneValid || !detailsValid(details, certs) || !phoneDigits || !form.date_of_birth || !form.gender}>
         {t('common.save')}
       </Button>}
     </Screen>

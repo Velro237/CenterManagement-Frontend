@@ -50,7 +50,7 @@ type Dlg =
  * waiting list. Only the owner / branch manager plans batches and changes capacity or registration;
  * the front desk registers students and keeps the waiting list.
  */
-export function IntakeBoard({ centreId }: { centreId: string }) {
+export function IntakeBoard({ centreId, canRegister = true }: { centreId: string; canRegister?: boolean }) {
   const { t } = useTranslation();
   const state = useAsync(() => upcomingIntakes(centreId), [centreId], !!centreId);
   const [dlg, setDlg] = useState<Dlg | null>(null);
@@ -173,7 +173,7 @@ export function IntakeBoard({ centreId }: { centreId: string }) {
                     <StatCard icon="seat" label={t('intake.seats_free')} value={d.totals.seats_free} tone="good" />
                     <StatCard icon="account-clock" label={t('intake.waiting')} value={d.totals.waiting} testID="intake-total-waiting" />
                   </StatGrid>
-                  <PromotionPanel centreId={centreId} onChanged={state.reload} />
+                  {canRegister ? <PromotionPanel centreId={centreId} onChanged={state.reload} /> : null}
                   {!d.can_plan && <Text variant="bodySmall" testID="intake-owner-hint">{t('intake.owner_plans')}</Text>}
                   {!d.levels.length ? <EmptyState title={t('intake.no_levels')} /> : null}
                   {d.levels.length > 0 && !visible.length ? <EmptyState title={t('filters.no_match')} hint={t('filters.no_match_hint')} /> : null}
@@ -183,6 +183,7 @@ export function IntakeBoard({ centreId }: { centreId: string }) {
                       level={level}
                       batches={batches}
                       canPlan={d.can_plan}
+                      canRegister={canRegister}
                       waitlist={d.waitlist.filter((w) => w.level_id === level.level_id)}
                       onDialog={setDlg}
                       onChanged={state.reload}
@@ -228,7 +229,7 @@ export function IntakeBoard({ centreId }: { centreId: string }) {
   );
 }
 
-function LevelPanel({ level: l, batches, canPlan, waitlist, onDialog, onChanged }: { level: IntakeLevel; batches: Batch[]; canPlan: boolean; waitlist: WaitEntry[]; onDialog: (d: Dlg) => void; onChanged: () => void }) {
+function LevelPanel({ level: l, batches, canPlan, canRegister, waitlist, onDialog, onChanged }: { level: IntakeLevel; batches: Batch[]; canPlan: boolean; canRegister: boolean; waitlist: WaitEntry[]; onDialog: (d: Dlg) => void; onChanged: () => void }) {
   const { t } = useTranslation();
   const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -292,9 +293,9 @@ function LevelPanel({ level: l, batches, canPlan, waitlist, onDialog, onChanged 
             {b.waiting ? ` · ${t('intake.waiting_n', { count: b.waiting })}` : ''}
           </Text>
           <Row style={{ flexWrap: 'wrap', gap: 4 }}>
-            <Button compact mode="contained-tonal" icon="account-plus" testID={`intake-register-${b.id}`} onPress={() => onDialog({ kind: 'register', batch: b })}>
+            {canRegister ? <Button compact mode="contained-tonal" icon="account-plus" testID={`intake-register-${b.id}`} onPress={() => onDialog({ kind: 'register', batch: b })}>
               {b.state === 'full' || b.state === 'closed' ? t('intake.to_waitlist') : t('intake.register')}
-            </Button>
+            </Button> : null}
             {canPlan ? (
               <>
                 <Button compact icon="seat" testID={`intake-capacity-${b.id}`} onPress={() => onDialog({ kind: 'capacity', batch: b })}>
@@ -311,9 +312,9 @@ function LevelPanel({ level: l, batches, canPlan, waitlist, onDialog, onChanged 
       {err ? <HelperText type="error">{err}</HelperText> : null}
       <Row style={{ justifyContent: 'space-between', marginTop: 4 }}>
         <Text variant="labelLarge">{t('intake.waitlist_title', { count: waitlist.length })}</Text>
-        <Button compact icon="account-clock" testID={`intake-add-wait-${l.label}`} onPress={() => onDialog({ kind: 'wait', level: l })}>
+        {canRegister ? <Button compact icon="account-clock" testID={`intake-add-wait-${l.label}`} onPress={() => onDialog({ kind: 'wait', level: l })}>
           {t('intake.add_wait')}
-        </Button>
+        </Button> : null}
       </Row>
       {waitlist.map((w) => (
         <View key={w.id} testID={`intake-wait-${w.id}`} style={{ gap: 2, paddingVertical: 4 }}>
@@ -323,14 +324,14 @@ function LevelPanel({ level: l, batches, canPlan, waitlist, onDialog, onChanged 
               .filter(Boolean)
               .join(' · ')}
           </Text>
-          <Row style={{ gap: 4 }}>
+          {canRegister ? <Row style={{ gap: 4 }}>
             <Button compact icon="seat" testID={`intake-seat-${w.id}`} disabled={l.batches.length === 0} onPress={() => onDialog({ kind: 'seat', entry: w, level: l })}>
               {t('intake.give_seat')}
             </Button>
             <Button compact textColor="#B3261E" testID={`intake-cancel-${w.id}`} onPress={() => onDialog({ kind: 'cancel', entry: w })}>
               {t('common.cancel')}
             </Button>
-          </Row>
+          </Row> : null}
         </View>
       ))}
     </Panel>

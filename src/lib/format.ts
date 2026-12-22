@@ -111,7 +111,7 @@ export function maskDateInput(next: string, prev = ''): string {
 /** "dd-mm-yyyy hh:mm" or "yyyy-mm-dd hh:mm" typed by a person → { date (ISO), time }, else null. */
 export function parseDateTimeInput(s: string): { date: string; time: string } | null {
   const m = /^(\S+)\s+(\d{1,2}:\d{2})$/.exec(s.trim());
-  if (!m) return null;
+  if (!m || !/^(?:[01]?\d|2[0-3]):[0-5]\d$/.test(m[2])) return null;
   const date = parseDateInput(m[1]);
   return date ? { date, time: m[2].padStart(5, '0') } : null;
 }

@@ -65,12 +65,12 @@ export function AddTimetableEntry({ centreId, initialDate, initialTime, room, te
   return (
     <Portal>
       <Dialog visible onDismiss={() => { if (!busy) onClose(); }} style={{ maxWidth: 520, width: '92%', alignSelf: 'center' }} testID="timetable-add-dialog">
-        <Dialog.Title>{t('sched.add_session')} · {formatDate(initialDate)}</Dialog.Title>
+        <Dialog.Title>{t('sched.add_session')} · {formatDate(isIsoDate(date) ? date : initialDate)}</Dialog.Title>
         <Dialog.Content style={{ gap: 8 }}>
           <DateInput mode="outlined" dense label={t('common.date')} value={date} testID="timetable-add-date" onChangeText={(v) => { setDate(v); setClassId(''); }} />
           <Row>
-            <TextInput mode="outlined" dense style={{ flex: 1 }} label={t('sched.start')} value={start} onChangeText={setStart} testID="timetable-add-start" />
-            <TextInput mode="outlined" dense style={{ flex: 1 }} label={t('sched.end')} value={end} onChangeText={setEnd} testID="timetable-add-end" />
+            <TextInput mode="outlined" dense style={{ flex: 1 }} label={t('planning.start')} value={start} onChangeText={setStart} testID="timetable-add-start" />
+            <TextInput mode="outlined" dense style={{ flex: 1 }} label={t('planning.end')} value={end} onChangeText={setEnd} testID="timetable-add-end" />
           </Row>
           <Picker label={t('sched.pick_class')} value={classId} onChange={setClassId} options={options} testID="timetable-add-class" />
           {classes.error || error ? (

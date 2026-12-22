@@ -17,7 +17,7 @@ import { supabase } from '@/lib/supabase';
  */
 export default function SetPasswordScreen() {
   const { t } = useTranslation();
-  const { session } = useAuth();
+  const { session, ready } = useAuth();
   // the link's fragment is read once, at first render
   const [link] = useState(() => {
     if (Platform.OS !== 'web' || typeof window === 'undefined' || !window.location.hash) return null;
@@ -25,8 +25,9 @@ export default function SetPasswordScreen() {
     const bad = !!new URLSearchParams(hash.replace(/^#/, '')).get('error_description');
     return { bad, tokens: bad ? null : parseAuthHash(hash) };
   });
+  const [checking, setChecking] = useState(!!link?.tokens);
   const [setSessionFailed, setSetSessionFailed] = useState(false);
-  const linkError = link?.bad || setSessionFailed ? t('auth.link_invalid') : null;
+  const linkError = (link && !link.tokens) || setSessionFailed || (!checking && ready && !session) ? t('auth.link_invalid') : null;
   const kind = link?.tokens?.type ?? null;
   const firstLogin = session?.user.user_metadata?.must_change_password === true;
   const [pw, setPw] = useState('');
@@ -40,6 +41,8 @@ export default function SetPasswordScreen() {
     if (!tokens) return;
     void supabase.auth.setSession({ access_token: tokens.access_token, refresh_token: tokens.refresh_token }).then(({ error: e }) => {
       if (e) setSetSessionFailed(true);
+    }).catch(() => setSetSessionFailed(true)).finally(() => {
+      setChecking(false);
       // the tokens must not stay in the address bar / history
       window.history.replaceState(null, '', window.location.pathname);
     });
@@ -84,7 +87,7 @@ export default function SetPasswordScreen() {
                 {t('auth.continue')}
               </Button>
             </>
-          ) : !session ? (
+          ) : checking || !session ? (
             <Text>{t('auth.link_checking')}</Text>
           ) : (
             <>

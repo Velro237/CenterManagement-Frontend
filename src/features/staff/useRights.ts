@@ -1,46 +1,42 @@
-import { useEffect, useState } from 'react';
-
 import { getMyRights, STAFF_RIGHTS, type StaffRight, type StaffRights } from '@/api/admin';
 import { useActive } from '@/auth/AuthProvider';
+import { useAsync, useReloadOnReturn } from '@/lib/useAsync';
+import { useFocusEffect } from 'expo-router';
 
-const ALL: StaffRights = Object.fromEntries(STAFF_RIGHTS.map((r) => [r, true])) as StaffRights;
-const PENDING: StaffRights = Object.fromEntries(STAFF_RIGHTS.map((r) => [r, false])) as StaffRights;
-const cache = new Map<string, StaffRights>();
+const ALL = Object.fromEntries(STAFF_RIGHTS.map((r) => [r, true])) as StaffRights;
+const NONE = Object.fromEntries(STAFF_RIGHTS.map((r) => [r, false])) as StaffRights;
+const requests = new Map<string, Promise<StaffRights>>();
 
-/**
- * The caller's rights in the active centre. Only the front desk can have rights switched off by the owner;
- * everyone else gets all of them (the server checks again on every call).
- */
-export function useRights(): StaffRights {
+// Share simultaneous requests, never reuse permissions from an earlier login.
+function fetchRights(centre: string, key: string) {
+  const existing = requests.get(key);
+  if (existing) return existing;
+  const request = getMyRights(centre).finally(() => requests.delete(key));
+  requests.set(key, request);
+  return request;
+}
+
+function useEffectiveRights(): StaffRights | null {
   const { centreId, role, profileId } = useActive();
   const key = JSON.stringify([profileId, centreId]);
   const restricted = !!centreId && role === 'front_desk';
-  const [fetched, setFetched] = useState<{ key: string; rights: StaffRights } | null>(null);
-  useEffect(() => {
-    if (!restricted) return;
-    let alive = true;
-    getMyRights(centreId!)
-      .then((r) => {
-        cache.set(key, r);
-        if (alive) setFetched({ key, rights: r });
-      })
-      .catch(() => undefined);
-    return () => {
-      alive = false;
-    };
-  }, [restricted, centreId, key]);
-  if (!restricted) return ALL;
-  return (fetched?.key === key ? fetched.rights : cache.get(key)) ?? PENDING;
+  const state = useAsync(() => fetchRights(centreId!, key), [key], restricted);
+  useReloadOnReturn(state.reload, useFocusEffect);
+  if (!restricted) return role === 'owner' || role === 'super_admin' ? ALL : NONE;
+  if (state.error) return NONE;
+  return state.data ?? (state.loading ? null : NONE);
+}
+
+export function useRights(): StaffRights {
+  return useEffectiveRights() ?? NONE;
 }
 
 export function useRight(r: StaffRight): boolean {
   return useRights()[r];
 }
 
-/** Like useRight, but null while a front-desk member's rights are still loading (use before calling a checked function). */
+/** null only while fetching. A failed request never leaves an empty screen or stale grant. */
 export function useRightStatus(r: StaffRight): boolean | null {
-  const { centreId, role, profileId } = useActive();
-  const rights = useRights();
-  if (centreId && role === 'front_desk' && !cache.has(JSON.stringify([profileId, centreId]))) return null;
-  return rights[r];
+  const rights = useEffectiveRights();
+  return rights === null ? null : !!rights[r];
 }
