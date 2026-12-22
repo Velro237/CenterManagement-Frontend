@@ -136,6 +136,8 @@
     "contact": "Eltern / Vormund / Kontaktperson",
     "contact_hint": "Bei Minderjährigen: ein Elternteil oder der Vormund. Bei Erwachsenen: eine Person für Notfälle.",
     "contact_name": "Name der Person",
+    "secondary_contact": "Zweite Kontaktperson",
+    "add_secondary_contact": "Zweite Kontaktperson hinzufügen",
     "link_guardian": "Als Elternteil in der App verknüpfen (sieht Anwesenheit, Noten und Zahlungen)",
     "goal_title": "Ziel",
     "target_level": "Zielniveau (z. B. B1)",
@@ -220,7 +222,8 @@
     "registration_details_failed": "Optionale Angaben",
     "registration_upload_failed": "Dokument-Upload",
     "registration_retry_upload": "Restliche Dateien hochladen",
-    "registration_existing_name": "Diese Telefonnummer gehört zu {{name}}. Dieser Name wird im bestehenden Profil verwendet.",
+    "registration_contact_conflict": "Telefonnummer oder E-Mail ist bereits einem anderen Profil zugeordnet. Prüfe die Angaben zur Person.",
+    "registration_verify_failed": "Das Schülerprofil konnte nicht überprüft werden. Versuche es erneut.",
     "registration_missing_id": "Der Server hat keine Schüler-ID zurückgegeben."
   }
 }

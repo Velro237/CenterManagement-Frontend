@@ -62,6 +62,7 @@ test('owner marks a student passed → owner approves → PDF; verify shows vali
   await expect(page.getByTestId('verify-name')).toHaveText(student.full_name);
 
   await page.goto(`/certificates?classId=${CLASS_A1}`);
+  await page.getByTestId('certs-filters-toggle').click();
   await page.getByTestId('certs-filter-issued').click();
   const issued = page.getByTestId(`cert-${cert.id}`);
   await issued.getByTestId('cert-revoke').click();

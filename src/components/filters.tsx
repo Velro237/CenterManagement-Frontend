@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { Badge, Button, Chip, Searchbar, Text } from 'react-native-paper';
 
 import { PERIODS, type Period } from '@/lib/filters';
@@ -79,7 +79,7 @@ export function PeriodFilter({ value, onChange, testID, label }: { value: Period
 }
 
 /**
- * Search field plus a "Filters" button that opens the filter chips (open by default on wide screens).
+ * Search field plus a button that reveals filter controls on demand.
  * `active` is the number of filters set (shown as a badge); `onReset` clears them all.
  */
 export function FilterBar({
@@ -106,8 +106,7 @@ export function FilterBar({
   resultText?: string;
 }) {
   const { t } = useTranslation();
-  const { width } = useWindowDimensions();
-  const [open, setOpen] = useState(width >= 900 || active > 0);
+  const [open, setOpen] = useState(false);
   return (
     <View style={styles.bar} testID={testID}>
       <View style={styles.top}>
@@ -130,7 +129,8 @@ export function FilterBar({
         )}
         {children ? (
           <View>
-            <Button mode={open ? 'contained-tonal' : 'outlined'} icon="filter-variant" onPress={() => setOpen((o) => !o)} testID={`${testID}-toggle`} compact>
+            <Button mode={open ? 'contained-tonal' : 'outlined'} icon="filter-variant" onPress={() => setOpen((o) => !o)}
+              accessibilityState={{ expanded: open }} testID={`${testID}-toggle`} compact>
               {t('filters.title')}
             </Button>
             {active > 0 ? (

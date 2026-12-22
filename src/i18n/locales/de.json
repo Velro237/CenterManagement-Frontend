@@ -197,6 +197,7 @@
       "transferred": "Gewechselt"
     },
     "doc_download": "Herunterladen",
+    "doc_download_failed": "Der Download ist fehlgeschlagen. Versuche es erneut.",
     "doc_tap_to_open": "antippen zum Öffnen",
     "my_documents": "Meine Unterlagen",
     "my_documents_hint": "Deine Unterlagen im Zentrum: öffnen, herunterladen oder neue hinzufügen (Ausweis, Zeugnisse…).",
@@ -498,6 +499,8 @@
   },
   "exams": {
     "title": "Prüfungen",
+    "upcoming_centre": "Kommende Prüfungen",
+    "past_centre": "Vergangene Prüfungen",
     "centre_exams": "Prüfungen im Zentrum",
     "new_exam": "Prüfung planen",
     "type": {

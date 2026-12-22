@@ -32,7 +32,7 @@ export async function openUrlFrom(getUrl: () => Promise<string>) {
   await Linking.openURL(await getUrl());
 }
 
-function saveBlob(name: string, blob: Blob) {
+export function saveBlob(name: string, blob: Blob) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -64,20 +64,15 @@ export async function downloadPdf(url: string, name: string) {
   saveBlob(name, bytes);
 }
 
-/**
- * Save a file behind a signed link (the link carries Content-Disposition: attachment with the file name).
- * Web: a hidden link is clicked; the server's attachment header names the file and the page stays. Native: the system opens / saves it.
- */
-export async function downloadUrlFrom(getUrl: () => Promise<string>) {
+/** Download a private document without navigating away from the student file. */
+export async function downloadUrlFrom(getUrl: () => Promise<string>, fallbackName: string) {
   const url = await getUrl();
-  if (Platform.OS === 'web' && typeof document !== 'undefined') {
-    const a = document.createElement('a');
-    a.href = url;
-    a.rel = 'noopener';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
+  if (Platform.OS !== 'web' || typeof document === 'undefined') {
+    await Linking.openURL(url);
     return;
   }
-  await Linking.openURL(url);
+  const response = await fetch(url);
+  if (!response.ok) throw new Error('Document download failed');
+  const filename = new URL(url).searchParams.get('download');
+  saveBlob(filename && filename !== 'true' ? filename : fallbackName, await response.blob());
 }
