@@ -534,7 +534,6 @@
     "sample": "Données d'exemple – à vérifier auprès de l'organisme",
     "source": "Source",
     "reg": {
-    "create_intake": "Créer une nouvelle rentrée",
       "open": "Inscriptions ouvertes",
       "closing": "Clôture imminente",
       "not_open": "Inscriptions bientôt",
@@ -1061,6 +1060,7 @@
     "disclaimer": "Attestation de formation délivrée par le centre de langue. Ce n'est pas un certificat d'examen officiel."
   },
   "offline": {
+    "legacy": "Des opérations hors ligne d’une ancienne version restent sur cet appareil. Contactez la direction avant de les saisir à nouveau.",
     "pending_one": "{{count}} action en attente de connexion",
     "pending_other": "{{count}} actions en attente de connexion",
     "retry": "Réessayer",
@@ -3333,6 +3333,7 @@
     "over_capacity": "Plus d'apprenants que de places"
   },
   "reg": {
+    "create_intake": "Créer une nouvelle rentrée",
     "title": "Inscription",
     "level_hint": "Choisissez d'abord le niveau (test de placement), puis la rentrée ou le cours.",
     "no_levels": "Aucun niveau dans ce centre. Le promoteur crée les niveaux dans Classes → Niveaux.",

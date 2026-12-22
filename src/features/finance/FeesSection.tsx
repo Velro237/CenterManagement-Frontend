@@ -29,7 +29,7 @@ import { useModule } from "@/auth/AuthProvider";
 import { useRights } from "@/features/staff/useRights";
 import { Row, SectionTitle, StatusChip } from "@/components/ui";
 import { Picker } from "@/features/common/Picker";
-import { formatDate, formatXAF } from "@/lib/format";
+import { isoDate, formatDate, formatXAF } from "@/lib/format";
 import { useAsync, useReloadOnReturn } from "@/lib/useAsync";
 import { DateInput } from '@/components/DateInput';
 
@@ -171,7 +171,7 @@ export function FeesSection({
       ) : null}
       {d?.next_due ? (
         <Text testID="fees-next">
-          {t(d.next_due.due_date && d.next_due.due_date < new Date().toISOString().slice(0, 10) ? "fees.overdue_due" : "fees.next_due", {
+          {t(d.next_due.due_date && d.next_due.due_date < isoDate() ? "fees.overdue_due" : "fees.next_due", {
             label: d.next_due.label ?? "",
             amount: formatXAF(d.next_due.balance),
             date: formatDate(d.next_due.due_date),

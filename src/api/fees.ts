@@ -7,7 +7,7 @@ import { supabase } from "@/lib/supabase";
 import { unwrap } from "@/lib/useAsync";
 import type { PaymentMethod } from "./types";
 import { uiLanguage } from "@/i18n";
-import { parseDateInput } from "@/lib/format";
+import { isoDate, isIsoDate, parseDateInput } from "@/lib/format";
 
 export type FeeScheme =
   | "single"
@@ -92,7 +92,9 @@ export function validatePlan(p: FeePlan): string | null {
   const lines = p.instalments ?? [];
   if (
     lines.some(
-      (l) => !(l.amount >= 0) || (l.due_date == null) === (l.due_days == null),
+      (l) => !Number.isSafeInteger(l.amount) || l.amount < 0 || (l.due_date == null) === (l.due_days == null) ||
+        (l.due_date != null && !isIsoDate(l.due_date)) ||
+        (l.due_days != null && (!Number.isInteger(l.due_days) || l.due_days < -60 || l.due_days > 730)),
     )
   )
     return "fees.errors.line";
@@ -102,10 +104,12 @@ export function validatePlan(p: FeePlan): string | null {
     return "fees.errors.two_lines";
   if (
     p.scheme === "monthly" &&
-    (!(Number(p.monthly_amount) >= 0) || !(Number(p.months) >= 1))
+    (p.monthly_amount == null || p.monthly_amount < 0 || !Number.isSafeInteger(p.monthly_amount) ||
+      p.months == null || !Number.isInteger(p.months) || p.months < 1 || p.months > 36)
   )
     return "fees.errors.monthly";
-  if (p.scheme === "hourly" && !(Number(p.hourly_rate) >= 0))
+  if (p.scheme === "hourly" && (p.hourly_rate == null || !Number.isSafeInteger(p.hourly_rate) || p.hourly_rate < 0 ||
+    (p.hours != null && (!Number.isInteger(p.hours) || p.hours < 1 || p.hours > 2000))))
     return "fees.errors.hourly";
   if (
     p.scheme === "package" &&
@@ -130,20 +134,19 @@ export function parseDue(v: string): { due_days?: number; due_date?: string } {
   const s = v.trim();
   const date = parseDateInput(s); // 31-12-2026 (as shown) or 2026-12-31
   if (date) return { due_date: date };
-  return { due_days: Number(s.replace(/[^\d-]/g, "")) || 0 };
+  return !s || /^-?\d+$/.test(s) ? { due_days: Number(s) } : {};
 }
 
 /** Total a student pays under the plan (registration + book if separate + course lines). */
 export function planTotal(p: FeePlan, levelHours?: number | null): number {
+  if (p.scheme === "free") return 0;
   const book = p.book_mode === "separate" ? p.book_fee : 0;
   const course =
     p.scheme === "monthly"
       ? (p.monthly_amount ?? 0) * (p.months ?? 0)
       : p.scheme === "hourly"
         ? (p.hourly_rate ?? 0) * (p.hours ?? levelHours ?? 0)
-        : p.scheme === "free"
-          ? 0
-          : p.instalments.reduce((s, l) => s + (Number(l.amount) || 0), 0);
+        : p.instalments.reduce((s, l) => s + (Number(l.amount) || 0), 0);
   return p.registration_fee + book + course;
 }
 
@@ -151,8 +154,10 @@ export function planTotal(p: FeePlan, levelHours?: number | null): number {
 export function previewLines(
   p: FeePlan,
   courseStart: string,
-  today = new Date().toISOString().slice(0, 10),
+  today = isoDate(),
+  levelHours?: number | null,
 ): { label: string; amount: number; due: string }[] {
+  if (p.scheme === "free") return [];
   const start = courseStart > today ? courseStart : today;
   const add = (d: string, days: number) => {
     const x = new Date(`${d}T00:00:00Z`);
@@ -161,7 +166,10 @@ export function previewLines(
   };
   const addMonths = (d: string, m: number) => {
     const x = new Date(`${d}T00:00:00Z`);
-    x.setUTCMonth(x.getUTCMonth() + m);
+    // PostgreSQL month intervals clamp to the final day of a shorter month.
+    const day = x.getUTCDate();
+    x.setUTCMonth(x.getUTCMonth() + m + 1, 0);
+    x.setUTCDate(Math.min(day, x.getUTCDate()));
     return x.toISOString().slice(0, 10);
   };
   const out: { label: string; amount: number; due: string }[] = [];
@@ -179,10 +187,10 @@ export function previewLines(
   else if (p.scheme === "hourly")
     out.push({
       label: "hours",
-      amount: (p.hourly_rate ?? 0) * (p.hours ?? 0),
+      amount: (p.hourly_rate ?? 0) * (p.hours ?? levelHours ?? 0),
       due: add(start, p.instalments[0]?.due_days ?? 0),
     });
-  else if (p.scheme !== "free")
+  else
     p.instalments.forEach((l, i) =>
       out.push({
         label: l.label || `${i + 1}`,

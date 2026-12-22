@@ -1,5 +1,5 @@
 import { supabase } from '@/lib/supabase';
-import { isIsoDate } from '@/lib/format';
+import { isoDate, isIsoDate } from '@/lib/format';
 import { unwrap } from '@/lib/useAsync';
 
 export interface Person {
@@ -339,7 +339,7 @@ export async function addPriorCertificate(centreId: string, studentId: string, c
 
 /** Validate the contact phone and any prior certificates entered. */
 export function detailsValid(d: StudentDetails, certs: PriorCertificate[]): boolean {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = isoDate();
   return (
     contactPhoneValid(d.contact_phone) &&
     contactPhoneValid(d.secondary_contact_phone) &&

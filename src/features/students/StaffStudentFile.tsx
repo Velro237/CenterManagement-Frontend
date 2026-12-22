@@ -19,7 +19,7 @@ import { FeesSection } from '@/features/finance/FeesSection';
 import { TransferCard } from '@/features/gaps/TransferCard';
 import { AvatarPicker } from '@/features/profile/AvatarPicker';
 import { NoSmartphoneToggle } from '@/features/settings/NoSmartphoneToggle';
-import { useRight, useRights } from '@/features/staff/useRights';
+import { useRights } from '@/features/staff/useRights';
 import { DocumentsSection } from '@/features/students/DocumentsSection';
 import { GuardiansSection } from '@/features/students/GuardiansSection';
 import { HistorySection } from '@/features/students/HistorySection';
@@ -74,7 +74,8 @@ export default function StaffFile({
   const parentsModule = useModule('parents');
   const parentsPolicy = useSetting<string>('parents', 'none');
   const casesOn = useModule('contracts');
-  const canEditStudents = useRight('students');
+  const canEditStudents = rights.students;
+  const [saving, setSaving] = useState(false);
   const [enrolOpen, setEnrolOpen] = useState(false);
   const classes = useAsync(() => listClasses(centreId!), [centreId], !!centreId && enrolOpen);
   const [classId, setClassId] = useState('');
@@ -89,6 +90,7 @@ export default function StaffFile({
   const b = f?.balance;
   const seesFinance = f?.sees_finance ?? (rights.finance || rights.fees || rights.payments);
   const activeCourses = (f?.courses ?? []).filter((c) => c.status === 'active');
+  const availableClasses = (classes.data ?? []).filter((c) => c.status !== 'finished' && (!c.end_date || c.end_date >= isoDate()) && !activeCourses.some((a) => a.class_id === c.id));
   const nextExam = f?.upcoming_exams[0];
   const avg = f ? (activeCourses.find((c) => c.result?.running_pct != null)?.result?.running_pct ?? averagePct(f.grades)) : null;
   const nextDue = (f?.fees ?? []).find((x) => x.balance > 0);
@@ -147,9 +149,9 @@ export default function StaffFile({
               {t('fees.collect')}
             </Button>
           ) : null}
-          <Button mode="outlined" icon="plus" testID="student-enrol" onPress={() => setEnrolOpen(true)}>
+          {canEditStudents ? <Button mode="outlined" icon="plus" testID="student-enrol" onPress={() => { setClassId(''); setEnrolError(null); setEnrolOpen(true); }}>
             {t('students.enrol')}
-          </Button>
+          </Button> : null}
           {seesFinance && rights.fees ? (
             <Button mode="outlined" icon="receipt-text-plus-outline" testID="student-add-fee" onPress={() => setFeeOpen(true)}>
               {t('students.add_fee')}
@@ -196,14 +198,14 @@ export default function StaffFile({
           {f.guardians.length ? <GuardianContacts f={f} /> : null}
           <ContactPerson f={f} />
           <DetailsPanel f={f} canEdit={canEditStudents} />
-          <Panel title={t('sfile.account')} icon="account-cog-outline" testID="student-admin">
+          {canEditStudents ? <Panel title={t('sfile.account')} icon="account-cog-outline" testID="student-admin">
             <NoSmartphoneToggle studentId={p.id} centreId={centreId!} />
             {p.phone || p.email ? (
               <View style={{ alignSelf: 'flex-start' }}>
                 <LoginAccessButton profileId={p.id} centreId={centreId!} name={p.full_name} phone={p.phone} hasLogin={!!p.user_id} onDone={reload} testID="student-access" />
               </View>
             ) : null}
-          </Panel>
+          </Panel> : null}
           {role === 'owner' ? <TransferCard centreId={centreId!} studentId={p.id} onDone={reload} /> : null}
         </>
       ) : null}
@@ -271,7 +273,7 @@ export default function StaffFile({
 
       {/* ------------------------------------------------------------------ dialogs */}
       <Portal>
-        <Dialog visible={enrolOpen} onDismiss={() => setEnrolOpen(false)}>
+        <Dialog visible={enrolOpen && !!canEditStudents} dismissable={!saving} onDismiss={() => setEnrolOpen(false)}>
           <Dialog.Title>{t('students.enrol')}</Dialog.Title>
           <Dialog.Content>
             <Picker
@@ -279,8 +281,10 @@ export default function StaffFile({
               label={t('common.class')}
               value={classId}
               onChange={setClassId}
-              options={(classes.data ?? []).map((c) => ({ value: c.id, label: withLevel(levelLabel(t, c.level), c.name) }))}
+              options={availableClasses.map((c) => ({ value: c.id, label: withLevel(levelLabel(t, c.level), c.name) }))}
             />
+            {classes.loading ? <Loading /> : !classes.error && !availableClasses.length ? <HelperText type="info">{t('classes.no_classes')}</HelperText> : null}
+            {classes.error ? <ErrorView error={classes.error} onRetry={classes.reload} /> : null}
             {enrolError ? (
               <HelperText type="error" testID="enrol-error">
                 {enrolError}
@@ -288,18 +292,23 @@ export default function StaffFile({
             ) : null}
           </Dialog.Content>
           <Dialog.Actions>
-            <Button onPress={() => setEnrolOpen(false)}>{t('common.cancel')}</Button>
+            <Button disabled={saving} onPress={() => setEnrolOpen(false)}>{t('common.cancel')}</Button>
             <Button
               testID="enrol-confirm"
-              disabled={!classId}
+              loading={saving} disabled={saving || !availableClasses.some((c) => c.id === classId) || classes.loading || !!classes.error}
               onPress={async () => {
+                if (saving) return;
+                setSaving(true);
                 setEnrolError(null);
                 try {
                   await enrolStudent(p.id, classId);
+                  setClassId('');
                   setEnrolOpen(false);
                   changed();
                 } catch (e) {
                   setEnrolError(errorText(t, e));
+                } finally {
+                  setSaving(false);
                 }
               }}
             >
@@ -307,7 +316,7 @@ export default function StaffFile({
             </Button>
           </Dialog.Actions>
         </Dialog>
-        <Dialog visible={feeOpen} onDismiss={() => setFeeOpen(false)}>
+        <Dialog visible={feeOpen && !!rights.fees} dismissable={!saving} onDismiss={() => setFeeOpen(false)}>
           <Dialog.Title>{t('students.add_fee')}</Dialog.Title>
           <Dialog.Content style={{ gap: 8 }}>
             <Picker
@@ -321,10 +330,12 @@ export default function StaffFile({
             {feeError ? <HelperText type="error">{feeError}</HelperText> : null}
           </Dialog.Content>
           <Dialog.Actions>
-            <Button onPress={() => setFeeOpen(false)}>{t('common.cancel')}</Button>
+            <Button disabled={saving} onPress={() => setFeeOpen(false)}>{t('common.cancel')}</Button>
             <Button
-              disabled={!fee.amount}
+              loading={saving} disabled={saving || Number(fee.amount) <= 0 || !Number.isSafeInteger(Number(fee.amount))}
               onPress={async () => {
+                if (saving) return;
+                setSaving(true);
                 setFeeError(null);
                 try {
                   await addFee(centreId!, p.id, fee.type, Number(fee.amount), fee.label || t(`fee.${fee.type}`), isoDate());
@@ -333,6 +344,8 @@ export default function StaffFile({
                   changed();
                 } catch (e) {
                   setFeeError(errorText(t, e));
+                } finally {
+                  setSaving(false);
                 }
               }}
             >

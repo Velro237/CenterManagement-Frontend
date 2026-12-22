@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { FlatList, Platform, StyleSheet, View } from 'react-native';
 import { Button, FAB, List } from 'react-native-paper';
 
-import { listClasses } from '@/api/classes';
+import { listClasses, listLevels } from '@/api/classes';
 import { listStudentsFiltered, NO_STUDENT_FILTER, type StudentFilter } from '@/api/listFilters';
 import { listStudentBalances } from '@/api/students';
 import type { StudentRow } from '@/api/types';
@@ -14,11 +14,11 @@ import { Avatar, EmptyState, ErrorView, Loading, StatusChip } from '@/components
 import { Picker } from '@/features/common/Picker';
 import { distinctOptions } from '@/lib/filters';
 import { levelLabel, withLevel } from '@/lib/levels';
-import { PAGE_SIZE } from '@/config';
+import { usePages } from '@/lib/usePages';
 import { useAsync, useReloadOnReturn } from '@/lib/useAsync';
 import { formatXAF } from '@/lib/format';
 import { MAX_CONTENT_WIDTH, palette, radius, shadow } from '@/theme';
-import { useRight } from '@/features/staff/useRights';
+import { useRights } from '@/features/staff/useRights';
 
 export default function StudentsTab() {
   const { centreId } = useActive();
@@ -27,15 +27,13 @@ export default function StudentsTab() {
 
 function StudentDirectory({ centreId }: { centreId: string | null }) {
   const { t } = useTranslation();
-  const canCreate = useRight('students');
+  const rights = useRights();
+  const canCreate = rights.students;
+  const seeFinance = rights.finance || rights.payments || rights.fees;
   const [search, setSearch] = useState('');
   const [query, setQuery] = useState('');
-  const [page, setPage] = useState(0);
-  const [extra, setExtra] = useState<StudentRow[]>([]);
   const [filter, setFilterState] = useState<StudentFilter>(NO_STUDENT_FILTER);
   const applySearch = useCallback((value: string) => {
-    setExtra([]);
-    setPage(0);
     setQuery(value.trim());
   }, []);
   useEffect(() => {
@@ -43,33 +41,29 @@ function StudentDirectory({ centreId }: { centreId: string | null }) {
     const timer = setTimeout(() => applySearch(search), 250);
     return () => clearTimeout(timer);
   }, [search, query, applySearch]);
-  const filterKey = JSON.stringify(filter);
-  const state = useAsync(() => listStudentsFiltered(centreId!, query, filter, 0), [centreId, query, filterKey], !!centreId);
+  const effective = seeFinance ? filter : { ...filter, pay: null };
+  const { state, rows, hasMore, loadingMore, moreError, loadMore } = usePages<StudentRow>(
+    (page) => listStudentsFiltered(centreId!, query, effective, page), [centreId, query, effective], !!centreId, (s) => s.student_id,
+  );
   useReloadOnReturn(state.reload, useFocusEffect);
   const classes = useAsync(() => listClasses(centreId!), [centreId], !!centreId);
+  const levels = useAsync(() => listLevels(centreId!), [centreId], !!centreId);
+  useReloadOnReturn(classes.reload, useFocusEffect);
+  useReloadOnReturn(levels.reload, useFocusEffect);
   const classOptions = useMemo(
-    () => [{ value: '__all', label: t('common.all') }, ...(classes.data ?? []).filter((c) => c.status !== 'finished').map((c) => ({ value: c.id, label: withLevel(levelLabel(t, c.level), c.name) }))],
-    [classes.data, t],
+    () => [{ value: '__all', label: t('common.all') }, ...(classes.data ?? []).filter((c) => c.status !== 'finished' && (!filter.levelId || filter.levelId === c.level_id)).map((c) => ({ value: c.id, label: withLevel(levelLabel(t, c.level), c.name) }))],
+    [classes.data, filter.levelId, t],
   );
-  const levelOptions = useMemo(() => distinctOptions(classes.data ?? [], (c) => ({ value: c.level_id, label: levelLabel(t, c.level) })), [classes.data, t]);
+  const levelOptions = useMemo(() => levels.data?.length ? levels.data.map((l) => ({ value: l.id, label: levelLabel(t, l) })) : distinctOptions(classes.data ?? [], (c) => ({ value: c.level_id, label: levelLabel(t, c.level) })), [levels.data, classes.data, t]);
   const setFilter = (patch: Partial<StudentFilter>) => {
-    setExtra([]);
-    setPage(0);
     setFilterState((f) => ({ ...f, ...patch }));
   };
-  const active = countActive(filter.status, filter.classId, filter.levelId, filter.pay);
+  const active = countActive(filter.status, filter.classId, filter.levelId, effective.pay);
 
-  const loadMore = async () => {
-    const next = page + 1;
-    const rows = await listStudentsFiltered(centreId!, query, filter, next);
-    setExtra((e) => [...e, ...rows]);
-    setPage(next);
-  };
-  const rows = [...(state.data ?? []), ...extra];
   const ids = rows.map((r) => r.student_id).join(',');
-  const balances = useAsync(() => listStudentBalances(centreId!, ids ? ids.split(',') : []), [centreId, ids], !!centreId && !!ids);
-  const hasMore = (state.data?.length ?? 0) + extra.length >= (page + 1) * PAGE_SIZE;
+  const balances = useAsync(() => listStudentBalances(centreId!, ids ? ids.split(',') : []), [centreId, ids], !!centreId && !!ids && !!seeFinance);
 
+  useReloadOnReturn(balances.reload, useFocusEffect);
   return (
     <View style={styles.root}>
       <View style={styles.inner}>
@@ -94,7 +88,7 @@ function StudentDirectory({ centreId }: { centreId: string | null }) {
             onChange={(v) => setFilter({ status: v })}
             options={(['active', 'invited', 'suspended'] as const).map((v) => ({ value: v, label: t(`staff.status.${v}`) }))}
           />
-          <ChipFilter label={t('common.level')} testID="students-filter-level" value={filter.levelId} onChange={(v) => setFilter({ levelId: v })} options={levelOptions} />
+          <ChipFilter label={t('common.level')} testID="students-filter-level" value={filter.levelId} onChange={(v) => setFilter({ levelId: v, classId: null })} options={levelOptions} />
           <Picker
             label={t('common.class')}
             testID="students-filter-class"
@@ -102,13 +96,13 @@ function StudentDirectory({ centreId }: { centreId: string | null }) {
             options={classOptions}
             onChange={(v) => setFilter({ classId: v === '__all' ? null : v })}
           />
-          <ChipFilter
+          {seeFinance ? <ChipFilter
             label={t('filters.payment_state')}
             testID="students-filter-pay"
             value={filter.pay}
             onChange={(v) => setFilter({ pay: v })}
             options={(['overdue', 'open', 'paid'] as const).map((v) => ({ value: v, label: t(`filters.pay.${v}`) }))}
-          />
+          /> : null}
         </FilterBar>
         {state.error ? <ErrorView error={state.error} onRetry={state.reload} /> : null}
         {!state.data && !state.error ? <Loading /> : null}
@@ -152,7 +146,7 @@ function StudentDirectory({ centreId }: { centreId: string | null }) {
             }}
             ListFooterComponent={
               hasMore && rows.length > 0 ? (
-                <Button onPress={() => void loadMore()} style={styles.more}>
+                moreError ? <ErrorView error={moreError} onRetry={loadMore} /> : <Button loading={loadingMore} disabled={loadingMore || state.loading} onPress={() => void loadMore()} style={styles.more}>
                   {t('common.load_more')}
                 </Button>
               ) : undefined

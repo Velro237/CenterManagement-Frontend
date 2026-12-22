@@ -534,7 +534,6 @@
     "sample": "Beispieldaten – beim Anbieter prüfen",
     "source": "Quelle",
     "reg": {
-    "create_intake": "Neue Rentrée anlegen",
       "open": "Anmeldung offen",
       "closing": "Anmeldeschluss naht",
       "not_open": "Anmeldung bald",
@@ -1061,6 +1060,7 @@
     "disclaimer": "Kursbescheinigung des Sprachzentrums. Dies ist kein offizielles Prüfungszertifikat."
   },
   "offline": {
+    "legacy": "Auf diesem Gerät sind ältere Offline-Vorgänge ohne Kontozuordnung gespeichert. Bitte vor einer erneuten Eingabe mit der Leitung klären.",
     "pending_one": "{{count}} Aktion wartet auf Verbindung",
     "pending_other": "{{count}} Aktionen warten auf Verbindung",
     "retry": "Erneut versuchen",
@@ -3333,6 +3333,7 @@
     "over_capacity": "Mehr Lernende als Plätze"
   },
   "reg": {
+    "create_intake": "Neue Rentrée anlegen",
     "title": "Einschreibung",
     "level_hint": "Zuerst das Niveau wählen (Einstufung), dann die Rentrée oder den Kurs.",
     "no_levels": "Noch keine Niveaus im Zentrum. Der Inhaber legt sie unter Klassen → Niveaus an.",

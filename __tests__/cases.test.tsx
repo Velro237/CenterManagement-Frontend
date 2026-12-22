@@ -20,7 +20,7 @@ import { renderWithProviders } from './test-utils';
 
 let mockCase: CaseFile;
 jest.mock('@/lib/supabase', () => ({ supabase: {} }));
-jest.mock('expo-router', () => ({ router: { push: jest.fn() }, Stack: { Screen: () => null }, useLocalSearchParams: () => ({ id: 'f1' }) }));
+jest.mock('expo-router', () => ({ useFocusEffect: jest.fn(), router: { push: jest.fn() }, Stack: { Screen: () => null }, useLocalSearchParams: () => ({ id: 'f1' }) }));
 jest.mock('expo-image-picker', () => ({ launchImageLibraryAsync: jest.fn() }));
 jest.mock('expo-document-picker', () => ({ getDocumentAsync: jest.fn() }));
 jest.mock('@/lib/upload', () => ({ uploadFile: jest.fn() }));

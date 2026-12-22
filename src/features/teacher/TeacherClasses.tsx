@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { List } from 'react-native-paper';
@@ -6,13 +6,14 @@ import { List } from 'react-native-paper';
 import { formatSchedule, listClasses } from '@/api/classes';
 import { useActive } from '@/auth/AuthProvider';
 import { AsyncView, EmptyState, Screen } from '@/components/ui';
-import { useAsync } from '@/lib/useAsync';
+import { useAsync, useReloadOnReturn } from '@/lib/useAsync';
 import { levelLabel, withLevel } from '@/lib/levels';
 
 export function TeacherClasses() {
   const { t } = useTranslation();
   const { centreId } = useActive();
   const state = useAsync(() => listClasses(centreId!), [centreId], !!centreId);
+  useReloadOnReturn(state.reload, useFocusEffect);
   return (
     <Screen refreshing={state.loading} onRefresh={state.reload} testID="teacher-classes">
       <AsyncView state={state}>

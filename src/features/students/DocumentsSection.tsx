@@ -173,11 +173,11 @@ export function DocumentsSection({
           )}
         />
       ))}
-      <Row>
+      <Row style={{ flexWrap: 'wrap' }}>
         <Picker label={t('students.document_type')} value={type} onChange={setType} options={DOC_TYPES.map((v) => ({ value: v, label: docLabel(v) }))} />
         <TextInput dense mode="outlined" style={{ flex: 1, minWidth: 160 }} label={t('students.document_title')} value={title} onChangeText={setTitle} />
       </Row>
-      <Row>
+      <Row style={{ flexWrap: 'wrap' }}>
         <Button icon="camera" mode="outlined" testID="doc-upload-photo" onPress={() => void pick(true)} disabled={busy} loading={busy}>
           {t('students.upload_photo')}
         </Button>

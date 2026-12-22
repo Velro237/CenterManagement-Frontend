@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, List, SegmentedButtons } from 'react-native-paper';
@@ -9,7 +9,7 @@ import { ChipFilter, countActive, FilterBar } from '@/components/filters';
 import { AsyncView, EmptyState, Screen } from '@/components/ui';
 import { distinctOptions, matchesSearch, timingOf, type Timing } from '@/lib/filters';
 import { formatDate } from '@/lib/format';
-import { useAsync } from '@/lib/useAsync';
+import { useAsync, useReloadOnReturn } from '@/lib/useAsync';
 import { languagesOf, levelLabel, withLevel } from '@/lib/levels';
 import { useRight } from '@/features/staff/useRights';
 import { LevelsEditor } from './LevelsEditor';
@@ -23,6 +23,7 @@ export function StaffClasses() {
   const canSchedule = role === 'owner' || (role === 'front_desk' && scheduleRight);
   const [view, setView] = useState<'classes' | 'intakes' | 'levels'>('classes');
   const state = useAsync(() => listClasses(centreId!), [centreId], !!centreId);
+  useReloadOnReturn(state.reload, useFocusEffect);
   const [lang, setLang] = useState<string | null>(null);
   const [q, setQ] = useState('');
   const [level, setLevel] = useState<string | null>(null);

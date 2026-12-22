@@ -18,6 +18,7 @@ import {
 import {
   AsyncView,
   EmptyState,
+  ErrorView,
   Row,
   Screen,
   SectionTitle,
@@ -26,15 +27,16 @@ import {
 } from "@/components/ui";
 import { matchesSearch, periodRange, type Period } from "@/lib/filters";
 import { formatDate, formatXAF } from "@/lib/format";
-import { offlineQueue } from "@/lib/offline";
+import { useOfflineQueue } from "@/lib/offline";
 import type { Job } from "@/lib/offlineQueue";
 import { openUrl } from "@/lib/open";
 import { useAsync, useReloadOnReturn } from "@/lib/useAsync";
 import { useRightStatus } from "@/features/staff/useRights";
-import { PAGE_SIZE } from "@/config";
+import { usePages } from "@/lib/usePages";
 
 export default function FinanceTab() {
   const { t } = useTranslation();
+  const offlineQueue = useOfflineQueue();
   const { centreId, role } = useActive();
   const deskPay = useModule("front_desk_payments");
   const isOwner = role === "owner";
@@ -67,8 +69,10 @@ export default function FinanceTab() {
   const [pQuery, setPQuery] = useState("");
   const [pMethod, setPMethod] = useState<PaymentMethod | null>(null);
   const [pPeriod, setPPeriod] = useState<Period>("all");
-  const [pPage, setPPage] = useState(0);
-  const [pExtra, setPExtra] = useState<PaymentRow[]>([]);
+  useEffect(() => {
+    const timer = setTimeout(() => setPQuery(pSearch.trim()), 250);
+    return () => clearTimeout(timer);
+  }, [pSearch]);
   const pFilter = useMemo(() => {
     const r = periodRange(pPeriod);
     return {
@@ -78,25 +82,13 @@ export default function FinanceTab() {
       to: r?.[1] ?? null,
     };
   }, [pQuery, pMethod, pPeriod]);
-  const payments = useAsync(
-    () => listPaymentsFiltered(centreId!, pFilter, 0),
+  const { state: payments, rows: paymentRows, hasMore: paymentsMore, loadMore: loadMorePayments, moreError, loadingMore } = usePages<PaymentRow>(
+    (page) => listPaymentsFiltered(centreId!, pFilter, page),
     [centreId, pFilter],
-    !!centreId && view === "payments",
+    !!centreId && view === "payments" && seeFinance,
+    (p) => p.id,
   );
   useReloadOnReturn(payments.reload, useFocusEffect);
-  const resetPaging = () => {
-    setPPage(0);
-    setPExtra([]);
-  };
-  const paymentRows = [...(payments.data ?? []), ...pExtra];
-  const paymentsMore =
-    (payments.data?.length ?? 0) + pExtra.length >= (pPage + 1) * PAGE_SIZE;
-  const loadMorePayments = async () => {
-    const next = pPage + 1;
-    const more = await listPaymentsFiltered(centreId!, pFilter, next);
-    setPExtra((e) => [...e, ...more]);
-    setPPage(next);
-  };
   const summary = useAsync(
     () => getOwnerDashboard(centreId!),
     [centreId],
@@ -120,7 +112,7 @@ export default function FinanceTab() {
     return () => {
       unsub();
     };
-  }, []);
+  }, [offlineQueue]);
 
   const buttons = [
     {
@@ -198,7 +190,7 @@ export default function FinanceTab() {
           </>
         ) : null}
       </Row>
-      {pending.length ? (
+      {pending.length && deskPay ? (
         <Card
           mode="outlined"
           testID="pending-payments"
@@ -242,7 +234,7 @@ export default function FinanceTab() {
         onValueChange={(v) => setView(v as typeof view)}
         buttons={buttons}
       />
-      {view === "overdue" && seeFinanceState === false ? (
+      {seeFinanceState === false ? (
         <EmptyState icon="lock-outline" title={t("errors.right_missing")} />
       ) : null}
       {view === "overdue" && seeFinance ? (
@@ -332,7 +324,7 @@ export default function FinanceTab() {
           }
         </AsyncView>
       ) : null}
-      {view === "payments" ? (
+      {view === "payments" && seeFinance ? (
         <>
           <FilterBar
             testID="payments-filters"
@@ -341,17 +333,14 @@ export default function FinanceTab() {
             onSearch={(v) => {
               setPSearch(v);
               if (!v) {
-                resetPaging();
                 setPQuery("");
               }
             }}
             onSubmit={() => {
-              resetPaging();
-              setPQuery(pSearch);
+              setPQuery(pSearch.trim());
             }}
             active={countActive(pMethod, pPeriod)}
             onReset={() => {
-              resetPaging();
               setPMethod(null);
               setPPeriod("all");
             }}
@@ -359,7 +348,7 @@ export default function FinanceTab() {
               payments.data
                 ? paymentsMore
                   ? `${paymentRows.length}+`
-                  : `${paymentRows.length} · ${formatXAF(paymentRows.reduce((s, p) => s + Number(p.amount), 0))}`
+                  : `${paymentRows.length} · ${formatXAF(paymentRows.reduce((s, p) => p.provider_status === 'paid' ? s + Number(p.amount) : s, 0))}`
                 : undefined
             }
           >
@@ -368,7 +357,6 @@ export default function FinanceTab() {
               testID="payments-filter-method"
               value={pMethod}
               onChange={(v) => {
-                resetPaging();
                 setPMethod(v);
               }}
               options={(
@@ -382,7 +370,6 @@ export default function FinanceTab() {
               testID="payments-filter-period"
               value={pPeriod}
               onChange={(p) => {
-                resetPaging();
                 setPPeriod(p);
               }}
             />
@@ -401,14 +388,17 @@ export default function FinanceTab() {
                       key={p.id}
                       testID="payment-row"
                       title={`${p.student?.full_name ?? ""} · ${formatXAF(p.amount)}`}
-                      description={`${formatDate(p.paid_at)} · ${t(`payment.method_${p.method}`, { defaultValue: p.method })} · ${p.fee?.label ?? p.purpose}${p.reference ? ` · ${p.reference}` : ""}`}
+                      descriptionNumberOfLines={3}
+                      description={`${t('payfees.result.' + p.provider_status)} · ${formatDate(p.paid_at)} · ${t(`payment.method_${p.method}`, { defaultValue: p.method })} · ${p.fee?.label ?? p.purpose}${p.reference ? ` · ${p.reference}` : ""}`}
                       left={(pp) => <List.Icon {...pp} icon="cash-check" />}
-                      onPress={() => router.push(`/student/${p.student_id}`)}
+                      onPress={() => router.push({ pathname: "/student/[id]", params: { id: p.student_id, tab: "payments" } })}
                     />
                   ))}
-                  {paymentsMore ? (
+                  {moreError ? <ErrorView error={moreError} onRetry={loadMorePayments} /> : paymentsMore ? (
                     <Button
                       onPress={() => void loadMorePayments()}
+                      loading={loadingMore}
+                      disabled={loadingMore || payments.loading}
                       testID="payments-more"
                     >
                       {t("common.load_more")}

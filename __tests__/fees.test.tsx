@@ -40,7 +40,18 @@ describe('fee plan rules (same as the server)', () => {
     expect(lines.map((l) => l.due)).toEqual(['2027-01-01', '2027-01-10', '2027-02-09']);
     const late = previewLines(plan({ instalments: [{ amount: 1, due_days: 0 }] }), '2026-12-01', '2027-01-05');
     expect(late[0].due).toBe('2027-01-05'); // a student joining late is not overdue on day one
-    expect(previewLines(plan({ scheme: 'monthly', monthly_amount: 5, months: 2 }), '2027-01-31', '2027-01-01').map((l) => l.due)).toEqual(['2027-01-31', '2027-03-03']);
+    expect(previewLines(plan({ scheme: 'monthly', monthly_amount: 5, months: 2 }), '2027-01-31', '2027-01-01').map((l) => l.due)).toEqual(['2027-01-31', '2027-02-28']);
+  });
+
+  it('keeps anniversaries in short months and matches database limits', () => {
+    const monthly = plan({ scheme: 'monthly', monthly_amount: 15, months: 3 });
+    expect(previewLines(monthly, '2028-01-31', '2028-01-01').map((l) => l.due)).toEqual(['2028-01-31', '2028-02-29', '2028-03-31']);
+    expect(validatePlan({ ...monthly, months: 37 })).toBe('fees.errors.monthly');
+    expect(validatePlan(plan({ scheme: 'hourly', hourly_rate: 100, hours: 2001 }))).toBe('fees.errors.hourly');
+    expect(validatePlan(plan({ instalments: [{ amount: 1, due_days: -61 }] }))).toBe('fees.errors.line');
+    expect(parseDue('31-02-2027')).toEqual({});
+    expect(parseDue('10-10-')).toEqual({});
+    expect(planTotal(plan({ scheme: 'free', registration_fee: 1200, book_mode: 'separate', book_fee: 10 }))).toBe(0);
   });
 
   it('reads due inputs as days or a date', () => {

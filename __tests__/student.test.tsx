@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import React from 'react';
 
 import * as studentApi from '@/api/student';
+import { makeQueue, OfflineContext } from '@/lib/offline';
 import { LevelPass } from '@/features/student/LevelPass';
 import { StudentAssignment } from '@/features/student/StudentAssignment';
 import { PassCard } from '@/features/student/StudentHome';
@@ -99,7 +100,7 @@ describe('StudentAssignment', () => {
   });
 
   it('refuses an empty submission', async () => {
-    await renderWithProviders(<StudentAssignment id="a1" />);
+    await renderWithProviders(<OfflineContext.Provider value={makeQueue('test-student')}><StudentAssignment id="a1" /></OfflineContext.Provider>);
     await fireEvent.press(await screen.findByTestId('submission-submit'));
     expect(await screen.findByTestId('submission-error')).toHaveTextContent(/Écrivez une réponse/);
     expect(api.saveSubmission).not.toHaveBeenCalled();
@@ -107,7 +108,7 @@ describe('StudentAssignment', () => {
 
   it('submits a text answer with a recorded audio', async () => {
     const { uploadFile } = jest.requireMock('@/lib/upload');
-    await renderWithProviders(<StudentAssignment id="a1" />);
+    await renderWithProviders(<OfflineContext.Provider value={makeQueue('test-student')}><StudentAssignment id="a1" /></OfflineContext.Provider>);
     expect(await screen.findByText('Écrivez 80 mots.')).toBeTruthy();
     await fireEvent.changeText(screen.getByTestId('submission-text'), 'Lieber Paul, ich wohne in Yaoundé.');
     await fireEvent.press(screen.getByTestId('audio-record'));

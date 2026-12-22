@@ -14,37 +14,46 @@ function toError(e: unknown): Error {
 
 /** Minimal data-loading hook (no cache). Re-runs when `key` changes. */
 export function useAsync<T>(fn: () => Promise<T>, deps: unknown[], enabled = true): AsyncState<T> {
-  const [data, setData] = useState<T | undefined>(undefined);
-  const [error, setError] = useState<Error | undefined>(undefined);
-  const [loading, setLoading] = useState<boolean>(enabled);
+  const key = enabled ? JSON.stringify(deps) : null;
+  const [result, setResult] = useState<{ key: string; data?: T; error?: Error; loading: boolean }>();
   const seq = useRef(0);
   const fnRef = useRef(fn);
+  const currentKey = useRef<string | null>(null);
   useEffect(() => {
     fnRef.current = fn;
+    currentKey.current = key;
   });
-  const key = JSON.stringify(deps);
 
   const reload = useCallback(async () => {
-    if (!enabled) return;
+    if (key === null || key !== currentKey.current) return;
     const id = ++seq.current;
     await Promise.resolve();
-    setLoading(true);
-    setError(undefined);
+    if (id !== seq.current) return;
+    setResult((prev) => ({ key, data: prev?.key === key ? prev.data : undefined, loading: true }));
     try {
-      const r = await fnRef.current();
-      if (id === seq.current) setData(r);
+      const data = await fnRef.current();
+      if (id === seq.current) setResult({ key, data, loading: false });
     } catch (e) {
-      if (id === seq.current) setError(toError(e));
-    } finally {
-      if (id === seq.current) setLoading(false);
+      if (id === seq.current) setResult((prev) => ({ key, data: prev?.key === key ? prev.data : undefined, error: toError(e), loading: false }));
     }
-  }, [enabled]);
+  }, [key]);
 
   useEffect(() => {
-    void Promise.resolve().then(reload);
-  }, [reload, key]);
+    void reload();
+    // Invalidate all outstanding requests, including later manual reloads.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    return () => { seq.current++; };
+  }, [reload]);
 
-  return { data, error, loading, reload, setData };
+  const setData = useCallback((data: T | undefined) => {
+    if (key !== null && key === currentKey.current) {
+      seq.current++;
+      setResult({ key, data, loading: false });
+    }
+  }, [key]);
+  // Never expose the previous person's data while the next request is in flight.
+  const current = result?.key === key ? result : undefined;
+  return { data: current?.data, error: current?.error, loading: current?.loading ?? enabled, reload, setData };
 }
 
 /** Throw Supabase errors as Error instances. */
@@ -53,13 +62,7 @@ export function unwrap<T>(res: { data: T | null; error: { message: string } | nu
   return res.data as T;
 }
 
-/** Reload whenever the screen gains focus (e.g. after returning from the pass purchase). */
-export function useReloadOnFocus(reload: () => Promise<void>, useFocus: (cb: () => void) => void) {
-  const cb = useCallback(() => {
-    void reload();
-  }, [reload]);
-  useFocus(cb);
-}
+export const useReloadOnFocus = useReloadOnReturn;
 
 /**
  * Reload when the screen gains focus again (not on the first focus, the initial load already ran).
@@ -67,14 +70,12 @@ export function useReloadOnFocus(reload: () => Promise<void>, useFocus: (cb: () 
  */
 export function useReloadOnReturn(reload: () => Promise<void>, useFocus: (cb: () => void) => void) {
   const first = useRef(true);
+  const latest = useRef(reload);
+  useEffect(() => { latest.current = reload; }, [reload]);
   const cb = useCallback(() => {
-    if (first.current) {
-      first.current = false;
-      return;
-    }
-    void reload();
-  }, [reload]);
-  // the ref is read inside the focus callback, never during render
+    if (!first.current) void latest.current();
+    first.current = false;
+  }, []);
   // eslint-disable-next-line react-hooks/refs
   useFocus(cb);
 }

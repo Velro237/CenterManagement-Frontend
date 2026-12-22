@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
@@ -13,7 +13,7 @@ import { AsyncView, EmptyState, Panel } from '@/components/ui';
 import { distinctOptions, matchesSearch, timingOf } from '@/lib/filters';
 import { Picker } from '@/features/common/Picker';
 import { formatDate, formatTime, isoDateFromToday } from '@/lib/format';
-import { useAsync } from '@/lib/useAsync';
+import { useAsync, useReloadOnReturn } from '@/lib/useAsync';
 import { levelLabel, withLevel } from '@/lib/levels';
 import { DateInput } from '@/components/DateInput';
 import { errorText } from '@/lib/errors';
@@ -70,6 +70,9 @@ export function CentreExamsList() {
   const exams = useAsync(() => listCentreExams(centreId!), [centreId], !!centreId);
   const classes = useAsync(() => listClasses(centreId!), [centreId], !!centreId);
   const scale = useAsync(() => centrePassRule(centreId!), [centreId], !!centreId);
+  useReloadOnReturn(exams.reload, useFocusEffect);
+  useReloadOnReturn(classes.reload, useFocusEffect);
+  useReloadOnReturn(scale.reload, useFocusEffect);
   const [open, setOpen] = useState(false);
   const [f, setF] = useState({ class_id: '', type: 'partial' as CentreExamRow['type'], date: isoDateFromToday(14), room: '' });
   const [format, setFormat] = useState<ExamFormat>('goethe');

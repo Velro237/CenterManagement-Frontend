@@ -9,7 +9,7 @@ import { AsyncView, Screen, SectionTitle, StatCard, StatGrid, StatusChip } from 
 import { MyReportsCard } from '@/features/reports/MyReportsCard';
 import { NextIntakeCard } from '@/features/intakes/NextIntakeCard';
 import { MyScheduleCard } from '@/features/planning/MyScheduleCard';
-import { formatDate, formatXAF } from '@/lib/format';
+import { isoDate, formatDate, formatXAF } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
 import { errorText } from '@/lib/errors';
 
@@ -104,7 +104,7 @@ export default function ChildScreen() {
             ) : null}
             {d.finance?.next_due ? (
               <Text testID="child-next-due">
-                {t(d.finance.next_due.due_date && d.finance.next_due.due_date < new Date().toISOString().slice(0, 10) ? 'parents.overdue_due' : 'parents.next_due', { label: d.finance.next_due.label ?? '', amount: formatXAF(d.finance.next_due.balance), date: formatDate(d.finance.next_due.due_date) })}
+                {t(d.finance.next_due.due_date && d.finance.next_due.due_date < isoDate() ? 'parents.overdue_due' : 'parents.next_due', { label: d.finance.next_due.label ?? '', amount: formatXAF(d.finance.next_due.balance), date: formatDate(d.finance.next_due.due_date) })}
               </Text>
             ) : null}
 

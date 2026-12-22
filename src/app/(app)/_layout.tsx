@@ -1,5 +1,5 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { Redirect, router, Tabs } from 'expo-router';
+import { Redirect, router, Tabs, useSegments } from 'expo-router';
 import { BottomTabBar } from 'expo-router/js-tabs';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
@@ -19,6 +19,7 @@ import { palette } from '@/theme';
 export default function AppLayout() {
   const { t } = useTranslation();
   const theme = useTheme();
+  const segments: string[] = useSegments();
   const { width } = useWindowDimensions();
   const { ready, session, active, memberships, signOut } = useAuth();
 
@@ -64,11 +65,14 @@ export default function AppLayout() {
     );
   }
 
+  const tab = ALL_TABS.find((key) => key === segments[1]);
+  if (tab && !tabsForRole(active.role, active.modules).includes(tab)) return <Redirect href="/home" />;
   const wide = width >= WIDE_MIN;
   const visible = tabsForRole(active.role, active.modules, wide);
 
   return (
     <Tabs
+      key={active.id}
       backBehavior="history"
       // wide: the side bar ends with who is signed in (profile, sign out) under the tabs
       tabBar={

@@ -34,6 +34,8 @@ export default function LoginScreen() {
   if (ready && session) return <Redirect href="/home" />;
 
   const run = async (fn: () => Promise<void>) => {
+    if (busy) return;
+    setInfo(null);
     setBusy(true);
     setError(null);
     try {
@@ -49,13 +51,13 @@ export default function LoginScreen() {
     run(async () => {
       // e-mail, or phone number of a login created with a start password
       const { error: err } = await supabase.auth.signInWithPassword({ email: loginAddress(email), password });
-      if (err) throw new Error(t('auth.invalid'));
+      if (err) throw err.code === 'invalid_credentials' ? new Error(t('auth.invalid')) : err;
     });
 
   // invitation / forgotten password: a link to /set-password is e-mailed
   const forgot = () =>
     run(async () => {
-      if (!email.trim()) throw new Error(t('auth.forgot_need_email'));
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) throw new Error(t('auth.forgot_need_email'));
       const redirectTo = Platform.OS === 'web' && typeof window !== 'undefined' ? `${window.location.origin}/set-password` : undefined;
       const { error: err } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo });
       if (err) throw err;
@@ -114,7 +116,7 @@ export default function LoginScreen() {
         {SMS_LOGIN ? (
         <SegmentedButtons
           value={mode}
-          onValueChange={(v) => setMode(v as 'phone' | 'email')}
+          onValueChange={(v) => { setError(null); setInfo(null); setMode(v as 'phone' | 'email'); }}
           buttons={[
             { value: 'phone', label: t('auth.with_phone'), icon: 'cellphone' },
             { value: 'email', label: t('auth.with_email'), icon: 'email-outline' },
@@ -159,7 +161,8 @@ export default function LoginScreen() {
               label={t('auth.phone_label')}
               placeholder={t('auth.phone_hint')}
               value={phone}
-              onChangeText={setPhone}
+              onChangeText={(v) => { setPhone(v); setCode(''); setCodeSent(false); setInfo(null); setError(null); }}
+              disabled={busy}
               keyboardType="phone-pad"
               mode="outlined"
               left={<TextInput.Affix text="+237" />}

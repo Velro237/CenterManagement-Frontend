@@ -1,3 +1,4 @@
+import { toDate } from '@/lib/format';
 import { PAGE_SIZE } from '@/config';
 import { studentSearchFilter } from '@/lib/studentSearch';
 import { unwrap } from '@/lib/useAsync';
@@ -35,7 +36,7 @@ export async function listStudentsFiltered(centreId: string, search: string, f: 
   let ids: string[] | null = null;
   if (f.classId) ids = intersect(ids, await studentsInClasses(centreId, [f.classId]));
   if (f.levelId) {
-    const classes = unwrap(await supabase.from('classes').select('id').eq('centre_id', centreId).eq('level_id', f.levelId)) as { id: string }[];
+    const classes = unwrap(await supabase.from('classes').select('id').eq('centre_id', centreId).eq('level_id', f.levelId).is('deleted_at', null)) as { id: string }[];
     ids = intersect(ids, await studentsInClasses(centreId, classes.map((c) => c.id)));
   }
   let notIn: string[] = [];
@@ -76,7 +77,7 @@ export async function listPaymentsFiltered(centreId: string, f: PaymentFilter, p
     .eq('centre_id', centreId);
   if (f.method) q = q.eq('method', f.method);
   if (f.from) q = q.gte('paid_at', new Date(`${f.from}T00:00:00`).toISOString());
-  if (f.to) q = q.lte('paid_at', new Date(`${f.to}T23:59:59.999`).toISOString());
+  if (f.to) q = q.lt('paid_at', new Date(toDate(f.to).setHours(24, 0, 0, 0)).toISOString());
   if (s) q = q.ilike('student.full_name', `%${s}%`);
-  return unwrap(await q.order('paid_at', { ascending: false }).range(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE - 1)) as unknown as PaymentRow[];
+  return unwrap(await q.order('paid_at', { ascending: false }).order('id').range(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE - 1)) as unknown as PaymentRow[];
 }

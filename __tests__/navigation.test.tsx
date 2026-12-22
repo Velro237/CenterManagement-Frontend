@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react-native';
+import { screen, waitFor } from '@testing-library/react-native';
 import { Slot } from 'expo-router';
 import { renderRouter } from 'expo-router/testing-library';
 import React from 'react';
@@ -53,6 +53,12 @@ describe('role-based navigation', () => {
     await renderRouter(routes, { initialUrl: '/home' });
     for (const tab of visible) expect(await screen.findByTestId(`tab-${tab}`)).toBeTruthy();
     for (const tab of hidden) expect(screen.queryByTestId(`tab-${tab}`)).toBeNull();
+  });
+
+  it('redirects an unauthorized finance link to the student home', async () => {
+    mockUseAuth.mockReturnValue(fakeAuth('student'));
+    await renderRouter(routes, { initialUrl: '/finance' });
+    await waitFor(() => expect(screen).toHavePathname('/home'));
   });
 
   it('user without membership sees the "no centre" message', async () => {
