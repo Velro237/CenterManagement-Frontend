@@ -2827,14 +2827,14 @@ isOneToOne: false
                   ]
                 },"receipts": {
                   Row: {
-                    "batch_id": string | null,"centre_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"number": string,"payment_id": string,"pdf_path": string | null,"updated_at": string
+                    "balance_after": number | null,"batch_id": string | null,"centre_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"number": string,"payment_id": string,"pdf_path": string | null,"updated_at": string,"verification_token": string,"void_reason": string | null,"voided_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "batch_id"?: string | null,"centre_id": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"number": string,"payment_id": string,"pdf_path"?: string | null,"updated_at"?: string
+                    "balance_after"?: number | null,"batch_id"?: string | null,"centre_id": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"number": string,"payment_id": string,"pdf_path"?: string | null,"updated_at"?: string,"verification_token"?: string,"void_reason"?: string | null,"voided_at"?: string | null
                   }
                   Update: {
-                    "batch_id"?: string | null,"centre_id"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"number"?: string,"payment_id"?: string,"pdf_path"?: string | null,"updated_at"?: string
+                    "balance_after"?: number | null,"batch_id"?: string | null,"centre_id"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"number"?: string,"payment_id"?: string,"pdf_path"?: string | null,"updated_at"?: string,"verification_token"?: string,"void_reason"?: string | null,"voided_at"?: string | null
                   }
                   Relationships: [
                     {
@@ -3909,15 +3909,17 @@ isOneToOne: false
 "add_payout_account":
 { Args: { "p_centre": string,"p_holder_name": string,"p_operator": string,"p_phone": string,"p_verified_name"?: string }; Returns: Json
                            },
+"add_planned_session":
+{ Args: { "p_class": string,"p_date": string,"p_end": string,"p_room"?: string,"p_start": string }; Returns: Json
+                           },
 "add_prior_certificate":
 { Args: { "p_centre": string,"p_date": string,"p_level": Database["public"]['Enums']["level_code"],"p_provider": string,"p_student": string }; Returns: string
                            },
-"add_planned_session": { Args: { p_class: string; p_date: string; p_start: string; p_end: string; p_room?: string }; Returns: Json };
-"assign_class_teacher": { Args: { p_class: string; p_teacher: string; p_expected_teacher?: string }; Returns: Json };
-"staff_contact_preview": { Args: { p_centre: string; p_phone?: string; p_email?: string }; Returns: Json };
-"add_staff_confirmed": { Args: { p_centre: string; p_full_name: string; p_role: string; p_phone?: string; p_email?: string; p_employment?: Json; p_confirmed_profile?: string }; Returns: Json };
 "add_staff":
 { Args: { "p_centre": string,"p_email"?: string,"p_employment"?: Json,"p_full_name": string,"p_phone"?: string,"p_role": string }; Returns: string
+                           },
+"add_staff_confirmed":
+{ Args: { "p_centre": string,"p_confirmed_profile"?: string,"p_email"?: string,"p_employment"?: Json,"p_full_name": string,"p_phone"?: string,"p_role": string }; Returns: Json
                            },
 "add_to_waitlist":
 { Args: { "p_centre": string,"p_class"?: string,"p_level": string,"p_name"?: string,"p_note"?: string,"p_phone"?: string,"p_student"?: string }; Returns: Json
@@ -4050,6 +4052,9 @@ isOneToOne: false
                            },
 "assessment_templates":
 { Args: { "p_lessons"?: number }; Returns: Json
+                           },
+"assign_class_teacher":
+{ Args: { "p_class": string,"p_expected_teacher"?: string,"p_teacher": string }; Returns: Json
                            },
 "assign_tutor":
 { Args: { "p_class": string,"p_tutor": string }; Returns: string
@@ -4566,6 +4571,9 @@ isOneToOne: false
 "remove_time_slot":
 { Args: { "p_id": string }; Returns: undefined
                            },
+"reopen_payroll":
+{ Args: { "p_centre": string,"p_from": string,"p_reason": string,"p_to": string }; Returns: number
+                           },
 "reorder_plan_items":
 { Args: { "p_class": string,"p_ids": (string)[] }; Returns: undefined
                            },
@@ -4839,6 +4847,9 @@ isOneToOne: false
 "speaking_topic":
 { Args: { "p_item": string }; Returns: Json
                            },
+"staff_contact_preview":
+{ Args: { "p_centre": string,"p_email"?: string,"p_phone"?: string }; Returns: Json
+                           },
 "staff_contract_draft":
 { Args: { "p_lang"?: string,"p_membership": string }; Returns: Json
                            },
@@ -4962,6 +4973,12 @@ isOneToOne: false
 "verify_certificate":
 { Args: { "p_token": string }; Returns: Json
                            },
+"verify_receipt":
+{ Args: { "p_token": string }; Returns: Json
+                           },
+"void_payment":
+{ Args: { "p_payment": string,"p_reason": string }; Returns: Json
+                           },
 "waitlist_enrol":
 { Args: { "p_class"?: string,"p_create_fees"?: boolean,"p_request": string,"p_student"?: string }; Returns: Json
                            },
@@ -4970,6 +4987,9 @@ isOneToOne: false
                            },
 "week_timetable":
 { Args: { "p_centre": string,"p_room"?: string,"p_teacher"?: string,"p_week_start": string }; Returns: Json
+                           },
+"withdraw_enrolment":
+{ Args: { "p_cancel_open_fees"?: boolean,"p_enrolment": string,"p_reason": string }; Returns: Json
                            }
           }
           Enums: {

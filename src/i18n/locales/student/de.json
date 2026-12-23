@@ -116,7 +116,21 @@
       "case": "Akte (Vertrag / Visum) geändert",
       "details": "Anmeldedaten geändert"
     },
-    "total": "Gesamt"
+    "total": "Gesamt",
+    "void": {
+      "button": "Zahlung stornieren",
+      "title": "Zahlung über {{amount}} stornieren?",
+      "hint": "Der Betrag ist wieder offen und Beleg {{number}} wird als storniert markiert.",
+      "reason": "Grund"
+    },
+    "leave": {
+      "button": "Aus Kurs nehmen",
+      "title": "Aus {{class}} nehmen?",
+      "hint": "Der Platz wird frei. Anwesenheit, Noten und Zahlungen bleiben in der Akte.",
+      "reason": "Grund",
+      "cancel_fees": "Offenen Betrag ({{amount}}) ebenfalls stornieren",
+      "fees_stay": "{{amount}} bleiben fällig."
+    }
   },
   "sdetails": {
     "identity": "Persönliche Daten",

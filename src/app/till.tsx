@@ -26,6 +26,8 @@ export default function TillScreen() {
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
   const mine = report.data?.staff.find((s) => s.staff_id === profileId);
+  // money taken (or cancelled) after closing: the till is counted once more
+  const reopen = !!mine?.closing && mine.closing.expected_cash !== mine.cash;
 
   return (
     <Screen
@@ -63,13 +65,14 @@ export default function TillScreen() {
                 </Card.Content>
               </Card>
             ))}
-            {!mine?.closing ? (
+            {!mine?.closing || reopen ? (
               <Card mode="contained">
                 <Card.Title
                   title={t("fees.close_till")}
                   subtitle={`${t("fees.expected_cash")} : ${formatXAF(mine?.cash ?? 0)}`}
                 />
                 <Card.Content style={{ gap: 8 }}>
+                  {reopen ? <HelperText type="error" testID="till-reopen">{t("fees.till_reopen")}</HelperText> : null}
                   <TextInput
                     testID="till-counted"
                     mode="outlined"

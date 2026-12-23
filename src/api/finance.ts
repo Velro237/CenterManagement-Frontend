@@ -5,6 +5,11 @@ import { unwrap } from '@/lib/useAsync';
 import type { FeeBalance, FrontDeskDashboard, OverdueRow, OwnerDashboard, PaymentMethod, PaymentRow } from './types';
 import { uiLanguage } from '@/i18n';
 
+/** Owner: cancel a whole desk collection with a reason; its receipt then verifies as cancelled. */
+export async function voidPayment(paymentId: string, reason: string) {
+  return unwrap(await supabase.rpc('void_payment', { p_payment: paymentId, p_reason: reason })) as unknown as { payments: number; amount: number; receipt_number: string | null; balance_after: number };
+}
+
 export async function getOwnerDashboard(centreId: string): Promise<OwnerDashboard> {
   return unwrap(await supabase.rpc('owner_dashboard', { p_centre: centreId })) as unknown as OwnerDashboard;
 }

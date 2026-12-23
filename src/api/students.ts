@@ -73,8 +73,10 @@ export async function createStudent(centreId: string, s: NewStudent): Promise<st
   ) as string;
 }
 
-export async function enrolStudent(studentId: string, classId: string): Promise<string> {
-  return unwrap(await supabase.rpc('enrol_student', { p_student: studentId, p_class: classId, p_create_fees: true })) as string;
+export async function withdrawEnrolment(enrolmentId: string, reason: string, cancelOpenFees: boolean) {
+  return unwrap(
+    await supabase.rpc('withdraw_enrolment', { p_enrolment: enrolmentId, p_reason: reason, p_cancel_open_fees: cancelOpenFees }),
+  ) as unknown as { status: string; cancelled: number; open: number };
 }
 
 export async function addFee(centreId: string, studentId: string, type: string, amount: number, label: string, dueDate: string) {

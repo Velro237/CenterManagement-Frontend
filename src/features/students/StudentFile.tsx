@@ -20,6 +20,7 @@ import { Panel, StatCard, StatGrid, StatusChip } from '@/components/ui';
 import { formatDate, formatDateTime, formatTime, formatXAF, isoDate } from '@/lib/format';
 import { levelLabel } from '@/lib/levels';
 import { ReceiptDownloadButton } from '@/features/finance/ReceiptDownloadButton';
+import { VoidPaymentButton } from '@/features/finance/VoidPaymentButton';
 import { palette, radius, spacing } from '@/theme';
 
 export type FileTab = 'overview' | 'school' | 'attendance' | 'exams' | 'payments' | 'family' | 'history' | 'documents';
@@ -144,7 +145,7 @@ export function courseTitle(t: TFunction, c: Pick<FileCourse, 'level_key' | 'lan
 // ---------------------------------------------------------------------------------------------
 // Course card (overview + school)
 // ---------------------------------------------------------------------------------------------
-export function CourseCard({ c, showFees }: { c: FileCourse; showFees: boolean }) {
+export function CourseCard({ c, showFees, action }: { c: FileCourse; showFees: boolean; action?: React.ReactNode }) {
   const { t } = useTranslation();
   const progress = c.sessions_total > 0 ? Math.min(1, c.sessions_held / c.sessions_total) : 0;
   const state = deadlineState(c.fees, isoDate());
@@ -187,6 +188,7 @@ export function CourseCard({ c, showFees }: { c: FileCourse; showFees: boolean }
           ))}
         </View>
       ) : null}
+      {action}
     </Panel>
   );
 }
@@ -246,7 +248,7 @@ function collectedText(t: TFunction, p: FilePayment) {
 
 const statusColor = { paid: palette.success, pending: palette.warning, failed: palette.danger, cancelled: palette.muted };
 
-export function PaymentHistory({ payments }: { payments: FilePayment[] }) {
+export function PaymentHistory({ payments, onVoided }: { payments: FilePayment[]; onVoided?: () => void }) {
   const { t } = useTranslation();
   const groups = paymentsByDay(payments);
   const total = payments.filter((p) => p.status === 'paid').reduce((s, p) => s + p.amount, 0);
@@ -291,6 +293,7 @@ export function PaymentHistory({ payments }: { payments: FilePayment[] }) {
                 {p.status === 'paid' ? (
                   <ReceiptDownloadButton compact paymentId={p.receipt_payment_id} testID={'payment-' + p.id + '-receipt'} />
                 ) : null}
+                {onVoided && p.status === 'paid' && !p.online ? <VoidPaymentButton payment={p} onVoided={onVoided} /> : null}
               </View>
             </View>
           ))}

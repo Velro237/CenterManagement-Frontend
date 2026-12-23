@@ -72,6 +72,23 @@ export async function verifyCertificate(token: string): Promise<Verification> {
   return unwrap(await supabase.rpc('verify_certificate', { p_token: token })) as unknown as Verification;
 }
 
+export interface ReceiptVerification {
+  status: 'valid' | 'voided' | 'not_found';
+  number?: string;
+  amount?: number;
+  paid_at?: string;
+  method?: string;
+  student_name?: string;
+  centre_name?: string;
+  centre_city?: string;
+  voided_at?: string | null;
+}
+/** Receipt tokens start with "r"; certificate tokens are plain hex. Both QR codes open /verify/<token>. */
+export const isReceiptToken = (token: string) => /^r[0-9a-f]{32}$/.test(token);
+export async function verifyReceipt(token: string): Promise<ReceiptVerification> {
+  return unwrap(await supabase.rpc('verify_receipt', { p_token: token })) as unknown as ReceiptVerification;
+}
+
 export interface Template {
   id: string;
   centre_id: string;
