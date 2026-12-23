@@ -1998,7 +1998,8 @@
       "report_fields": "Report content",
       "report_schedule": "When to create reports",
       "report_language": "Report language",
-      "online_payments": "Online payment (Orange / MTN)"
+      "online_payments": "Online payment (Orange / MTN)",
+      "module_min_pct": "Minimum per skill (%)"
     },
     "effect": {
       "grade_scale": "Default maximum score for new assessments.",
@@ -2036,7 +2037,8 @@
       "report_fields": "Sections printed. Applies to the next reports.",
       "report_schedule": "Empty = never automatically. Drafts wait for the owner’s signature.",
       "report_language": "French or English.",
-      "online_payments": "Students and parents pay fees by mobile money in the app; the money goes to the centre balance."
+      "online_payments": "Students and parents pay fees by mobile money in the app; the money goes to the centre balance.",
+      "module_min_pct": "To pass, every skill must reach this percentage."
     },
     "opt": {
       "exam_format": {

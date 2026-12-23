@@ -47,7 +47,7 @@ export function VoidPaymentButton({ payment, onVoided }: { payment: { id: string
           </Dialog.Content>
           <Dialog.Actions>
             <Button disabled={busy} onPress={() => setOpen(false)}>
-              {t('common.cancel')}
+              {t('common.close')}
             </Button>
             <Button textColor="#C62828" loading={busy} disabled={busy || reason.trim().length < 3} onPress={() => void confirm()} testID="void-confirm">
               {t('sfile.void.button')}

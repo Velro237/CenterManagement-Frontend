@@ -1998,7 +1998,8 @@
       "report_fields": "Contenu des bulletins",
       "report_schedule": "Quand créer les bulletins",
       "report_language": "Langue des bulletins",
-      "online_payments": "Paiement en ligne (Orange / MTN)"
+      "online_payments": "Paiement en ligne (Orange / MTN)",
+      "module_min_pct": "Minimum par compétence (%)"
     },
     "effect": {
       "grade_scale": "Nombre de points proposé pour les nouvelles évaluations.",
@@ -2036,7 +2037,8 @@
       "report_fields": "Rubriques imprimées. S’applique aux prochains bulletins.",
       "report_schedule": "Vide = jamais automatiquement. Les brouillons attendent la signature du directeur.",
       "report_language": "Français ou anglais.",
-      "online_payments": "Les étudiants et parents paient les frais par Mobile Money dans l'application ; l'argent arrive sur le solde du centre."
+      "online_payments": "Les étudiants et parents paient les frais par Mobile Money dans l'application ; l'argent arrive sur le solde du centre.",
+      "module_min_pct": "Pour réussir, chaque compétence doit atteindre ce pourcentage."
     },
     "opt": {
       "exam_format": {

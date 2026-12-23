@@ -83,7 +83,7 @@ export function ClassScheduleDialog({
               onChange={setRoom}
             />
           ) : null}
-          {useSlots ? (
+          {useSlots && slots.data?.length ? (
             <Picker
               testID="schedule-slot"
               label={t('sched.slot')}

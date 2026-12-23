@@ -1998,7 +1998,8 @@
       "report_fields": "Inhalt der Berichte",
       "report_schedule": "Wann Berichte entstehen",
       "report_language": "Sprache der Berichte",
-      "online_payments": "Online-Zahlung (Orange / MTN)"
+      "online_payments": "Online-Zahlung (Orange / MTN)",
+      "module_min_pct": "Minimum je Fertigkeit (%)"
     },
     "effect": {
       "grade_scale": "Vorgeschlagene Höchstpunktzahl für neue Bewertungen.",
@@ -2036,7 +2037,8 @@
       "report_fields": "Gedruckte Abschnitte. Gilt für die nächsten Berichte.",
       "report_schedule": "Leer = nie automatisch. Entwürfe warten auf die Unterschrift der Leitung.",
       "report_language": "Französisch oder Englisch.",
-      "online_payments": "Schüler und Eltern zahlen Gebühren per Mobile Money in der App; das Geld kommt auf das Guthaben des Zentrums."
+      "online_payments": "Schüler und Eltern zahlen Gebühren per Mobile Money in der App; das Geld kommt auf das Guthaben des Zentrums.",
+      "module_min_pct": "Zum Bestehen muss jede Fertigkeit diesen Prozentsatz erreichen."
     },
     "opt": {
       "exam_format": {
