@@ -1,8 +1,8 @@
-import { Stack } from 'expo-router';
+import { router, Stack } from 'expo-router';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
-import { Card, DataTable, HelperText, Icon, List, ProgressBar, Text } from 'react-native-paper';
+import { Button, Card, DataTable, HelperText, Icon, List, ProgressBar, Text } from 'react-native-paper';
 
 import { enabledFeatures, FEATURE_KEYS, LIMIT_KEYS, LIMIT_USAGE, type MyPlan, myPlan, TERM_COLORS, termState, usageRatio } from '@/api/plans';
 import { useActive } from '@/auth/AuthProvider';
@@ -129,6 +129,7 @@ function PlanView({ d }: { d: MyPlan }) {
         </DataTable>
       </Card>
       <Text variant="bodySmall">{t('plan.upgrade_hint')}</Text>
+      <Button mode="outlined" icon="lifebuoy" onPress={() => router.push('/support')} testID="plan-support">{t('support.contact')}</Button>
 
       {d.payments.length ? (
         <>

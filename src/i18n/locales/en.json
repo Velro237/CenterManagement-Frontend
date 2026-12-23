@@ -86,7 +86,8 @@
     "parent": "Parent",
     "tutor": "Tutor",
     "director_viewer": "Remote director (read-only)",
-    "director_viewer_short": "Remote director"
+    "director_viewer_short": "Remote director",
+    "platform_staff": "Platform staff"
   },
   "tabs": {
     "home": "Home",
@@ -806,7 +807,9 @@
     "intake_request": "{{student}} asks for a seat: {{class_name}} (starts {{start_date}})",
     "intake_seat": "Your seat is confirmed: {{class_name}} ({{level}}), starts {{start_date}}",
     "intake_seat_free": "A seat is free in {{class_name}} ({{waiting}} waiting)",
-    "promotion_due": "{{student}} passed ({{class_name}}): to enrol in {{next_level}}"
+    "promotion_due": "{{student}} passed ({{class_name}}): to enrol in {{next_level}}",
+    "support_new": "Support · {{centre_name}}: {{subject}}",
+    "support_reply": "Support answered: {{subject}}"
   },
   "writing": {
     "overall": "AI score: {{score}}/20",
@@ -1235,7 +1238,6 @@
     "centres": "Centres",
     "centre": "Centre",
     "new_centre": "New centre",
-    "users": "Users",
     "broadcast": "Message to centres",
     "exam_sources": "Exam sources",
     "search_centres": "Search centre, city or owner",
@@ -1252,10 +1254,7 @@
     "active_passes": "Active passes",
     "ai_30d": "AI cost 30 days",
     "open_events": "Open system events",
-    "centre_line": "{{students}} students · {{staff}} staff · {{classes}} classes · income {{income}} · commission {{commission}}",
     "last_login": "Last sign-in",
-    "max_students": "Max. students",
-    "max_staff": "Max. staff",
     "status": {
       "active": "Active",
       "suspended": "Suspended"
@@ -1272,10 +1271,6 @@
     "suspend_reason": "Reason (required to suspend)",
     "suspend": "Suspend centre",
     "reactivate": "Reactivate centre",
-    "owners": "Owners",
-    "add_owner": "Add owner",
-    "replace_owner": "Replace owner",
-    "replace_owners": "Remove current owners",
     "support_view": "Support access",
     "support_hint": "Centre KPIs and staff. The reason is stored in the audit log.",
     "support_reason": "Reason (e.g. ticket number)",
@@ -1306,7 +1301,39 @@
       "query": "Enter at least 3 characters"
     },
     "languages": "Languages taught",
-    "languages_hint": "Levels, registration and the student app follow these languages."
+    "languages_hint": "Levels, registration and the student app follow these languages.",
+    "attention": "Needs attention",
+    "centres_found": "{{count}} of {{total}}",
+    "created": "Created",
+    "facts": "Key facts",
+    "sort_by": "Sort by",
+    "sort": {
+      "name": "Name",
+      "newest": "Newest",
+      "students": "Students",
+      "income": "Income (month)",
+      "last_login": "Last sign-in"
+    },
+    "alert": {
+      "expired": "Plan expired",
+      "expiring": "Expires soon",
+      "no_owner": "No responsible",
+      "no_login": "Responsible without login",
+      "limit": "Student limit almost reached"
+    },
+    "section": {
+      "customers": "Customers",
+      "billing": "Billing",
+      "content": "Content",
+      "system": "System"
+    },
+    "tab": {
+      "overview": "Overview",
+      "data": "Master data",
+      "people": "Responsibles",
+      "plan": "Plan & modules",
+      "support": "Support view"
+    }
   },
   "staff": {
     "teaching_history": "This class already has recorded lessons. Use a substitute for upcoming sessions.",
@@ -1563,7 +1590,6 @@
     "branches_other": "{{count}} branches",
     "current_branch": "current: {{name}}",
     "overview": "Network overview",
-    "replace_managers": "Replace the current branch managers",
     "add_manager": "Add branch manager",
     "income_share": "{{pct}} % of income",
     "classes_teachers": "Classes / teachers",
@@ -1580,7 +1606,6 @@
     "new": "New network",
     "new_hint": "A network groups several centres (branches). The head office sees and manages all branches, a branch manager only their own.",
     "create": "Create network",
-    "all": "All networks",
     "head_of_one": "Head office · {{count}} branch",
     "head_of_other": "Head office · {{count}} branches",
     "compare_all": "Compare all branches",
@@ -1629,7 +1654,25 @@
       "manager": "Branch manager (optional, otherwise you)",
       "copy_hint": "Without a manager you become the owner of the new branch. You can change this later.",
       "create": "Open branch"
-    }
+    },
+    "network": "Network",
+    "name": "Name of the network",
+    "independent": "No network",
+    "headquarters": "Headquarters",
+    "set_headquarters": "Make headquarters",
+    "search": "Network, city or head",
+    "none": "No networks",
+    "rename": "Rename",
+    "no_head": "No head of network",
+    "head_hint": "The head sees and manages all branches of the network.",
+    "remove_head_text": "{{name}} no longer heads the network {{org}}.",
+    "link_centre": "Link existing centre",
+    "link_first": "Link a centre first: new branches copy its settings.",
+    "unlink": "Unlink",
+    "unlink_text": "{{name}} leaves the network {{org}}. The centre and its data stay.",
+    "feature_off": "Network feature off",
+    "branch_copy_hint": "The branch copies plan, modules and settings of the headquarters. Without a manager the head of the network runs it.",
+    "other_branches": "Other branches of the network"
   },
   "data": {
     "title": "Data: export & import",
@@ -1808,6 +1851,29 @@
       "in_use": "The plan is still in use. Pick a new plan for its centres.",
       "default": "The default plan cannot be deleted or deactivated.",
       "code": "This code is already taken."
+    },
+    "limits": "Limits",
+    "used_of": "{{used}} of {{limit}}",
+    "limit_near": "{{count}} place(s) left in your plan.",
+    "limit_full": "Limit reached: saving will be refused. Free a place or change the plan.",
+    "usage": {
+      "max_students": "Active students",
+      "max_staff": "Staff (desk + teachers)",
+      "max_teachers": "Teachers",
+      "max_classes": "Running classes"
+    },
+    "default_short": "Default",
+    "table_hint": "✓ included, ✕ off, – not set by the plan. Tap a name to edit the plan.",
+    "modules_hint": "Modules switched on (+) or off (−) when the plan is assigned; ○ = unchanged. Exceptions are set per centre.",
+    "duplicate": "Duplicate {{name}}",
+    "limits_modules": "Limits and modules of this centre",
+    "exceptions": "{{count}} exception(s)",
+    "term": "Term",
+    "term_state": {
+      "expired": "Expired",
+      "soon": "14 days or less",
+      "ok": "Running",
+      "open": "Open-ended"
     }
   },
   "fees": {
@@ -2023,7 +2089,11 @@
       "online_payments": "Students and parents pay fees by mobile money in the app; the money goes to the centre balance."
     },
     "opt": {
-      "exam_format": { "goethe": "Goethe", "telc": "telc", "osd": "ÖSD" },
+      "exam_format": {
+        "goethe": "Goethe",
+        "telc": "telc",
+        "osd": "ÖSD"
+      },
       "schedule_type": {
         "single_class": "One class per level",
         "batches": "Parallel batches"
@@ -2131,7 +2201,6 @@
     "title": "Modules",
     "platform_only": "Modules are switched by the platform. Contact us to change them.",
     "platform_hint": "A switched-off module disappears from the UI and the server refuses it.",
-    "reason": "Reason (log)",
     "on": "On",
     "off": "Off",
     "key": {
@@ -2989,7 +3058,8 @@
     "previous_level_unpaid": "The previous level is not paid yet: collect the balance before enrolling in the next level.",
     "due_after_level_deadline": "This due date is after the level deadline (before the course ends).",
     "target_past": "The target date has passed.",
-    "schedule_overlap": "Two times on the same day overlap. Enter each time only once."
+    "schedule_overlap": "Two times on the same day overlap. Enter each time only once.",
+    "platform_right": "This right is not switched on for your platform account."
   },
   "ui": {
     "group_messages": "Messages",
@@ -3387,7 +3457,8 @@
     "password_changed": "Password changed.",
     "wrong_password": "The current password is wrong.",
     "access": "My access",
-    "sign_out_hint": "Sign out on this device"
+    "sign_out_hint": "Sign out on this device",
+    "sign_out_all": "Sign out on all devices"
   },
   "revenue": {
     "title": "Revenue analysis",
@@ -3646,5 +3717,170 @@
     "cohort_edit": "Change price",
     "cohort_reset": "Use central price",
     "cohort_saved": "Saved. {{count}} enrolled student(s) keep their price."
+  },
+  "people": {
+    "title": "People",
+    "responsibles": "Responsibles",
+    "responsibles_hint": "Head of network: all branches. Owner: their centre, and opens branches if switched on. Branch manager: only their branch.",
+    "kind": {
+      "owner": "Owner",
+      "manager": "Branch manager"
+    },
+    "kind_hint": {
+      "owner": "Runs the centre as their own business.",
+      "manager": "Runs this centre for the owner and cannot open branches."
+    },
+    "make_owner": "Make owner",
+    "make_owner_text": "{{name}} becomes an owner of this centre.",
+    "make_manager": "Make branch manager",
+    "make_manager_text": "{{name}} then runs the branch without being an owner.",
+    "add": "Add responsible",
+    "added": "{{name}} was added.",
+    "replace": "Replace",
+    "replace_title": "Replace {{name}}",
+    "replace_hint": "{{name}} loses access to this centre when you save. The other responsibles stay.",
+    "replaced": "{{name}} replaces {{old}}.",
+    "replaces": "Replaces",
+    "replaces_none": "Nobody (in addition)",
+    "remove": "Remove",
+    "remove_text": "{{name}} loses access to {{centre}}.",
+    "suspend_text": "{{name}} cannot open this centre while suspended.",
+    "end_sessions": "End sessions",
+    "end_sessions_text": "{{name}} is signed out on all devices. The password stays valid.",
+    "edit": "Edit contact data",
+    "edit_hint": "A number or e-mail belongs to one person. To change the sign-in name too, give a new start password afterwards.",
+    "known_title": "This person is already known",
+    "known_hint": "Is it the same person? They keep their account and get one more access.",
+    "known_use": "Yes, this person",
+    "duplicates": "Duplicate contacts",
+    "duplicates_hint": "Several people share these numbers or e-mails. Correct them so sign-in and messages reach the right person.",
+    "no_duplicates": "No duplicate contacts"
+  },
+  "team": {
+    "title": "Platform team",
+    "hint": "Colleagues of the platform. Everyone sees only the areas switched on here.",
+    "add": "Add member",
+    "admin_all": "All rights, including the team itself.",
+    "me": "This is you. Another super admin can change this access.",
+    "make_admin": "Make super admin",
+    "make_admin_text": "{{name}} gets every right on the platform.",
+    "make_staff": "Limit rights",
+    "make_staff_text": "{{name}} keeps only the rights you switch on.",
+    "remove_text": "{{name}} loses access to the platform.",
+    "right": {
+      "centres": "Centres and networks",
+      "people": "People and access",
+      "billing": "Plans and money",
+      "content": "Books and exams",
+      "support": "Support",
+      "messages": "Messages to centres",
+      "system": "System"
+    },
+    "right_hint": {
+      "centres": "Data, status, modules, branches",
+      "people": "Responsibles, passwords, sessions",
+      "billing": "Plans, subscriptions, limits, income",
+      "content": "Library and exam sources",
+      "support": "Requests and support view of a centre",
+      "messages": "Message to all centres",
+      "system": "Technical status and incidents"
+    }
+  },
+  "centre": {
+    "legal_name": "Legal name",
+    "district": "District",
+    "region": "Region",
+    "country": "Country",
+    "website": "Website",
+    "contact_person": "Contact person",
+    "contact_role": "Position",
+    "registration_no": "Registration number",
+    "tax_no": "Tax number",
+    "authorisation_no": "Licence number",
+    "opened_on": "Open since",
+    "expected_students": "Expected students",
+    "notes": "Internal notes",
+    "kinds": {
+      "language_centre": "Language centre",
+      "training_centre": "Training centre",
+      "school": "School",
+      "exam_centre": "Exam centre",
+      "other": "Other"
+    },
+    "place": "Location",
+    "contact": "Contact",
+    "registration": "Registration",
+    "network_title": "Network and branches",
+    "network": {
+      "none": "Single centre",
+      "new": "New network",
+      "existing": "Existing network"
+    },
+    "network_hint": {
+      "none": "A network can be created later.",
+      "new": "This centre becomes the headquarters and the owner heads the network. Branches can be in other cities.",
+      "existing": "The centre joins the network. The person named becomes branch manager."
+    },
+    "is_hq": "This centre is the headquarters",
+    "branch_no": "Branch {{no}}",
+    "branch_manager_hint": "Branch manager (optional, else the owner)",
+    "plan_hint": "Empty = default plan ({{plan}}).",
+    "create": "Create centre",
+    "created": "Centre created. Now give the responsible person a login.",
+    "missing": {
+      "title": "Missing:",
+      "data": "name and city",
+      "owner": "responsible person with phone or e-mail",
+      "network": "network",
+      "branch": "name and city of every branch"
+    }
+  },
+  "support": {
+    "title": "Support",
+    "contact": "Contact support",
+    "hint": "Write to the platform team. Answers arrive here and in your notifications.",
+    "new": "New request",
+    "subject": "Subject",
+    "message": "Message",
+    "category_label": "Topic",
+    "category": {
+      "question": "Question",
+      "problem": "Problem",
+      "billing": "Plan and payment",
+      "access": "Access",
+      "request": "Wish"
+    },
+    "priority_label": "Priority",
+    "priority": {
+      "low": "Low",
+      "normal": "Normal",
+      "high": "High",
+      "urgent": "Urgent"
+    },
+    "status": {
+      "open": "Open",
+      "in_progress": "In progress",
+      "waiting": "Waiting for the centre",
+      "solved": "Solved",
+      "closed": "Closed"
+    },
+    "view": {
+      "open": "Open",
+      "mine": "Mine",
+      "waiting": "Waiting",
+      "done": "Done"
+    },
+    "search": "Number, subject, centre or person",
+    "of_centre": "Requests of the centre",
+    "mine": "My requests",
+    "none": "No requests",
+    "assignee": "Handled by",
+    "assigned": "handled by {{name}}",
+    "platform_team": "platform team",
+    "internal": "Internal note",
+    "internal_hint": "Internal note (not visible to the centre)",
+    "answer": "Answer",
+    "reopen_hint": "This request is done. A new answer of the centre opens it again.",
+    "mark_solved": "Mark as solved"
   }
 }

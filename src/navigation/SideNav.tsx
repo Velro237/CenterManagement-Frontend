@@ -9,7 +9,8 @@ import { useAuth } from '@/auth/AuthProvider';
 import { GradientBox } from '@/components/ui';
 import { APP_NAME } from '@/config';
 import { SidebarAccount } from '@/features/profile/AccountMenu';
-import { TAB_ICONS, tabLabelKey, tabsForRole } from '@/navigation/roles';
+import { PlatformNav } from '@/navigation/PlatformNav';
+import { isPlatformRole, TAB_ICONS, tabLabelKey, tabsForRole } from '@/navigation/roles';
 import { palette } from '@/theme';
 
 /** Width from which the app shows a side bar instead of the bottom tab bar. */
@@ -36,6 +37,7 @@ export function SideNav() {
           </Text>
         </View>
       </GradientBox>
+      {isPlatformRole(active.role) ? <PlatformNav prefix="side" /> : (
       <ScrollView style={styles.list} contentContainerStyle={styles.listContent}>
         {tabs.map((tab) => (
           <Pressable
@@ -53,6 +55,7 @@ export function SideNav() {
           </Pressable>
         ))}
       </ScrollView>
+      )}
       <SidebarAccount />
     </View>
   );

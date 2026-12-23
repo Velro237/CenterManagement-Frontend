@@ -232,6 +232,9 @@ export default function MoreTab() {
           onPress={() => router.push('/payslips')}
         />
       ) : null}
+      {active && ['owner', 'front_desk', 'teacher', 'tutor', 'director_viewer'].includes(active.role) ? (
+        <MenuItem testID="more-support" title={t('support.contact')} icon="lifebuoy" onPress={() => router.push('/support')} />
+      ) : null}
       </ListCard>
       <RoleSwitcher />
       <SectionTitle>{t('more.language')}</SectionTitle>

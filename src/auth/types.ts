@@ -1,5 +1,8 @@
 import type { Role } from '@/navigation/roles';
 
+export const PLATFORM_RIGHTS = ['centres', 'people', 'billing', 'content', 'support', 'messages', 'system'] as const;
+export type PlatformRight = (typeof PLATFORM_RIGHTS)[number];
+
 export interface Membership {
   id: string;
   role: Role;
@@ -21,6 +24,10 @@ export interface Membership {
   no_smartphone?: boolean | null;
   /** the platform's online centre: learners who registered without a language centre */
   is_platform?: boolean;
+  /** platform team: areas this person may use */
+  platform_rights?: PlatformRight[] | null;
+  /** responsible person of a centre: owner or appointed branch manager */
+  owner_kind?: 'owner' | 'manager' | null;
 }
 
 export interface OrganisationRef {

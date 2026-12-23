@@ -64,6 +64,19 @@ export function ChipFilter<T extends string>({
   );
 }
 
+/** Tabs of one screen as chips (always one selected). */
+export function TabChips<T extends string>({ tabs, value, onChange, testID }: { tabs: { value: T; label: string; count?: number }[]; value: T; onChange: (v: T) => void; testID: string }) {
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} style={styles.tabs}>
+      {tabs.map((x) => (
+        <Chip key={x.value} selected={value === x.value} showSelectedCheck={false} mode={value === x.value ? 'flat' : 'outlined'} onPress={() => onChange(x.value)} testID={`${testID}-${x.value}`}>
+          {x.count ? `${x.label} (${x.count})` : x.label}
+        </Chip>
+      ))}
+    </ScrollView>
+  );
+}
+
 /** Period chips (today, 7 days, 30 days, this month, last month, this year). */
 export function PeriodFilter({ value, onChange, testID, label }: { value: Period; onChange: (p: Period) => void; testID: string; label?: string }) {
   const { t } = useTranslation();
@@ -168,6 +181,7 @@ export function countActive(...values: unknown[]): number {
 }
 
 const styles = StyleSheet.create({
+  tabs: { flexGrow: 0 },
   bar: { gap: spacing.sm },
   top: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   search: { flex: 1, minWidth: 0 },

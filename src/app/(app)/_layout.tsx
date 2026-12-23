@@ -12,7 +12,8 @@ import { LanguageMenu } from '@/features/common/LanguagePicker';
 import { RoleSwitcher } from '@/features/common/RoleSwitcher';
 import { AccountMenu, SidebarAccount } from '@/features/profile/AccountMenu';
 import { APP_NAME } from '@/config';
-import { ALL_TABS, TAB_ICONS, tabLabelKey, tabsForRole } from '@/navigation/roles';
+import { PlatformNav } from '@/navigation/PlatformNav';
+import { ALL_TABS, isPlatformRole, TAB_ICONS, tabLabelKey, tabsForRole } from '@/navigation/roles';
 import { WIDE_MIN } from '@/navigation/SideNav';
 import { palette } from '@/theme';
 
@@ -47,7 +48,8 @@ export default function AppLayout() {
     );
   }
 
-  if (active.role !== 'super_admin' && active.centre_status === 'suspended') {
+  const platform = isPlatformRole(active.role);
+  if (!platform && active.centre_status === 'suspended') {
     return (
       <Screen testID="centre-locked">
         <EmptyState
@@ -55,9 +57,14 @@ export default function AppLayout() {
           hint={[t('platform.locked_hint'), active.centre_status_reason].filter(Boolean).join('\n')}
           icon="lock-outline"
           action={
-            <Button mode="outlined" onPress={() => void signOut()}>
-              {t('auth.sign_out')}
-            </Button>
+            <View style={styles.noCentre}>
+              <Button mode="contained" icon="lifebuoy" onPress={() => router.push('/support')} testID="locked-support">
+                {t('support.contact')}
+              </Button>
+              <Button mode="outlined" onPress={() => void signOut()}>
+                {t('auth.sign_out')}
+              </Button>
+            </View>
           }
         />
         <RoleSwitcher />
@@ -79,7 +86,14 @@ export default function AppLayout() {
         wide
           ? (props) => (
               <View style={styles.sideColumn}>
-                <BottomTabBar {...props} />
+                {platform ? (
+                  <>
+                    <View style={styles.platformBrand}><SideBrand /></View>
+                    <PlatformNav prefix="tab" />
+                  </>
+                ) : (
+                  <BottomTabBar {...props} />
+                )}
                 <View style={styles.sideFooter}>
                   <SidebarAccount />
                 </View>
@@ -118,16 +132,7 @@ export default function AppLayout() {
         tabBarBackground: wide
           ? () => (
               <View style={styles.sideBg}>
-                <GradientBox style={styles.brand}>
-                  <View style={styles.brandRow}>
-                    <View style={styles.brandIcon}>
-                      <MaterialCommunityIcons name="school" size={20} color="#FFFFFF" />
-                    </View>
-                    <Text variant="titleSmall" style={styles.brandText} numberOfLines={1}>
-                      {APP_NAME}
-                    </Text>
-                  </View>
-                </GradientBox>
+                <SideBrand />
               </View>
             )
           : undefined,
@@ -167,7 +172,23 @@ export default function AppLayout() {
   );
 }
 
+function SideBrand() {
+  return (
+    <GradientBox style={styles.brand}>
+      <View style={styles.brandRow}>
+        <View style={styles.brandIcon}>
+          <MaterialCommunityIcons name="school" size={20} color="#FFFFFF" />
+        </View>
+        <Text variant="titleSmall" style={styles.brandText} numberOfLines={1}>
+          {APP_NAME}
+        </Text>
+      </View>
+    </GradientBox>
+  );
+}
+
 const styles = StyleSheet.create({
+  platformBrand: { padding: 12, paddingBottom: 0 },
   header: { backgroundColor: '#FFFFFF', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: palette.line },
   headerTitle: { fontWeight: '700', fontSize: 20, color: palette.ink },
   noCentre: { gap: 8, alignItems: 'center' },

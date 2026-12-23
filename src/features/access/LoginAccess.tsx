@@ -72,7 +72,8 @@ export function LoginAccessButton({
   testID,
 }: {
   profileId: string;
-  centreId: string;
+  /** null: platform team or head of a network (no centre) */
+  centreId: string | null;
   name: string;
   phone?: string | null;
   hasLogin: boolean;

@@ -86,7 +86,8 @@
     "parent": "Parent",
     "tutor": "Tuteur",
     "director_viewer": "Direction à distance (lecture seule)",
-    "director_viewer_short": "Direction à distance"
+    "director_viewer_short": "Direction à distance",
+    "platform_staff": "Équipe plateforme"
   },
   "tabs": {
     "home": "Accueil",
@@ -806,7 +807,9 @@
     "intake_request": "{{student}} demande une place : {{class_name}} (début {{start_date}})",
     "intake_seat": "Ta place est confirmée : {{class_name}} ({{level}}), début le {{start_date}}",
     "intake_seat_free": "Une place s'est libérée dans {{class_name}} ({{waiting}} en attente)",
-    "promotion_due": "{{student}} a réussi ({{class_name}}) : à inscrire en {{next_level}}"
+    "promotion_due": "{{student}} a réussi ({{class_name}}) : à inscrire en {{next_level}}",
+    "support_new": "Support · {{centre_name}} : {{subject}}",
+    "support_reply": "Réponse du support : {{subject}}"
   },
   "writing": {
     "overall": "Note IA : {{score}}/20",
@@ -1235,7 +1238,6 @@
     "centres": "Centres",
     "centre": "Centre",
     "new_centre": "Nouveau centre",
-    "users": "Utilisateurs",
     "broadcast": "Message aux centres",
     "exam_sources": "Sources d'examens",
     "search_centres": "Rechercher centre, ville ou responsable",
@@ -1252,10 +1254,7 @@
     "active_passes": "Pass actifs",
     "ai_30d": "Coût IA 30 jours",
     "open_events": "Événements système ouverts",
-    "centre_line": "{{students}} apprenants · {{staff}} personnel · {{classes}} classes · recettes {{income}} · commission {{commission}}",
     "last_login": "Dernière connexion",
-    "max_students": "Apprenants max.",
-    "max_staff": "Personnel max.",
     "status": {
       "active": "Actif",
       "suspended": "Suspendu"
@@ -1272,10 +1271,6 @@
     "suspend_reason": "Motif (obligatoire pour suspendre)",
     "suspend": "Suspendre le centre",
     "reactivate": "Réactiver le centre",
-    "owners": "Responsables",
-    "add_owner": "Ajouter un responsable",
-    "replace_owner": "Remplacer le responsable",
-    "replace_owners": "Retirer les responsables actuels",
     "support_view": "Accès support",
     "support_hint": "Indicateurs et personnel du centre. Le motif est enregistré dans le journal d'audit.",
     "support_reason": "Motif (ex. numéro de ticket)",
@@ -1306,7 +1301,39 @@
       "query": "Saisir au moins 3 caractères"
     },
     "languages": "Langues enseignées",
-    "languages_hint": "Niveaux, inscriptions et l'appli des élèves suivent ces langues."
+    "languages_hint": "Niveaux, inscriptions et l'appli des élèves suivent ces langues.",
+    "attention": "À surveiller",
+    "centres_found": "{{count}} sur {{total}}",
+    "created": "Créé le",
+    "facts": "En bref",
+    "sort_by": "Trier par",
+    "sort": {
+      "name": "Nom",
+      "newest": "Plus récents",
+      "students": "Apprenants",
+      "income": "Recettes (mois)",
+      "last_login": "Dernière connexion"
+    },
+    "alert": {
+      "expired": "Forfait expiré",
+      "expiring": "Expire bientôt",
+      "no_owner": "Sans responsable",
+      "no_login": "Responsable sans accès",
+      "limit": "Limite d'apprenants presque atteinte"
+    },
+    "section": {
+      "customers": "Clients",
+      "billing": "Facturation",
+      "content": "Contenus",
+      "system": "Système"
+    },
+    "tab": {
+      "overview": "Aperçu",
+      "data": "Données",
+      "people": "Responsables",
+      "plan": "Forfait et modules",
+      "support": "Vue support"
+    }
   },
   "staff": {
     "teaching_history": "Cette classe a déjà des séances enregistrées. Utilisez le remplacement sur les prochaines séances.",
@@ -1563,7 +1590,6 @@
     "branches_other": "{{count}} filiales",
     "current_branch": "actuelle : {{name}}",
     "overview": "Vue du réseau",
-    "replace_managers": "Remplacer la direction actuelle de la filiale",
     "add_manager": "Ajouter un responsable de filiale",
     "income_share": "{{pct}} % des recettes",
     "classes_teachers": "Classes / enseignants",
@@ -1580,7 +1606,6 @@
     "new": "Nouveau réseau",
     "new_hint": "Un réseau regroupe plusieurs centres (filiales). La direction générale voit et gère toutes les filiales, le responsable de filiale seulement la sienne.",
     "create": "Créer le réseau",
-    "all": "Tous les réseaux",
     "head_of_one": "Direction générale · {{count}} filiale",
     "head_of_other": "Direction générale · {{count}} filiales",
     "compare_all": "Comparer toutes les filiales",
@@ -1629,7 +1654,25 @@
       "manager": "Responsable de filiale (facultatif, sinon vous-même)",
       "copy_hint": "Sans responsable, vous devenez propriétaire de la nouvelle filiale. Vous pourrez le changer plus tard.",
       "create": "Ouvrir la filiale"
-    }
+    },
+    "network": "Réseau",
+    "name": "Nom du réseau",
+    "independent": "Sans réseau",
+    "headquarters": "Siège",
+    "set_headquarters": "Définir comme siège",
+    "search": "Réseau, ville ou direction",
+    "none": "Aucun réseau",
+    "rename": "Renommer",
+    "no_head": "Aucune direction de réseau",
+    "head_hint": "La direction voit et gère toutes les filiales du réseau.",
+    "remove_head_text": "{{name}} ne dirige plus le réseau {{org}}.",
+    "link_centre": "Rattacher un centre",
+    "link_first": "Rattachez d'abord un centre : les nouvelles filiales reprennent ses réglages.",
+    "unlink": "Détacher",
+    "unlink_text": "{{name}} quitte le réseau {{org}}. Le centre et ses données restent.",
+    "feature_off": "Fonction réseau désactivée",
+    "branch_copy_hint": "La filiale reprend le forfait, les modules et les réglages du siège. Sans chef de filiale, la direction du réseau s'en occupe.",
+    "other_branches": "Autres filiales du réseau"
   },
   "data": {
     "title": "Données : export et import",
@@ -1808,6 +1851,29 @@
       "in_use": "Formule encore utilisée. Choisissez une nouvelle formule pour les centres.",
       "default": "La formule par défaut ne peut pas être supprimée ni désactivée.",
       "code": "Ce code existe déjà."
+    },
+    "limits": "Limites",
+    "used_of": "{{used}} sur {{limit}}",
+    "limit_near": "Encore {{count}} place(s) dans votre forfait.",
+    "limit_full": "Limite atteinte : l'enregistrement sera refusé. Libérez une place ou changez de forfait.",
+    "usage": {
+      "max_students": "Apprenants actifs",
+      "max_staff": "Personnel (accueil + enseignants)",
+      "max_teachers": "Enseignants",
+      "max_classes": "Cours en cours"
+    },
+    "default_short": "Par défaut",
+    "table_hint": "✓ inclus, ✕ désactivé, – non réglé par le forfait. Touchez un nom pour modifier le forfait.",
+    "modules_hint": "Modules activés (+) ou désactivés (−) lors de l'attribution du forfait ; ○ = inchangé. Les exceptions se règlent par centre.",
+    "duplicate": "Dupliquer {{name}}",
+    "limits_modules": "Limites et modules de ce centre",
+    "exceptions": "{{count}} exception(s)",
+    "term": "Durée",
+    "term_state": {
+      "expired": "Expiré",
+      "soon": "14 jours ou moins",
+      "ok": "En cours",
+      "open": "Sans fin"
     }
   },
   "fees": {
@@ -2023,7 +2089,11 @@
       "online_payments": "Les étudiants et parents paient les frais par Mobile Money dans l'application ; l'argent arrive sur le solde du centre."
     },
     "opt": {
-      "exam_format": { "goethe": "Goethe", "telc": "telc", "osd": "ÖSD" },
+      "exam_format": {
+        "goethe": "Goethe",
+        "telc": "telc",
+        "osd": "ÖSD"
+      },
       "schedule_type": {
         "single_class": "Une classe par niveau",
         "batches": "Groupes parallèles"
@@ -2131,7 +2201,6 @@
     "title": "Modules",
     "platform_only": "Les modules sont activés par la plateforme. Contactez-nous pour en changer.",
     "platform_hint": "Un module désactivé disparaît de l'interface et le serveur le refuse.",
-    "reason": "Motif (journal)",
     "on": "Actif",
     "off": "Inactif",
     "key": {
@@ -2989,7 +3058,8 @@
     "previous_level_unpaid": "Le niveau précédent n’est pas encore payé : encaissez le solde avant l’inscription au niveau suivant.",
     "due_after_level_deadline": "Cette échéance tombe après la date limite du niveau (avant la fin du cours).",
     "target_past": "La date visée est déjà passée.",
-    "schedule_overlap": "Deux créneaux du même jour se chevauchent. Indiquez chaque créneau une seule fois."
+    "schedule_overlap": "Deux créneaux du même jour se chevauchent. Indiquez chaque créneau une seule fois.",
+    "platform_right": "Ce droit n'est pas activé pour votre compte de la plateforme."
   },
   "ui": {
     "group_messages": "Messages",
@@ -3387,7 +3457,8 @@
     "password_changed": "Mot de passe modifié.",
     "wrong_password": "Le mot de passe actuel est incorrect.",
     "access": "Mes accès",
-    "sign_out_hint": "Se déconnecter sur cet appareil"
+    "sign_out_hint": "Se déconnecter sur cet appareil",
+    "sign_out_all": "Se déconnecter sur tous les appareils"
   },
   "revenue": {
     "title": "Analyse des recettes",
@@ -3646,5 +3717,170 @@
     "cohort_edit": "Modifier le prix",
     "cohort_reset": "Reprendre le prix central",
     "cohort_saved": "Enregistré. {{count}} inscrit(s) gardent leur prix."
+  },
+  "people": {
+    "title": "Personnes",
+    "responsibles": "Responsables",
+    "responsibles_hint": "Direction du réseau : toutes les filiales. Propriétaire : son centre, et ouvre des filiales si c'est activé. Chef de filiale : uniquement sa filiale.",
+    "kind": {
+      "owner": "Propriétaire",
+      "manager": "Chef de filiale"
+    },
+    "kind_hint": {
+      "owner": "Gère le centre pour son propre compte.",
+      "manager": "Dirige ce centre pour le propriétaire et ne peut pas ouvrir de filiales."
+    },
+    "make_owner": "Nommer propriétaire",
+    "make_owner_text": "{{name}} devient propriétaire de ce centre.",
+    "make_manager": "Nommer chef de filiale",
+    "make_manager_text": "{{name}} dirige alors la filiale sans être propriétaire.",
+    "add": "Ajouter un responsable",
+    "added": "{{name}} a été ajouté(e).",
+    "replace": "Remplacer",
+    "replace_title": "Remplacer {{name}}",
+    "replace_hint": "{{name}} perd l'accès à ce centre dès l'enregistrement. Les autres responsables restent.",
+    "replaced": "{{name}} remplace {{old}}.",
+    "replaces": "Remplace",
+    "replaces_none": "Personne (en plus)",
+    "remove": "Retirer",
+    "remove_text": "{{name}} perd l'accès à {{centre}}.",
+    "suspend_text": "{{name}} ne peut plus ouvrir ce centre tant que l'accès est suspendu.",
+    "end_sessions": "Fermer les sessions",
+    "end_sessions_text": "{{name}} est déconnecté(e) sur tous les appareils. Le mot de passe reste valable.",
+    "edit": "Modifier les coordonnées",
+    "edit_hint": "Un numéro ou un e-mail appartient à une seule personne. Pour changer aussi l'identifiant de connexion, donnez ensuite un nouveau mot de passe de départ.",
+    "known_title": "Cette personne est déjà connue",
+    "known_hint": "Est-ce la même personne ? Elle garde son compte et reçoit un accès de plus.",
+    "known_use": "Oui, cette personne",
+    "duplicates": "Contacts en double",
+    "duplicates_hint": "Ces numéros ou e-mails sont chez plusieurs personnes. Corrigez-les pour que la connexion et les messages arrivent à la bonne personne.",
+    "no_duplicates": "Aucun contact en double"
+  },
+  "team": {
+    "title": "Équipe plateforme",
+    "hint": "Collègues de la plateforme. Chacun ne voit que les domaines activés ici.",
+    "add": "Ajouter un membre",
+    "admin_all": "Tous les droits, y compris la gestion de l'équipe.",
+    "me": "C'est vous. Un autre super admin peut modifier cet accès.",
+    "make_admin": "Nommer super admin",
+    "make_admin_text": "{{name}} reçoit tous les droits sur la plateforme.",
+    "make_staff": "Limiter les droits",
+    "make_staff_text": "{{name}} n'a plus que les droits que vous activez.",
+    "remove_text": "{{name}} perd l'accès à la plateforme.",
+    "right": {
+      "centres": "Centres et réseaux",
+      "people": "Personnes et accès",
+      "billing": "Forfaits et argent",
+      "content": "Livres et examens",
+      "support": "Support",
+      "messages": "Messages aux centres",
+      "system": "Système"
+    },
+    "right_hint": {
+      "centres": "Données, statut, modules, filiales",
+      "people": "Responsables, mots de passe, sessions",
+      "billing": "Forfaits, abonnements, limites, recettes",
+      "content": "Bibliothèque et sources d'examens",
+      "support": "Demandes et vue support d'un centre",
+      "messages": "Message à tous les centres",
+      "system": "État technique et incidents"
+    }
+  },
+  "centre": {
+    "legal_name": "Raison sociale",
+    "district": "Quartier",
+    "region": "Région",
+    "country": "Pays",
+    "website": "Site web",
+    "contact_person": "Personne à contacter",
+    "contact_role": "Fonction",
+    "registration_no": "N° registre du commerce",
+    "tax_no": "N° contribuable (NIU)",
+    "authorisation_no": "N° d'agrément",
+    "opened_on": "Ouvert depuis",
+    "expected_students": "Apprenants attendus",
+    "notes": "Notes internes",
+    "kinds": {
+      "language_centre": "Centre de langues",
+      "training_centre": "Centre de formation",
+      "school": "École",
+      "exam_centre": "Centre d'examen",
+      "other": "Autre"
+    },
+    "place": "Adresse",
+    "contact": "Contact",
+    "registration": "Enregistrement",
+    "network_title": "Réseau et filiales",
+    "network": {
+      "none": "Centre unique",
+      "new": "Nouveau réseau",
+      "existing": "Réseau existant"
+    },
+    "network_hint": {
+      "none": "Un réseau peut être créé plus tard.",
+      "new": "Ce centre devient le siège et le propriétaire dirige le réseau. Les filiales peuvent être dans d'autres villes.",
+      "existing": "Le centre rejoint le réseau. Le responsable indiqué devient chef de filiale."
+    },
+    "is_hq": "Ce centre est le siège",
+    "branch_no": "Filiale {{no}}",
+    "branch_manager_hint": "Chef de filiale (facultatif, sinon le propriétaire)",
+    "plan_hint": "Vide = forfait par défaut ({{plan}}).",
+    "create": "Créer le centre",
+    "created": "Centre créé. Donnez maintenant un accès au responsable.",
+    "missing": {
+      "title": "Il manque :",
+      "data": "nom et ville",
+      "owner": "responsable avec téléphone ou e-mail",
+      "network": "réseau",
+      "branch": "nom et ville de chaque filiale"
+    }
+  },
+  "support": {
+    "title": "Support",
+    "contact": "Contacter le support",
+    "hint": "Écrivez à l'équipe de la plateforme. Les réponses arrivent ici et dans vos notifications.",
+    "new": "Nouvelle demande",
+    "subject": "Objet",
+    "message": "Message",
+    "category_label": "Thème",
+    "category": {
+      "question": "Question",
+      "problem": "Problème",
+      "billing": "Forfait et paiement",
+      "access": "Accès",
+      "request": "Souhait"
+    },
+    "priority_label": "Priorité",
+    "priority": {
+      "low": "Basse",
+      "normal": "Normale",
+      "high": "Haute",
+      "urgent": "Urgente"
+    },
+    "status": {
+      "open": "Ouverte",
+      "in_progress": "En cours",
+      "waiting": "En attente du centre",
+      "solved": "Résolue",
+      "closed": "Fermée"
+    },
+    "view": {
+      "open": "Ouvertes",
+      "mine": "Les miennes",
+      "waiting": "En attente",
+      "done": "Terminées"
+    },
+    "search": "N°, objet, centre ou personne",
+    "of_centre": "Demandes du centre",
+    "mine": "Mes demandes",
+    "none": "Aucune demande",
+    "assignee": "Suivi par",
+    "assigned": "suivi par {{name}}",
+    "platform_team": "équipe plateforme",
+    "internal": "Note interne",
+    "internal_hint": "Note interne (invisible pour le centre)",
+    "answer": "Réponse",
+    "reopen_hint": "Cette demande est terminée. Une nouvelle réponse du centre la rouvre.",
+    "mark_solved": "Marquer comme résolue"
   }
 }

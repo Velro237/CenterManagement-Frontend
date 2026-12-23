@@ -1,15 +1,17 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Card, Checkbox, HelperText, List, Text, TextInput } from 'react-native-paper';
+import { StyleSheet, View } from 'react-native';
+import { Button, Card, HelperText, List, Text, TextInput } from 'react-native-paper';
 
 import {
-  addOwner,
   type AdminCentre,
   CENTRE_LIMIT_KEYS,
   type CentreDetail,
   type CentreLimitKey,
+  centreUsage,
   commissionError,
+  filled,
   getCentreDetail,
   limitsPatch,
   listAdminCentres,
@@ -17,51 +19,50 @@ import {
   setMembershipStatus,
   updateCentre,
 } from '@/api/admin';
-import { sendLoginLink } from '@/api/teaching';
+import { type AdminOrganisation, adminOrganisations } from '@/api/orgs';
+import { useAuth } from '@/auth/AuthProvider';
+import type { PlatformRight } from '@/auth/types';
 import { BarList } from '@/components/finance';
-import { AsyncView, Row, Screen, SectionTitle, StatCard, StatGrid, StatusChip } from '@/components/ui';
+import { TabChips } from '@/components/filters';
+import { AsyncView, Panel, Row, Screen, SectionTitle, StatCard, StatGrid, StatusChip } from '@/components/ui';
+import { centreAlerts } from '@/features/platform/centreFilters';
+import { CentreFields, centreForm, centreFormValid, detailsOf } from '@/features/platform/CentreFields';
 import { CentreLanguagesCard } from '@/features/platform/CentreLanguages';
 import { CentreModulesCard } from '@/features/platform/CentreModulesCard';
 import { BranchRightCard } from '@/features/org/BranchRightCard';
-import { CENTRE_STATUS_COLORS } from '@/features/platform/PlatformConsole';
+import { ALERT_COLORS, CENTRE_STATUS_COLORS } from '@/features/platform/PlatformConsole';
+import { ResponsiblesCard } from '@/features/platform/ResponsiblesCard';
 import { useAction } from '@/features/platform/useAction';
 import { monthLabel } from '@/features/polish/BarChart';
-import { EMAIL_LOGIN } from '@/config';
-import { LoginAccessButton } from '@/features/access/LoginAccess';
-import { errorText } from '@/lib/errors';
-import { formatXAF } from '@/lib/format';
+import { formatDate, formatXAF } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
+import { platformMay } from '@/navigation/platformAreas';
+import { palette } from '@/theme';
 
 function MasterData({ c, onSaved }: { c: AdminCentre; onSaved: () => void }) {
   const { t } = useTranslation();
-  const [f, setF] = useState({ name: c.name, city: c.city, phone: c.contact.phone ?? '', email: c.contact.email ?? '', address: c.contact.address ?? '' });
-  const set = (k: keyof typeof f) => (v: string) => setF((x) => ({ ...x, [k]: v }));
+  const [f, setF] = useState(() => centreForm(c));
   const a = useAction();
   return (
-    <Card mode="outlined">
-      <Card.Title title={t('platform.master_data')} />
-      <Card.Content style={{ gap: 8 }}>
-        <TextInput testID="edit-centre-name" mode="outlined" label={t('common.name')} value={f.name} onChangeText={set('name')} />
-        <TextInput mode="outlined" label={t('platform.city')} value={f.city} onChangeText={set('city')} />
-        <TextInput mode="outlined" label={t('common.phone')} value={f.phone} onChangeText={set('phone')} />
-        <TextInput mode="outlined" label={t('common.email')} value={f.email} onChangeText={set('email')} autoCapitalize="none" />
-        <TextInput mode="outlined" label={t('platform.address')} value={f.address} onChangeText={set('address')} />
-        {a.error ? <HelperText type="error">{a.error}</HelperText> : null}
-        <Button
-          mode="contained-tonal"
-          loading={a.busy}
-          disabled={a.busy || f.name.trim().length < 2 || !f.city.trim()}
-          testID="save-master"
-          onPress={async () => {
-            const contact = Object.fromEntries(Object.entries({ ...c.contact, phone: f.phone, email: f.email, address: f.address }).filter(([, v]) => v && String(v).trim()));
-            await a.run(() => updateCentre(c.id, { name: f.name, city: f.city, contact }));
-            onSaved();
-          }}
-        >
-          {t('common.save')}
-        </Button>
-      </Card.Content>
-    </Card>
+    <Panel title={t('platform.master_data')} icon="card-text-outline">
+      <CentreFields value={f} onChange={setF} prefix="edit-centre" />
+      {a.error ? <HelperText type="error" testID="master-error">{a.error}</HelperText> : null}
+      <Button
+        mode="contained-tonal"
+        loading={a.busy}
+        disabled={a.busy || !centreFormValid(f)}
+        testID="save-master"
+        onPress={async () => {
+          const ok = await a.run(async () => {
+            await updateCentre(c.id, { name: f.name.trim(), city: f.city.trim(), contact: filled({ ...c.contact, ...f.contact }), details: filled(detailsOf(f)) });
+            return true;
+          });
+          if (ok) onSaved();
+        }}
+      >
+        {t('common.save')}
+      </Button>
+    </Panel>
   );
 }
 
@@ -150,81 +151,6 @@ function StatusCard({ c, onSaved }: { c: AdminCentre; onSaved: () => void }) {
   );
 }
 
-function OwnersCard({ c, onSaved, info, setInfo }: { c: AdminCentre; onSaved: () => void; info: string | null; setInfo: (s: string | null) => void }) {
-  const { t } = useTranslation();
-  const [f, setF] = useState({ full_name: '', phone: '', email: '' });
-  const [replace, setReplace] = useState(false);
-  const a = useAction();
-  // login e-mail (invitation or password link): without it a new owner has no way in unless SMS login is set up
-  const sendLink = async (membershipId: string) => {
-    setInfo(null);
-    try {
-      const r = await sendLoginLink(membershipId);
-      setInfo(t(r.sent === 'invite' ? 'staff.link_sent' : 'staff.reset_sent', { email: r.email }));
-    } catch (e) {
-      setInfo(t('staff.link_failed', { error: errorText(t, e) }));
-    }
-  };
-  return (
-    <Card mode="outlined">
-      <Card.Title title={t('platform.owners')} />
-      <Card.Content style={{ gap: 8 }}>
-        {c.owners.map((o) => (
-          <List.Item
-            key={o.membership_id}
-            title={o.name}
-            description={[o.phone, o.email, o.has_account ? null : t('staff.no_account')].filter(Boolean).join(' · ')}
-            left={(p) => <List.Icon {...p} icon="account-tie" />}
-            right={() =>
-              EMAIL_LOGIN && o.email ? (
-                <Button compact icon="email-send-outline" onPress={() => void sendLink(o.membership_id)} testID={`owner-link-${o.membership_id}`}>
-                  {t('staff.send_link')}
-                </Button>
-              ) : o.email || o.phone ? (
-                <LoginAccessButton
-                  profileId={o.profile_id}
-                  centreId={c.id}
-                  name={o.name}
-                  phone={o.phone}
-                  hasLogin={o.has_account}
-                  onDone={onSaved}
-                  testID={`owner-access-${o.membership_id}`}
-                />
-              ) : null
-            }
-          />
-        ))}
-        {info ? <HelperText type="info" testID="owner-link-info">{info}</HelperText> : null}
-        <TextInput testID="new-owner-name" mode="outlined" label={t('common.name')} value={f.full_name} onChangeText={(v) => setF((x) => ({ ...x, full_name: v }))} />
-        <Row>
-          <TextInput style={{ flex: 1 }} mode="outlined" label={t('common.phone')} value={f.phone} onChangeText={(v) => setF((x) => ({ ...x, phone: v }))} keyboardType="phone-pad" />
-          <TextInput style={{ flex: 1 }} mode="outlined" label={t('common.email')} value={f.email} onChangeText={(v) => setF((x) => ({ ...x, email: v }))} autoCapitalize="none" />
-        </Row>
-        <Checkbox.Item label={t('platform.replace_owners')} status={replace ? 'checked' : 'unchecked'} onPress={() => setReplace(!replace)} testID="replace-owners" />
-        {a.error ? <HelperText type="error">{a.error}</HelperText> : null}
-        <Button
-          mode="contained-tonal"
-          icon="account-plus"
-          loading={a.busy}
-          disabled={a.busy || !f.full_name.trim() || (!f.phone.trim() && !f.email.trim())}
-          testID="add-owner"
-          onPress={async () => {
-            const ok = await a.run(() => addOwner(c.id, f, replace));
-            if (ok) {
-              if (EMAIL_LOGIN && f.email.trim()) await sendLink(ok);
-              setF({ full_name: '', phone: '', email: '' });
-              setReplace(false);
-            }
-            onSaved();
-          }}
-        >
-          {replace ? t('platform.replace_owner') : t('platform.add_owner')}
-        </Button>
-      </Card.Content>
-    </Card>
-  );
-}
-
 /** Support view: KPIs + staff, behind a logged reason. */
 function SupportView({ centreId }: { centreId: string }) {
   const { t } = useTranslation();
@@ -295,32 +221,117 @@ function SupportView({ centreId }: { centreId: string }) {
   );
 }
 
+const TABS = ['overview', 'data', 'people', 'plan', 'support'] as const;
+type Tab = (typeof TABS)[number];
+
+/** Overview: what matters about this centre at a glance. */
+function Overview({ c, org, billing }: { c: AdminCentre; org?: AdminOrganisation; billing: boolean }) {
+  const { t } = useTranslation();
+  const usage = useAsync(() => centreUsage(c.id), [c.id]);
+  const alerts = centreAlerts(c);
+  const others = org?.centres.filter((x) => x.id !== c.id) ?? [];
+  return (
+    <>
+      {alerts.length ? (
+        <Row>
+          {alerts.map((x) => <StatusChip key={x} label={t(`platform.alert.${x}`)} color={ALERT_COLORS[x]} />)}
+        </Row>
+      ) : null}
+      <StatGrid>
+        {CENTRE_LIMIT_KEYS.map((k) => {
+          const u = usage.data?.[k];
+          return <StatCard key={k} label={t(`plan.usage.${k}`)} value={u ? `${u.used}${u.limit != null ? ` / ${u.limit}` : ''}` : '…'} tone={u && u.limit != null && u.used >= u.limit ? 'bad' : undefined} testID={`usage-${k}`} />;
+        })}
+        {billing ? <StatCard icon="cash" label={t('platform.income_month')} value={formatXAF(c.income_month)} /> : null}
+        {billing ? <StatCard icon="hand-coin" tone="good" label={t('platform.commission_month')} value={formatXAF(c.platform_commission_month)} /> : null}
+      </StatGrid>
+      <Panel title={t('platform.facts')} icon="information-outline">
+        {(
+          [
+            [t('plan.plan'), `${c.plan?.name ?? '–'} · ${c.plan_until ? t('plan.until', { date: formatDate(c.plan_until) }) : t('plan.open_ended')}`],
+            [t('people.responsibles'), c.owners.map((o) => `${o.name} (${t(`people.kind.${o.kind ?? 'owner'}`)})`).join(', ') || t('platform.no_owner')],
+            [t('org.network'), org ? `${org.name}${c.is_headquarters ? ` · ${t('org.headquarters')}` : ''}` : t('org.independent')],
+            [t('centre.place'), [c.contact.address, c.details?.district, c.city, c.details?.region, c.details?.country].filter(Boolean).join(', ')],
+            [t('centre.contact'), [c.contact.phone, c.contact.email, c.details?.website].filter(Boolean).join(' · ') || '–'],
+            [t('platform.last_login'), c.last_login_at ? formatDate(c.last_login_at) : '–'],
+            [t('platform.created'), formatDate(c.created_at)],
+          ] as const
+        ).map(([label, value]) => (
+          <View key={label} style={styles.fact}>
+            <Text variant="bodySmall" style={styles.factLabel}>{label}</Text>
+            <Text style={styles.factValue}>{value}</Text>
+          </View>
+        ))}
+      </Panel>
+      {others.length ? (
+        <Panel title={t('org.other_branches')} icon="sitemap-outline">
+          <Row>
+            {others.map((x) => <Button key={x.id} compact mode="outlined" onPress={() => router.push(`/platform/centre/${x.id}`)}>{`${x.name} · ${x.city}`}</Button>)}
+          </Row>
+        </Panel>
+      ) : null}
+    </>
+  );
+}
+
 export default function CentreAdminScreen() {
   const { t } = useTranslation();
-  const { id, info: initialInfo } = useLocalSearchParams<{ id: string; info?: string }>();
+  const { active } = useAuth();
+  const { id, info: initialInfo, tab: initialTab } = useLocalSearchParams<{ id: string; info?: string; tab?: string }>();
   const list = useAsync(() => listAdminCentres(), []);
+  const orgs = useAsync(() => adminOrganisations(), []);
   // result of the owner login e-mail; kept here because the owners card remounts after a reload
   const [ownerInfo, setOwnerInfo] = useState<string | null>(initialInfo ?? null);
+  const [tab, setTab] = useState<Tab>(TABS.find((x) => x === initialTab) ?? 'overview');
   const c = list.data?.find((x) => x.id === id);
+  const org = orgs.data?.find((o) => o.id === c?.organisation_id);
+  const may = (r: PlatformRight) => platformMay(active, r);
+  const needs: Record<Tab, boolean> = { overview: true, data: may('centres'), people: may('people'), plan: may('centres') || may('billing'), support: may('support') };
+  const reload = async () => { await Promise.all([list.reload(), orgs.reload()]); };
   return (
-    <Screen testID="centre-admin-screen" refreshing={list.loading} onRefresh={list.reload}>
+    <Screen testID="centre-admin-screen" refreshing={list.loading} onRefresh={() => void reload()}>
       <Stack.Screen options={{ headerShown: true, title: c?.name ?? t('platform.centre') }} />
       <AsyncView state={list}>
         {() =>
           c ? (
             <>
+              <Row>
+                <Text variant="headlineSmall">{c.name}</Text>
+                <StatusChip label={t(`platform.status.${c.status}`)} color={CENTRE_STATUS_COLORS[c.status]} />
+                {org ? <StatusChip label={c.is_headquarters ? `${org.name} · ${t('org.headquarters')}` : org.name} color={palette.brandAccent} /> : null}
+              </Row>
+              <TabChips tabs={TABS.filter((x) => needs[x]).map((x) => ({ value: x, label: t(`platform.tab.${x}`) }))} value={tab} onChange={setTab} testID="centre-tab" />
               {/* keys remount a card with fresh form values after the server data changed */}
-              <StatusCard key={`s:${c.status}`} c={c} onSaved={() => void list.reload()} />
-              <MasterData key={`m:${JSON.stringify([c.name, c.city, c.contact])}`} c={c} onSaved={() => void list.reload()} />
-              <CommissionAndLimits key={`c:${JSON.stringify([c.commission_settings, c.limits])}`} c={c} onSaved={() => void list.reload()} />
-              <Button mode="outlined" icon="tag-outline" onPress={() => router.push(`/platform/plans?centre=${c.id}`)} testID="centre-plan-open">
-                {t('plan.manage_centre')}
-              </Button>
-              <CentreLanguagesCard centreId={c.id} />
-              <CentreModulesCard centreId={c.id} />
-              <BranchRightCard centreId={c.id} />
-              <OwnersCard key={`o:${c.owners.map((o) => o.membership_id).join()}`} c={c} onSaved={() => void list.reload()} info={ownerInfo} setInfo={setOwnerInfo} />
-              <SupportView centreId={c.id} />
+              {tab === 'overview' ? <Overview c={c} org={org} billing={may('billing')} /> : null}
+              {tab === 'overview' && may('centres') ? <StatusCard key={`s:${c.status}`} c={c} onSaved={() => void reload()} /> : null}
+              {tab === 'data' && needs.data ? (
+                <>
+                  <MasterData key={`m:${JSON.stringify([c.name, c.city, c.contact, c.details])}`} c={c} onSaved={() => void reload()} />
+                  <CentreLanguagesCard centreId={c.id} />
+                </>
+              ) : null}
+              {tab === 'people' && needs.people ? (
+                <ResponsiblesCard c={c} org={org} onSaved={reload} info={ownerInfo} setInfo={setOwnerInfo} />
+              ) : null}
+              {tab === 'plan' && needs.plan ? (
+                <>
+                  {may('billing') ? (
+                    <>
+                      <Button mode="outlined" icon="tag-outline" onPress={() => router.push(`/platform/plans?centre=${c.id}`)} testID="centre-plan-open">
+                        {`${t('plan.manage_centre')}: ${c.plan?.name ?? '–'}`}
+                      </Button>
+                      <CommissionAndLimits key={`c:${JSON.stringify([c.commission_settings, c.limits])}`} c={c} onSaved={() => void reload()} />
+                    </>
+                  ) : null}
+                  {may('centres') ? (
+                    <>
+                      <CentreModulesCard centreId={c.id} billing={may('billing')} />
+                      <BranchRightCard centreId={c.id} />
+                    </>
+                  ) : null}
+                </>
+              ) : null}
+              {tab === 'support' && needs.support ? <SupportView centreId={c.id} /> : null}
             </>
           ) : (
             <Text>{t('platform.no_centres')}</Text>
@@ -330,3 +341,9 @@ export default function CentreAdminScreen() {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  fact: { flexDirection: 'row', flexWrap: 'wrap', gap: 4, paddingVertical: 6, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: palette.line },
+  factLabel: { width: 160, color: palette.muted },
+  factValue: { flex: 1, minWidth: 200 },
+});

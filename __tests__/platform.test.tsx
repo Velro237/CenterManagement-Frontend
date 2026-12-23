@@ -4,14 +4,17 @@ import React from 'react';
 import { adminErrorKey, type AdminCentre, commissionError, limitsPatch, type StaffRow } from '@/api/admin';
 import { staffActions } from '@/app/(app)/staff';
 import { notificationText } from '@/features/common/notificationText';
-import { filterCentres, PlatformConsole } from '@/features/platform/PlatformConsole';
+import { centreAlerts, filterCentres, NO_FILTER } from '@/features/platform/centreFilters';
+import { PlatformConsole } from '@/features/platform/PlatformConsole';
+import { limitLevel } from '@/features/common/LimitNotice';
+import { platformSections } from '@/navigation/platformAreas';
 import i18n from '@/i18n';
 import { renderWithProviders } from './test-utils';
 
 const mockRpc = jest.fn();
 jest.mock('@/lib/supabase', () => ({ supabase: { rpc: (...a: unknown[]) => mockRpc(...a) } }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn() }, Stack: { Screen: () => null }, useLocalSearchParams: () => ({}) }));
-jest.mock('@/auth/AuthProvider', () => ({ useActive: () => ({ centreId: null, role: 'super_admin', profileId: 'p0' }) }));
+jest.mock('@/auth/AuthProvider', () => ({ useActive: () => ({ centreId: null, role: 'super_admin', profileId: 'p0' }), useAuth: () => ({ active: { role: 'super_admin' } }) }));
 
 const centre = (over: Partial<AdminCentre> = {}): AdminCentre => ({
   id: 'c1',
@@ -72,9 +75,30 @@ describe('platform helpers', () => {
 
   it('filters centres by name, city and owner', () => {
     const rows = [centre(), centre({ id: 'c2', name: 'Centre Douala', city: 'Douala', owners: [] })];
-    expect(filterCentres(rows, '')).toHaveLength(2);
-    expect(filterCentres(rows, 'douala').map((c) => c.id)).toEqual(['c2']);
-    expect(filterCentres(rows, 'mbarga').map((c) => c.id)).toEqual(['c1']);
+    const ids = (f: Partial<typeof NO_FILTER>) => filterCentres(rows, { ...NO_FILTER, ...f }).map((c) => c.id);
+    expect(ids({})).toHaveLength(2);
+    expect(ids({ q: 'douala' })).toEqual(['c2']);
+    expect(ids({ q: 'mbarga' })).toEqual(['c1']);
+    expect(ids({ alert: 'no_owner' })).toEqual(['c2']);
+    expect(ids({ org: 'none', city: 'Yaoundé' })).toEqual(['c1']);
+  });
+
+  it('points to centres that need attention', () => {
+    expect(centreAlerts(centre())).toEqual([]);
+    expect(centreAlerts(centre({ plan_until: '2020-01-01' }))).toEqual(['expired']);
+    expect(centreAlerts(centre({ effective_limits: { max_students: 85 } }))).toEqual(['limit']);
+  });
+
+  it('says early how much room a limit leaves', () => {
+    expect(limitLevel(500, null)).toBeNull();
+    expect([limitLevel(10, 50), limitLevel(45, 50), limitLevel(4, 5), limitLevel(5, 5)]).toEqual(['ok', 'near', 'near', 'full']);
+  });
+
+  it('shows a platform colleague only the switched-on areas', () => {
+    const keys = platformSections({ role: 'platform_staff', platform_rights: ['support'] }).flatMap((x) => x.areas.map((a) => a.key));
+    expect(keys).toEqual(['home', 'admin', 'support', 'more']);
+    expect(platformSections({ role: 'owner', platform_rights: null })).toEqual([]);
+    expect(platformSections({ role: 'super_admin' }).flatMap((x) => x.areas.map((a) => a.key))).toContain('team');
   });
 
   it('allows staff actions only where the database allows them', () => {

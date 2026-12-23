@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Button, Card, Dialog, HelperText, IconButton, Portal, Text, TextInput } from 'react-native-paper';
 
+import { LimitNotice } from '@/features/common/LimitNotice';
 import { giveLoginAccess, type LoginAccess } from '@/api/access';
 import type { InviteRole } from '@/api/admin';
 import { addStaff, employmentPayload, staffContactPreview, type StaffContact } from '@/api/staff';
@@ -134,6 +135,7 @@ export default function StaffNewScreen() {
         headerLeft: () => <IconButton icon="arrow-left" accessibilityLabel={t('staff.back_to_list')}
           onPress={() => router.canGoBack() ? router.back() : router.replace('/staff')} />,
       }} />
+      <LimitNotice limits={['max_staff', 'max_teachers']} />
       <AccessResultDialog name={access?.name ?? ''} phone={access?.phone} access={access?.a ?? null} onClose={() => setAccess(null)} />
       <Portal>
         <Dialog visible={!!matchingPerson} onDismiss={() => setMatchingPerson(null)} style={{ width: '92%', maxWidth: 480, alignSelf: 'center' }}>

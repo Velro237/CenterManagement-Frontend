@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { NavigationContext } from 'expo-router/react-navigation';
+import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 
 export interface AsyncState<T> {
   data: T | undefined;
@@ -12,7 +13,10 @@ function toError(e: unknown): Error {
   return e instanceof Error ? e : new Error(String((e as { message?: string })?.message ?? e));
 }
 
-/** Minimal data-loading hook (no cache). Re-runs when `key` changes. */
+/**
+ * Minimal data-loading hook (no cache). Re-runs when `key` changes and when its screen gets the focus back, so a list
+ * under another screen never keeps showing what it was before that screen changed the data.
+ */
 export function useAsync<T>(fn: () => Promise<T>, deps: unknown[], enabled = true): AsyncState<T> {
   const key = enabled ? JSON.stringify(deps) : null;
   const [result, setResult] = useState<{ key: string; data?: T; error?: Error; loading: boolean }>();
@@ -44,6 +48,10 @@ export function useAsync<T>(fn: () => Promise<T>, deps: unknown[], enabled = tru
     // eslint-disable-next-line react-hooks/exhaustive-deps
     return () => { seq.current++; };
   }, [reload]);
+
+  // a focus right after mounting falls into the same tick as the first load: `reload` sends one request for both
+  const navigation = useContext(NavigationContext);
+  useEffect(() => navigation?.addListener('focus', () => void reload()), [navigation, reload]);
 
   const setData = useCallback((data: T | undefined) => {
     if (key !== null && key === currentKey.current) {

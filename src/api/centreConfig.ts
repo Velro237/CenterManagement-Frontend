@@ -144,22 +144,16 @@ export async function applyPreset(centreId: string, preset: PresetCode, config: 
     modules_applied: boolean;
   };
 }
+/** Switches only the modules named in the patch; returns what is stored now. */
 export async function adminSetModules(
   centreId: string,
-  modules: Record<string, boolean>,
-  materialsModel: MaterialsModel | null,
-  wholesalePrice: number | null,
-  reason: string,
-): Promise<void> {
-  unwrap(
-    await supabase.rpc('admin_set_centre_modules', {
-      p_centre: centreId,
-      p_modules: modules as never,
-      p_materials_model: materialsModel ?? undefined,
-      p_wholesale_price: wholesalePrice ?? undefined,
-      p_reason: reason,
-    }),
-  );
+  patch: Partial<Record<ModuleKey, boolean>>,
+  materialsModel?: MaterialsModel,
+  wholesalePrice?: number,
+): Promise<Pick<CentreConfigData, 'modules' | 'materials_model' | 'wholesale_price'>> {
+  return unwrap(
+    await supabase.rpc('admin_set_centre_modules', { p_centre: centreId, p_modules: patch as never, p_materials_model: materialsModel, p_wholesale_price: wholesalePrice }),
+  ) as never;
 }
 export async function allocatePasses(levelId: string, classId: string): Promise<{ allocated: number; skipped: number; amount: number; price_each: number }> {
   return unwrap(await supabase.rpc('allocate_passes', { p_level: levelId, p_class: classId })) as unknown as {

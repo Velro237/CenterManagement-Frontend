@@ -86,7 +86,8 @@
     "parent": "Elternteil",
     "tutor": "Tutor",
     "director_viewer": "Fernleitung (nur lesen)",
-    "director_viewer_short": "Fernleitung"
+    "director_viewer_short": "Fernleitung",
+    "platform_staff": "Plattform-Mitarbeiter"
   },
   "tabs": {
     "home": "Start",
@@ -806,7 +807,9 @@
     "intake_request": "{{student}} fragt einen Platz an: {{class_name}} (Start {{start_date}})",
     "intake_seat": "Dein Platz ist bestätigt: {{class_name}} ({{level}}), Start am {{start_date}}",
     "intake_seat_free": "Ein Platz ist frei in {{class_name}} ({{waiting}} warten)",
-    "promotion_due": "{{student}} hat bestanden ({{class_name}}): in {{next_level}} einschreiben"
+    "promotion_due": "{{student}} hat bestanden ({{class_name}}): in {{next_level}} einschreiben",
+    "support_new": "Support · {{centre_name}}: {{subject}}",
+    "support_reply": "Antwort vom Support: {{subject}}"
   },
   "writing": {
     "overall": "KI-Bewertung: {{score}}/20",
@@ -1235,7 +1238,6 @@
     "centres": "Zentren",
     "centre": "Zentrum",
     "new_centre": "Neues Zentrum",
-    "users": "Nutzer",
     "broadcast": "Nachricht an Zentren",
     "exam_sources": "Prüfungsquellen",
     "search_centres": "Zentrum, Stadt oder Leitung suchen",
@@ -1252,10 +1254,7 @@
     "active_passes": "Aktive Pässe",
     "ai_30d": "KI-Kosten 30 Tage",
     "open_events": "Offene Systemereignisse",
-    "centre_line": "{{students}} Lernende · {{staff}} Personal · {{classes}} Kurse · Umsatz {{income}} · Provision {{commission}}",
     "last_login": "Letzte Anmeldung",
-    "max_students": "Max. Lernende",
-    "max_staff": "Max. Personal",
     "status": {
       "active": "Aktiv",
       "suspended": "Gesperrt"
@@ -1272,10 +1271,6 @@
     "suspend_reason": "Grund (Pflicht beim Sperren)",
     "suspend": "Zentrum sperren",
     "reactivate": "Zentrum entsperren",
-    "owners": "Leitung",
-    "add_owner": "Leitung hinzufügen",
-    "replace_owner": "Leitung ersetzen",
-    "replace_owners": "Bisherige Leitung entfernen",
     "support_view": "Support-Einsicht",
     "support_hint": "Kennzahlen und Personal des Zentrums. Der Grund wird im Audit-Log gespeichert.",
     "support_reason": "Grund (z. B. Ticketnummer)",
@@ -1306,7 +1301,39 @@
       "query": "Mindestens 3 Zeichen eingeben"
     },
     "languages": "Unterrichtete Sprachen",
-    "languages_hint": "Niveaus, Anmeldung und die Schüler-App richten sich nach diesen Sprachen."
+    "languages_hint": "Niveaus, Anmeldung und die Schüler-App richten sich nach diesen Sprachen.",
+    "attention": "Handlungsbedarf",
+    "centres_found": "{{count}} von {{total}}",
+    "created": "Angelegt am",
+    "facts": "Auf einen Blick",
+    "sort_by": "Sortieren",
+    "sort": {
+      "name": "Name",
+      "newest": "Neueste",
+      "students": "Lernende",
+      "income": "Umsatz (Monat)",
+      "last_login": "Letzte Anmeldung"
+    },
+    "alert": {
+      "expired": "Tarif abgelaufen",
+      "expiring": "Läuft bald ab",
+      "no_owner": "Ohne Leitung",
+      "no_login": "Leitung ohne Zugang",
+      "limit": "Limit Lernende fast erreicht"
+    },
+    "section": {
+      "customers": "Kunden",
+      "billing": "Abrechnung",
+      "content": "Inhalte",
+      "system": "System"
+    },
+    "tab": {
+      "overview": "Übersicht",
+      "data": "Stammdaten",
+      "people": "Verantwortliche",
+      "plan": "Tarif & Module",
+      "support": "Support-Einsicht"
+    }
   },
   "staff": {
     "teaching_history": "Für diese Klasse sind Unterrichtstermine erfasst. Nutze für kommende Termine die Vertretungsfunktion.",
@@ -1563,7 +1590,6 @@
     "branches_other": "{{count}} Filialen",
     "current_branch": "aktuell: {{name}}",
     "overview": "Verbund-Übersicht",
-    "replace_managers": "Bisherige Filialleitung ersetzen",
     "add_manager": "Filialleitung hinzufügen",
     "income_share": "{{pct}} % der Einnahmen",
     "classes_teachers": "Klassen / Lehrkräfte",
@@ -1580,7 +1606,6 @@
     "new": "Neuer Verbund",
     "new_hint": "Ein Verbund fasst mehrere Zentren (Filialen) zusammen. Die Gesamtleitung sieht und verwaltet alle Filialen, die Filialleitung nur ihre eigene.",
     "create": "Verbund anlegen",
-    "all": "Alle Verbünde",
     "head_of_one": "Gesamtleitung · {{count}} Filiale",
     "head_of_other": "Gesamtleitung · {{count}} Filialen",
     "compare_all": "Alle Filialen vergleichen",
@@ -1629,7 +1654,25 @@
       "manager": "Filialleitung (optional, sonst Sie selbst)",
       "copy_hint": "Ohne Filialleitung werden Sie Inhaber der neuen Filiale. Die Filialleitung können Sie später ändern.",
       "create": "Filiale eröffnen"
-    }
+    },
+    "network": "Verbund",
+    "name": "Name des Verbunds",
+    "independent": "Ohne Verbund",
+    "headquarters": "Hauptsitz",
+    "set_headquarters": "Als Hauptsitz",
+    "search": "Verbund, Stadt oder Gesamtleitung",
+    "none": "Keine Verbünde",
+    "rename": "Umbenennen",
+    "no_head": "Keine Gesamtleitung",
+    "head_hint": "Die Gesamtleitung sieht und verwaltet alle Filialen des Verbunds.",
+    "remove_head_text": "{{name}} leitet den Verbund {{org}} nicht mehr.",
+    "link_centre": "Bestehendes Zentrum zuordnen",
+    "link_first": "Zuerst ein Zentrum zuordnen: neue Filialen übernehmen dessen Einstellungen.",
+    "unlink": "Lösen",
+    "unlink_text": "{{name}} verlässt den Verbund {{org}}. Das Zentrum und seine Daten bleiben.",
+    "feature_off": "Verbund-Funktion aus",
+    "branch_copy_hint": "Die Filiale übernimmt Tarif, Module und Einstellungen des Hauptsitzes. Ohne Filialleitung führt sie die Gesamtleitung.",
+    "other_branches": "Weitere Filialen des Verbunds"
   },
   "data": {
     "title": "Daten: Export & Import",
@@ -1808,6 +1851,29 @@
       "in_use": "Der Tarif wird noch genutzt. Bitte einen neuen Tarif für die Zentren wählen.",
       "default": "Der Standard-Tarif kann nicht gelöscht oder deaktiviert werden.",
       "code": "Dieser Code ist schon vergeben."
+    },
+    "limits": "Limits",
+    "used_of": "{{used}} von {{limit}}",
+    "limit_near": "Noch {{count}} frei in Ihrem Tarif.",
+    "limit_full": "Limit erreicht: Speichern wird abgelehnt. Bitte einen Platz frei machen oder den Tarif wechseln.",
+    "usage": {
+      "max_students": "Aktive Lernende",
+      "max_staff": "Personal (Empfang + Lehrkräfte)",
+      "max_teachers": "Lehrkräfte",
+      "max_classes": "Laufende Kurse"
+    },
+    "default_short": "Standard",
+    "table_hint": "✓ enthalten, ✕ aus, – regelt der Tarif nicht. Zum Bearbeiten auf den Namen tippen.",
+    "modules_hint": "Module, die bei Zuordnung des Tarifs an (+) oder aus (−) gehen; ○ = unverändert. Ausnahmen gelten je Zentrum.",
+    "duplicate": "{{name}} duplizieren",
+    "limits_modules": "Limits und Module dieses Zentrums",
+    "exceptions": "{{count}} Ausnahme(n)",
+    "term": "Laufzeit",
+    "term_state": {
+      "expired": "Abgelaufen",
+      "soon": "Höchstens 14 Tage",
+      "ok": "Läuft",
+      "open": "Unbefristet"
     }
   },
   "fees": {
@@ -2023,7 +2089,11 @@
       "online_payments": "Schüler und Eltern zahlen Gebühren per Mobile Money in der App; das Geld kommt auf das Guthaben des Zentrums."
     },
     "opt": {
-      "exam_format": { "goethe": "Goethe", "telc": "telc", "osd": "ÖSD" },
+      "exam_format": {
+        "goethe": "Goethe",
+        "telc": "telc",
+        "osd": "ÖSD"
+      },
       "schedule_type": {
         "single_class": "Eine Klasse pro Niveau",
         "batches": "Parallele Gruppen"
@@ -2131,7 +2201,6 @@
     "title": "Module",
     "platform_only": "Module schaltet die Plattform. Für Änderungen bitte melden.",
     "platform_hint": "Ein ausgeschaltetes Modul verschwindet aus der Oberfläche und der Server lehnt es ab.",
-    "reason": "Grund (Protokoll)",
     "on": "An",
     "off": "Aus",
     "key": {
@@ -2989,7 +3058,8 @@
     "previous_level_unpaid": "Das vorherige Niveau ist noch nicht bezahlt: erst den Rest kassieren, dann ins nächste Niveau einschreiben.",
     "due_after_level_deadline": "Diese Fälligkeit liegt nach der Frist des Niveaus (vor Kursende).",
     "target_past": "Das Zieldatum liegt in der Vergangenheit.",
-    "schedule_overlap": "Zwei Zeiten am selben Tag überschneiden sich. Bitte jede Zeit nur einmal eintragen."
+    "schedule_overlap": "Zwei Zeiten am selben Tag überschneiden sich. Bitte jede Zeit nur einmal eintragen.",
+    "platform_right": "Dieses Recht ist für Ihr Plattformkonto nicht eingeschaltet."
   },
   "ui": {
     "group_messages": "Nachrichten",
@@ -3387,7 +3457,8 @@
     "password_changed": "Passwort geändert.",
     "wrong_password": "Das aktuelle Passwort stimmt nicht.",
     "access": "Meine Zugänge",
-    "sign_out_hint": "Auf diesem Gerät abmelden"
+    "sign_out_hint": "Auf diesem Gerät abmelden",
+    "sign_out_all": "Auf allen Geräten abmelden"
   },
   "revenue": {
     "title": "Einnahmen-Auswertung",
@@ -3646,5 +3717,170 @@
     "cohort_edit": "Preis ändern",
     "cohort_reset": "Zentralen Preis übernehmen",
     "cohort_saved": "Gespeichert. {{count}} Eingeschriebene behalten ihren Preis."
+  },
+  "people": {
+    "title": "Personen",
+    "responsibles": "Verantwortliche",
+    "responsibles_hint": "Gesamtleitung: alle Filialen. Inhaber: das eigene Zentrum, eröffnet Filialen, wenn freigeschaltet. Filialleitung: nur die eigene Filiale.",
+    "kind": {
+      "owner": "Inhaber",
+      "manager": "Filialleitung"
+    },
+    "kind_hint": {
+      "owner": "Führt das Zentrum als eigenes Geschäft.",
+      "manager": "Leitet dieses Zentrum im Auftrag und kann keine Filialen eröffnen."
+    },
+    "make_owner": "Zum Inhaber machen",
+    "make_owner_text": "{{name}} wird Inhaber dieses Zentrums.",
+    "make_manager": "Zur Filialleitung machen",
+    "make_manager_text": "{{name}} leitet dann die Filiale, ohne Inhaber zu sein.",
+    "add": "Verantwortliche hinzufügen",
+    "added": "{{name}} wurde hinzugefügt.",
+    "replace": "Ersetzen",
+    "replace_title": "{{name}} ersetzen",
+    "replace_hint": "{{name}} verliert mit dem Speichern den Zugriff auf dieses Zentrum. Die anderen Verantwortlichen bleiben.",
+    "replaced": "{{name}} ersetzt {{old}}.",
+    "replaces": "Ersetzt",
+    "replaces_none": "Niemanden (zusätzlich)",
+    "remove": "Entfernen",
+    "remove_text": "{{name}} verliert den Zugriff auf {{centre}}.",
+    "suspend_text": "{{name}} kann dieses Zentrum nicht öffnen, solange der Zugang gesperrt ist.",
+    "end_sessions": "Sitzungen beenden",
+    "end_sessions_text": "{{name}} wird auf allen Geräten abgemeldet. Das Passwort bleibt gültig.",
+    "edit": "Kontaktdaten bearbeiten",
+    "edit_hint": "Eine Nummer oder E-Mail gehört zu genau einer Person. Damit sich auch der Anmeldename ändert, danach ein neues Startpasswort vergeben.",
+    "known_title": "Diese Person gibt es schon",
+    "known_hint": "Ist es dieselbe Person? Sie behält ihr Konto und bekommt einen weiteren Zugang.",
+    "known_use": "Ja, diese Person",
+    "duplicates": "Doppelte Kontakte",
+    "duplicates_hint": "Diese Nummern oder E-Mails stehen bei mehreren Personen. Bitte korrigieren, damit Anmeldung und Nachrichten die richtige Person erreichen.",
+    "no_duplicates": "Keine doppelten Kontakte"
+  },
+  "team": {
+    "title": "Plattform-Team",
+    "hint": "Kolleginnen und Kollegen der Plattform. Jede Person sieht nur die hier eingeschalteten Bereiche.",
+    "add": "Mitglied hinzufügen",
+    "admin_all": "Alle Rechte, auch die Verwaltung des Teams.",
+    "me": "Das sind Sie. Diesen Zugang kann nur ein anderer Super-Admin ändern.",
+    "make_admin": "Zum Super-Admin machen",
+    "make_admin_text": "{{name}} bekommt alle Rechte auf der Plattform.",
+    "make_staff": "Rechte einschränken",
+    "make_staff_text": "{{name}} hat danach nur noch die Rechte, die Sie einschalten.",
+    "remove_text": "{{name}} verliert den Zugang zur Plattform.",
+    "right": {
+      "centres": "Zentren und Verbünde",
+      "people": "Personen und Zugänge",
+      "billing": "Tarife und Geld",
+      "content": "Bücher und Prüfungen",
+      "support": "Support",
+      "messages": "Nachrichten an Zentren",
+      "system": "System"
+    },
+    "right_hint": {
+      "centres": "Stammdaten, Status, Module, Filialen",
+      "people": "Verantwortliche, Passwörter, Sitzungen",
+      "billing": "Tarife, Abos, Limits, Umsätze",
+      "content": "Bibliothek und Prüfungsquellen",
+      "support": "Anfragen und Support-Einsicht in ein Zentrum",
+      "messages": "Nachricht an alle Zentren",
+      "system": "Technischer Zustand und Störungen"
+    }
+  },
+  "centre": {
+    "legal_name": "Rechtlicher Name",
+    "district": "Stadtteil",
+    "region": "Region",
+    "country": "Land",
+    "website": "Webseite",
+    "contact_person": "Ansprechpartner",
+    "contact_role": "Funktion",
+    "registration_no": "Handelsregister-Nr.",
+    "tax_no": "Steuernummer (NIU)",
+    "authorisation_no": "Zulassungs-Nr.",
+    "opened_on": "Eröffnet am",
+    "expected_students": "Erwartete Lernende",
+    "notes": "Interne Notizen",
+    "kinds": {
+      "language_centre": "Sprachzentrum",
+      "training_centre": "Bildungszentrum",
+      "school": "Schule",
+      "exam_centre": "Prüfungszentrum",
+      "other": "Sonstiges"
+    },
+    "place": "Standort",
+    "contact": "Kontakt",
+    "registration": "Registrierung",
+    "network_title": "Verbund und Filialen",
+    "network": {
+      "none": "Einzelnes Zentrum",
+      "new": "Neuer Verbund",
+      "existing": "Bestehender Verbund"
+    },
+    "network_hint": {
+      "none": "Ein Verbund kann später angelegt werden.",
+      "new": "Dieses Zentrum wird Hauptsitz, der Inhaber wird Gesamtleitung. Filialen können in anderen Städten liegen.",
+      "existing": "Das Zentrum tritt dem Verbund bei. Die genannte Person wird Filialleitung."
+    },
+    "is_hq": "Dieses Zentrum ist der Hauptsitz",
+    "branch_no": "Filiale {{no}}",
+    "branch_manager_hint": "Filialleitung (optional, sonst der Inhaber)",
+    "plan_hint": "Leer = Standardtarif ({{plan}}).",
+    "create": "Zentrum anlegen",
+    "created": "Zentrum angelegt. Jetzt der Leitung einen Zugang geben.",
+    "missing": {
+      "title": "Es fehlt noch:",
+      "data": "Name und Stadt",
+      "owner": "Leitung mit Telefon oder E-Mail",
+      "network": "Verbund",
+      "branch": "Name und Stadt jeder Filiale"
+    }
+  },
+  "support": {
+    "title": "Support",
+    "contact": "Support kontaktieren",
+    "hint": "Schreiben Sie dem Plattform-Team. Antworten kommen hier und in Ihren Benachrichtigungen an.",
+    "new": "Neue Anfrage",
+    "subject": "Betreff",
+    "message": "Nachricht",
+    "category_label": "Thema",
+    "category": {
+      "question": "Frage",
+      "problem": "Problem",
+      "billing": "Tarif und Zahlung",
+      "access": "Zugang",
+      "request": "Wunsch"
+    },
+    "priority_label": "Dringlichkeit",
+    "priority": {
+      "low": "Niedrig",
+      "normal": "Normal",
+      "high": "Hoch",
+      "urgent": "Dringend"
+    },
+    "status": {
+      "open": "Offen",
+      "in_progress": "In Arbeit",
+      "waiting": "Wartet auf Zentrum",
+      "solved": "Gelöst",
+      "closed": "Geschlossen"
+    },
+    "view": {
+      "open": "Offen",
+      "mine": "Meine",
+      "waiting": "Wartend",
+      "done": "Erledigt"
+    },
+    "search": "Nummer, Betreff, Zentrum oder Person",
+    "of_centre": "Anfragen des Zentrums",
+    "mine": "Meine Anfragen",
+    "none": "Keine Anfragen",
+    "assignee": "Bearbeitet von",
+    "assigned": "bearbeitet von {{name}}",
+    "platform_team": "Plattform-Team",
+    "internal": "Interne Notiz",
+    "internal_hint": "Interne Notiz (für das Zentrum unsichtbar)",
+    "answer": "Antwort",
+    "reopen_hint": "Diese Anfrage ist erledigt. Eine neue Antwort des Zentrums öffnet sie wieder.",
+    "mark_solved": "Als gelöst markieren"
   }
 }
