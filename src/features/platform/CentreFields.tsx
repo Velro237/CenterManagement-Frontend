@@ -65,7 +65,7 @@ export function CentreFields({ value, onChange, prefix }: { value: CentreForm; o
         {detail('region')}
         {detail('country')}
       </View>
-      {contact('address', t('platform.address'))}
+      <View style={styles.row}>{contact('address', t('platform.address'))}</View>
       <Text variant="labelLarge" style={styles.group}>{t('centre.contact')}</Text>
       <View style={styles.row}>
         {contact('phone', t('common.phone'), { keyboardType: 'phone-pad' })}
@@ -88,7 +88,7 @@ export function CentreFields({ value, onChange, prefix }: { value: CentreForm; o
         </View>
         {detail('expected_students', { keyboardType: 'number-pad' })}
       </View>
-      {detail('notes', { multiline: true })}
+      <View style={styles.row}>{detail('notes', { multiline: true })}</View>
     </View>
   );
 }

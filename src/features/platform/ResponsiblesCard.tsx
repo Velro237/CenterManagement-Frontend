@@ -81,7 +81,7 @@ export function ResponsiblesCard({ c, org, onSaved, info, setInfo }: { c: AdminC
             ) : null}
             {/* the own login is changed in the profile: a reset here would sign the admin out */}
             {o.profile_id === profileId ? null : EMAIL_LOGIN && o.email ? (
-              <Button compact icon="email-send-outline" onPress={() => void sendLink(o.membership_id)} testID={`owner-link-${o.membership_id}`}>{t('staff.send_link')}</Button>
+              <Button compact icon="email-fast-outline" onPress={() => void sendLink(o.membership_id)} testID={`owner-link-${o.membership_id}`}>{t('staff.send_link')}</Button>
             ) : o.email || o.phone ? (
               <LoginAccessButton profileId={o.profile_id} centreId={c.id} name={o.name} phone={o.phone} hasLogin={o.has_account} onDone={() => void onSaved()} testID={`owner-access-${o.membership_id}`} />
             ) : null}

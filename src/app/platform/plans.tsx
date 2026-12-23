@@ -252,14 +252,17 @@ function CentrePlanCard({ c, plans, open, onToggle, onSaved }: { c: Subscription
     <Card mode="outlined" testID={`sub-${c.centre_id}`}>
       <Card.Title
         title={c.name}
-        subtitle={`${c.city} · ${c.plan?.name ?? '–'}${c.effective_plan !== c.plan?.code ? ` → ${c.effective_plan}` : ''}`}
+        subtitle={`${c.city} · ${plans.find((p) => p.code === c.effective_plan)?.name ?? c.plan?.name ?? '–'}`}
         right={() => (
-          <View style={styles.chip}>
+          <Row style={styles.chip}>
             <StatusChip
               label={term === 'open' ? t('plan.open_ended') : term === 'expired' ? t('plan.expired') : t('plan.days_left', { count: c.days_left ?? 0 })}
               color={TERM_COLORS[term]}
             />
-          </View>
+            <Button compact onPress={onToggle} icon={open ? 'chevron-up' : 'pencil'} testID={`sub-open-${c.centre_id}`}>
+              {open ? t('common.close') : t('plan.manage')}
+            </Button>
+          </Row>
         )}
       />
       <Card.Content style={styles.gap}>
@@ -333,11 +336,6 @@ function CentrePlanCard({ c, plans, open, onToggle, onSaved }: { c: Subscription
           </>
         ) : null}
       </Card.Content>
-      <Card.Actions>
-        <Button onPress={onToggle} icon={open ? 'chevron-up' : 'pencil'} testID={`sub-open-${c.centre_id}`}>
-          {open ? t('common.close') : t('plan.manage')}
-        </Button>
-      </Card.Actions>
     </Card>
   );
 }

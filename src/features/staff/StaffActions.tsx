@@ -120,7 +120,7 @@ export function StaffActions({ s, canManageOwners, onChanged, onRemoved }: { s: 
             />
           ) : null}
           {EMAIL_LOGIN && s.email && !s.is_me && s.status === 'active' ? (
-            <Button compact icon="email-send-outline" testID={`staff-send-link-${s.membership_id}`} onPress={() => void sendLink()}>
+            <Button compact icon="email-fast-outline" testID={`staff-send-link-${s.membership_id}`} onPress={() => void sendLink()}>
               {s.has_account ? t('staff.send_reset') : t('staff.send_link')}
             </Button>
           ) : null}

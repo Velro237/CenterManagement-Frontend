@@ -2,13 +2,13 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Button, Text } from 'react-native-paper';
 
 import { type AdminCentre, listAdminCentres } from '@/api/admin';
 import { useAuth } from '@/auth/AuthProvider';
 import { ChipFilter, countActive, FilterBar } from '@/components/filters';
-import { ActionTile, AsyncView, EmptyState, Row, Screen, StatusChip, TileGrid } from '@/components/ui';
+import { AsyncView, EmptyState, Row, Screen, StatusChip } from '@/components/ui';
 import { ALERT_COLORS, CENTRE_ALERTS, CENTRE_SORTS, CENTRE_STATUS_COLORS, centreAlerts, type CentreFilter, filterCentres, NO_FILTER } from '@/features/platform/centreFilters';
 import { formatDate, formatXAF } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
@@ -84,9 +84,9 @@ export function PlatformConsole() {
   return (
     <Screen testID="platform-screen" refreshing={centres.loading} onRefresh={centres.reload}>
       {!wide ? (
-        <TileGrid>
-          {areas.map((a, i) => <ActionTile key={a.key} index={i} icon={a.icon} label={t(a.label)} onPress={() => router.push(a.href as never)} testID={`platform-${a.key}-open`} />)}
-        </TileGrid>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.areas}>
+          {areas.map((a) => <Button key={a.key} compact mode="outlined" icon={a.icon} onPress={() => router.push(a.href as never)} testID={`platform-${a.key}-open`}>{t(a.label)}</Button>)}
+        </ScrollView>
       ) : null}
       <AsyncView state={centres}>
         {(rows) => {
@@ -144,6 +144,7 @@ export function PlatformConsole() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 260 },
+  areas: { gap: 8 },
   head: { alignItems: 'flex-start' },
   muted: { color: palette.muted },
   link: { color: palette.brand, flexShrink: 1 },
