@@ -7,7 +7,7 @@ const roles: [string, string[], string[]][] = [
   ['frontdesk1@demo.cm', ['students', 'finance', 'classes'], ['grading', 'learn', 'admin']],
   ['teacher1a@demo.cm', ['classes', 'grading', 'exams'], ['students', 'finance', 'learn']],
   ['student1@demo.cm', ['learn', 'exams'], ['students', 'finance', 'grading']],
-  ['admin@demo.cm', ['admin', 'exams'], ['students', 'finance', 'learn']],
+  ['admin@demo.cm', ['admin', 'exams', 'team', 'plans', 'support'], ['students', 'finance', 'learn']],
 ];
 
 for (const [email, visible, hidden] of roles) {

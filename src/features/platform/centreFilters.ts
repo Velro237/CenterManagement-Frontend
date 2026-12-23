@@ -6,6 +6,8 @@ import { matchesSearch } from '@/lib/filters';
 /** What needs a look at one centre, worst first. */
 export const CENTRE_ALERTS = ['expired', 'expiring', 'no_owner', 'no_login', 'limit'] as const;
 export type CentreAlert = (typeof CENTRE_ALERTS)[number];
+export const CENTRE_STATUS_COLORS: Record<string, string> = { active: '#0F9D58', suspended: '#C62828' };
+export const ALERT_COLORS: Record<CentreAlert, string> = { expired: '#C62828', expiring: '#B45309', no_owner: '#C62828', no_login: '#B45309', limit: '#B45309' };
 export const CENTRE_SORTS = ['name', 'newest', 'students', 'income', 'last_login'] as const;
 export type CentreSort = (typeof CENTRE_SORTS)[number];
 

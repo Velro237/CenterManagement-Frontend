@@ -27,6 +27,7 @@ test('super admin creates an English-only centre and adds German later', async (
   const [c] = await adminRest(`centres?name=eq.${encodeURIComponent(NEW_CENTRE)}&deleted_at=is.null&select=id,languages`);
   expect(c.languages).toEqual(['en']);
 
+  await page.getByTestId('centre-tab-data').click();
   await expect(page.getByTestId('centre-languages')).toBeVisible();
   await page.getByTestId('centre-lang-de').click();
   await page.getByTestId('centre-lang-save').click();

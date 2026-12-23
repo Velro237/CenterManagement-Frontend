@@ -12,10 +12,12 @@ import { LanguageMenu } from '@/features/common/LanguagePicker';
 import { RoleSwitcher } from '@/features/common/RoleSwitcher';
 import { AccountMenu, SidebarAccount } from '@/features/profile/AccountMenu';
 import { APP_NAME } from '@/config';
-import { PlatformNav } from '@/navigation/PlatformNav';
 import { ALL_TABS, isPlatformRole, TAB_ICONS, tabLabelKey, tabsForRole } from '@/navigation/roles';
 import { WIDE_MIN } from '@/navigation/SideNav';
 import { palette } from '@/theme';
+
+// only the platform team needs it
+const PlatformNav = React.lazy(() => import('@/navigation/PlatformNav').then((m) => ({ default: m.PlatformNav })));
 
 export default function AppLayout() {
   const { t } = useTranslation();
@@ -89,7 +91,7 @@ export default function AppLayout() {
                 {platform ? (
                   <>
                     <View style={styles.platformBrand}><SideBrand /></View>
-                    <PlatformNav prefix="tab" />
+                    <React.Suspense fallback={<View style={styles.flex} />}><PlatformNav prefix="tab" /></React.Suspense>
                   </>
                 ) : (
                   <BottomTabBar {...props} />
@@ -188,6 +190,7 @@ function SideBrand() {
 }
 
 const styles = StyleSheet.create({
+  flex: { flex: 1 },
   platformBrand: { padding: 12, paddingBottom: 0 },
   header: { backgroundColor: '#FFFFFF', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: palette.line },
   headerTitle: { fontWeight: '700', fontSize: 20, color: palette.ink },

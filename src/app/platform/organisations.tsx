@@ -46,9 +46,9 @@ function OrgCard({ o, centres, onSaved }: { o: AdminOrganisation; centres: { id:
   const [head, setHead] = useState<PersonInput>(EMPTY_PERSON);
   const [branch, setBranch] = useState<NewBranch>(EMPTY_BRANCH);
   const show = (f: Form) => { a.setError(null); setForm((x) => (x === f ? null : f)); };
-  /** runs a change; the form closes only when the server took it */
+  /** runs a change (false = called off by the person); the form closes only when the server took it */
   const act = async (fn: () => Promise<unknown>) => {
-    const ok = await a.run(async () => (await fn()) !== null);
+    const ok = await a.run(async () => (await fn()) !== false);
     if (!ok) return;
     setForm(null);
     setPick(null);
@@ -138,7 +138,7 @@ function OrgCard({ o, centres, onSaved }: { o: AdminOrganisation; centres: { id:
             testID={`org-branch-save-${o.id}`}
             onPress={() => void act(async () => {
               const ids = await known.ask([branch.manager]);
-              return ids && adminCreateBranch(o.id, branch, ids[0]);
+              return ids ? adminCreateBranch(o.id, branch, ids[0]) : false;
             })}
           >
             {t('org.new_branch.create')}
@@ -162,7 +162,7 @@ function OrgCard({ o, centres, onSaved }: { o: AdminOrganisation; centres: { id:
             testID={`head-add-${o.id}`}
             onPress={() => void act(async () => {
               const ids = await known.ask([head]);
-              return ids && adminAddOrgHead(o.id, head, ids[0]);
+              return ids ? adminAddOrgHead(o.id, head, ids[0]) : false;
             })}
           >
             {t('org.add_head')}

@@ -9,15 +9,12 @@ import { type AdminCentre, listAdminCentres } from '@/api/admin';
 import { useAuth } from '@/auth/AuthProvider';
 import { ChipFilter, countActive, FilterBar } from '@/components/filters';
 import { ActionTile, AsyncView, EmptyState, Row, Screen, StatusChip, TileGrid } from '@/components/ui';
-import { CENTRE_ALERTS, CENTRE_SORTS, type CentreAlert, centreAlerts, type CentreFilter, filterCentres, NO_FILTER } from '@/features/platform/centreFilters';
+import { ALERT_COLORS, CENTRE_ALERTS, CENTRE_SORTS, CENTRE_STATUS_COLORS, centreAlerts, type CentreFilter, filterCentres, NO_FILTER } from '@/features/platform/centreFilters';
 import { formatDate, formatXAF } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
 import { platformMay, platformSections } from '@/navigation/platformAreas';
 import { WIDE_MIN } from '@/navigation/SideNav';
 import { palette, shadow } from '@/theme';
-
-export const CENTRE_STATUS_COLORS: Record<string, string> = { active: '#0F9D58', suspended: '#C62828' };
-export const ALERT_COLORS: Record<CentreAlert, string> = { expired: '#C62828', expiring: '#B45309', no_owner: '#C62828', no_login: '#B45309', limit: '#B45309' };
 
 const uniq = <T extends string>(xs: (T | null | undefined)[]): T[] => [...new Set(xs.filter((x): x is T => !!x))].sort((a, b) => a.localeCompare(b));
 

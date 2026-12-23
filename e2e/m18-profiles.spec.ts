@@ -46,12 +46,13 @@ test('platform switches homework and desk payments off for C: the UI shows no tr
   const [before] = (await adminRest(`centres?id=eq.${centre}&select=modules`)) as { modules: Record<string, boolean> }[];
   try {
     await loginEmail(page, 'admin@demo.cm');
-    await page.goto(`/platform/centre/${centre}`);
+    await page.goto(`/platform/centre/${centre}?tab=plan`);
     await expect(page.getByTestId('platform-modules')).toBeVisible();
+    // every switch saves at once
     await page.getByTestId('platform-module-homework').click();
+    await expect(page.getByTestId('module-saved-homework')).toBeVisible();
     await page.getByTestId('platform-module-front_desk_payments').click();
-    await page.getByTestId('modules-reason').fill('Test P2-2');
-    await page.getByTestId('save-modules').click();
+    await expect(page.getByTestId('module-saved-front_desk_payments')).toBeVisible();
     await expect.poll(async () => ((await adminRest(`centres?id=eq.${centre}&select=modules`)) as { modules: Record<string, boolean> }[])[0].modules.homework).toBe(false);
     await logout(page);
 
@@ -91,6 +92,6 @@ test('D (centre buys the materials pack): front desk allocates passes to a cours
   await logout(page);
 
   await loginEmail(page, 'admin@demo.cm');
-  await page.goto(`/platform/centre/${seedId('centre:D')}`);
+  await page.goto(`/platform/centre/${seedId('centre:D')}?tab=plan`);
   await expect(page.getByTestId('materials-due')).toContainText('15');
 });

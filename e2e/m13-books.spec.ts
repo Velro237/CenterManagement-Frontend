@@ -22,8 +22,7 @@ test.beforeAll(async () => {
 
 test('super admin creates a book, imports pages with answer keys, publishes and assigns it', async ({ page }) => {
   await loginEmail(page, 'admin@demo.cm');
-  await page.goto('/admin');
-  await page.getByTestId('platform-books-open').click();
+  await page.getByTestId('tab-books').click();
   await expect(page.getByTestId('platform-books')).toBeVisible();
   await page.getByTestId('book-title').fill('E2E Buch');
   await page.getByTestId('book-level').click();

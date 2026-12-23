@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { adminRest, loginEmail, seedId } from './helpers';
+import { adminRest, confirmKnown, loginEmail, seedId } from './helpers';
 
 const ORG = seedId('org:1');
 const C1 = seedId('centre:1');
@@ -41,9 +41,10 @@ test('head office sees all branches, appoints a branch manager and switches bran
   expect(total).toBe(b1 + b2);
 
   await page.getByTestId(`mgr-add-${C2}`).click();
-  await page.getByTestId(`mgr-name-${C2}`).fill('Gérant E2E');
-  await page.getByTestId(`mgr-phone-${C2}`).fill('+237670123456');
+  await page.getByTestId(`mgr-${C2}-name`).fill('Gérant E2E');
+  await page.getByTestId(`mgr-${C2}-phone`).fill('+237670123456');
   await page.getByTestId(`mgr-save-${C2}`).click();
+  await confirmKnown(page);
   await expect(page.getByTestId(`managers-${C2}`).getByText('Gérant E2E')).toBeVisible();
 
   await page.getByTestId(`branch-switch-${C2}`).click();
@@ -67,22 +68,25 @@ test('a branch manager sees only the own branch', async ({ page }) => {
 
 test('super admin creates a network, adds a branch and a head', async ({ page }) => {
   await loginEmail(page, 'admin@demo.cm');
-  await page.goto('/admin');
-  await page.getByTestId('platform-orgs-open').click();
+  await page.getByTestId('tab-orgs').click();
   await expect(page.getByTestId(`org-${ORG}`)).toBeVisible();
   await expect(page.getByTestId(`org-centre-${C1}`)).toBeVisible();
+  await page.getByTestId('org-new').click();
   await page.getByTestId('org-name').fill('E2E Netz');
   await page.getByTestId('org-create').click();
   await expect.poll(async () => (await adminRest('organisations?name=eq.E2E Netz&deleted_at=is.null&select=id')).length).toBe(1);
   const [o] = await adminRest('organisations?name=eq.E2E Netz&deleted_at=is.null&select=id');
   await expect(page.getByTestId(`org-${o.id}`)).toBeVisible();
+  await page.getByTestId(`org-link-${o.id}`).click();
   await page.getByTestId(`org-add-centre-${o.id}`).click();
   await page.getByTestId(`org-add-centre-${o.id}-opt-${C3}`).click();
   await page.getByTestId(`org-add-centre-save-${o.id}`).click();
   await expect(page.getByTestId(`org-${o.id}`).getByTestId(`org-centre-${C3}`)).toBeVisible();
-  await page.getByTestId(`head-name-${o.id}`).fill('Directeur E2E');
-  await page.getByTestId(`head-email-${o.id}`).fill('head.e2e@demo.cm');
+  await page.getByTestId(`org-add-head-${o.id}`).click();
+  await page.getByTestId(`head-${o.id}-name`).fill('Directeur E2E');
+  await page.getByTestId(`head-${o.id}-email`).fill('head.e2e@demo.cm');
   await page.getByTestId(`head-add-${o.id}`).click();
+  await confirmKnown(page);
   await expect(page.getByTestId(`org-${o.id}`).getByText('Directeur E2E')).toBeVisible();
   const [c] = await adminRest(`centres?id=eq.${C3}&select=organisation_id`);
   expect(c.organisation_id).toBe(o.id);

@@ -700,46 +700,7 @@
     "teacher_grades": "Noté par l'enseignant"
   },
   "admin": {
-    "sources": "Sources des dates d'examens",
-    "fetch_all": "Récupérer maintenant",
-    "fetch": "Récupérer",
-    "no_url": "Pas d'URL",
-    "pending": "Modifications à valider",
-    "no_pending": "Aucune modification en attente",
-    "approve": "Valider",
-    "reject": "Rejeter",
-    "approve_all": "Tout valider ({{count}})",
-    "reject_all": "Tout rejeter",
-    "manual_entry": "Saisie manuelle",
-    "source_url": "Lien de l'annonce (optionnel)",
-    "status": {
-      "ok": "OK",
-      "error": "Erreur",
-      "empty": "Vide",
-      "never": "Jamais"
-    },
-    "change": {
-      "new": "Nouveau",
-      "changed": "Modifié",
-      "removed": "Supprimé"
-    },
-    "field": {
-      "exam_date": "Date d'examen",
-      "registration_start": "Début inscription",
-      "registration_end": "Fin inscription",
-      "venue": "Lieu",
-      "fee": "Frais",
-      "currency": "Devise",
-      "city": "Ville",
-      "level": "Niveau"
-    },
-    "errors": {
-      "city": "Ville obligatoire",
-      "date": "Date au format JJ-MM-AAAA",
-      "reg_order": "La fin des inscriptions précède le début",
-      "reg_after_exam": "La fin des inscriptions est après l'examen",
-      "fee": "Frais invalides"
-    }
+    "manual_entry": "Saisie manuelle"
   },
   "notif": {
     "title": "Notifications",
@@ -1214,79 +1175,12 @@
     },
     "no_class": "Ouvrez le classement depuis une classe."
   },
-  "health": {
-    "title": "État du système",
-    "fetch_errors": "Sources en erreur",
-    "pending_changes": "Changements à valider",
-    "payments_failed": "Paiements échoués (7 j)",
-    "payments_pending": "Paiements bloqués > 1 h",
-    "ai_today": "Coût IA aujourd'hui",
-    "ai_30d": "Coût IA 30 j",
-    "review_changes": "Valider les changements",
-    "sources": "Sources des dates d'examen",
-    "never": "jamais",
-    "ai_by_centre": "IA par centre (30 j)",
-    "platform": "Plateforme",
-    "calls": "{{count}} appel(s)",
-    "events": "Alertes ouvertes",
-    "none": "Rien à signaler",
-    "resolve": "Marquer résolu",
-    "cron": "Tâches planifiées"
-  },
   "platform": {
-    "overview": "Plateforme",
-    "centres": "Centres",
     "centre": "Centre",
-    "new_centre": "Nouveau centre",
-    "broadcast": "Message aux centres",
-    "exam_sources": "Sources d'examens",
-    "search_centres": "Rechercher centre, ville ou responsable",
-    "no_centres": "Aucun centre",
-    "no_owner": "Aucun responsable",
-    "centres_active": "Centres actifs",
-    "centres_suspended": "Centres suspendus",
-    "students": "Apprenants",
-    "staff": "Personnel",
-    "classes": "Classes actives",
-    "income_month": "Recettes des centres (mois)",
-    "commission_month": "Commission plateforme (mois)",
-    "commission_by_month": "Commission plateforme par mois",
-    "active_passes": "Pass actifs",
-    "ai_30d": "Coût IA 30 jours",
-    "open_events": "Événements système ouverts",
-    "last_login": "Dernière connexion",
     "status": {
       "active": "Actif",
       "suspended": "Suspendu"
     },
-    "city": "Ville",
-    "address": "Adresse",
-    "first_owner": "Premier responsable",
-    "owner_hint": "Téléphone ou e-mail obligatoire. Ensuite, touchez « Créer l'accès » chez le propriétaire et transmettez les identifiants.",
-    "master_data": "Informations",
-    "commission_limits": "Commission et limites",
-    "pass_price": "Prix du pass niveau (XAF)",
-    "centre_share": "Part du centre (XAF)",
-    "platform_share": "Part plateforme : {{amount}}",
-    "suspend_reason": "Motif (obligatoire pour suspendre)",
-    "suspend": "Suspendre le centre",
-    "reactivate": "Réactiver le centre",
-    "support_view": "Accès support",
-    "support_hint": "Indicateurs et personnel du centre. Le motif est enregistré dans le journal d'audit.",
-    "support_reason": "Motif (ex. numéro de ticket)",
-    "open_support": "Ouvrir l'accès",
-    "search_users": "Nom, e-mail ou téléphone (3 caractères min.)",
-    "no_users": "Aucun résultat",
-    "msg_title": "Titre",
-    "msg_body": "Message",
-    "audience": {
-      "owners": "Responsables",
-      "staff": "Personnel",
-      "all": "Tous"
-    },
-    "only_centres": "Seulement ces centres (vide = tous)",
-    "send": "Envoyer",
-    "sent": "Envoyé à {{count}} personnes",
     "locked_title": "{{centre}} est suspendu",
     "locked_hint": "L'accès a été suspendu par la plateforme. Contactez le support.",
     "errors": {
@@ -1299,40 +1193,6 @@
       "email": "E-mail invalide",
       "limit": "Limite du centre atteinte",
       "query": "Saisir au moins 3 caractères"
-    },
-    "languages": "Langues enseignées",
-    "languages_hint": "Niveaux, inscriptions et l'appli des élèves suivent ces langues.",
-    "attention": "À surveiller",
-    "centres_found": "{{count}} sur {{total}}",
-    "created": "Créé le",
-    "facts": "En bref",
-    "sort_by": "Trier par",
-    "sort": {
-      "name": "Nom",
-      "newest": "Plus récents",
-      "students": "Apprenants",
-      "income": "Recettes (mois)",
-      "last_login": "Dernière connexion"
-    },
-    "alert": {
-      "expired": "Forfait expiré",
-      "expiring": "Expire bientôt",
-      "no_owner": "Sans responsable",
-      "no_login": "Responsable sans accès",
-      "limit": "Limite d'apprenants presque atteinte"
-    },
-    "section": {
-      "customers": "Clients",
-      "billing": "Facturation",
-      "content": "Contenus",
-      "system": "Système"
-    },
-    "tab": {
-      "overview": "Aperçu",
-      "data": "Données",
-      "people": "Responsables",
-      "plan": "Forfait et modules",
-      "support": "Vue support"
     }
   },
   "staff": {
@@ -1506,7 +1366,6 @@
   },
   "books": {
     "title": "Livre",
-    "platform_title": "Livres",
     "my_books": "Mes livres",
     "n_pages_one": "{{count}} page",
     "n_pages_other": "{{count}} pages",
@@ -1514,8 +1373,6 @@
     "n_exercises_other": "{{count}} exercices",
     "n_tracks_one": "{{count}} audio",
     "n_tracks_other": "{{count}} audios",
-    "n_centres_one": "{{count}} centre",
-    "n_centres_other": "{{count}} centres",
     "track": "Audio",
     "page_short": "p.",
     "page": "Page",
@@ -1527,67 +1384,17 @@
     "no_pages": "Pas encore de pages",
     "none_for_class": "Aucun livre n'est encore activé pour ce niveau.",
     "page_no_exercises": "Pas d'exercice numérique sur cette page.",
-    "new_book": "Nouveau livre",
-    "new_book_hint": "Créer le livre, saisir pages et exercices, puis publier et attribuer aux centres.",
     "book_title": "Titre",
     "publisher": "Éditeur",
-    "all_books": "Tous les livres",
     "none": "Pas encore de livres",
-    "status": {
-      "draft": "Brouillon",
-      "published": "Publié",
-      "archived": "Archivé"
-    },
-    "status_hint": "Seuls les livres publiés sont visibles pour les centres et les élèves.",
-    "subtitle": "Sous-titre",
-    "edition": "Édition",
-    "description": "Description",
-    "centres": "Centres",
-    "centres_hint": "Attribuer le livre à un niveau d'un centre. Les élèves avec le pass niveau le reçoivent automatiquement. * = autre niveau",
-    "centre_level": "Centre · niveau",
-    "assign": "Attribuer",
-    "media": "Audio et images",
-    "media_hint": "Enregistrements et images du livre (fichier, piste, page).",
-    "pick_file": "Choisir un fichier",
-    "track_no": "Piste",
-    "track_title": "Titre",
-    "upload": "Téléverser",
     "import_hint": "Des chapitres entiers d'un coup : {\"pages\": [{\"page_no\": 10, \"title\": \"…\", \"body\": {\"blocks\": […]}, \"exercises\": [{\"exercise_no\": \"1\", \"body\": {\"questions\": […]}, \"answers\": {…}}]}]}",
-    "import_error": {
-      "json": "JSON invalide",
-      "pages": "« pages » manquant",
-      "page_no": "Chaque page doit avoir un page_no ≥ 1"
-    },
-    "import_preview": "{{pages}} pages, {{exercises}} exercices détectés",
-    "import_done": "Importé : {{pages}} pages, {{exercises}} exercices ({{keys}} avec corrigé)",
-    "import_run": "Importer",
-    "pages": "Pages",
-    "edit_page": "Modifier la page",
-    "missing_keys_one": "{{count}} sans corrigé",
-    "missing_keys_other": "{{count}} sans corrigé",
-    "ex_no": "N°",
-    "skill": "Compétence",
-    "ex_text": "Texte de l'exercice (facultatif)",
     "key_complete": "Corrigé complet : correction automatique",
     "key_none": "Pas encore de corrigé : enregistrement possible, sans correction automatique",
     "key_partial": "Corrigé incomplet : remplissez tout ou rien",
-    "saved_without_key": "Enregistré (sans corrigé)",
-    "ai_key": "Corrigé par l'IA",
-    "ai_key_done": "Proposition de corrigé insérée. Vérifiez puis enregistrez.",
-    "label": "Leçon / chapitre",
-    "new_page": "Nouvelle page",
-    "page_text": "Contenu de la page",
-    "page_text_hint": "Séparez les paragraphes par une ligne vide. « # » = titre, « Nom: texte » = dialogue, « Wort = mot = word » = vocabulaire.",
-    "save_page": "Enregistrer la page",
-    "ai_exercises": "Exercices à partir du texte (IA)",
-    "ai_exercise_done": "Brouillon IA ajouté comme nouvel exercice ci-dessous. Vérifiez puis enregistrez.",
-    "add_exercise": "Ajouter un exercice",
     "import": "Import (JSON)"
   },
   "org": {
     "head_short": "Direction générale",
-    "branches_one": "{{count}} filiale",
-    "branches_other": "{{count}} filiales",
     "current_branch": "actuelle : {{name}}",
     "overview": "Vue du réseau",
     "add_manager": "Ajouter un responsable de filiale",
@@ -1598,14 +1405,7 @@
     "open_branch": "Ouvrir la filiale",
     "totals_one": "Total ({{count}} filiale)",
     "totals_other": "Total ({{count}} filiales)",
-    "branches_title": "Filiales",
-    "platform_title": "Réseaux de filiales",
-    "add_branch": "Ajouter une filiale",
-    "heads": "Direction générale",
-    "add_head": "Ajouter à la direction générale",
     "new": "Nouveau réseau",
-    "new_hint": "Un réseau regroupe plusieurs centres (filiales). La direction générale voit et gère toutes les filiales, le responsable de filiale seulement la sienne.",
-    "create": "Créer le réseau",
     "head_of_one": "Direction générale · {{count}} filiale",
     "head_of_other": "Direction générale · {{count}} filiales",
     "compare_all": "Comparer toutes les filiales",
@@ -1641,11 +1441,6 @@
     "students_count_other": "{{count}} étudiants",
     "legend_best": "meilleure valeur",
     "legend_worst": "valeur la plus faible",
-    "right": {
-      "title": "Ouvrir des filiales",
-      "hint": "Si activé, la direction de ce centre peut ouvrir elle-même de nouvelles filiales (sans limite). Le centre devient alors un réseau.",
-      "switch": "Le propriétaire peut ouvrir des filiales"
-    },
     "new_branch": {
       "title": "Ouvrir une nouvelle filiale",
       "hint": "La nouvelle filiale reprend la formule, les paramètres et la commission de ce centre. Vous verrez ensuite toutes les filiales dans la vue réseau.",
@@ -1654,25 +1449,7 @@
       "manager": "Responsable de filiale (facultatif, sinon vous-même)",
       "copy_hint": "Sans responsable, vous devenez propriétaire de la nouvelle filiale. Vous pourrez le changer plus tard.",
       "create": "Ouvrir la filiale"
-    },
-    "network": "Réseau",
-    "name": "Nom du réseau",
-    "independent": "Sans réseau",
-    "headquarters": "Siège",
-    "set_headquarters": "Définir comme siège",
-    "search": "Réseau, ville ou direction",
-    "none": "Aucun réseau",
-    "rename": "Renommer",
-    "no_head": "Aucune direction de réseau",
-    "head_hint": "La direction voit et gère toutes les filiales du réseau.",
-    "remove_head_text": "{{name}} ne dirige plus le réseau {{org}}.",
-    "link_centre": "Rattacher un centre",
-    "link_first": "Rattachez d'abord un centre : les nouvelles filiales reprennent ses réglages.",
-    "unlink": "Détacher",
-    "unlink_text": "{{name}} quitte le réseau {{org}}. Le centre et ses données restent.",
-    "feature_off": "Fonction réseau désactivée",
-    "branch_copy_hint": "La filiale reprend le forfait, les modules et les réglages du siège. Sans chef de filiale, la direction du réseau s'en occupe.",
-    "other_branches": "Autres filiales du réseau"
+    }
   },
   "data": {
     "title": "Données : export et import",
@@ -1801,58 +1578,19 @@
       "bank": "Banque",
       "other": "Autre"
     },
-    "method_label": "Moyen de paiement",
-    "platform_title": "Formules & abonnements",
-    "new": "Nouvelle formule",
-    "new_hint": "Code : minuscules, chiffres, _",
-    "centres_count_one": "{{count}} centre",
-    "centres_count_other": "{{count}} centres",
-    "default": "Par défaut pour les nouveaux centres",
     "code": "Code",
     "price_month": "Prix/mois (FCFA)",
-    "description": "Description",
-    "active": "Active",
-    "create": "Créer",
-    "assign": "Attribuer une formule",
-    "plan": "Formule",
-    "until_label": "Valable jusqu’au (vide = sans échéance)",
-    "overrides_hint": "Exceptions par centre : + activer, − bloquer, ○ selon formule",
-    "save_assignment": "Enregistrer l’attribution",
-    "record_payment": "Enregistrer un paiement",
-    "months": "Mois",
-    "amount": "Montant (FCFA)",
-    "reference": "Référence",
-    "payment_recorded": "Paiement enregistré, valable jusqu’au {{date}}",
-    "last_payment": "dernier paiement {{amount}} le {{date}}",
-    "manage": "Gérer",
-    "manage_centre": "Formule & abonnement",
-    "mrr": "Mensuel : {{amount}}",
-    "received_month": "Encaissé ce mois : {{amount}}",
-    "expiring_14d_one": "{{count}} expire sous 14 jours",
-    "expiring_14d_other": "{{count}} expirent sous 14 jours",
-    "expired_count_one": "{{count}} expiré",
-    "expired_count_other": "{{count}} expirés",
-    "tab_centres": "Centres",
-    "tab_plans": "Formules",
     "limit": {
       "max_students": "Élèves max.",
       "max_staff": "Personnel max. (accueil + enseignants)",
       "max_teachers": "Enseignants max.",
       "max_classes": "Classes en cours max."
     },
-    "limits_hint": "Limites : vide = illimité. Le personnel compte l’accueil et les enseignants ensemble.",
-    "centre_limits_hint": "Limites propres à ce centre. Elles priment sur celles de la formule ; vide = formule.",
-    "delete": "Supprimer",
-    "delete_confirm": "Supprimer vraiment cette formule ?",
-    "delete_move_one": "{{count}} centre utilise cette formule. Vers quelle formule le passer ?",
-    "delete_move_other": "{{count}} centres utilisent cette formule. Vers quelle formule les passer ?",
-    "move_to": "Nouvelle formule",
     "errors": {
       "in_use": "Formule encore utilisée. Choisissez une nouvelle formule pour les centres.",
       "default": "La formule par défaut ne peut pas être supprimée ni désactivée.",
       "code": "Ce code existe déjà."
     },
-    "limits": "Limites",
     "used_of": "{{used}} sur {{limit}}",
     "limit_near": "Encore {{count}} place(s) dans votre forfait.",
     "limit_full": "Limite atteinte : l'enregistrement sera refusé. Libérez une place ou changez de forfait.",
@@ -1861,19 +1599,6 @@
       "max_staff": "Personnel (accueil + enseignants)",
       "max_teachers": "Enseignants",
       "max_classes": "Cours en cours"
-    },
-    "default_short": "Par défaut",
-    "table_hint": "✓ inclus, ✕ désactivé, – non réglé par le forfait. Touchez un nom pour modifier le forfait.",
-    "modules_hint": "Modules activés (+) ou désactivés (−) lors de l'attribution du forfait ; ○ = inchangé. Les exceptions se règlent par centre.",
-    "duplicate": "Dupliquer {{name}}",
-    "limits_modules": "Limites et modules de ce centre",
-    "exceptions": "{{count}} exception(s)",
-    "term": "Durée",
-    "term_state": {
-      "expired": "Expiré",
-      "soon": "14 jours ou moins",
-      "ok": "En cours",
-      "open": "Sans fin"
     }
   },
   "fees": {
@@ -2200,7 +1925,6 @@
   "modules": {
     "title": "Modules",
     "platform_only": "Les modules sont activés par la plateforme. Contactez-nous pour en changer.",
-    "platform_hint": "Un module désactivé disparaît de l'interface et le serveur le refuse.",
     "on": "Actif",
     "off": "Inactif",
     "key": {
@@ -2229,21 +1953,12 @@
     }
   },
   "materials": {
-    "title": "Pack de matériel",
     "model": {
       "student_pays": "L'élève achète son pass (2 500 FCFA, dont 500 pour le centre).",
       "centre_wholesale": "Le centre attribue les pass ; la plateforme facture le centre chaque mois."
     },
-    "model_short": {
-      "student_pays": "L'élève paie",
-      "centre_wholesale": "Le centre achète"
-    },
-    "wholesale_price": "Prix par pass (FCFA)",
     "allocate": "Attribuer les pass",
-    "allocated": "{{count}} pass attribués ({{skipped}} déjà actifs) · {{amount}}",
-    "statement": "Relevé matériel {{month}}",
-    "statement_line": "{{passes}} pass · dû {{due}} · payé {{paid}} · reste {{balance}}",
-    "record_payment": "Enregistrer le paiement du centre"
+    "allocated": "{{count}} pass attribués ({{skipped}} déjà actifs) · {{amount}}"
   },
   "setup": {
     "title": "Assistant de configuration",
@@ -3293,7 +3008,6 @@
   },
   "wallet": {
     "title": "Solde et retraits",
-    "platform_title": "Soldes des centres",
     "balance": "Solde",
     "month_in": "Entrées du mois",
     "month_out": "Sorties du mois",
@@ -3370,16 +3084,7 @@
       "account_hold": "Ce numéro n'est pas encore utilisable (24 h).",
       "already_paid": "Déjà payé.",
       "phone": "Numéro camerounais invalide (6XX XX XX XX)."
-    },
-    "owed": "Dû aux centres",
-    "provider_balance": "Solde Moala",
-    "check_provider": "Lire le solde Moala",
-    "review": "Virements à vérifier",
-    "no_review": "Rien à vérifier.",
-    "review_reason": "Constat (portail Moala)",
-    "review_paid": "Arrivé",
-    "review_failed": "Pas arrivé (recréditer)",
-    "centres": "Soldes par centre"
+    }
   },
   "rooms": {
     "none": "Aucune salle (en ligne / à définir)",
@@ -3755,85 +3460,6 @@
     "duplicates": "Contacts en double",
     "duplicates_hint": "Ces numéros ou e-mails sont chez plusieurs personnes. Corrigez-les pour que la connexion et les messages arrivent à la bonne personne.",
     "no_duplicates": "Aucun contact en double"
-  },
-  "team": {
-    "title": "Équipe plateforme",
-    "hint": "Collègues de la plateforme. Chacun ne voit que les domaines activés ici.",
-    "add": "Ajouter un membre",
-    "admin_all": "Tous les droits, y compris la gestion de l'équipe.",
-    "me": "C'est vous. Un autre super admin peut modifier cet accès.",
-    "make_admin": "Nommer super admin",
-    "make_admin_text": "{{name}} reçoit tous les droits sur la plateforme.",
-    "make_staff": "Limiter les droits",
-    "make_staff_text": "{{name}} n'a plus que les droits que vous activez.",
-    "remove_text": "{{name}} perd l'accès à la plateforme.",
-    "right": {
-      "centres": "Centres et réseaux",
-      "people": "Personnes et accès",
-      "billing": "Forfaits et argent",
-      "content": "Livres et examens",
-      "support": "Support",
-      "messages": "Messages aux centres",
-      "system": "Système"
-    },
-    "right_hint": {
-      "centres": "Données, statut, modules, filiales",
-      "people": "Responsables, mots de passe, sessions",
-      "billing": "Forfaits, abonnements, limites, recettes",
-      "content": "Bibliothèque et sources d'examens",
-      "support": "Demandes et vue support d'un centre",
-      "messages": "Message à tous les centres",
-      "system": "État technique et incidents"
-    }
-  },
-  "centre": {
-    "legal_name": "Raison sociale",
-    "district": "Quartier",
-    "region": "Région",
-    "country": "Pays",
-    "website": "Site web",
-    "contact_person": "Personne à contacter",
-    "contact_role": "Fonction",
-    "registration_no": "N° registre du commerce",
-    "tax_no": "N° contribuable (NIU)",
-    "authorisation_no": "N° d'agrément",
-    "opened_on": "Ouvert depuis",
-    "expected_students": "Apprenants attendus",
-    "notes": "Notes internes",
-    "kinds": {
-      "language_centre": "Centre de langues",
-      "training_centre": "Centre de formation",
-      "school": "École",
-      "exam_centre": "Centre d'examen",
-      "other": "Autre"
-    },
-    "place": "Adresse",
-    "contact": "Contact",
-    "registration": "Enregistrement",
-    "network_title": "Réseau et filiales",
-    "network": {
-      "none": "Centre unique",
-      "new": "Nouveau réseau",
-      "existing": "Réseau existant"
-    },
-    "network_hint": {
-      "none": "Un réseau peut être créé plus tard.",
-      "new": "Ce centre devient le siège et le propriétaire dirige le réseau. Les filiales peuvent être dans d'autres villes.",
-      "existing": "Le centre rejoint le réseau. Le responsable indiqué devient chef de filiale."
-    },
-    "is_hq": "Ce centre est le siège",
-    "branch_no": "Filiale {{no}}",
-    "branch_manager_hint": "Chef de filiale (facultatif, sinon le propriétaire)",
-    "plan_hint": "Vide = forfait par défaut ({{plan}}).",
-    "create": "Créer le centre",
-    "created": "Centre créé. Donnez maintenant un accès au responsable.",
-    "missing": {
-      "title": "Il manque :",
-      "data": "nom et ville",
-      "owner": "responsable avec téléphone ou e-mail",
-      "network": "réseau",
-      "branch": "nom et ville de chaque filiale"
-    }
   },
   "support": {
     "title": "Support",

@@ -700,46 +700,7 @@
     "teacher_grades": "Lehrkraft bewertet"
   },
   "admin": {
-    "sources": "Quellen für Prüfungstermine",
-    "fetch_all": "Jetzt abrufen",
-    "fetch": "Abrufen",
-    "no_url": "Keine URL",
-    "pending": "Zu prüfende Änderungen",
-    "no_pending": "Keine offenen Änderungen",
-    "approve": "Freigeben",
-    "reject": "Ablehnen",
-    "approve_all": "Alle freigeben ({{count}})",
-    "reject_all": "Alle ablehnen",
-    "manual_entry": "Manuelle Eingabe",
-    "source_url": "Link zur Ankündigung (optional)",
-    "status": {
-      "ok": "OK",
-      "error": "Fehler",
-      "empty": "Leer",
-      "never": "Nie"
-    },
-    "change": {
-      "new": "Neu",
-      "changed": "Geändert",
-      "removed": "Entfernt"
-    },
-    "field": {
-      "exam_date": "Prüfungsdatum",
-      "registration_start": "Anmeldebeginn",
-      "registration_end": "Anmeldeschluss",
-      "venue": "Ort",
-      "fee": "Gebühr",
-      "currency": "Währung",
-      "city": "Stadt",
-      "level": "Niveau"
-    },
-    "errors": {
-      "city": "Stadt ist erforderlich",
-      "date": "Format TT-MM-JJJJ verwenden",
-      "reg_order": "Anmeldeschluss liegt vor dem Beginn",
-      "reg_after_exam": "Anmeldeschluss liegt nach der Prüfung",
-      "fee": "Ungültige Gebühr"
-    }
+    "manual_entry": "Manuelle Eingabe"
   },
   "notif": {
     "title": "Benachrichtigungen",
@@ -1214,79 +1175,12 @@
     },
     "no_class": "Öffne die Bestenliste aus einer Klasse."
   },
-  "health": {
-    "title": "Systemzustand",
-    "fetch_errors": "Quellen mit Fehler",
-    "pending_changes": "Offene Änderungen",
-    "payments_failed": "Fehlgeschlagene Zahlungen (7 T.)",
-    "payments_pending": "Zahlungen hängen > 1 h",
-    "ai_today": "KI-Kosten heute",
-    "ai_30d": "KI-Kosten 30 T.",
-    "review_changes": "Änderungen prüfen",
-    "sources": "Quellen der Prüfungstermine",
-    "never": "nie",
-    "ai_by_centre": "KI pro Zentrum (30 T.)",
-    "platform": "Plattform",
-    "calls": "{{count}} Aufruf(e)",
-    "events": "Offene Warnungen",
-    "none": "Alles in Ordnung",
-    "resolve": "Als erledigt markieren",
-    "cron": "Geplante Aufgaben"
-  },
   "platform": {
-    "overview": "Plattform",
-    "centres": "Zentren",
     "centre": "Zentrum",
-    "new_centre": "Neues Zentrum",
-    "broadcast": "Nachricht an Zentren",
-    "exam_sources": "Prüfungsquellen",
-    "search_centres": "Zentrum, Stadt oder Leitung suchen",
-    "no_centres": "Keine Zentren",
-    "no_owner": "Keine Leitung",
-    "centres_active": "Aktive Zentren",
-    "centres_suspended": "Gesperrte Zentren",
-    "students": "Lernende",
-    "staff": "Personal",
-    "classes": "Aktive Kurse",
-    "income_month": "Umsatz Zentren (Monat)",
-    "commission_month": "Provision Plattform (Monat)",
-    "commission_by_month": "Plattform-Provision pro Monat",
-    "active_passes": "Aktive Pässe",
-    "ai_30d": "KI-Kosten 30 Tage",
-    "open_events": "Offene Systemereignisse",
-    "last_login": "Letzte Anmeldung",
     "status": {
       "active": "Aktiv",
       "suspended": "Gesperrt"
     },
-    "city": "Stadt",
-    "address": "Adresse",
-    "first_owner": "Erste Leitung",
-    "owner_hint": "Telefon oder E-Mail ist Pflicht. Danach beim Inhaber „Zugang erstellen“ tippen und die Zugangsdaten weitergeben.",
-    "master_data": "Stammdaten",
-    "commission_limits": "Provision & Limits",
-    "pass_price": "Preis Niveau-Pass (XAF)",
-    "centre_share": "Anteil Zentrum (XAF)",
-    "platform_share": "Anteil Plattform: {{amount}}",
-    "suspend_reason": "Grund (Pflicht beim Sperren)",
-    "suspend": "Zentrum sperren",
-    "reactivate": "Zentrum entsperren",
-    "support_view": "Support-Einsicht",
-    "support_hint": "Kennzahlen und Personal des Zentrums. Der Grund wird im Audit-Log gespeichert.",
-    "support_reason": "Grund (z. B. Ticketnummer)",
-    "open_support": "Einsicht öffnen",
-    "search_users": "Name, E-Mail oder Telefon (mind. 3 Zeichen)",
-    "no_users": "Keine Treffer",
-    "msg_title": "Titel",
-    "msg_body": "Nachricht",
-    "audience": {
-      "owners": "Leitungen",
-      "staff": "Personal",
-      "all": "Alle"
-    },
-    "only_centres": "Nur an diese Zentren (leer = alle)",
-    "send": "Senden",
-    "sent": "An {{count}} Personen gesendet",
     "locked_title": "{{centre}} ist gesperrt",
     "locked_hint": "Der Zugang wurde von der Plattform gesperrt. Bitte kontaktiere den Support.",
     "errors": {
@@ -1299,40 +1193,6 @@
       "email": "Ungültige E-Mail",
       "limit": "Limit des Zentrums erreicht",
       "query": "Mindestens 3 Zeichen eingeben"
-    },
-    "languages": "Unterrichtete Sprachen",
-    "languages_hint": "Niveaus, Anmeldung und die Schüler-App richten sich nach diesen Sprachen.",
-    "attention": "Handlungsbedarf",
-    "centres_found": "{{count}} von {{total}}",
-    "created": "Angelegt am",
-    "facts": "Auf einen Blick",
-    "sort_by": "Sortieren",
-    "sort": {
-      "name": "Name",
-      "newest": "Neueste",
-      "students": "Lernende",
-      "income": "Umsatz (Monat)",
-      "last_login": "Letzte Anmeldung"
-    },
-    "alert": {
-      "expired": "Tarif abgelaufen",
-      "expiring": "Läuft bald ab",
-      "no_owner": "Ohne Leitung",
-      "no_login": "Leitung ohne Zugang",
-      "limit": "Limit Lernende fast erreicht"
-    },
-    "section": {
-      "customers": "Kunden",
-      "billing": "Abrechnung",
-      "content": "Inhalte",
-      "system": "System"
-    },
-    "tab": {
-      "overview": "Übersicht",
-      "data": "Stammdaten",
-      "people": "Verantwortliche",
-      "plan": "Tarif & Module",
-      "support": "Support-Einsicht"
     }
   },
   "staff": {
@@ -1506,7 +1366,6 @@
   },
   "books": {
     "title": "Buch",
-    "platform_title": "Bücher",
     "my_books": "Meine Bücher",
     "n_pages_one": "{{count}} Seite",
     "n_pages_other": "{{count}} Seiten",
@@ -1514,8 +1373,6 @@
     "n_exercises_other": "{{count}} Übungen",
     "n_tracks_one": "{{count}} Audio",
     "n_tracks_other": "{{count}} Audios",
-    "n_centres_one": "{{count}} Zentrum",
-    "n_centres_other": "{{count}} Zentren",
     "track": "Audio",
     "page_short": "S.",
     "page": "Seite",
@@ -1527,67 +1384,17 @@
     "no_pages": "Noch keine Seiten",
     "none_for_class": "Für dieses Niveau ist noch kein Buch freigeschaltet.",
     "page_no_exercises": "Auf dieser Seite gibt es keine digitalen Übungen.",
-    "new_book": "Neues Buch",
-    "new_book_hint": "Buch anlegen, Seiten und Übungen erfassen, dann veröffentlichen und Zentren zuweisen.",
     "book_title": "Titel",
     "publisher": "Verlag",
-    "all_books": "Alle Bücher",
     "none": "Noch keine Bücher",
-    "status": {
-      "draft": "Entwurf",
-      "published": "Veröffentlicht",
-      "archived": "Archiviert"
-    },
-    "status_hint": "Nur veröffentlichte Bücher sehen Zentren und Studenten.",
-    "subtitle": "Untertitel",
-    "edition": "Auflage",
-    "description": "Beschreibung",
-    "centres": "Zentren",
-    "centres_hint": "Buch einem Niveau eines Zentrums zuweisen. Studenten mit Niveau-Pass bekommen es automatisch. * = anderes Niveau",
-    "centre_level": "Zentrum · Niveau",
-    "assign": "Zuweisen",
-    "media": "Audio & Bilder",
-    "media_hint": "Hörtexte und Bilder des Buches (Datei, Tracknummer, Seite).",
-    "pick_file": "Datei wählen",
-    "track_no": "Track",
-    "track_title": "Titel",
-    "upload": "Hochladen",
     "import_hint": "Ganze Kapitel auf einmal: {\"pages\": [{\"page_no\": 10, \"title\": \"…\", \"body\": {\"blocks\": […]}, \"exercises\": [{\"exercise_no\": \"1\", \"body\": {\"questions\": […]}, \"answers\": {…}}]}]}",
-    "import_error": {
-      "json": "Kein gültiges JSON",
-      "pages": "\"pages\" fehlt",
-      "page_no": "Jede Seite braucht eine page_no ≥ 1"
-    },
-    "import_preview": "{{pages}} Seiten, {{exercises}} Übungen erkannt",
-    "import_done": "Importiert: {{pages}} Seiten, {{exercises}} Übungen ({{keys}} mit Lösungen)",
-    "import_run": "Importieren",
-    "pages": "Seiten",
-    "edit_page": "Seite bearbeiten",
-    "missing_keys_one": "{{count}} ohne Lösung",
-    "missing_keys_other": "{{count}} ohne Lösung",
-    "ex_no": "Nr.",
-    "skill": "Fertigkeit",
-    "ex_text": "Text zur Übung (optional)",
     "key_complete": "Lösungen vollständig: wird automatisch bewertet",
     "key_none": "Noch keine Lösungen: speichern möglich, aber keine automatische Bewertung",
     "key_partial": "Lösungen unvollständig: bitte alle oder keine eintragen",
-    "saved_without_key": "Gespeichert (ohne Lösungen)",
-    "ai_key": "Lösungen per KI",
-    "ai_key_done": "Lösungsvorschlag eingetragen. Bitte prüfen und speichern.",
-    "label": "Lektion / Kapitel",
-    "new_page": "Neue Seite",
-    "page_text": "Seiteninhalt",
-    "page_text_hint": "Absätze durch Leerzeilen trennen. „# “ = Überschrift, „Name: Text“ = Dialog, „Wort = mot = word“ = Wortschatz.",
-    "save_page": "Seite speichern",
-    "ai_exercises": "Übungen aus dem Seitentext (KI)",
-    "ai_exercise_done": "KI-Entwurf als neue Übung unten eingefügt. Bitte prüfen und speichern.",
-    "add_exercise": "Übung hinzufügen",
     "import": "Import (JSON)"
   },
   "org": {
     "head_short": "Gesamtleitung",
-    "branches_one": "{{count}} Filiale",
-    "branches_other": "{{count}} Filialen",
     "current_branch": "aktuell: {{name}}",
     "overview": "Verbund-Übersicht",
     "add_manager": "Filialleitung hinzufügen",
@@ -1598,14 +1405,7 @@
     "open_branch": "Filiale öffnen",
     "totals_one": "Gesamt ({{count}} Filiale)",
     "totals_other": "Gesamt ({{count}} Filialen)",
-    "branches_title": "Filialen",
-    "platform_title": "Filialverbünde",
-    "add_branch": "Filiale hinzufügen",
-    "heads": "Gesamtleitung",
-    "add_head": "Gesamtleitung hinzufügen",
     "new": "Neuer Verbund",
-    "new_hint": "Ein Verbund fasst mehrere Zentren (Filialen) zusammen. Die Gesamtleitung sieht und verwaltet alle Filialen, die Filialleitung nur ihre eigene.",
-    "create": "Verbund anlegen",
     "head_of_one": "Gesamtleitung · {{count}} Filiale",
     "head_of_other": "Gesamtleitung · {{count}} Filialen",
     "compare_all": "Alle Filialen vergleichen",
@@ -1641,11 +1441,6 @@
     "students_count_other": "{{count}} Lernende",
     "legend_best": "bester Wert",
     "legend_worst": "schwächster Wert",
-    "right": {
-      "title": "Filialen eröffnen",
-      "hint": "Wenn eingeschaltet, kann die Leitung dieses Zentrums selbst neue Filialen eröffnen (ohne Begrenzung). Das Zentrum wird dabei zum Verbund.",
-      "switch": "Inhaber darf Filialen eröffnen"
-    },
     "new_branch": {
       "title": "Neue Filiale eröffnen",
       "hint": "Die neue Filiale übernimmt Tarif, Einstellungen und Provision dieses Zentrums. Sie sehen danach alle Filialen in der Verbund-Übersicht.",
@@ -1654,25 +1449,7 @@
       "manager": "Filialleitung (optional, sonst Sie selbst)",
       "copy_hint": "Ohne Filialleitung werden Sie Inhaber der neuen Filiale. Die Filialleitung können Sie später ändern.",
       "create": "Filiale eröffnen"
-    },
-    "network": "Verbund",
-    "name": "Name des Verbunds",
-    "independent": "Ohne Verbund",
-    "headquarters": "Hauptsitz",
-    "set_headquarters": "Als Hauptsitz",
-    "search": "Verbund, Stadt oder Gesamtleitung",
-    "none": "Keine Verbünde",
-    "rename": "Umbenennen",
-    "no_head": "Keine Gesamtleitung",
-    "head_hint": "Die Gesamtleitung sieht und verwaltet alle Filialen des Verbunds.",
-    "remove_head_text": "{{name}} leitet den Verbund {{org}} nicht mehr.",
-    "link_centre": "Bestehendes Zentrum zuordnen",
-    "link_first": "Zuerst ein Zentrum zuordnen: neue Filialen übernehmen dessen Einstellungen.",
-    "unlink": "Lösen",
-    "unlink_text": "{{name}} verlässt den Verbund {{org}}. Das Zentrum und seine Daten bleiben.",
-    "feature_off": "Verbund-Funktion aus",
-    "branch_copy_hint": "Die Filiale übernimmt Tarif, Module und Einstellungen des Hauptsitzes. Ohne Filialleitung führt sie die Gesamtleitung.",
-    "other_branches": "Weitere Filialen des Verbunds"
+    }
   },
   "data": {
     "title": "Daten: Export & Import",
@@ -1801,58 +1578,19 @@
       "bank": "Bank",
       "other": "Sonstige"
     },
-    "method_label": "Zahlungsart",
-    "platform_title": "Tarife & Abos",
-    "new": "Neuer Tarif",
-    "new_hint": "Code: Kleinbuchstaben, Ziffern, _",
-    "centres_count_one": "{{count}} Zentrum",
-    "centres_count_other": "{{count}} Zentren",
-    "default": "Standard für neue Zentren",
     "code": "Code",
     "price_month": "Preis/Monat (FCFA)",
-    "description": "Beschreibung",
-    "active": "Aktiv",
-    "create": "Anlegen",
-    "assign": "Tarif zuordnen",
-    "plan": "Tarif",
-    "until_label": "Gültig bis (leer = unbefristet)",
-    "overrides_hint": "Ausnahmen je Zentrum: + freischalten, − sperren, ○ wie Tarif",
-    "save_assignment": "Zuordnung speichern",
-    "record_payment": "Zahlung erfassen",
-    "months": "Monate",
-    "amount": "Betrag (FCFA)",
-    "reference": "Referenz",
-    "payment_recorded": "Zahlung erfasst, gültig bis {{date}}",
-    "last_payment": "letzte Zahlung {{amount}} am {{date}}",
-    "manage": "Verwalten",
-    "manage_centre": "Tarif & Abo",
-    "mrr": "Monatlich: {{amount}}",
-    "received_month": "Eingang Monat: {{amount}}",
-    "expiring_14d_one": "{{count}} läuft in 14 Tagen ab",
-    "expiring_14d_other": "{{count}} laufen in 14 Tagen ab",
-    "expired_count_one": "{{count}} abgelaufen",
-    "expired_count_other": "{{count}} abgelaufen",
-    "tab_centres": "Zentren",
-    "tab_plans": "Tarife",
     "limit": {
       "max_students": "Max. Schüler",
       "max_staff": "Max. Personal (Empfang + Lehrkräfte)",
       "max_teachers": "Max. Lehrkräfte",
       "max_classes": "Max. laufende Klassen"
     },
-    "limits_hint": "Limits: leer = unbegrenzt. Personal zählt Empfang und Lehrkräfte zusammen.",
-    "centre_limits_hint": "Limits nur für dieses Zentrum. Sie gehen vor den Limits des Tarifs; leer = Tarif gilt.",
-    "delete": "Löschen",
-    "delete_confirm": "Tarif wirklich löschen?",
-    "delete_move_one": "{{count}} Zentrum nutzt diesen Tarif. Wohin soll es wechseln?",
-    "delete_move_other": "{{count}} Zentren nutzen diesen Tarif. Wohin sollen sie wechseln?",
-    "move_to": "Neuer Tarif",
     "errors": {
       "in_use": "Der Tarif wird noch genutzt. Bitte einen neuen Tarif für die Zentren wählen.",
       "default": "Der Standard-Tarif kann nicht gelöscht oder deaktiviert werden.",
       "code": "Dieser Code ist schon vergeben."
     },
-    "limits": "Limits",
     "used_of": "{{used}} von {{limit}}",
     "limit_near": "Noch {{count}} frei in Ihrem Tarif.",
     "limit_full": "Limit erreicht: Speichern wird abgelehnt. Bitte einen Platz frei machen oder den Tarif wechseln.",
@@ -1861,19 +1599,6 @@
       "max_staff": "Personal (Empfang + Lehrkräfte)",
       "max_teachers": "Lehrkräfte",
       "max_classes": "Laufende Kurse"
-    },
-    "default_short": "Standard",
-    "table_hint": "✓ enthalten, ✕ aus, – regelt der Tarif nicht. Zum Bearbeiten auf den Namen tippen.",
-    "modules_hint": "Module, die bei Zuordnung des Tarifs an (+) oder aus (−) gehen; ○ = unverändert. Ausnahmen gelten je Zentrum.",
-    "duplicate": "{{name}} duplizieren",
-    "limits_modules": "Limits und Module dieses Zentrums",
-    "exceptions": "{{count}} Ausnahme(n)",
-    "term": "Laufzeit",
-    "term_state": {
-      "expired": "Abgelaufen",
-      "soon": "Höchstens 14 Tage",
-      "ok": "Läuft",
-      "open": "Unbefristet"
     }
   },
   "fees": {
@@ -2200,7 +1925,6 @@
   "modules": {
     "title": "Module",
     "platform_only": "Module schaltet die Plattform. Für Änderungen bitte melden.",
-    "platform_hint": "Ein ausgeschaltetes Modul verschwindet aus der Oberfläche und der Server lehnt es ab.",
     "on": "An",
     "off": "Aus",
     "key": {
@@ -2229,21 +1953,12 @@
     }
   },
   "materials": {
-    "title": "Lernmaterial-Paket",
     "model": {
       "student_pays": "Lernende kaufen den Pass selbst (2.500 FCFA, davon 500 für das Zentrum).",
       "centre_wholesale": "Das Zentrum teilt die Pässe zu; die Plattform rechnet monatlich mit dem Zentrum ab."
     },
-    "model_short": {
-      "student_pays": "Lernende zahlen",
-      "centre_wholesale": "Zentrum kauft"
-    },
-    "wholesale_price": "Preis pro Pass (FCFA)",
     "allocate": "Pässe zuteilen",
-    "allocated": "{{count}} Pässe zugeteilt ({{skipped}} schon aktiv) · {{amount}}",
-    "statement": "Abrechnung Lernmaterial {{month}}",
-    "statement_line": "{{passes}} Pässe · fällig {{due}} · bezahlt {{paid}} · offen {{balance}}",
-    "record_payment": "Zahlung des Zentrums erfassen"
+    "allocated": "{{count}} Pässe zugeteilt ({{skipped}} schon aktiv) · {{amount}}"
   },
   "setup": {
     "title": "Einrichtungsassistent",
@@ -3293,7 +3008,6 @@
   },
   "wallet": {
     "title": "Guthaben und Auszahlungen",
-    "platform_title": "Guthaben der Zentren",
     "balance": "Guthaben",
     "month_in": "Eingänge im Monat",
     "month_out": "Ausgänge im Monat",
@@ -3370,16 +3084,7 @@
       "account_hold": "Diese Nummer ist noch nicht nutzbar (24 h).",
       "already_paid": "Bereits bezahlt.",
       "phone": "Ungültige kamerunische Nummer (6XX XX XX XX)."
-    },
-    "owed": "Den Zentren geschuldet",
-    "provider_balance": "Moala-Kontostand",
-    "check_provider": "Moala-Kontostand lesen",
-    "review": "Zu prüfende Überweisungen",
-    "no_review": "Nichts zu prüfen.",
-    "review_reason": "Befund (Moala-Portal)",
-    "review_paid": "Angekommen",
-    "review_failed": "Nicht angekommen (zurückbuchen)",
-    "centres": "Guthaben je Zentrum"
+    }
   },
   "rooms": {
     "none": "Kein Raum (online / noch offen)",
@@ -3755,85 +3460,6 @@
     "duplicates": "Doppelte Kontakte",
     "duplicates_hint": "Diese Nummern oder E-Mails stehen bei mehreren Personen. Bitte korrigieren, damit Anmeldung und Nachrichten die richtige Person erreichen.",
     "no_duplicates": "Keine doppelten Kontakte"
-  },
-  "team": {
-    "title": "Plattform-Team",
-    "hint": "Kolleginnen und Kollegen der Plattform. Jede Person sieht nur die hier eingeschalteten Bereiche.",
-    "add": "Mitglied hinzufügen",
-    "admin_all": "Alle Rechte, auch die Verwaltung des Teams.",
-    "me": "Das sind Sie. Diesen Zugang kann nur ein anderer Super-Admin ändern.",
-    "make_admin": "Zum Super-Admin machen",
-    "make_admin_text": "{{name}} bekommt alle Rechte auf der Plattform.",
-    "make_staff": "Rechte einschränken",
-    "make_staff_text": "{{name}} hat danach nur noch die Rechte, die Sie einschalten.",
-    "remove_text": "{{name}} verliert den Zugang zur Plattform.",
-    "right": {
-      "centres": "Zentren und Verbünde",
-      "people": "Personen und Zugänge",
-      "billing": "Tarife und Geld",
-      "content": "Bücher und Prüfungen",
-      "support": "Support",
-      "messages": "Nachrichten an Zentren",
-      "system": "System"
-    },
-    "right_hint": {
-      "centres": "Stammdaten, Status, Module, Filialen",
-      "people": "Verantwortliche, Passwörter, Sitzungen",
-      "billing": "Tarife, Abos, Limits, Umsätze",
-      "content": "Bibliothek und Prüfungsquellen",
-      "support": "Anfragen und Support-Einsicht in ein Zentrum",
-      "messages": "Nachricht an alle Zentren",
-      "system": "Technischer Zustand und Störungen"
-    }
-  },
-  "centre": {
-    "legal_name": "Rechtlicher Name",
-    "district": "Stadtteil",
-    "region": "Region",
-    "country": "Land",
-    "website": "Webseite",
-    "contact_person": "Ansprechpartner",
-    "contact_role": "Funktion",
-    "registration_no": "Handelsregister-Nr.",
-    "tax_no": "Steuernummer (NIU)",
-    "authorisation_no": "Zulassungs-Nr.",
-    "opened_on": "Eröffnet am",
-    "expected_students": "Erwartete Lernende",
-    "notes": "Interne Notizen",
-    "kinds": {
-      "language_centre": "Sprachzentrum",
-      "training_centre": "Bildungszentrum",
-      "school": "Schule",
-      "exam_centre": "Prüfungszentrum",
-      "other": "Sonstiges"
-    },
-    "place": "Standort",
-    "contact": "Kontakt",
-    "registration": "Registrierung",
-    "network_title": "Verbund und Filialen",
-    "network": {
-      "none": "Einzelnes Zentrum",
-      "new": "Neuer Verbund",
-      "existing": "Bestehender Verbund"
-    },
-    "network_hint": {
-      "none": "Ein Verbund kann später angelegt werden.",
-      "new": "Dieses Zentrum wird Hauptsitz, der Inhaber wird Gesamtleitung. Filialen können in anderen Städten liegen.",
-      "existing": "Das Zentrum tritt dem Verbund bei. Die genannte Person wird Filialleitung."
-    },
-    "is_hq": "Dieses Zentrum ist der Hauptsitz",
-    "branch_no": "Filiale {{no}}",
-    "branch_manager_hint": "Filialleitung (optional, sonst der Inhaber)",
-    "plan_hint": "Leer = Standardtarif ({{plan}}).",
-    "create": "Zentrum anlegen",
-    "created": "Zentrum angelegt. Jetzt der Leitung einen Zugang geben.",
-    "missing": {
-      "title": "Es fehlt noch:",
-      "data": "Name und Stadt",
-      "owner": "Leitung mit Telefon oder E-Mail",
-      "network": "Verbund",
-      "branch": "Name und Stadt jeder Filiale"
-    }
   },
   "support": {
     "title": "Support",

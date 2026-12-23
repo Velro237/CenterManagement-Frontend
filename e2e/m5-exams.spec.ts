@@ -10,8 +10,7 @@ test('super admin fetches exam dates, reviews the diff and approves', async ({ p
   await adminRest(`official_exam_sessions?source_id=eq.${DEMO_SOURCE}&is_sample=eq.false`, { method: 'PATCH', body: { status: 'removed' } });
 
   await loginEmail(page, 'admin@demo.cm');
-  await page.getByTestId('tab-admin').click();
-  await page.getByTestId('platform-exams').click();
+  await page.getByTestId('tab-sources').click();
   await expect(page.getByTestId('admin-screen')).toBeVisible();
   await page.getByTestId(`fetch-${DEMO_SOURCE}`).click();
   await expect(page.getByTestId('fetch-results')).toContainText('+4');
@@ -29,8 +28,7 @@ test('super admin fetches exam dates, reviews the diff and approves', async ({ p
 
 test('super admin enters a session manually', async ({ page }) => {
   await loginEmail(page, 'admin@demo.cm');
-  await page.getByTestId('tab-admin').click();
-  await page.getByTestId('platform-exams').click();
+  await page.getByTestId('tab-sources').click();
   await page.getByTestId('manual-entry').click();
   await page.getByTestId('es-provider').click();
   await page.getByTestId('es-provider-opt-osd').click();

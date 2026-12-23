@@ -9,9 +9,11 @@ import { useAuth } from '@/auth/AuthProvider';
 import { GradientBox } from '@/components/ui';
 import { APP_NAME } from '@/config';
 import { SidebarAccount } from '@/features/profile/AccountMenu';
-import { PlatformNav } from '@/navigation/PlatformNav';
 import { isPlatformRole, TAB_ICONS, tabLabelKey, tabsForRole } from '@/navigation/roles';
 import { palette } from '@/theme';
+
+// only the platform team needs it
+const PlatformNav = React.lazy(() => import('@/navigation/PlatformNav').then((m) => ({ default: m.PlatformNav })));
 
 /** Width from which the app shows a side bar instead of the bottom tab bar. */
 export const WIDE_MIN = 900;
@@ -37,7 +39,7 @@ export function SideNav() {
           </Text>
         </View>
       </GradientBox>
-      {isPlatformRole(active.role) ? <PlatformNav prefix="side" /> : (
+      {isPlatformRole(active.role) ? <React.Suspense fallback={<View style={styles.flex} />}><PlatformNav prefix="side" /></React.Suspense> : (
       <ScrollView style={styles.list} contentContainerStyle={styles.listContent}>
         {tabs.map((tab) => (
           <Pressable
@@ -62,6 +64,7 @@ export function SideNav() {
 }
 
 const styles = StyleSheet.create({
+  flex: { flex: 1 },
   bar: { width: 256, padding: 12, backgroundColor: '#FFFFFF', borderRightWidth: StyleSheet.hairlineWidth, borderRightColor: palette.line },
   brand: { borderRadius: 14, padding: 12 },
   brandRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },

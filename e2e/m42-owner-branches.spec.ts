@@ -21,7 +21,7 @@ test('platform switches branch opening on, the owner opens a branch and sees bot
   // the super admin works in an own browser session
   const admin = await (await browser.newContext()).newPage();
   await loginEmail(admin, 'admin@demo.cm');
-  await admin.goto(`/platform/centre/${C3}`);
+  await admin.goto(`/platform/centre/${C3}?tab=plan`);
   await admin.getByTestId('platform-branch-right-switch').click();
   await expect.poll(async () => (await adminRest(`branch_rights?centre_id=eq.${C3}&select=enabled`))[0]?.enabled).toBe(true);
   await admin.context().close();
