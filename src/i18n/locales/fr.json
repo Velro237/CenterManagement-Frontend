@@ -1021,7 +1021,18 @@
     "course": "Cours du {{from}} au {{to}}",
     "replaced_by": "Remplacé par le certificat N° {{number}}",
     "revoked": "Révoqué : {{reason}}",
-    "disclaimer": "Attestation de formation délivrée par le centre de langue. Ce n'est pas un certificat d'examen officiel."
+    "disclaimer": "Attestation de formation délivrée par le centre de langue. Ce n'est pas un certificat d'examen officiel.",
+    "receipt": {
+      "title": "{{app}} – Vérification d'un reçu",
+      "status": {
+        "valid": "Reçu valable",
+        "voided": "Reçu annulé",
+        "not_found": "Reçu introuvable"
+      },
+      "not_found_hint": "Ce lien ne correspond à aucun reçu. Vérifiez le code QR ou contactez le centre.",
+      "line": "Reçu n° {{number}} · {{date}} · {{method}}",
+      "voided": "Paiement annulé par le centre le {{date}}."
+    }
   },
   "offline": {
     "legacy": "Des opérations hors ligne d’une ancienne version restent sur cet appareil. Contactez la direction avant de les saisir à nouveau.",
@@ -1148,7 +1159,11 @@
     },
     "line_monthly": "Salaire mensuel · {{sessions}} séance(s) · {{hours}} h",
     "monthly_hint": "Salaire mensuel fixe (au prorata des jours d’emploi dans la période). Modifiable dans la fiche de la personne.",
-    "salary_short": "Salaire mensuel"
+    "salary_short": "Salaire mensuel",
+    "reopen": "Rouvrir la paie",
+    "reopen_reason": "Motif de la réouverture",
+    "reopened": "{{count}} fiche(s) de nouveau en brouillon",
+    "early": "Le mois n'est pas terminé : les séances à venir ne sont pas encore comptées."
   },
   "gami": {
     "streak_days_one": "jour de suite",
@@ -1714,7 +1729,8 @@
     "level_deadline": "Date limite par niveau",
     "level_deadline_hint": "Chaque frais de cours, d’inscription et de livre d’un niveau tombe au plus tard ce nombre de jours avant la fin du cours.",
     "level_deadline_days": "Jours avant la fin du cours",
-    "level_paid": "Certificat et niveau suivant seulement si le niveau est payé"
+    "level_paid": "Certificat et niveau suivant seulement si le niveau est payé",
+    "till_reopen": "Des mouvements ont eu lieu après la clôture. Recomptez et clôturez à nouveau."
   },
   "settings": {
     "title": "Paramètres du centre",
@@ -1773,7 +1789,8 @@
       "report_fields": "Contenu des bulletins",
       "report_schedule": "Quand créer les bulletins",
       "report_language": "Langue des bulletins",
-      "online_payments": "Paiement en ligne (Orange / MTN)"
+      "online_payments": "Paiement en ligne (Orange / MTN)",
+      "module_min_pct": "Minimum par compétence (%)"
     },
     "effect": {
       "grade_scale": "Nombre de points proposé pour les nouvelles évaluations.",
@@ -1811,7 +1828,8 @@
       "report_fields": "Rubriques imprimées. S’applique aux prochains bulletins.",
       "report_schedule": "Vide = jamais automatiquement. Les brouillons attendent la signature du directeur.",
       "report_language": "Français ou anglais.",
-      "online_payments": "Les étudiants et parents paient les frais par Mobile Money dans l'application ; l'argent arrive sur le solde du centre."
+      "online_payments": "Les étudiants et parents paient les frais par Mobile Money dans l'application ; l'argent arrive sur le solde du centre.",
+      "module_min_pct": "Pour réussir, chaque compétence doit atteindre ce pourcentage."
     },
     "opt": {
       "exam_format": {
@@ -2774,7 +2792,18 @@
     "due_after_level_deadline": "Cette échéance tombe après la date limite du niveau (avant la fin du cours).",
     "target_past": "La date visée est déjà passée.",
     "schedule_overlap": "Deux créneaux du même jour se chevauchent. Indiquez chaque créneau une seule fois.",
-    "platform_right": "Ce droit n'est pas activé pour votre compte de la plateforme."
+    "platform_right": "Ce droit n'est pas activé pour votre compte de la plateforme.",
+    "reference_used": "Cette référence est déjà enregistrée pour un autre paiement. Vérifiez-la ; si un seul transfert couvre plusieurs paiements, indiquez-le dans la note.",
+    "online_payment_void": "Un paiement en ligne ne peut pas être annulé ici.",
+    "fee_already_paid": "Ce montant a été réglé entre-temps.",
+    "session_cancelled": "Cette séance est annulée.",
+    "session_future": "La présence ne peut être saisie qu'à partir du jour de la séance.",
+    "session_marked": "Cette séance est déjà tenue. La direction peut la modifier.",
+    "payroll_missing_rate": "Il manque un taux horaire pour des séances tenues. Enregistrez-le, puis recalculez.",
+    "payroll_outdated": "Des séances ou des taux ont changé depuis le brouillon. Recalculez d'abord.",
+    "payroll_overlap": "Cette période est déjà validée, en tout ou en partie.",
+    "payroll_paid": "Cette fiche est validée ou déjà payée.",
+    "enrolment_inactive": "Cette inscription n'est plus active."
   },
   "ui": {
     "group_messages": "Messages",

@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Card, HelperText, SegmentedButtons, Text, TextInput } from 'react-native-paper';
 
-import { createPayroll, finalizePayroll, getPayrollPreview, listPayrollEntries, type PayrollEntry, type PayrollLine, payslipPdf, setTeacherRate } from '@/api/polish';
+import { createPayroll, finalizePayroll, getPayrollPreview, listPayrollEntries, type PayrollEntry, type PayrollLine, payslipPdf, reopenPayroll, setTeacherRate } from '@/api/polish';
 import { getWallet, markPayrollPaid, payoutFee } from '@/api/wallet';
 import { PayoutDialog } from '@/features/wallet/PayoutDialog';
 import { useActive } from '@/auth/AuthProvider';
@@ -11,7 +11,7 @@ import { ChipFilter, countActive, FilterBar } from '@/components/filters';
 import { AsyncView, Row, Screen, SectionTitle, StatusChip } from '@/components/ui';
 import { Picker } from '@/features/common/Picker';
 import { matchesSearch } from '@/lib/filters';
-import { formatDate, formatXAF, monthRange } from '@/lib/format';
+import { formatDate, formatXAF, isoDate, monthRange } from '@/lib/format';
 import { openUrlFrom } from '@/lib/open';
 import { useAsync } from '@/lib/useAsync';
 import { errorText } from '@/lib/errors';
@@ -136,7 +136,7 @@ function PayActions({ e, centreId, onPaid }: { e: PayrollEntry; centreId: string
             await markPayrollPaid(e.id, 'cash');
             onPaid();
           } catch (x) {
-            setErr((x as Error).message);
+            setErr(errorText(t, x));
           } finally {
             setBusy(false);
           }
@@ -177,7 +177,11 @@ export default function PayrollScreen() {
   const [ded, setDed] = useState<Record<string, string>>({});
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
-  const isFinal = (entries.data ?? []).some((e) => e.status === 'final');
+  const rows = entries.data ?? [];
+  const isFinal = rows.length > 0 && rows.every((e) => e.status === 'final');
+  const canReopen = rows.some((e) => e.status === 'final' && !e.paid_at && !e.payout_id);
+  const [reopening, setReopening] = useState(false);
+  const [reason, setReason] = useState('');
   const [q, setQ] = useState('');
   const [state, setState] = useState<'draft' | 'unpaid' | 'paid' | null>(null);
   const entryState = (e: PayrollEntry) => (e.status !== 'final' ? 'draft' : e.paid_at ? 'paid' : 'unpaid');
@@ -248,6 +252,31 @@ export default function PayrollScreen() {
           {t('payroll.finalize')}
         </Button>
       </Row>
+      {to > isoDate() && !isFinal ? <HelperText type="info">{t('payroll.early')}</HelperText> : null}
+      {canReopen && !reopening ? (
+        <Button icon="lock-open-variant" disabled={busy} onPress={() => setReopening(true)} testID="payroll-reopen">
+          {t('payroll.reopen')}
+        </Button>
+      ) : null}
+      {canReopen && reopening ? (
+        <Row>
+          <TextInput dense mode="outlined" style={{ flex: 1 }} label={t('payroll.reopen_reason')} value={reason} onChangeText={setReason} testID="payroll-reopen-reason" />
+          <Button
+            disabled={busy || reason.trim().length < 3}
+            onPress={() =>
+              run(async () => {
+                const count = await reopenPayroll(centreId!, from, to, reason.trim());
+                setReopening(false);
+                setReason('');
+                return t('payroll.reopened', { count });
+              })
+            }
+            testID="payroll-reopen-confirm"
+          >
+            {t('payroll.reopen')}
+          </Button>
+        </Row>
+      ) : null}
       {msg ? <HelperText type={msg.ok ? 'info' : 'error'} testID="payroll-msg">{msg.text}</HelperText> : null}
       <SectionTitle>{t('payroll.entries')}</SectionTitle>
       <AsyncView state={entries}>

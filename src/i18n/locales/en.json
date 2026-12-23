@@ -1021,7 +1021,18 @@
     "course": "Course from {{from}} to {{to}}",
     "replaced_by": "Replaced by certificate No. {{number}}",
     "revoked": "Revoked: {{reason}}",
-    "disclaimer": "Course attestation issued by the language centre. This is not an official exam certificate."
+    "disclaimer": "Course attestation issued by the language centre. This is not an official exam certificate.",
+    "receipt": {
+      "title": "{{app}} – Receipt check",
+      "status": {
+        "valid": "Valid receipt",
+        "voided": "Receipt cancelled",
+        "not_found": "Receipt not found"
+      },
+      "not_found_hint": "This link does not belong to any receipt. Check the QR code or contact the centre.",
+      "line": "Receipt no. {{number}} · {{date}} · {{method}}",
+      "voided": "Payment cancelled by the centre on {{date}}."
+    }
   },
   "offline": {
     "legacy": "Older offline entries on this device have no account attached. Check with management before entering them again.",
@@ -1148,7 +1159,11 @@
     },
     "line_monthly": "Monthly salary · {{sessions}} session(s) · {{hours}} h",
     "monthly_hint": "Fixed monthly salary (prorated by the days employed in the period). Change it in the person’s file.",
-    "salary_short": "Monthly salary"
+    "salary_short": "Monthly salary",
+    "reopen": "Reopen payroll",
+    "reopen_reason": "Reason for reopening",
+    "reopened": "{{count}} payslip(s) back to draft",
+    "early": "The month is not over yet: upcoming lessons are not counted."
   },
   "gami": {
     "streak_days_one": "day in a row",
@@ -1714,7 +1729,8 @@
     "level_deadline": "Deadline per level",
     "level_deadline_hint": "Every course, registration and book fee of a level falls due at the latest this many days before the course ends.",
     "level_deadline_days": "Days before the course ends",
-    "level_paid": "Certificate and next level only when the level is paid"
+    "level_paid": "Certificate and next level only when the level is paid",
+    "till_reopen": "There were movements after closing. Count again and close once more."
   },
   "settings": {
     "title": "Centre settings",
@@ -1773,7 +1789,8 @@
       "report_fields": "Report content",
       "report_schedule": "When to create reports",
       "report_language": "Report language",
-      "online_payments": "Online payment (Orange / MTN)"
+      "online_payments": "Online payment (Orange / MTN)",
+      "module_min_pct": "Minimum per skill (%)"
     },
     "effect": {
       "grade_scale": "Default maximum score for new assessments.",
@@ -1811,7 +1828,8 @@
       "report_fields": "Sections printed. Applies to the next reports.",
       "report_schedule": "Empty = never automatically. Drafts wait for the owner’s signature.",
       "report_language": "French or English.",
-      "online_payments": "Students and parents pay fees by mobile money in the app; the money goes to the centre balance."
+      "online_payments": "Students and parents pay fees by mobile money in the app; the money goes to the centre balance.",
+      "module_min_pct": "To pass, every skill must reach this percentage."
     },
     "opt": {
       "exam_format": {
@@ -2774,7 +2792,18 @@
     "due_after_level_deadline": "This due date is after the level deadline (before the course ends).",
     "target_past": "The target date has passed.",
     "schedule_overlap": "Two times on the same day overlap. Enter each time only once.",
-    "platform_right": "This right is not switched on for your platform account."
+    "platform_right": "This right is not switched on for your platform account.",
+    "reference_used": "This reference is already recorded for another payment. Check it; if one transfer covers several payments, say so in the note.",
+    "online_payment_void": "An online payment cannot be cancelled here.",
+    "fee_already_paid": "This amount has been paid in the meantime.",
+    "session_cancelled": "This lesson is cancelled.",
+    "session_future": "Attendance can only be taken from the day of the lesson.",
+    "session_marked": "This lesson has already been held. The management can change it.",
+    "payroll_missing_rate": "An hourly rate is missing for lessons held. Save it, then calculate again.",
+    "payroll_outdated": "Lessons or rates changed since the draft. Calculate again first.",
+    "payroll_overlap": "This period is already final, in full or in part.",
+    "payroll_paid": "This entry is final or already paid.",
+    "enrolment_inactive": "This enrolment is no longer active."
   },
   "ui": {
     "group_messages": "Messages",

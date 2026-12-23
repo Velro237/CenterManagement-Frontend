@@ -2833,14 +2833,14 @@ isOneToOne: false
                   ]
                 },"receipts": {
                   Row: {
-                    "batch_id": string | null,"centre_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"number": string,"payment_id": string,"pdf_path": string | null,"updated_at": string
+                    "balance_after": number | null,"batch_id": string | null,"centre_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"id": string,"number": string,"payment_id": string,"pdf_path": string | null,"updated_at": string,"verification_token": string,"void_reason": string | null,"voided_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "batch_id"?: string | null,"centre_id": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"number": string,"payment_id": string,"pdf_path"?: string | null,"updated_at"?: string
+                    "balance_after"?: number | null,"batch_id"?: string | null,"centre_id": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"number": string,"payment_id": string,"pdf_path"?: string | null,"updated_at"?: string,"verification_token"?: string,"void_reason"?: string | null,"voided_at"?: string | null
                   }
                   Update: {
-                    "batch_id"?: string | null,"centre_id"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"number"?: string,"payment_id"?: string,"pdf_path"?: string | null,"updated_at"?: string
+                    "balance_after"?: number | null,"batch_id"?: string | null,"centre_id"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"id"?: string,"number"?: string,"payment_id"?: string,"pdf_path"?: string | null,"updated_at"?: string,"verification_token"?: string,"void_reason"?: string | null,"voided_at"?: string | null
                   }
                   Relationships: [
                     {
@@ -4701,6 +4701,9 @@ isOneToOne: false
 "remove_time_slot":
 { Args: { "p_id": string }; Returns: undefined
                            },
+"reopen_payroll":
+{ Args: { "p_centre": string,"p_from": string,"p_reason": string,"p_to": string }; Returns: number
+                           },
 "reorder_plan_items":
 { Args: { "p_class": string,"p_ids": (string)[] }; Returns: undefined
                            },
@@ -5121,6 +5124,12 @@ isOneToOne: false
 "verify_certificate":
 { Args: { "p_token": string }; Returns: Json
                            },
+"verify_receipt":
+{ Args: { "p_token": string }; Returns: Json
+                           },
+"void_payment":
+{ Args: { "p_payment": string,"p_reason": string }; Returns: Json
+                           },
 "waitlist_enrol":
 { Args: { "p_class"?: string,"p_create_fees"?: boolean,"p_request": string,"p_student"?: string }; Returns: Json
                            },
@@ -5129,6 +5138,9 @@ isOneToOne: false
                            },
 "week_timetable":
 { Args: { "p_centre": string,"p_room"?: string,"p_teacher"?: string,"p_week_start": string }; Returns: Json
+                           },
+"withdraw_enrolment":
+{ Args: { "p_cancel_open_fees"?: boolean,"p_enrolment": string,"p_reason": string }; Returns: Json
                            }
           }
           Enums: {

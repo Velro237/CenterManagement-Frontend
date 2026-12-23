@@ -60,9 +60,10 @@ test('owner calculates and finalises last month payroll; the teacher sees the pa
   await loginEmail(page, 'teacher1a@demo.cm');
   await page.getByTestId('tab-more').click();
   await page.getByTestId('more-payslips').click();
-  await expect(page.getByTestId('payslip-row')).toHaveCount(1);
+  // one row per finalised month: another spec may already have paid the current month
+  await expect(page.getByTestId('payslip-row').first()).toBeVisible();
   const pdf = page.waitForResponse((r) => r.url().includes('/generate-payslip'));
-  await page.getByText('Fiche de paie PDF').click();
+  await page.getByText('Fiche de paie PDF').first().click();
   expect((await pdf).status()).toBe(200);
 });
 
