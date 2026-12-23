@@ -86,7 +86,11 @@ test('B: small school – rooms are managed too; levels A1 to C2 are always offe
   await page.goto('/class/new');
   await expect(page.getByTestId('class-name')).toBeVisible();
   await expect(page.getByTestId('class-room')).toBeVisible();
-  await expect(page.getByTestId('class-slot')).toHaveCount(0);
+  // no fixed time slots in this centre: the course times are entered by hand
+  await page.getByTestId('class-slot').click();
+  await expect(page.getByTestId('class-slot-opt-')).toBeVisible();
+  await expect(page.locator('[data-testid^="class-slot-opt-"]').filter({ hasText: /\d\d:\d\d/ })).toHaveCount(0);
+  await page.getByTestId('class-slot-opt-').click();
   await page.getByTestId('class-level').click();
   for (const k of ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']) await expect(page.getByText(new RegExp(`^${k} ·`)).first()).toBeVisible();
   await page.keyboard.press('Escape');

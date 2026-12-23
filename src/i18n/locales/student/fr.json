@@ -116,7 +116,21 @@
       "case": "Dossier (contrat / visa) mis à jour",
       "details": "Informations d’inscription mises à jour"
     },
-    "total": "Total"
+    "total": "Total",
+    "void": {
+      "button": "Annuler le paiement",
+      "title": "Annuler le paiement de {{amount}} ?",
+      "hint": "Le montant redevient dû et le reçu {{number}} est marqué comme annulé.",
+      "reason": "Motif"
+    },
+    "leave": {
+      "button": "Retirer du cours",
+      "title": "Retirer de {{class}} ?",
+      "hint": "La place se libère. Présences, notes et paiements restent dans le dossier.",
+      "reason": "Motif",
+      "cancel_fees": "Annuler aussi le reste à payer ({{amount}})",
+      "fees_stay": "{{amount}} restent dus."
+    }
   },
   "sdetails": {
     "identity": "Données personnelles",

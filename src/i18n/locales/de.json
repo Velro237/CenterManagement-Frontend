@@ -1057,7 +1057,18 @@
     "course": "Kurs vom {{from}} bis {{to}}",
     "replaced_by": "Ersetzt durch Bescheinigung Nr. {{number}}",
     "revoked": "Widerrufen: {{reason}}",
-    "disclaimer": "Kursbescheinigung des Sprachzentrums. Dies ist kein offizielles Prüfungszertifikat."
+    "disclaimer": "Kursbescheinigung des Sprachzentrums. Dies ist kein offizielles Prüfungszertifikat.",
+    "receipt": {
+      "title": "{{app}} – Prüfung eines Belegs",
+      "status": {
+        "valid": "Gültiger Beleg",
+        "voided": "Beleg storniert",
+        "not_found": "Beleg nicht gefunden"
+      },
+      "not_found_hint": "Dieser Link gehört zu keinem Beleg. Prüfen Sie den QR-Code oder kontaktieren Sie das Zentrum.",
+      "line": "Beleg Nr. {{number}} · {{date}} · {{method}}",
+      "voided": "Zahlung vom Zentrum storniert am {{date}}."
+    }
   },
   "offline": {
     "legacy": "Auf diesem Gerät sind ältere Offline-Vorgänge ohne Kontozuordnung gespeichert. Bitte vor einer erneuten Eingabe mit der Leitung klären.",
@@ -1184,7 +1195,11 @@
     },
     "line_monthly": "Monatsgehalt · {{sessions}} Stunde(n) · {{hours}} h",
     "monthly_hint": "Festes Monatsgehalt (anteilig nach Beschäftigungstagen im Zeitraum). Änderbar in der Akte der Person.",
-    "salary_short": "Monatsgehalt"
+    "salary_short": "Monatsgehalt",
+    "reopen": "Abrechnung wieder öffnen",
+    "reopen_reason": "Grund für das Öffnen",
+    "reopened": "{{count}} Abrechnung(en) wieder im Entwurf",
+    "early": "Der Monat ist noch nicht zu Ende: kommende Stunden sind nicht mitgezählt."
   },
   "gami": {
     "streak_days_one": "Tag in Folge",
@@ -1923,7 +1938,8 @@
     "level_deadline": "Frist pro Niveau",
     "level_deadline_hint": "Jede Kurs-, Anmelde- und Buchgebühr eines Niveaus ist spätestens so viele Tage vor Kursende fällig.",
     "level_deadline_days": "Tage vor Kursende",
-    "level_paid": "Zertifikat und nächstes Niveau nur, wenn das Niveau bezahlt ist"
+    "level_paid": "Zertifikat und nächstes Niveau nur, wenn das Niveau bezahlt ist",
+    "till_reopen": "Nach dem Schließen gab es Bewegungen. Bitte neu zählen und noch einmal schließen."
   },
   "settings": {
     "title": "Einstellungen des Zentrums",
@@ -1982,7 +1998,8 @@
       "report_fields": "Inhalt der Berichte",
       "report_schedule": "Wann Berichte entstehen",
       "report_language": "Sprache der Berichte",
-      "online_payments": "Online-Zahlung (Orange / MTN)"
+      "online_payments": "Online-Zahlung (Orange / MTN)",
+      "module_min_pct": "Minimum je Fertigkeit (%)"
     },
     "effect": {
       "grade_scale": "Vorgeschlagene Höchstpunktzahl für neue Bewertungen.",
@@ -2020,10 +2037,15 @@
       "report_fields": "Gedruckte Abschnitte. Gilt für die nächsten Berichte.",
       "report_schedule": "Leer = nie automatisch. Entwürfe warten auf die Unterschrift der Leitung.",
       "report_language": "Französisch oder Englisch.",
-      "online_payments": "Schüler und Eltern zahlen Gebühren per Mobile Money in der App; das Geld kommt auf das Guthaben des Zentrums."
+      "online_payments": "Schüler und Eltern zahlen Gebühren per Mobile Money in der App; das Geld kommt auf das Guthaben des Zentrums.",
+      "module_min_pct": "Zum Bestehen muss jede Fertigkeit diesen Prozentsatz erreichen."
     },
     "opt": {
-      "exam_format": { "goethe": "Goethe", "telc": "telc", "osd": "ÖSD" },
+      "exam_format": {
+        "goethe": "Goethe",
+        "telc": "telc",
+        "osd": "ÖSD"
+      },
       "schedule_type": {
         "single_class": "Eine Klasse pro Niveau",
         "batches": "Parallele Gruppen"
@@ -2989,7 +3011,18 @@
     "previous_level_unpaid": "Das vorherige Niveau ist noch nicht bezahlt: erst den Rest kassieren, dann ins nächste Niveau einschreiben.",
     "due_after_level_deadline": "Diese Fälligkeit liegt nach der Frist des Niveaus (vor Kursende).",
     "target_past": "Das Zieldatum liegt in der Vergangenheit.",
-    "schedule_overlap": "Zwei Zeiten am selben Tag überschneiden sich. Bitte jede Zeit nur einmal eintragen."
+    "schedule_overlap": "Zwei Zeiten am selben Tag überschneiden sich. Bitte jede Zeit nur einmal eintragen.",
+    "reference_used": "Diese Referenz ist schon für eine andere Zahlung erfasst. Bitte prüfen; deckt eine Überweisung mehrere Zahlungen, das in der Notiz angeben.",
+    "online_payment_void": "Eine Online-Zahlung kann hier nicht storniert werden.",
+    "fee_already_paid": "Dieser Betrag wurde inzwischen bezahlt.",
+    "session_cancelled": "Diese Stunde ist abgesagt.",
+    "session_future": "Anwesenheit kann erst am Tag der Stunde erfasst werden.",
+    "session_marked": "Diese Stunde ist schon gehalten. Die Leitung kann sie ändern.",
+    "payroll_missing_rate": "Für gehaltene Stunden fehlt ein Stundensatz. Bitte speichern und neu berechnen.",
+    "payroll_outdated": "Stunden oder Sätze haben sich seit dem Entwurf geändert. Bitte zuerst neu berechnen.",
+    "payroll_overlap": "Dieser Zeitraum ist schon ganz oder teilweise abgeschlossen.",
+    "payroll_paid": "Diese Abrechnung ist abgeschlossen oder schon bezahlt.",
+    "enrolment_inactive": "Diese Einschreibung ist nicht mehr aktiv."
   },
   "ui": {
     "group_messages": "Nachrichten",

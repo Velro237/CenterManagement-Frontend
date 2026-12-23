@@ -116,7 +116,21 @@
       "case": "File (contract / visa) updated",
       "details": "Registration details updated"
     },
-    "total": "Total"
+    "total": "Total",
+    "void": {
+      "button": "Cancel payment",
+      "title": "Cancel the payment of {{amount}}?",
+      "hint": "The amount is due again and receipt {{number}} is marked as cancelled.",
+      "reason": "Reason"
+    },
+    "leave": {
+      "button": "Take out of course",
+      "title": "Take out of {{class}}?",
+      "hint": "The seat becomes free. Attendance, grades and payments stay in the file.",
+      "reason": "Reason",
+      "cancel_fees": "Also cancel the open amount ({{amount}})",
+      "fees_stay": "{{amount}} stay due."
+    }
   },
   "sdetails": {
     "identity": "Personal data",

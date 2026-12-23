@@ -6,8 +6,8 @@ import { adminRest, loginEmail, seedId } from './helpers';
 
 test('A: tutor reads the brief, takes practice attendance and writes a note', async ({ page }) => {
   const [s] = (await adminRest(
-    `sessions?class_id=eq.${seedId('class:A:A1')}&kind=eq.practice&date=gte.${new Date().toISOString().slice(0, 10)}&order=date.asc&limit=1&select=id`,
-  )) as { id: string }[];
+    `sessions?class_id=eq.${seedId('class:A:A1')}&kind=eq.practice&date=gte.${new Date().toISOString().slice(0, 10)}&order=date.asc&limit=1&select=id,date`,
+  )) as { id: string; date: string }[];
   await adminRest(`attendance?session_id=eq.${s.id}`, { method: 'DELETE' });
   await adminRest(`sessions?id=eq.${s.id}`, { method: 'PATCH', body: { status: 'scheduled', note: null } });
 
@@ -17,6 +17,8 @@ test('A: tutor reads the brief, takes practice attendance and writes a note', as
   await page.getByTestId(`practice-${s.id}`).click();
   await expect(page.getByTestId('practice-brief')).toContainText('Test hebdo leçon 3');
   await expect(page.getByTestId('brief-done')).toContainText('20');
+  // attendance can only be taken from the day of the session on
+  await adminRest(`sessions?id=eq.${s.id}`, { method: 'PATCH', body: { date: new Date().toISOString().slice(0, 10) } });
   await page.getByTestId('attendance-all-present').click();
   await page.getByTestId('attendance-save').click();
   await expect(page.getByTestId('attendance-saved')).toBeVisible();
@@ -26,6 +28,8 @@ test('A: tutor reads the brief, takes practice attendance and writes a note', as
   await expect
     .poll(async () => ((await adminRest(`sessions?id=eq.${s.id}&select=status,note`)) as { status: string; note: string }[])[0])
     .toEqual({ status: 'held', note: 'Jeux de rôle au marché.' });
+  await adminRest(`attendance?session_id=eq.${s.id}`, { method: 'DELETE' });
+  await adminRest(`sessions?id=eq.${s.id}`, { method: 'PATCH', body: { status: 'scheduled', note: null, date: s.date } });
 });
 
 test('A: front desk plans a practice session with the tutor', async ({ page }) => {

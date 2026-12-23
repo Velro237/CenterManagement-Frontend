@@ -8,7 +8,8 @@ import { Button, Dialog, HelperText, Portal, Text, TextInput } from 'react-nativ
 import type { DocumentRow } from '@/api/types';
 import { listClasses } from '@/api/classes';
 import { averagePct, type StudentFile } from '@/api/studentFile';
-import { addFee, enrolStudent, type StudentIdentity } from '@/api/students';
+import { intakeRegister } from '@/api/intakes';
+import { addFee, type StudentIdentity } from '@/api/students';
 import { useActive, useModule, useSetting } from '@/auth/AuthProvider';
 import { FeeStatusChip } from '@/components/finance';
 import { AsyncView, ErrorView, Loading, Panel, StatCard, StatGrid, StatusChip } from '@/components/ui';
@@ -42,6 +43,7 @@ import {
   Timeline,
   UpcomingExams,
 } from '@/features/students/StudentFile';
+import { WithdrawButton } from '@/features/students/WithdrawButton';
 import { errorText } from '@/lib/errors';
 import { formatDate, formatDateTime, formatXAF, isoDate } from '@/lib/format';
 import { levelLabel, withLevel } from '@/lib/levels';
@@ -214,7 +216,12 @@ export default function StaffFile({
         <>
           {f.courses.length === 0 ? <Text style={styles.muted}>{t('sfile.no_course')}</Text> : null}
           {f.courses.map((c) => (
-            <CourseCard key={c.enrolment_id} c={c} showFees={seesFinance} />
+            <CourseCard
+              key={c.enrolment_id}
+              c={c}
+              showFees={seesFinance}
+              action={c.status === 'active' && canEditStudents ? <WithdrawButton course={c} canCancelFees={!!rights.fees} onDone={changed} /> : null}
+            />
           ))}
           <GradesPanel f={f} />
           <UpcomingExams f={f} />
@@ -245,7 +252,7 @@ export default function StaffFile({
             }))}
             onChanged={reload}
           />
-          {f?.payments ? <PaymentHistory payments={f.payments} /> : null}
+          {f?.payments ? <PaymentHistory payments={f.payments} onVoided={role === 'owner' ? changed : undefined} /> : null}
           {casesOn ? <StudentCasesSection centreId={centreId!} studentId={p.id} /> : null}
         </>
       ) : null}
@@ -301,10 +308,12 @@ export default function StaffFile({
                 setSaving(true);
                 setEnrolError(null);
                 try {
-                  await enrolStudent(p.id, classId);
+                  const r = await intakeRegister(classId, p.id);
                   setClassId('');
-                  setEnrolOpen(false);
                   changed();
+                  // full or closed batch: the student is on the waiting list, the dialog says so
+                  if (r.waitlisted) setEnrolError(t('intake.waitlisted', { position: r.position }));
+                  else setEnrolOpen(false);
                 } catch (e) {
                   setEnrolError(errorText(t, e));
                 } finally {

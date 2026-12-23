@@ -54,7 +54,10 @@ test('pass rule by the owner, grade sheet for teacher and front desk', async ({ 
   await expect(page.getByTestId(`grades-course-${first}`)).toBeVisible();
   await logout(page);
 
-  // front desk: same exam, corrects one score
+  // front desk: may enter grades once the owner has granted the right
+  const desk = `memberships?centre_id=eq.${seedId('centre:A')}&profile_id=eq.${seedId('profile:frontdeskA')}&role=eq.front_desk`;
+  const [{ permissions }] = (await adminRest(`${desk}&select=permissions`)) as { permissions: Record<string, boolean> }[];
+  await adminRest(desk, { method: 'PATCH', body: { permissions: { ...permissions, grades: true } } });
   await loginEmail(page, 'frontdesk.a@demo.cm');
   await page.goto(`/grades/${cls.id}`);
   await page.getByTestId('grades-exam-E2E Examen final').click();
@@ -64,6 +67,7 @@ test('pass rule by the owner, grade sheet for teacher and front desk', async ({ 
   await page.getByTestId('grades-save').click();
   await expect(page.getByTestId('grades-saved')).toBeVisible();
   await shot(page, '03-notenblatt-sekretariat');
+  await adminRest(desk, { method: 'PATCH', body: { permissions } });
   await logout(page);
 
   // back to the default rule

@@ -109,6 +109,9 @@ export async function createPayroll(centreId: string, from: string, to: string, 
 export async function finalizePayroll(centreId: string, from: string, to: string): Promise<number> {
   return unwrap(await supabase.rpc('finalize_payroll', { p_centre: centreId, p_from: from, p_to: to })) as number;
 }
+export async function reopenPayroll(centreId: string, from: string, to: string, reason: string): Promise<number> {
+  return unwrap(await supabase.rpc('reopen_payroll', { p_centre: centreId, p_from: from, p_to: to, p_reason: reason })) as number;
+}
 export async function listPayrollEntries(centreId: string, from?: string, to?: string): Promise<PayrollEntry[]> {
   let q = supabase.from('payroll_entries').select('*, teacher:profiles(full_name, phone)').eq('centre_id', centreId).is('deleted_at', null).order('period_end', { ascending: false });
   if (from) q = q.eq('period_start', from);
