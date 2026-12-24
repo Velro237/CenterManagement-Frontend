@@ -1,4 +1,5 @@
 import type { InviteRole, StaffRights, StaffRole } from '@/api/admin';
+import { checkWindows, type Window } from '@/api/planning';
 import { uiLanguage } from '@/i18n';
 import { callFunction } from '@/lib/functions';
 import { supabase } from '@/lib/supabase';
@@ -7,12 +8,16 @@ import { unwrap } from '@/lib/useAsync';
 
 export type WorkTime = 'full_time' | 'part_time' | 'flexible';
 export type PayType = 'monthly' | 'hourly';
+/** permanent = no agreed end, fixed_term = ends on end_date */
+export type ContractType = 'permanent' | 'fixed_term';
 export const WORK_TIMES: WorkTime[] = ['full_time', 'part_time', 'flexible'];
 
 export interface Employment {
   job_title: string | null;
   start_date: string | null;
   end_date: string | null;
+  /** null: entered before contract types existed */
+  contract_type?: ContractType | null;
   work_time: WorkTime;
   weekly_hours: number | null;
   pay_type: PayType;
@@ -25,6 +30,9 @@ export interface EmploymentInput {
   job_title?: string;
   start_date?: string | null;
   end_date?: string | null;
+  contract_type?: ContractType;
+  /** concrete weekly hours (also the availability used for planning); missing = unchanged */
+  work_hours?: Window[];
   work_time?: WorkTime;
   weekly_hours?: number | null;
   pay_type?: PayType;
@@ -40,7 +48,7 @@ export function canBePaidHourly(role: InviteRole | 'owner'): boolean {
 
 /** Form fields (strings) → server payload; empty numbers are left out, invalid ones throw a field key. */
 export function employmentPayload(
-  f: { job_title: string; start_date: string; end_date?: string; work_time: WorkTime; weekly_hours: string; pay_type: PayType; salary: string; rate: string; notes?: string },
+  f: { job_title: string; start_date: string; end_date?: string; work_time: WorkTime; weekly_hours: string; pay_type: PayType; salary: string; rate: string; notes?: string; contract_type?: ContractType; work_hours?: Window[] },
   role: InviteRole | 'owner',
 ): EmploymentInput {
   const num = (v: string) => (v.trim() === '' ? null : Number(v.replace(/[\s.]/g, '').replace(',', '.')));
@@ -54,6 +62,8 @@ export function employmentPayload(
   if (f.start_date && !/^\d{4}-\d{2}-\d{2}$/.test(f.start_date)) throw new Error('start_date');
   if (f.end_date && !/^\d{4}-\d{2}-\d{2}$/.test(f.end_date)) throw new Error('end_date');
   if (f.start_date && f.end_date && f.end_date < f.start_date) throw new Error('end_date');
+  if (f.contract_type === 'fixed_term' && !f.end_date) throw new Error('end_date_required');
+  if (f.work_hours && checkWindows(f.work_hours)) throw new Error('work_hours');
   const out: EmploymentInput = {
     job_title: f.job_title.trim(),
     start_date: f.start_date || null,
@@ -62,6 +72,8 @@ export function employmentPayload(
     pay_type: pay,
   };
   if (f.end_date !== undefined) out.end_date = f.end_date || null;
+  if (f.contract_type) out.contract_type = f.contract_type;
+  if (f.work_hours) out.work_hours = f.work_hours;
   if (f.notes !== undefined) out.notes = f.notes;
   if (pay === 'monthly') out.monthly_salary = salary;
   else if (rate !== null) out.hourly_rate = rate;
@@ -72,10 +84,16 @@ export interface StaffContact {
   id: string;
   full_name: string;
   has_account: boolean;
+  phone?: string | null;
+  email?: string | null;
+  /** roles the person already has in this centre */
+  roles?: string[];
+  /** false: the typed name belongs to somebody else than the known contact */
+  same_name?: boolean;
 }
 
-export async function staffContactPreview(centreId: string, phone: string, email: string): Promise<StaffContact | null> {
-  return unwrap(await supabase.rpc('staff_contact_preview', { p_centre: centreId, p_phone: phone, p_email: email })) as unknown as StaffContact | null;
+export async function staffContactPreview(centreId: string, phone: string, email: string, fullName: string): Promise<StaffContact | null> {
+  return unwrap(await supabase.rpc('staff_contact_preview', { p_centre: centreId, p_phone: phone, p_email: email, p_full_name: fullName })) as unknown as StaffContact | null;
 }
 
 type AddedStaff = StaffContact & { profile_id: string; phone: string | null; email: string | null };
@@ -101,6 +119,20 @@ export async function addStaff(
 
 export async function setStaffEmployment(membershipId: string, e: EmploymentInput): Promise<Employment & { hourly_rate: number | null }> {
   return unwrap(await supabase.rpc('set_staff_employment', { p_membership: membershipId, p: e as never })) as never;
+}
+
+export interface StaffPrivate {
+  address: string | null;
+  city: string | null;
+  nationality: string | null;
+  id_number: string | null;
+  emergency_name: string | null;
+  emergency_phone: string | null;
+}
+/** Changed fields only; '' clears a field. */
+export type StaffProfilePatch = Partial<Record<'full_name' | 'phone' | 'email' | 'date_of_birth' | 'place_of_birth' | 'gender' | keyof StaffPrivate, string>>;
+export async function updateStaffProfile(membershipId: string, patch: StaffProfilePatch): Promise<void> {
+  unwrap(await supabase.rpc('update_staff_profile', { p_membership: membershipId, p: patch as never }));
 }
 
 export interface StaffClass {
@@ -144,6 +176,13 @@ export interface StaffDetail {
   full_name: string;
   phone: string | null;
   email: string | null;
+  date_of_birth: string | null;
+  place_of_birth: string | null;
+  gender: string | null;
+  /** why name, contact and birth data cannot be changed here: platform team, works elsewhere, another owner */
+  identity_lock: 'platform' | 'elsewhere' | 'owner' | null;
+  details: StaffPrivate | null;
+  work_hours: Window[];
   avatar_path: string | null;
   has_account: boolean;
   is_me: boolean;
@@ -217,7 +256,7 @@ export async function getStaffDetail(membershipId: string): Promise<StaffDetail>
 
 // ---- contracts ---------------------------------------------------------------------------------
 export const CONTRACT_PLACEHOLDERS = [
-  'employee_name', 'job_title', 'role', 'start_date', 'end_date', 'work_time', 'weekly_hours', 'pay',
+  'employee_name', 'job_title', 'role', 'contract_type', 'start_date', 'end_date', 'work_time', 'weekly_hours', 'work_schedule', 'pay',
   'centre_name', 'centre_city', 'centre_address', 'centre_phone', 'owner_name', 'employee_phone', 'employee_email', 'today',
 ] as const;
 

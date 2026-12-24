@@ -781,14 +781,14 @@ isOneToOne: false
                   ]
                 },"centres": {
                   Row: {
-                    "city": string,"commission_settings": NonNullable<Json>,"config": NonNullable<Json>,"contact": NonNullable<Json>,"created_at": string,"created_by": string | null,"deleted_at": string | null,"details": NonNullable<Json>,"feature_overrides": NonNullable<Json>,"id": string,"is_platform": boolean,"languages": (string)[],"limits": NonNullable<Json>,"logo_path": string | null,"materials_model": string,"modules": NonNullable<Json>,"name": string,"organisation_id": string | null,"payment_policy": NonNullable<Json>,"plan_id": string | null,"plan_until": string | null,"settings": NonNullable<Json>,"status": string,"status_reason": string | null,"updated_at": string,"wholesale_price": number
+                    "branding": NonNullable<Json>,"city": string,"commission_settings": NonNullable<Json>,"config": NonNullable<Json>,"contact": NonNullable<Json>,"created_at": string,"created_by": string | null,"deleted_at": string | null,"details": NonNullable<Json>,"feature_overrides": NonNullable<Json>,"id": string,"is_platform": boolean,"languages": (string)[],"limits": NonNullable<Json>,"logo_path": string | null,"materials_model": string,"modules": NonNullable<Json>,"name": string,"organisation_id": string | null,"payment_policy": NonNullable<Json>,"plan_id": string | null,"plan_until": string | null,"settings": NonNullable<Json>,"status": string,"status_reason": string | null,"updated_at": string,"wholesale_price": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "city": string,"commission_settings"?: NonNullable<Json>,"config"?: NonNullable<Json>,"contact"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"details"?: NonNullable<Json>,"feature_overrides"?: NonNullable<Json>,"id"?: string,"is_platform"?: boolean,"languages"?: (string)[],"limits"?: NonNullable<Json>,"logo_path"?: string | null,"materials_model"?: string,"modules"?: NonNullable<Json>,"name": string,"organisation_id"?: string | null,"payment_policy"?: NonNullable<Json>,"plan_id"?: string | null,"plan_until"?: string | null,"settings"?: NonNullable<Json>,"status"?: string,"status_reason"?: string | null,"updated_at"?: string,"wholesale_price"?: number
+                    "branding"?: NonNullable<Json>,"city": string,"commission_settings"?: NonNullable<Json>,"config"?: NonNullable<Json>,"contact"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"details"?: NonNullable<Json>,"feature_overrides"?: NonNullable<Json>,"id"?: string,"is_platform"?: boolean,"languages"?: (string)[],"limits"?: NonNullable<Json>,"logo_path"?: string | null,"materials_model"?: string,"modules"?: NonNullable<Json>,"name": string,"organisation_id"?: string | null,"payment_policy"?: NonNullable<Json>,"plan_id"?: string | null,"plan_until"?: string | null,"settings"?: NonNullable<Json>,"status"?: string,"status_reason"?: string | null,"updated_at"?: string,"wholesale_price"?: number
                   }
                   Update: {
-                    "city"?: string,"commission_settings"?: NonNullable<Json>,"config"?: NonNullable<Json>,"contact"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"details"?: NonNullable<Json>,"feature_overrides"?: NonNullable<Json>,"id"?: string,"is_platform"?: boolean,"languages"?: (string)[],"limits"?: NonNullable<Json>,"logo_path"?: string | null,"materials_model"?: string,"modules"?: NonNullable<Json>,"name"?: string,"organisation_id"?: string | null,"payment_policy"?: NonNullable<Json>,"plan_id"?: string | null,"plan_until"?: string | null,"settings"?: NonNullable<Json>,"status"?: string,"status_reason"?: string | null,"updated_at"?: string,"wholesale_price"?: number
+                    "branding"?: NonNullable<Json>,"city"?: string,"commission_settings"?: NonNullable<Json>,"config"?: NonNullable<Json>,"contact"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"details"?: NonNullable<Json>,"feature_overrides"?: NonNullable<Json>,"id"?: string,"is_platform"?: boolean,"languages"?: (string)[],"limits"?: NonNullable<Json>,"logo_path"?: string | null,"materials_model"?: string,"modules"?: NonNullable<Json>,"name"?: string,"organisation_id"?: string | null,"payment_policy"?: NonNullable<Json>,"plan_id"?: string | null,"plan_until"?: string | null,"settings"?: NonNullable<Json>,"status"?: string,"status_reason"?: string | null,"updated_at"?: string,"wholesale_price"?: number
                   }
                   Relationships: [
                     {
@@ -3225,16 +3225,54 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"staff_employment": {
+                },"staff_details": {
                   Row: {
-                    "centre_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"end_date": string | null,"id": string,"job_title": string | null,"membership_id": string,"monthly_salary": number | null,"notes": string | null,"pay_type": string,"profile_id": string,"start_date": string | null,"updated_at": string,"weekly_hours": number | null,"work_time": string
+                    "address": string | null,"centre_id": string,"city": string | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"emergency_name": string | null,"emergency_phone": string | null,"id": string,"id_number": string | null,"membership_id": string,"nationality": string | null,"profile_id": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "centre_id": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"end_date"?: string | null,"id"?: string,"job_title"?: string | null,"membership_id": string,"monthly_salary"?: number | null,"notes"?: string | null,"pay_type"?: string,"profile_id": string,"start_date"?: string | null,"updated_at"?: string,"weekly_hours"?: number | null,"work_time"?: string
+                    "address"?: string | null,"centre_id": string,"city"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"emergency_name"?: string | null,"emergency_phone"?: string | null,"id"?: string,"id_number"?: string | null,"membership_id": string,"nationality"?: string | null,"profile_id": string,"updated_at"?: string
                   }
                   Update: {
-                    "centre_id"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"end_date"?: string | null,"id"?: string,"job_title"?: string | null,"membership_id"?: string,"monthly_salary"?: number | null,"notes"?: string | null,"pay_type"?: string,"profile_id"?: string,"start_date"?: string | null,"updated_at"?: string,"weekly_hours"?: number | null,"work_time"?: string
+                    "address"?: string | null,"centre_id"?: string,"city"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"emergency_name"?: string | null,"emergency_phone"?: string | null,"id"?: string,"id_number"?: string | null,"membership_id"?: string,"nationality"?: string | null,"profile_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "staff_details_centre_id_fkey"
+      columns: ["centre_id"]
+isOneToOne: false
+      referencedRelation: "centres"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "staff_details_membership_id_fkey"
+      columns: ["membership_id"]
+isOneToOne: true
+      referencedRelation: "memberships"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "staff_details_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: false
+      referencedRelation: "centre_students"
+      referencedColumns: ["student_id"]
+    },{
+      foreignKeyName: "staff_details_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"staff_employment": {
+                  Row: {
+                    "centre_id": string,"contract_type": string | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"end_date": string | null,"id": string,"job_title": string | null,"membership_id": string,"monthly_salary": number | null,"notes": string | null,"pay_type": string,"profile_id": string,"start_date": string | null,"updated_at": string,"weekly_hours": number | null,"work_time": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "centre_id": string,"contract_type"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"end_date"?: string | null,"id"?: string,"job_title"?: string | null,"membership_id": string,"monthly_salary"?: number | null,"notes"?: string | null,"pay_type"?: string,"profile_id": string,"start_date"?: string | null,"updated_at"?: string,"weekly_hours"?: number | null,"work_time"?: string
+                  }
+                  Update: {
+                    "centre_id"?: string,"contract_type"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"end_date"?: string | null,"id"?: string,"job_title"?: string | null,"membership_id"?: string,"monthly_salary"?: number | null,"notes"?: string | null,"pay_type"?: string,"profile_id"?: string,"start_date"?: string | null,"updated_at"?: string,"weekly_hours"?: number | null,"work_time"?: string
                   }
                   Relationships: [
                     {
@@ -4178,7 +4216,7 @@ isOneToOne: false
 { Args: { "p_lessons"?: number }; Returns: Json
                            },
 "assign_class_teacher":
-{ Args: { "p_class": string,"p_expected_teacher"?: string,"p_teacher": string }; Returns: Json
+{ Args: { "p_class": string,"p_expected_teacher"?: string,"p_reason"?: string,"p_teacher": string }; Returns: Json
                            },
 "assign_tutor":
 { Args: { "p_class": string,"p_tutor": string }; Returns: string
@@ -4249,6 +4287,9 @@ isOneToOne: false
 "centre_pass_rule_base":
 { Args: { "p_centre": string }; Returns: Json
                            },
+"centre_profile":
+{ Args: { "p_centre": string }; Returns: Json
+                           },
 "centre_trends":
 { Args: { "p_centre": string,"p_months"?: number }; Returns: Json
                            },
@@ -4305,6 +4346,9 @@ isOneToOne: false
 { Args: { "p_class": string }; Returns: Json
                            },
 "class_results":
+{ Args: { "p_class": string }; Returns: Json
+                           },
+"class_team":
 { Args: { "p_class": string }; Returns: Json
                            },
 "class_tutors_list":
@@ -4981,7 +5025,7 @@ isOneToOne: false
 { Args: { "p_item": string }; Returns: Json
                            },
 "staff_contact_preview":
-{ Args: { "p_centre": string,"p_email"?: string,"p_phone"?: string }; Returns: Json
+{ Args: { "p_centre": string,"p_email"?: string,"p_full_name"?: string,"p_phone"?: string }; Returns: Json
                            },
 "staff_contract_draft":
 { Args: { "p_lang"?: string,"p_membership": string }; Returns: Json
@@ -5055,6 +5099,9 @@ isOneToOne: false
 "submit_mock_module":
 { Args: { "p_answers": Json,"p_attempt": string,"p_module": string }; Returns: Json
                            },
+"substitute_options":
+{ Args: { "p_class": string,"p_from"?: string,"p_to"?: string,"p_weekdays"?: (number)[] }; Returns: Json
+                           },
 "suggest_preset":
 { Args: { "p_answers": Json }; Returns: Json
                            },
@@ -5075,6 +5122,9 @@ isOneToOne: false
                            },
 "system_health":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"teacher_options":
+{ Args: { "p_centre": string,"p_class"?: string,"p_end"?: string,"p_schedule"?: Json,"p_start"?: string }; Returns: Json
                            },
 "teacher_overview":
 { Args: Record<PropertyKey, never>; Returns: Json
@@ -5109,6 +5159,9 @@ isOneToOne: false
 "upcoming_intakes":
 { Args: { "p_centre": string,"p_level"?: string }; Returns: Json
                            },
+"update_centre_profile":
+{ Args: { "p": Json,"p_centre": string }; Returns: Json
+                           },
 "update_guardian_link":
 { Args: { "p_link": string,"p_reason"?: string,"p_relation"?: string,"p_sees_finance"?: boolean }; Returns: undefined
                            },
@@ -5117,6 +5170,9 @@ isOneToOne: false
                            },
 "update_person":
 { Args: { "p_centre"?: string,"p_patch": Json,"p_profile": string,"p_reason"?: string }; Returns: Json
+                           },
+"update_staff_profile":
+{ Args: { "p": Json,"p_membership": string }; Returns: undefined
                            },
 "upsert_exam_session":
 { Args: { "p": Json }; Returns: string

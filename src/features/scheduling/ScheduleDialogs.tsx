@@ -2,14 +2,15 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Dialog, HelperText, Portal, TextInput } from 'react-native-paper';
 
-import { listTeachers } from '@/api/classes';
-import { conflictsOf, listRooms, listTimeSlots, moveSession, saveClassSchedule, slotSchedule, type Conflict, type ScheduleResult } from '@/api/scheduling';
+import { canOverride, conflictsOf, listRooms, listTimeSlots, moveSession, saveClassSchedule, slotSchedule, type Conflict, type ScheduleResult } from '@/api/scheduling';
 import type { ClassRow } from '@/api/types';
+import { useActive } from '@/auth/AuthProvider';
 import { Row } from '@/components/ui';
 import { Picker } from '@/features/common/Picker';
 import { useAsync } from '@/lib/useAsync';
 import { ConflictDialog } from './ConflictDialog';
 import { RoomPicker } from './RoomPicker';
+import { TeacherPicker } from './TeacherPicker';
 import { errorText } from '@/lib/errors';
 import { isIsoDate } from '@/lib/format';
 import { DateInput } from '@/components/DateInput';
@@ -19,16 +20,17 @@ const timeRe = /^\d{2}:\d{2}$/;
 /** Runs a scheduling write; on a conflict shows the dialog, and saving anyway repeats the write with the reason. */
 function useGuardedSave(onSaved: () => void) {
   const { t } = useTranslation();
-  const [conflicts, setConflicts] = useState<Conflict[] | null>(null);
+  const [conflicts, setConflicts] = useState<{ list: Conflict[]; can: boolean } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [last, setLast] = useState<((reason?: string) => Promise<ScheduleResult>) | null>(null);
   const run = async (fn: (reason?: string) => Promise<ScheduleResult>, reason?: string) => {
     setError(null);
     try {
-      const c = conflictsOf(await fn(reason));
+      const r = await fn(reason);
+      const c = conflictsOf(r);
       if (c) {
         setLast(() => fn);
-        setConflicts(c);
+        setConflicts({ list: c, can: canOverride(r) });
         return;
       }
       setConflicts(null);
@@ -38,7 +40,7 @@ function useGuardedSave(onSaved: () => void) {
     }
   };
   const dialog = (
-    <ConflictDialog conflicts={conflicts} onCancel={() => setConflicts(null)} onOverride={async (reason) => (last ? run(last, reason) : undefined)} />
+    <ConflictDialog conflicts={conflicts?.list ?? null} canOverride={conflicts?.can} onCancel={() => setConflicts(null)} onOverride={async (reason) => (last ? run(last, reason) : undefined)} />
   );
   return { run, error, dialog };
 }
@@ -59,7 +61,8 @@ export function ClassScheduleDialog({
 }) {
   const { t } = useTranslation();
   const slots = useAsync(() => listTimeSlots(cls.centre_id), [cls.centre_id], visible && useSlots);
-  const teachers = useAsync(() => listTeachers(cls.centre_id), [cls.centre_id], visible);
+  const { role } = useActive();
+  const [blocked, setBlocked] = useState(false);
   const [room, setRoom] = useState(cls.room_id ?? '');
   const [slot, setSlot] = useState(cls.time_slot_id ?? '');
   const [teacher, setTeacher] = useState(cls.teacher_id ?? '');
@@ -95,18 +98,25 @@ export function ClassScheduleDialog({
               ]}
             />
           ) : null}
-          <Picker
-            testID="schedule-teacher"
-            label={t('classes.teacher')}
-            value={teacher}
-            onChange={setTeacher}
-            options={(teachers.data ?? []).map((p) => ({ value: p.id, label: p.full_name }))}
-          />
+          {/* assigning teachers is up to the owner; the front desk only changes times and rooms */}
+          {visible && role === 'owner' ? (
+            <TeacherPicker
+              testID="schedule-teacher"
+              centreId={cls.centre_id}
+              classId={cls.id}
+              schedule={chosenSlot ? slotSchedule(chosenSlot) : (cls.schedule ?? [])}
+              start={cls.start_date}
+              end={cls.end_date}
+              value={teacher}
+              onChange={setTeacher}
+              onBlocked={setBlocked}
+            />
+          ) : null}
           <HelperText type={g.error ? 'error' : 'info'}>{g.error ?? t('sched.forward_hint')}</HelperText>
         </Dialog.Content>
         <Dialog.Actions>
           <Button onPress={onDismiss}>{t('common.cancel')}</Button>
-          <Button testID="schedule-save" onPress={() => g.run(save)}>
+          <Button testID="schedule-save" disabled={blocked} onPress={() => g.run(save)}>
             {t('common.save')}
           </Button>
         </Dialog.Actions>

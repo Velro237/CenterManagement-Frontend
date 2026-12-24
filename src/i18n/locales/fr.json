@@ -1220,7 +1220,6 @@
     "confirm_person": "Confirmer la personne",
     "assign_class": "Attribuer une classe",
     "no_assignable_classes": "Aucune classe à attribuer.",
-    "replace_teacher": "Cette attribution remplacera {{name}} pour les prochaines séances.",
     "contacts_mismatch": "Le téléphone et l’e-mail correspondent à des personnes différentes.",
     "contact_confirmation_required": "Vérifiez le profil existant avant de continuer.",
     "title": "Personnel",
@@ -1364,7 +1363,12 @@
       "cancelled_n_other": "{{count}} annulées",
       "open_n_one": "{{count}} sans remplaçant",
       "open_n_other": "{{count}} sans remplaçant"
-    }
+    },
+    "name_differs_title": "Ce contact appartient à une autre personne",
+    "name_differs_body": "Vous avez saisi « {{typed}} », mais ce contact appartient à {{name}}. Rien n'a été enregistré.",
+    "change_contact": "Modifier le contact",
+    "it_is_person": "C'est {{name}}",
+    "name_differs_error": "Ce contact appartient à une personne portant un autre nom. Vérifiez le nom et le contact."
   },
   "languages": {
     "de": "Allemand",
@@ -2478,7 +2482,10 @@
     "override": "Enregistrer quand même",
     "open_settings": "Ouvrir les réglages",
     "change_teacher": "Changer d'enseignant",
-    "substitute_hint": "Astuce : gardez l'enseignant prévu et confiez seulement ces jours à un remplaçant (bouton « Remplaçant » de la classe)."
+    "substitute_hint": "Astuce : gardez l'enseignant prévu et confiez seulement ces jours à un remplaçant (bouton « Remplaçant » de la classe).",
+    "conflict_blocked": "Une double réservation ne peut pas être enregistrée. Choisissez d'autres horaires, une autre salle ou un autre enseignant.",
+    "conflict_owner": "Seule la direction peut autoriser cette exception.",
+    "conflict_change": "Modifier le choix"
   },
   "textbooks": {
     "title": "Manuels et corrigés",
@@ -2803,12 +2810,14 @@
     "payroll_outdated": "Des séances ou des taux ont changé depuis le brouillon. Recalculez d'abord.",
     "payroll_overlap": "Cette période est déjà validée, en tout ou en partie.",
     "payroll_paid": "Cette fiche est validée ou déjà payée.",
-    "enrolment_inactive": "Cette inscription n'est plus active."
+    "enrolment_inactive": "Cette inscription n'est plus active.",
+    "too_long": "Le texte est trop long."
   },
   "ui": {
     "group_messages": "Messages",
     "group_teaching": "Enseignement",
-    "group_admin": "Gestion"
+    "group_admin": "Gestion",
+    "centre_profile": "Profil du centre et identité visuelle"
   },
   "learner": {
     "title": "Apprenant",
@@ -2840,7 +2849,10 @@
     "saved_one": "{{count}} séance mise à jour.",
     "saved_other": "{{count}} séances mises à jour.",
     "teacher": "Remplaçant",
-    "title": "Remplaçant pour des séances"
+    "title": "Remplaçant pour des séances",
+    "sessions_zero": "Aucune séance à venir sur cette période",
+    "sessions_one": "{{count}} séance",
+    "sessions_other": "{{count}} séances"
   },
   "teacher_reports": {
     "hint": "Fin de cours : ajoutez votre commentaire, puis la direction signe.",
@@ -3279,106 +3291,6 @@
     "change": "Changer la photo",
     "remove": "Retirer"
   },
-  "employment": {
-    "title": "Poste et salaire",
-    "job_title": "Poste",
-    "job_title_ph": "p. ex. Enseignant d’allemand, Secrétaire",
-    "start_date": "Date d’entrée",
-    "end_date": "Date de fin (facultatif)",
-    "work_time_label": "Temps de travail",
-    "work_time": {
-      "full_time": "Temps plein",
-      "part_time": "Temps partiel",
-      "flexible": "Flexible"
-    },
-    "work_time_hint": {
-      "full_time": "Horaires fixes, environ 40 h par semaine.",
-      "part_time": "Moins d’heures, jours ou créneaux fixes.",
-      "flexible": "Selon l’emploi du temps et les besoins du centre, sans volume fixe."
-    },
-    "weekly_hours": "Heures par semaine",
-    "weekly_hours_optional": "Heures par semaine (facultatif)",
-    "hours_week": "{{hours}} h / semaine",
-    "pay_label": "Rémunération",
-    "pay": {
-      "monthly": "Salaire mensuel",
-      "hourly": "À l’heure de cours"
-    },
-    "hourly_rate": "Taux horaire",
-    "monthly_salary": "Salaire mensuel brut",
-    "hourly_hint": "Payé selon les heures de cours tenues (calculé dans la paie).",
-    "monthly_hint": "Montant fixe par mois, au prorata en cas d’entrée ou de départ en cours de mois.",
-    "notes": "Notes internes",
-    "not_set": "Salaire pas encore renseigné",
-    "since": "depuis le {{date}}",
-    "per_month": "{{amount}} / mois",
-    "per_hour": "{{amount}} / h",
-    "practice_rate": "Taux séances d’entraînement",
-    "invalid": {
-      "weekly_hours": "Heures par semaine : entre 1 et 80.",
-      "salary": "Salaire : un montant entier en FCFA.",
-      "rate": "Taux : un montant entier en FCFA.",
-      "start_date": "Date d’entrée invalide (JJ-MM-AAAA).",
-      "end_date": "Date de fin invalide ou avant la date d’entrée."
-    }
-  },
-  "contracts": {
-    "title": "Contrats",
-    "template": "Modèle de contrat",
-    "generate": "Générer un contrat",
-    "none": "Aucun contrat pour le moment.",
-    "mine": "Mes contrats",
-    "signed_on": "Signé le {{date}}",
-    "draft_from": "Brouillon du {{date}}",
-    "status": {
-      "draft": "Brouillon",
-      "signed": "Signé"
-    },
-    "not_saved": "Pas encore enregistré",
-    "edit_hint": "Le contrat standard a été rempli avec les données de la personne. Modifiez librement le texte, puis enregistrez.",
-    "contract_title": "Titre",
-    "text": "Texte du contrat",
-    "save_draft": "Enregistrer",
-    "pdf": "PDF à imprimer",
-    "reset": "Repartir du modèle",
-    "reset_confirm": "Remplacer le texte par le modèle ?",
-    "saved": "Contrat enregistré.",
-    "signed_done": "Contrat marqué comme signé. Il ne peut plus être modifié.",
-    "sign_title": "Signature",
-    "sign_hint": "Imprimez le PDF, faites-le signer, puis marquez-le comme signé. Un contrat signé n’est plus modifiable et la personne le voit dans son profil.",
-    "signed_date": "Date de signature",
-    "mark_signed": "Marquer comme signé",
-    "sign_confirm": "Confirmer : signé",
-    "delete": "Supprimer le brouillon",
-    "delete_confirm": "Vraiment supprimer ?",
-    "tpl_default": "Modèle standard",
-    "tpl_own": "Modèle du centre",
-    "tpl_hint": "Chaque nouveau contrat part de ce texte. Les champs entre {{ }} sont remplis automatiquement avec les données de la personne.",
-    "placeholders": "Champs automatiques",
-    "placeholders_hint": "Touchez un champ pour l’insérer à la position du curseur.",
-    "ph": {
-      "employee_name": "Nom de l’employé",
-      "job_title": "Poste",
-      "role": "Rôle",
-      "start_date": "Date d’entrée",
-      "end_date": "Date de fin",
-      "work_time": "Temps de travail",
-      "weekly_hours": "Heures / semaine",
-      "pay": "Rémunération",
-      "centre_name": "Nom du centre",
-      "centre_city": "Ville",
-      "centre_address": "Adresse",
-      "centre_phone": "Téléphone du centre",
-      "owner_name": "Direction",
-      "employee_phone": "Téléphone employé",
-      "employee_email": "E-mail employé",
-      "today": "Date du jour"
-    },
-    "tpl_saved": "Modèle enregistré.",
-    "tpl_reset": "Revenir au modèle standard",
-    "tpl_reset_confirm": "Confirmer : modèle standard",
-    "tpl_reset_done": "Le modèle standard est de nouveau utilisé."
-  },
   "filters": {
     "title": "Filtres",
     "reset": "Réinitialiser les filtres",
@@ -3488,7 +3400,8 @@
     "known_use": "Oui, cette personne",
     "duplicates": "Contacts en double",
     "duplicates_hint": "Ces numéros ou e-mails sont chez plusieurs personnes. Corrigez-les pour que la connexion et les messages arrivent à la bonne personne.",
-    "no_duplicates": "Aucun contact en double"
+    "no_duplicates": "Aucun contact en double",
+    "other_name": "Vous avez saisi « {{typed}} ». Avec « Oui », {{name}} reçoit l'accès et son nom reste inchangé."
   },
   "support": {
     "title": "Support",

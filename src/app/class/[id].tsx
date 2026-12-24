@@ -15,6 +15,7 @@ import { TutorsSection } from '@/features/tutors/TutorsSection';
 import { ClassRepsSection } from '@/features/classReps/ClassRepsSection';
 import { AssessmentsSection } from '@/features/assessments/AssessmentsSection';
 import { ClassScheduleDialog, MoveSessionDialog } from '@/features/scheduling/ScheduleDialogs';
+import { ClassTeamPanel } from '@/features/staff/ClassTeam';
 import { SubstituteDialog } from '@/features/scheduling/SubstituteDialog';
 import { PassRuleDialog } from '@/features/results/PassRuleDialog';
 import { ruleText } from '@/features/results/ruleText';
@@ -75,6 +76,7 @@ export default function ClassDetailScreen() {
   const [busy, setBusy] = useState(false);
   const [msgOpen, setMsgOpen] = useState(false);
   const [schedOpen, setSchedOpen] = useState(false);
+  const [teamVersion, setTeamVersion] = useState(0);
   const [moving, setMoving] = useState<{ id: string; date: string; start_time: string; end_time: string } | null>(null);
   const today = isoDate();
 
@@ -163,8 +165,11 @@ export default function ClassDetailScreen() {
           </Card>
         )}
       </AsyncView>
+      {cls.data && (isStaff || canTeach || role === 'tutor') ? (
+        <ClassTeamPanel cls={cls.data} version={teamVersion} onChanged={() => { void cls.reload(); void sessions.reload(); }} />
+      ) : null}
       {isStaff && cls.data ? <ClassPriceCard key={`${cls.data.price_course}-${cls.data.price_book}`} cls={cls.data} canEdit={role === 'owner'} onSaved={cls.reload} /> : null}
-      {id && useTutors && (isStaff || canTeach) ? <TutorsSection classId={id} canAssign={isStaff} onChanged={() => void sessions.reload()} /> : null}
+      {id && useTutors && (isStaff || canTeach) ? <TutorsSection classId={id} canAssign={isStaff} onChanged={() => { setTeamVersion((n) => n + 1); void sessions.reload(); }} /> : null}
       {id && useReps && (isStaff || role === 'teacher') ? <ClassRepsSection classId={id} /> : null}
       {id && assessOn && (isStaff || canTeach || role === 'tutor') ? <AssessmentsSection classId={id} canManage={canGrade} /> : null}
       <SegmentedButtons
@@ -392,13 +397,12 @@ export default function ClassDetailScreen() {
       {cls.data && canSchedule ? (
         <SubstituteDialog
           classId={cls.data.id}
-          centreId={cls.data.centre_id}
-          classTeacherId={cls.data.teacher_id}
           visible={subOpen}
           onDismiss={() => setSubOpen(false)}
           onSaved={(n) => {
             setSubOpen(false);
             setSubMsg(t('substitute.saved', { count: n }));
+            setTeamVersion((v) => v + 1);
             void sessions.reload();
           }}
         />

@@ -33,7 +33,7 @@ describe('round 4: teacher scenario helpers', () => {
 
   it('names the days of a conflict', () => {
     expect(conflictWhen({ type: 'unavailable', slots: [{ weekday: 2, start: '08:00', end: '10:30' }, { weekday: 4, start: '08:00', end: '10:30' }] })).toBe(
-      'Mar 08:00–10:30, Jeu 08:00–10:30',
+      'Mar/Jeu 08:00–10:30',
     );
     expect(conflictWhen({ type: 'absent', date: '2026-12-22', start: '08:00', end: '10:30' })).toBe('22-12-2026 08:00–10:30');
     expect(conflictWhen({ type: 'room' })).toBe('');

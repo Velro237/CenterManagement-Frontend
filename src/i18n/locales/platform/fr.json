@@ -267,7 +267,16 @@
     "tax_no": "N° contribuable (NIU)",
     "authorisation_no": "N° d'agrément",
     "expected_students": "Apprenants attendus",
-    "notes": "Notes internes"
+    "notes": "Notes internes",
+    "master_data": "Données du centre",
+    "kind": "Type",
+    "branding": "Identité visuelle et documents",
+    "branding_hint": "Voici comment le centre apparaît sur les reçus, fiches de paie, contrats de travail et bulletins. Le logo figure aussi sur les attestations.",
+    "color": "Couleur",
+    "slogan": "Slogan sous le nom",
+    "footer": "Pied de page des documents",
+    "replace_logo": "Remplacer le logo",
+    "read_only": "Seule la direction peut modifier ces données."
   },
   "modules": {
     "platform_hint": "Un module désactivé disparaît de l'interface et le serveur le refuse."

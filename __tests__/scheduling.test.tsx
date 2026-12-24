@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import React from 'react';
 
 import { addDays, conflictsOf, groupByDay, mondayOf, slotSchedule, type TimetableSession } from '@/api/scheduling';
+import { teacherOptionText } from '@/features/scheduling/TeacherPicker';
 import { ConflictDialog } from '@/features/scheduling/ConflictDialog';
 import { renderWithProviders } from './test-utils';
 
@@ -68,5 +69,30 @@ describe('scheduling', () => {
     await waitFor(() => expect(screen.getByTestId('conflict-override')).toBeEnabled());
     fireEvent.press(screen.getByTestId('conflict-override'));
     await waitFor(() => expect(onOverride).toHaveBeenCalledWith('Cours de rattrapage'));
+  });
+
+  it('a double booking is explained but cannot be saved', async () => {
+    await renderWithProviders(
+      <ConflictDialog conflicts={[{ type: 'teacher', teacher: 'Prof. A', class_name: 'A1', centre: 'Filiale 2' }]} canOverride={false} onCancel={() => undefined} onOverride={jest.fn()} />,
+    );
+    expect(screen.getByTestId('conflict-teacher')).toHaveTextContent(/A1 · Filiale 2/);
+    expect(screen.getByTestId('conflict-blocked')).toBeTruthy();
+    expect(screen.queryByTestId('conflict-reason')).toBeNull();
+    expect(screen.queryByTestId('conflict-override')).toBeNull();
+  });
+
+  it('a teacher shows state, agreed hours, lessons and the end of the contract', () => {
+    const t = ((k: string, o?: Record<string, unknown>) => `${k}${o ? JSON.stringify(o) : ''}`) as never;
+    const text = teacherOptionText(t, {
+      id: 't', name: 'Prof. A', avatar_path: null, state: 'busy',
+      conflicts: [{ type: 'teacher', class_name: 'B1', slots: [{ weekday: 1, start: '08:00', end: '10:00' }] }],
+      hours: [{ weekday: 2, start: '09:00', end: '12:00' }], courses: [{ id: 'c', name: 'B1', schedule: [{ weekday: 1, start: '08:00', end: '10:00' }], start_date: '2026-01-01', end_date: '2026-03-01', centre: null }],
+      week_minutes: 120, contract_end: '2026-02-01', absences: [],
+    });
+    expect(text).toContain('teachers.busy_with');
+    expect(text).toMatch(/teachers.hours: \S+ 09:00–12:00/);
+    expect(text).toMatch(/teachers.lessons: B1 \S+ 08:00–10:00/);
+    expect(text).toContain('teachers.contract_end');
+    expect(text).not.toContain('teachers.absent');
   });
 });

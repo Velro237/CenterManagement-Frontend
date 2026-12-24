@@ -13,13 +13,15 @@ export function Picker<T extends string>({
   onChange,
   testID,
   action,
+  descriptionLines = 3,
 }: {
   label: string;
   value: T | null | undefined;
-  options: { value: T; label: string; description?: string }[];
+  options: { value: T; label: string; description?: string; disabled?: boolean }[];
   onChange: (v: T) => void;
   testID?: string;
   action?: { label: string; icon: string; testID?: string; onPress: () => void };
+  descriptionLines?: number;
 }) {
   const theme = useTheme();
   const [open, setOpen] = useState(false);
@@ -46,7 +48,9 @@ export function Picker<T extends string>({
                   testID={testID ? `${testID}-opt-${o.value}` : undefined}
                   title={o.label}
                   description={o.description}
-                  descriptionNumberOfLines={3}
+                  descriptionNumberOfLines={descriptionLines}
+                  disabled={o.disabled}
+                  style={o.disabled ? { opacity: 0.55 } : undefined}
                   left={(p) => <List.Icon {...p} icon={o.value === value ? 'radiobox-marked' : 'radiobox-blank'} />}
                   onPress={() => {
                     onChange(o.value);

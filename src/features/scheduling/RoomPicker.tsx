@@ -4,18 +4,13 @@ import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { Button, HelperText } from 'react-native-paper';
 
-import { weekdayShort } from '@/api/classes';
 import { roomOptions, type RoomOption } from '@/api/scheduling';
 import type { ScheduleSlot } from '@/api/types';
 import { Picker } from '@/features/common/Picker';
 import { useAsync } from '@/lib/useAsync';
+import { slotsText } from './ConflictDialog';
 
 const timeRe = /^\d{2}:\d{2}$/;
-
-/** "Lun 08:00-10:00, Mer 08:00-10:00" */
-function slotsText(slots: ScheduleSlot[]): string {
-  return slots.map((s) => `${weekdayShort(s.weekday)} ${s.start}-${s.end}`).join(', ');
-}
 
 /** One line under a room: free, too small, or which course already uses it at these times. */
 export function roomStateText(t: TFunction, r: RoomOption): string {
@@ -27,8 +22,8 @@ export function roomStateText(t: TFunction, r: RoomOption): string {
 
 /**
  * Room of a course, chosen from the centre's room list. Shows for the given weekly schedule and dates
- * which rooms are free, busy (with which course) or too small. A busy room can still be picked: saving then
- * shows the conflict dialog (override with a reason).
+ * which rooms are free, busy (with which course) or too small. A busy room cannot be picked; a room that is
+ * too small can (saving then asks the owner for a reason).
  */
 export function RoomPicker({
   centreId,
@@ -83,6 +78,7 @@ export function RoomPicker({
             value: r.id,
             label: `${r.state === 'free' ? '✓' : '⚠'} ${r.name}${r.capacity ? ` · ${t('sched.capacity_n', { count: r.capacity })}` : ''}`,
             description: roomStateText(t, r),
+            disabled: r.state === 'busy' && r.id !== value,
           })),
         ]}
       />

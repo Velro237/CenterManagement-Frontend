@@ -1220,7 +1220,6 @@
     "confirm_person": "Confirm person",
     "assign_class": "Assign a class",
     "no_assignable_classes": "No classes available to assign.",
-    "replace_teacher": "This assignment will replace {{name}} for upcoming sessions.",
     "contacts_mismatch": "The phone number and email match different people.",
     "contact_confirmation_required": "Review the existing profile before continuing.",
     "title": "Staff",
@@ -1364,7 +1363,12 @@
       "cancelled_n_other": "{{count}} cancelled",
       "open_n_one": "{{count}} without cover",
       "open_n_other": "{{count}} without cover"
-    }
+    },
+    "name_differs_title": "This contact belongs to somebody else",
+    "name_differs_body": "You entered “{{typed}}”, but this contact belongs to {{name}}. Nothing was saved.",
+    "change_contact": "Change contact",
+    "it_is_person": "It is {{name}}",
+    "name_differs_error": "This contact belongs to a person with another name. Check name and contact."
   },
   "languages": {
     "de": "German",
@@ -2478,7 +2482,10 @@
     "override": "Save anyway",
     "open_settings": "Open settings",
     "change_teacher": "Change teacher",
-    "substitute_hint": "Tip: keep the planned teacher and give only these days to a substitute (\"Substitute\" button of the class)."
+    "substitute_hint": "Tip: keep the planned teacher and give only these days to a substitute (\"Substitute\" button of the class).",
+    "conflict_blocked": "A double booking cannot be saved. Choose other times, another room or another teacher.",
+    "conflict_owner": "Only the manager can allow this exception.",
+    "conflict_change": "Change selection"
   },
   "textbooks": {
     "title": "Textbooks and keys",
@@ -2803,12 +2810,14 @@
     "payroll_outdated": "Lessons or rates changed since the draft. Calculate again first.",
     "payroll_overlap": "This period is already final, in full or in part.",
     "payroll_paid": "This entry is final or already paid.",
-    "enrolment_inactive": "This enrolment is no longer active."
+    "enrolment_inactive": "This enrolment is no longer active.",
+    "too_long": "The text is too long."
   },
   "ui": {
     "group_messages": "Messages",
     "group_teaching": "Teaching",
-    "group_admin": "Management"
+    "group_admin": "Management",
+    "centre_profile": "Centre profile and branding"
   },
   "learner": {
     "title": "Learner",
@@ -2840,7 +2849,10 @@
     "saved_one": "{{count}} session updated.",
     "saved_other": "{{count}} sessions updated.",
     "teacher": "Substitute",
-    "title": "Substitute for sessions"
+    "title": "Substitute for sessions",
+    "sessions_zero": "No coming lessons in this period",
+    "sessions_one": "{{count}} lesson",
+    "sessions_other": "{{count}} lessons"
   },
   "teacher_reports": {
     "hint": "End of course: add your comment, then the director signs.",
@@ -3279,106 +3291,6 @@
     "change": "Change picture",
     "remove": "Remove"
   },
-  "employment": {
-    "title": "Position and pay",
-    "job_title": "Position",
-    "job_title_ph": "e.g. German teacher, Secretary",
-    "start_date": "Start date",
-    "end_date": "End date (optional)",
-    "work_time_label": "Working time",
-    "work_time": {
-      "full_time": "Full time",
-      "part_time": "Part time",
-      "flexible": "Flexible"
-    },
-    "work_time_hint": {
-      "full_time": "Fixed hours, about 40 h a week.",
-      "part_time": "Fewer hours, fixed days or slots.",
-      "flexible": "According to the timetable and the centre’s needs, no fixed volume."
-    },
-    "weekly_hours": "Hours per week",
-    "weekly_hours_optional": "Hours per week (optional)",
-    "hours_week": "{{hours}} h / week",
-    "pay_label": "Pay",
-    "pay": {
-      "monthly": "Monthly salary",
-      "hourly": "Per lesson hour"
-    },
-    "hourly_rate": "Hourly rate",
-    "monthly_salary": "Gross monthly salary",
-    "hourly_hint": "Paid for the lesson hours taught (calculated in the payroll).",
-    "monthly_hint": "Fixed amount per month, prorated when starting or leaving mid-month.",
-    "notes": "Internal notes",
-    "not_set": "Salary not entered yet",
-    "since": "since {{date}}",
-    "per_month": "{{amount}} / month",
-    "per_hour": "{{amount}} / h",
-    "practice_rate": "Practice session rate",
-    "invalid": {
-      "weekly_hours": "Hours per week: between 1 and 80.",
-      "salary": "Salary: a whole amount in FCFA.",
-      "rate": "Rate: a whole amount in FCFA.",
-      "start_date": "Invalid start date (DD-MM-YYYY).",
-      "end_date": "End date invalid or before the start date."
-    }
-  },
-  "contracts": {
-    "title": "Contracts",
-    "template": "Contract template",
-    "generate": "Generate a contract",
-    "none": "No contract yet.",
-    "mine": "My contracts",
-    "signed_on": "Signed on {{date}}",
-    "draft_from": "Draft of {{date}}",
-    "status": {
-      "draft": "Draft",
-      "signed": "Signed"
-    },
-    "not_saved": "Not saved yet",
-    "edit_hint": "The standard contract was filled with the person’s data. Change the text as you like, then save.",
-    "contract_title": "Title",
-    "text": "Contract text",
-    "save_draft": "Save",
-    "pdf": "PDF to print",
-    "reset": "Start again from the template",
-    "reset_confirm": "Replace the text with the template?",
-    "saved": "Contract saved.",
-    "signed_done": "Contract marked as signed. It can no longer be changed.",
-    "sign_title": "Signature",
-    "sign_hint": "Print the PDF, have it signed, then mark it as signed. A signed contract cannot be changed and the person sees it on their profile.",
-    "signed_date": "Date signed",
-    "mark_signed": "Mark as signed",
-    "sign_confirm": "Confirm: signed",
-    "delete": "Delete draft",
-    "delete_confirm": "Really delete?",
-    "tpl_default": "Standard template",
-    "tpl_own": "Centre template",
-    "tpl_hint": "Every new contract starts from this text. Fields in {{ }} are filled in with the person’s data.",
-    "placeholders": "Automatic fields",
-    "placeholders_hint": "Tap a field to insert it at the cursor.",
-    "ph": {
-      "employee_name": "Employee name",
-      "job_title": "Position",
-      "role": "Role",
-      "start_date": "Start date",
-      "end_date": "End date",
-      "work_time": "Working time",
-      "weekly_hours": "Hours / week",
-      "pay": "Pay",
-      "centre_name": "Centre name",
-      "centre_city": "City",
-      "centre_address": "Address",
-      "centre_phone": "Centre phone",
-      "owner_name": "Management",
-      "employee_phone": "Employee phone",
-      "employee_email": "Employee e-mail",
-      "today": "Today’s date"
-    },
-    "tpl_saved": "Template saved.",
-    "tpl_reset": "Back to the standard template",
-    "tpl_reset_confirm": "Confirm: standard template",
-    "tpl_reset_done": "The standard template is used again."
-  },
   "filters": {
     "title": "Filters",
     "reset": "Reset filters",
@@ -3488,7 +3400,8 @@
     "known_use": "Yes, this person",
     "duplicates": "Duplicate contacts",
     "duplicates_hint": "Several people share these numbers or e-mails. Correct them so sign-in and messages reach the right person.",
-    "no_duplicates": "No duplicate contacts"
+    "no_duplicates": "No duplicate contacts",
+    "other_name": "You entered “{{typed}}”. With “Yes” {{name}} gets the access and the name stays unchanged."
   },
   "support": {
     "title": "Support",

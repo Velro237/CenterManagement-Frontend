@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 import { adminRest, loginEmail, logout, seedId } from './helpers';
 
-// P2-9: rooms and batches. A conflicting new course is blocked and needs a reason; the timetable shows the whole centre
+// P2-9: rooms and batches. A taken room or teacher cannot be chosen, softer conflicts need a reason; the timetable shows the whole centre
 // to staff and only their own sessions to a teacher; a session moves forward; B (small school) sees no planning at all.
 
 const NAME = 'E2E Batch conflit';
@@ -16,37 +16,46 @@ async function cleanup() {
   }
 }
 
-test('A: a double-booked course is blocked; saving anyway needs a reason and is logged', async ({ page }) => {
+test('A: rooms and teachers that are taken cannot be chosen; outside the agreed hours the owner gives a reason', async ({ page }) => {
   await cleanup();
-  const [salle1] = (await adminRest(`rooms?centre_id=eq.${seedId('centre:A')}&name=eq.Salle%201&select=id`)) as { id: string }[];
-  await loginEmail(page, 'owner.a@demo.cm');
-  await page.goto('/class/new');
-  await page.getByTestId('class-level').click();
-  await page.getByTestId(`class-level-opt-${seedId('level:A:A1')}`).click();
-  await page.getByTestId('class-name').fill(NAME);
-  await page.getByTestId('class-room').click();
-  await page.getByTestId(`class-room-opt-${salle1.id}`).click();
-  await page.getByTestId('class-teacher').click();
-  await page.getByTestId(`class-teacher-opt-${seedId('profile:teacherA')}`).click();
-  await page.getByTestId('class-slot').click();
-  await page.getByTestId(`class-slot-opt-${seedId('slot:A:08h')}`).click();
-  await page.getByTestId('class-save').click();
-  await expect(page.getByTestId('conflict-room')).toContainText('Salle 1');
-  await expect(page.getByTestId('conflict-teacher')).toContainText('A1 Batch 1');
-  await expect(page.getByTestId('conflict-override')).toBeDisabled();
-  await page.getByTestId('conflict-reason').fill('Cours intensif partagé');
-  await page.getByTestId('conflict-override').click();
-  await expect(page.getByTestId('class-detail')).toBeVisible();
-  const [c] = (await adminRest(`classes?name=eq.${encodeURIComponent(NAME)}&select=id,room,time_slot_id`)) as {
-    id: string;
-    room: string;
-    time_slot_id: string;
-  }[];
-  expect(c.room).toBe('Salle 1');
-  expect(c.time_slot_id).toBe(seedId('slot:A:08h'));
-  const logged = (await adminRest(`schedule_overrides?class_id=eq.${c.id}&select=reason`)) as { reason: string }[];
-  expect(logged[0].reason).toBe('Cours intensif partagé');
-  await cleanup();
+  const centre = seedId('centre:A');
+  const [salle1] = (await adminRest(`rooms?centre_id=eq.${centre}&name=eq.Salle%201&select=id`)) as { id: string }[];
+  // a teacher without lessons who agreed to Sundays only
+  const [prof] = (await adminRest('profiles', { method: 'POST', prefer: 'return=representation', body: { full_name: 'Prof. Dimanche', phone: `+2376${String(Date.now()).slice(-8)}` } })) as { id: string }[];
+  await adminRest('memberships', { method: 'POST', body: { profile_id: prof.id, centre_id: centre, role: 'teacher', status: 'active' } });
+  await adminRest('staff_availability', { method: 'POST', body: { centre_id: centre, profile_id: prof.id, weekday: 7, start_time: '08:00', end_time: '18:00' } });
+  try {
+    await loginEmail(page, 'owner.a@demo.cm');
+    await page.goto('/class/new');
+    await page.getByTestId('class-level').click();
+    await page.getByTestId(`class-level-opt-${seedId('level:A:A1')}`).click();
+    await page.getByTestId('class-name').fill(NAME);
+    await page.getByTestId('class-slot').click();
+    await page.getByTestId(`class-slot-opt-${seedId('slot:A:08h')}`).click();
+    await page.getByTestId('class-room').click();
+    await expect(page.getByTestId(`class-room-opt-${salle1.id}`)).toContainText('A1 Batch 1');
+    await expect(page.getByTestId(`class-room-opt-${salle1.id}`)).toHaveAttribute('aria-disabled', 'true');
+    await page.getByTestId('class-room-opt-').click();
+    await page.getByTestId('class-teacher').click();
+    await expect(page.getByTestId(`class-teacher-opt-${seedId('profile:teacherA')}`)).toContainText('A1 Batch 1');
+    await expect(page.getByTestId(`class-teacher-opt-${seedId('profile:teacherA')}`)).toHaveAttribute('aria-disabled', 'true');
+    await page.getByTestId(`class-teacher-opt-${prof.id}`).click();
+    await expect(page.getByTestId('class-teacher-warning')).toBeVisible();
+    await page.getByTestId('class-save').click();
+    await expect(page.getByTestId('conflict-unavailable')).toContainText('Prof. Dimanche');
+    await expect(page.getByTestId('conflict-override')).toBeDisabled();
+    await page.getByTestId('conflict-reason').fill('Cours intensif');
+    await page.getByTestId('conflict-override').click();
+    await expect(page.getByTestId('class-detail')).toBeVisible();
+    const [c] = (await adminRest(`classes?name=eq.${encodeURIComponent(NAME)}&select=id,teacher_id,time_slot_id`)) as { id: string; teacher_id: string; time_slot_id: string }[];
+    expect(c.teacher_id).toBe(prof.id);
+    expect(c.time_slot_id).toBe(seedId('slot:A:08h'));
+    const logged = (await adminRest(`schedule_overrides?class_id=eq.${c.id}&select=reason`)) as { reason: string }[];
+    expect(logged[0].reason).toBe('Cours intensif');
+  } finally {
+    await cleanup();
+    await adminRest(`memberships?profile_id=eq.${prof.id}`, { method: 'PATCH', body: { status: 'suspended' }, prefer: 'return=minimal' });
+  }
 });
 
 test('A: timetable for staff and teacher; the teacher moves a session', async ({ page }) => {
@@ -110,8 +119,7 @@ test('A: the room picker shows busy and too small rooms; the overview lists the 
   await page.getByTestId(`class-slot-opt-${seedId('slot:A:08h')}`).click();
   await page.getByTestId('class-room').click();
   await expect(page.getByTestId(`class-room-opt-${salle1.id}`)).toContainText('A1 Batch 1');
-  await page.getByTestId(`class-room-opt-${salle1.id}`).click();
-  await expect(page.getByTestId('class-room-warning')).toContainText('A1 Batch 1');
+  await expect(page.getByTestId(`class-room-opt-${salle1.id}`)).toHaveAttribute('aria-disabled', 'true');
   await page.goto('/rooms');
   await expect(page.getByTestId('occupancy-Salle 1')).toContainText('A1 Batch 1');
 });

@@ -49,3 +49,8 @@
 - **Learn no longer lists the global grammar/vocab/test exercises for students** (`isExerciseTabItem`), so nothing appears twice; centre-made items stay in Learn, marked as centre content.
 - **Intro card names the separation**: Übungen/Lernen = app material for self-study, results only for the student; homework, grades and exams of the centre are on Home.
 - **ExercisePlayer** shows the topic rule (UI language, German otherwise) and, for a Gesamttest, the score per part (grammar / vocabulary).
+
+## Staff, planning, finance (2026-12-24)
+- **Teacher choice shows the reason up front**: free, work hours, lessons, and why somebody cannot be chosen; booked teachers and rooms are disabled. The save dialog is only the second line of defence and offers a reason to the owner only for soft conflicts.
+- **Texts for staff screens (`src/i18n/office.ts`)** load only for non-student roles, to keep the initial bundle within the budget.
+- **Finance**: key figures, pages in three groups, then overview / overdue / payments; `DataTable` is a table on wide screens and stacked rows on phones.

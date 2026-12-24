@@ -1,13 +1,15 @@
 import { router, useFocusEffect } from "expo-router";
 import React, { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Button, Card, List, SegmentedButtons } from "react-native-paper";
+import { StyleSheet, View } from "react-native";
+import { Button, Card, List, SegmentedButtons, Text } from "react-native-paper";
 
-import { type CollectPayment, getFinanceMonth } from "@/api/fees";
+import { type CollectPayment, type FinanceMonth, getFinanceMonth } from "@/api/fees";
 import { getOverdueList, getOwnerDashboard } from "@/api/finance";
 import { listPaymentsFiltered } from "@/api/listFilters";
-import type { PaymentMethod, PaymentRow } from "@/api/types";
-import { useActive, useModule } from "@/auth/AuthProvider";
+import type { OwnerDashboard, PaymentMethod, PaymentRow } from "@/api/types";
+import { useActive, useFeature, useModule } from "@/auth/AuthProvider";
+import { DataTable } from "@/components/DataTable";
 import { BarList } from "@/components/finance";
 import {
   ChipFilter,
@@ -19,11 +21,11 @@ import {
   AsyncView,
   EmptyState,
   ErrorView,
-  Row,
+  Panel,
   Screen,
-  SectionTitle,
   StatCard,
   StatGrid,
+  StatusChip,
 } from "@/components/ui";
 import { matchesSearch, periodRange, type Period } from "@/lib/filters";
 import { formatDate, formatXAF } from "@/lib/format";
@@ -31,8 +33,10 @@ import { useOfflineQueue } from "@/lib/offline";
 import type { Job } from "@/lib/offlineQueue";
 import { openUrl } from "@/lib/open";
 import { useAsync, useReloadOnReturn } from "@/lib/useAsync";
+import { FinanceNav } from "@/features/finance/FinanceNav";
 import { useRightStatus } from "@/features/staff/useRights";
 import { usePages } from "@/lib/usePages";
+import { palette, spacing } from "@/theme";
 
 export default function FinanceTab() {
   const { t } = useTranslation();
@@ -42,13 +46,14 @@ export default function FinanceTab() {
   const isOwner = role === "owner";
   const seeFinanceState = useRightStatus("finance");
   const seeFinance = seeFinanceState === true;
+  const hasPayroll = useFeature("payroll");
   const [view, setView] = useState<"overdue" | "payments" | "summary">(
-    "overdue",
+    isOwner ? "summary" : "overdue",
   );
   const overdue = useAsync(
     () => getOverdueList(centreId!),
     [centreId],
-    !!centreId && view === "overdue" && seeFinance,
+    !!centreId && (view === "overdue" || !isOwner) && seeFinance,
   );
   useReloadOnReturn(overdue.reload, useFocusEffect);
   // overdue list: search, class and how late
@@ -92,13 +97,13 @@ export default function FinanceTab() {
   const summary = useAsync(
     () => getOwnerDashboard(centreId!),
     [centreId],
-    !!centreId && isOwner && view === "summary",
+    !!centreId && isOwner,
   );
   useReloadOnReturn(summary.reload, useFocusEffect);
   const month = useAsync(
     () => getFinanceMonth(centreId!),
     [centreId],
-    !!centreId && isOwner && view === "summary",
+    !!centreId && isOwner,
   );
   useReloadOnReturn(month.reload, useFocusEffect);
   // payments taken offline and not yet on the server
@@ -115,16 +120,6 @@ export default function FinanceTab() {
   }, [offlineQueue]);
 
   const buttons = [
-    {
-      value: "overdue",
-      label: t("finance.overdue_list"),
-      testID: "finance-overdue",
-    },
-    {
-      value: "payments",
-      label: t("finance.recent_payments"),
-      testID: "finance-payments",
-    },
     ...(isOwner
       ? [
           {
@@ -134,62 +129,77 @@ export default function FinanceTab() {
           },
         ]
       : []),
+    {
+      value: "overdue",
+      label: t("fin.tab_overdue"),
+      testID: "finance-overdue",
+    },
+    {
+      value: "payments",
+      label: t("fin.tab_payments"),
+      testID: "finance-payments",
+    },
   ];
 
   return (
     <Screen testID="finance-screen">
-      <Row style={{ flexWrap: "wrap", gap: 4 }}>
-        {deskPay && seeFinance ? (
-          <Button
-            compact
-            icon="cash-register"
-            testID="open-till"
-            onPress={() => router.push("/till")}
-          >
-            {t("fees.till")}
-          </Button>
-        ) : null}
-        {isOwner || seeFinance ? (
-          <Button
-            compact
-            mode={isOwner ? "contained" : "text"}
-            icon="tag-multiple-outline"
-            testID="open-level-prices"
-            onPress={() => router.push("/level-prices")}
-          >
-            {t("prices.open")}
-          </Button>
-        ) : null}
-        {isOwner ? (
-          <>
-            <Button
-              compact
-              mode="contained-tonal"
-              icon="chart-box-outline"
-              testID="open-revenue"
-              onPress={() => router.push("/revenue")}
-            >
-              {t("revenue.open")}
-            </Button>
-            <Button
-              compact
-              icon="file-table-outline"
-              testID="open-fee-plans"
-              onPress={() => router.push("/fee-plans")}
-            >
-              {t("fees.plans")}
-            </Button>
-            <Button
-              compact
-              icon="bell-ring-outline"
-              testID="open-policy"
-              onPress={() => router.push("/payment-policy")}
-            >
-              {t("fees.policy")}
-            </Button>
-          </>
-        ) : null}
-      </Row>
+      {isOwner ? (
+        <OwnerFigures month={month.data} totals={summary.data} />
+      ) : seeFinance && overdue.data ? (
+        <StatGrid>
+          <StatCard
+            icon="alert-circle-outline"
+            label={t("dashboard.overdue")}
+            value={formatXAF(overdue.data.reduce((n, r) => n + r.overdue_amount, 0))}
+            tone={overdue.data.length ? "bad" : undefined}
+          />
+          <StatCard
+            icon="account-alert-outline"
+            label={t("dashboard.overdue_students")}
+            value={overdue.data.length}
+          />
+        </StatGrid>
+      ) : null}
+      <FinanceNav
+        groups={[
+          {
+            title: t("fin.group_daily"),
+            links: [
+              ...(deskPay && seeFinance
+                ? [{ title: t("fees.till"), icon: "cash-register", href: "/till" as const, testID: "open-till" }]
+                : []),
+              ...(isOwner
+                ? [{ title: t("wallet.title"), icon: "wallet-outline", href: "/wallet" as const, testID: "open-wallet" }]
+                : []),
+            ],
+          },
+          {
+            title: t("fin.group_analysis"),
+            links: isOwner
+              ? [
+                  { title: t("revenue.open"), icon: "chart-box-outline", href: "/revenue" as const, testID: "open-revenue" },
+                  ...(hasPayroll
+                    ? [{ title: t("fin.payroll"), icon: "cash-multiple", href: "/payroll" as const, testID: "open-payroll" }]
+                    : []),
+                ]
+              : [],
+          },
+          {
+            title: t("fin.group_rules"),
+            links: [
+              ...(isOwner || seeFinance
+                ? [{ title: t("prices.open"), icon: "tag-multiple-outline", href: "/level-prices" as const, testID: "open-level-prices" }]
+                : []),
+              ...(isOwner
+                ? [
+                    { title: t("fees.plans"), icon: "file-table-outline", href: "/fee-plans" as const, testID: "open-fee-plans" },
+                    { title: t("fees.policy"), icon: "bell-ring-outline", href: "/payment-policy" as const, testID: "open-policy" },
+                  ]
+                : []),
+            ],
+          },
+        ]}
+      />
       {pending.length && deskPay ? (
         <Card
           mode="outlined"
@@ -293,30 +303,42 @@ export default function FinanceTab() {
                         icon="filter-remove-outline"
                       />
                     ) : null}
-                    {shown.map((r) => (
-                      <List.Item
-                        key={r.student_id}
-                        testID="overdue-row"
-                        title={`${r.full_name} · ${formatXAF(r.overdue_amount)}`}
-                        titleNumberOfLines={2}
-                        descriptionNumberOfLines={3}
-                        description={`${r.classes ?? ""} · ${t("finance.days_late", { count: r.days_overdue })} · ${r.phone ?? ""}`}
-                        onPress={() => router.push(`/student/${r.student_id}`)}
-                        right={() =>
-                          r.whatsapp_url ? (
-                            <Button
-                              testID="whatsapp-remind"
-                              icon="whatsapp"
-                              mode="contained-tonal"
-                              compact
-                              onPress={() => void openUrl(r.whatsapp_url!)}
-                            >
-                              {t("finance.remind")}
-                            </Button>
-                          ) : null
-                        }
+                    {shown.length ? (
+                      <DataTable
+                        rows={shown}
+                        rowKey={(r) => r.student_id}
+                        rowTestID="overdue-row"
+                        onPress={(r) => router.push({ pathname: "/student/[id]", params: { id: r.student_id, tab: "payments" } })}
+                        columns={[
+                          { key: "name", label: t("common.name"), flex: 2, phone: "title", cell: (r) => r.full_name },
+                          { key: "class", label: t("common.class"), flex: 2, cell: (r) => r.classes || "—" },
+                          {
+                            key: "late",
+                            label: t("fin.late"),
+                            flex: 1.1,
+                            cell: (r) => (
+                              <StatusChip
+                                label={t("fin.days", { count: r.days_overdue })}
+                                color={r.days_overdue >= 30 ? palette.danger : palette.warning}
+                              />
+                            ),
+                          },
+                          { key: "phone", label: t("common.phone"), flex: 1.7, cell: (r) => r.phone || "—" },
+                          { key: "amount", label: t("dashboard.overdue"), flex: 1.3, align: "right", phone: "value", cell: (r) => formatXAF(r.overdue_amount) },
+                          { key: "balance", label: t("fin.balance"), flex: 1.3, align: "right", phone: false, cell: (r) => formatXAF(r.balance) },
+                        ]}
+                        action={{
+                          label: "",
+                          flex: 1.6,
+                          render: (r) =>
+                            r.whatsapp_url ? (
+                              <Button testID="whatsapp-remind" icon="whatsapp" mode="contained-tonal" compact onPress={() => void openUrl(r.whatsapp_url!)}>
+                                {t("fin.remind")}
+                              </Button>
+                            ) : null,
+                        }}
                       />
-                    ))}
+                    ) : null}
                   </>
                 );
               })()
@@ -383,17 +405,35 @@ export default function FinanceTab() {
                 />
               ) : (
                 <>
-                  {paymentRows.map((p) => (
-                    <List.Item
-                      key={p.id}
-                      testID="payment-row"
-                      title={`${p.student?.full_name ?? ""} · ${formatXAF(p.amount)}`}
-                      descriptionNumberOfLines={3}
-                      description={`${t('payfees.result.' + p.provider_status)} · ${formatDate(p.paid_at)} · ${t(`payment.method_${p.method}`, { defaultValue: p.method })} · ${p.fee?.label ?? p.purpose}${p.reference ? ` · ${p.reference}` : ""}`}
-                      left={(pp) => <List.Icon {...pp} icon="cash-check" />}
-                      onPress={() => router.push({ pathname: "/student/[id]", params: { id: p.student_id, tab: "payments" } })}
-                    />
-                  ))}
+                  <DataTable
+                    rows={paymentRows}
+                    rowKey={(p) => p.id}
+                    rowTestID="payment-row"
+                    onPress={(p) => router.push({ pathname: "/student/[id]", params: { id: p.student_id, tab: "payments" } })}
+                    columns={[
+                      { key: "date", label: t("common.date"), flex: 1, cell: (p) => formatDate(p.paid_at) },
+                      { key: "name", label: t("common.name"), flex: 1.8, phone: "title", cell: (p) => p.student?.full_name ?? "" },
+                      { key: "for", label: t("fin.purpose"), flex: 1.8, cell: (p) => p.fee?.label ?? p.purpose },
+                      {
+                        key: "method",
+                        label: t("filters.method"),
+                        flex: 1.3,
+                        cell: (p) => t(`payment.method_${p.method}`, { defaultValue: p.method }) + (p.reference ? ` · ${p.reference}` : ""),
+                      },
+                      {
+                        key: "status",
+                        label: t("fin.status"),
+                        flex: 1.2,
+                        cell: (p) => (
+                          <StatusChip
+                            label={t(`payfees.result.${p.provider_status}`)}
+                            color={p.provider_status === "paid" ? palette.success : p.provider_status === "pending" ? palette.warning : palette.danger}
+                          />
+                        ),
+                      },
+                      { key: "amount", label: t("common.amount"), flex: 1.2, align: "right", phone: "value", cell: (p) => formatXAF(p.amount) },
+                    ]}
+                  />
                   {moreError ? <ErrorView error={moreError} onRetry={loadMorePayments} /> : paymentsMore ? (
                     <Button
                       onPress={() => void loadMorePayments()}
@@ -411,93 +451,84 @@ export default function FinanceTab() {
         </>
       ) : null}
       {view === "summary" && isOwner ? (
-        <AsyncView state={month}>
-          {(m) => (
-            <>
-              <SectionTitle>{t("fees.this_month")}</SectionTitle>
-              <StatGrid>
-                <StatCard
-                  testID="month-expected"
-                  label={t("fees.expected")}
-                  value={formatXAF(m.expected)}
-                />
-                <StatCard
-                  testID="month-collected"
-                  label={t("fees.collected")}
-                  value={formatXAF(m.collected)}
-                  tone="good"
-                />
-                <StatCard
-                  label={t("dashboard.overdue")}
-                  value={formatXAF(m.overdue_total)}
-                  tone="bad"
-                />
-                {m.blocked_students ? (
-                  <StatCard
-                    label={t("fees.blocked_students")}
-                    value={m.blocked_students}
-                    tone="warn"
-                  />
-                ) : null}
-              </StatGrid>
-              {m.overdue_by_class.length ? (
-                <>
-                  <SectionTitle>{t("fees.overdue_by_class")}</SectionTitle>
-                  <BarList
-                    items={m.overdue_by_class.map((c) => ({
-                      label: `${c.class} (${c.students})`,
-                      value: Number(c.overdue_amount),
-                    }))}
-                  />
-                </>
-              ) : null}
-            </>
-          )}
-        </AsyncView>
-      ) : null}
-      {view === "summary" && isOwner ? (
-        <AsyncView state={summary}>
-          {(d) => (
-            <>
-              <StatGrid>
-                <StatCard
-                  label={t("dashboard.income_month")}
-                  value={formatXAF(d.income_month)}
-                  tone="good"
-                />
-                <StatCard
-                  label={t("dashboard.income_prev")}
-                  value={formatXAF(d.income_prev_month)}
-                />
-                <StatCard
-                  label={t("dashboard.unpaid")}
-                  value={formatXAF(d.unpaid_total)}
-                  tone="warn"
-                />
-                <StatCard
-                  label={t("dashboard.overdue")}
-                  value={formatXAF(d.overdue_total)}
-                  tone="bad"
-                />
-              </StatGrid>
-              <SectionTitle>{t("dashboard.income_by_level")}</SectionTitle>
-              <BarList
-                items={d.income_by_level.map((l) => ({
-                  label: l.level,
-                  value: Number(l.amount),
-                }))}
-              />
-              <SectionTitle>{t("finance.by_method")}</SectionTitle>
-              <BarList
-                items={Object.entries(d.income_by_method).map(([k, v]) => ({
-                  label: t(`payment.method_${k}`, { defaultValue: k }),
-                  value: Number(v),
-                }))}
-              />
-            </>
-          )}
+        <AsyncView state={{ ...summary, error: summary.error ?? month.error, reload: () => { void month.reload(); return summary.reload(); } }}>
+          {(d) => {
+            const late = month.data?.overdue_by_class ?? [];
+            return (
+              <View style={styles.panels}>
+                <Panel title={t("fees.overdue_by_class")} icon="account-alert-outline" style={styles.panel}>
+                  {late.length ? (
+                    <BarList labelWidth={130} items={late.map((c) => ({ label: `${c.class} (${c.students})`, value: Number(c.overdue_amount) }))} />
+                  ) : (
+                    <Text variant="bodySmall" style={styles.muted}>{t("finance.no_overdue")}</Text>
+                  )}
+                </Panel>
+                <Panel title={t("dashboard.income_by_level")} icon="stairs" style={styles.panel}>
+                  {d.income_by_level.length ? (
+                    <BarList items={d.income_by_level.map((l) => ({ label: l.level, value: Number(l.amount) }))} />
+                  ) : (
+                    <Text variant="bodySmall" style={styles.muted}>{t("revenue.none")}</Text>
+                  )}
+                </Panel>
+                <Panel title={t("finance.by_method")} icon="credit-card-outline" style={styles.panel}>
+                  {Object.keys(d.income_by_method).length ? (
+                    <BarList
+                      labelWidth={110}
+                      items={Object.entries(d.income_by_method).map(([k, v]) => ({ label: t(`payment.method_${k}`, { defaultValue: k }), value: Number(v) }))}
+                    />
+                  ) : (
+                    <Text variant="bodySmall" style={styles.muted}>{t("revenue.none")}</Text>
+                  )}
+                </Panel>
+              </View>
+            );
+          }}
         </AsyncView>
       ) : null}
     </Screen>
   );
 }
+
+/** The four figures the owner looks at first, always on top whatever tab is open. */
+function OwnerFigures({ month, totals }: { month?: FinanceMonth; totals?: OwnerDashboard }) {
+  const { t } = useTranslation();
+  const xaf = (n: number | undefined) => (n == null ? "…" : formatXAF(n));
+  const rate = month && month.expected > 0 ? Math.round((month.expected_paid / month.expected) * 100) : null;
+  return (
+    <StatGrid>
+      <StatCard
+        testID="month-collected"
+        icon="cash-check"
+        label={t("fin.collected_month")}
+        value={xaf(month?.collected)}
+        tone="good"
+        hint={totals ? t("fin.previous", { amount: formatXAF(totals.income_prev_month) }) : undefined}
+      />
+      <StatCard
+        testID="month-expected"
+        icon="calendar-month-outline"
+        label={t("fin.expected_month")}
+        value={xaf(month?.expected)}
+        hint={rate == null ? undefined : t("fin.paid_share", { count: rate })}
+      />
+      <StatCard icon="cash-clock" label={t("fin.open_total")} value={xaf(totals?.unpaid_total)} tone="warn" />
+      <StatCard
+        icon="alert-circle-outline"
+        label={t("dashboard.overdue")}
+        value={xaf(totals?.overdue_total)}
+        tone={totals && totals.overdue_total > 0 ? "bad" : undefined}
+        hint={
+          totals
+            ? [t("fin.students", { count: totals.overdue_students }), month?.blocked_students ? t("fin.blocked", { count: month.blocked_students }) : null].filter(Boolean).join(" · ")
+            : undefined
+        }
+      />
+    </StatGrid>
+  );
+}
+
+const styles = StyleSheet.create({
+  panels: { flexDirection: "row", flexWrap: "wrap", gap: spacing.md },
+  panel: { flexGrow: 1, flexBasis: 400 },
+  muted: { color: palette.muted },
+});

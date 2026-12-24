@@ -1,17 +1,22 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
-import { HelperText, SegmentedButtons, Text, TextInput } from 'react-native-paper';
+import { Checkbox, HelperText, SegmentedButtons, Text, TextInput } from 'react-native-paper';
 
 import type { InviteRole } from '@/api/admin';
-import { canBePaidHourly, type Employment, type PayType, type WorkTime, WORK_TIMES } from '@/api/staff';
+import type { Window } from '@/api/planning';
+import { canBePaidHourly, type ContractType, type Employment, type PayType, type WorkTime, WORK_TIMES } from '@/api/staff';
 import { DateInput } from '@/components/DateInput';
+import { AddWindowButton, WindowsEditor } from '@/features/planning/WindowsEditor';
 import { palette } from '@/theme';
 
 export interface EmploymentFields {
   job_title: string;
   start_date: string;
   end_date: string;
+  contract_type: ContractType;
+  /** undefined = no concrete hours entered here (what is stored stays) */
+  work_hours?: Window[];
   work_time: WorkTime;
   weekly_hours: string;
   pay_type: PayType;
@@ -25,6 +30,7 @@ export function emptyEmployment(role: InviteRole | 'owner' = 'teacher'): Employm
     job_title: '',
     start_date: '',
     end_date: '',
+    contract_type: 'permanent',
     work_time: role === 'teacher' || role === 'tutor' ? 'part_time' : 'full_time',
     weekly_hours: '',
     pay_type: canBePaidHourly(role) ? 'hourly' : 'monthly',
@@ -34,12 +40,14 @@ export function emptyEmployment(role: InviteRole | 'owner' = 'teacher'): Employm
   };
 }
 
-export function employmentFields(e: Employment | null | undefined, hourlyRate: number | null | undefined, role: InviteRole | 'owner'): EmploymentFields {
-  if (!e) return { ...emptyEmployment(role), rate: hourlyRate != null ? String(hourlyRate) : '' };
+export function employmentFields(e: Employment | null | undefined, hourlyRate: number | null | undefined, role: InviteRole | 'owner', hours: Window[] = []): EmploymentFields {
+  if (!e) return { ...emptyEmployment(role), work_hours: hours.length ? hours : undefined, rate: hourlyRate != null ? String(hourlyRate) : '' };
   return {
     job_title: e.job_title ?? '',
     start_date: e.start_date ?? '',
     end_date: e.end_date ?? '',
+    contract_type: e.contract_type ?? (e.end_date ? 'fixed_term' : 'permanent'),
+    work_hours: hours.length ? hours : undefined,
     work_time: e.work_time,
     weekly_hours: e.weekly_hours != null ? String(Number(e.weekly_hours)) : '',
     pay_type: canBePaidHourly(role) ? e.pay_type : 'monthly',
@@ -49,7 +57,7 @@ export function employmentFields(e: Employment | null | undefined, hourlyRate: n
   };
 }
 
-/** Job title, start / end date, working time (full time, part time, flexible), monthly salary or hourly rate. */
+/** Job title, contract type (permanent / fixed term), start / end date, working time and optional concrete hours (full time, part time, flexible), monthly salary or hourly rate. */
 export function EmploymentForm({ value, onChange, role, showEnd = false, error }: { value: EmploymentFields; onChange: (v: EmploymentFields) => void; role: InviteRole | 'owner'; showEnd?: boolean; error?: string | null }) {
   const { t } = useTranslation();
   const set = (p: Partial<EmploymentFields>) => onChange({ ...value, ...p });
@@ -58,10 +66,19 @@ export function EmploymentForm({ value, onChange, role, showEnd = false, error }
   return (
     <View style={{ gap: 8 }} testID="employment-form">
       <TextInput mode="outlined" label={t('employment.job_title')} placeholder={t('employment.job_title_ph')} value={value.job_title} onChangeText={(v) => set({ job_title: v })} testID="emp-job-title" />
+      <Text variant="labelLarge" style={{ marginTop: 4 }}>
+        {t('employment.contract_type_label')}
+      </Text>
+      <SegmentedButtons
+        value={value.contract_type}
+        // a new hire with a permanent contract has no end; when editing, an end date stays as the last working day
+        onValueChange={(v) => set({ contract_type: v as ContractType, ...(v === 'permanent' && !showEnd ? { end_date: '' } : {}) })}
+        buttons={(['permanent', 'fixed_term'] as const).map((c) => ({ value: c, label: t(`employment.contract_type.${c}`), testID: `emp-contract-${c}` }))}
+      />
       <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
         <DateInput mode="outlined" style={{ flex: 1, minWidth: 160 }} label={t('employment.start_date')} value={value.start_date} onChangeText={(v) => set({ start_date: v })} testID="emp-start" />
-        {showEnd ? (
-          <DateInput mode="outlined" style={{ flex: 1, minWidth: 160 }} label={t('employment.end_date')} value={value.end_date} onChangeText={(v) => set({ end_date: v })} testID="emp-end" />
+        {showEnd || value.contract_type === 'fixed_term' ? (
+          <DateInput mode="outlined" style={{ flex: 1, minWidth: 160 }} label={value.contract_type === 'fixed_term' ? `${t('employment.contract_end')} *` : t('employment.last_day')} value={value.end_date} onChangeText={(v) => set({ end_date: v })} testID="emp-end" />
         ) : null}
       </View>
       <Text variant="labelLarge" style={{ marginTop: 4 }}>
@@ -84,6 +101,25 @@ export function EmploymentForm({ value, onChange, role, showEnd = false, error }
         right={<TextInput.Affix text="h" />}
         testID="emp-hours"
       />
+      <Checkbox.Item
+        mode="android"
+        position="leading"
+        label={t('employment.concrete_hours')}
+        labelStyle={{ textAlign: 'left' }}
+        style={{ paddingHorizontal: 0 }}
+        status={value.work_hours ? 'checked' : 'unchecked'}
+        onPress={() => set({ work_hours: value.work_hours ? undefined : [{ weekday: 1, start: '08:00', end: '12:00' }] })}
+        testID="emp-concrete"
+      />
+      {value.work_hours ? (
+        <>
+          <WindowsEditor value={value.work_hours} onChange={(work_hours) => set({ work_hours })} />
+          <AddWindowButton value={value.work_hours} onChange={(work_hours) => set({ work_hours })} />
+        </>
+      ) : null}
+      <Text variant="bodySmall" style={{ color: palette.muted }}>
+        {t('employment.concrete_hours_hint')}
+      </Text>
       <Text variant="labelLarge" style={{ marginTop: 4 }}>
         {t('employment.pay_label')}
       </Text>

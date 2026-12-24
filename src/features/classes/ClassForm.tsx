@@ -2,15 +2,16 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, HelperText, IconButton, Text, TextInput } from 'react-native-paper';
 
-import { CEFR_KEYS, ensureCefrLevels, listLevels, listTeachers, weekdayShort } from '@/api/classes';
+import { CEFR_KEYS, ensureCefrLevels, listLevels, weekdayShort } from '@/api/classes';
 import { planIntake } from '@/api/intakes';
-import { conflictsOf, createClassChecked, listTimeSlots, slotSchedule, type Conflict, type NewClassInput } from '@/api/scheduling';
+import { canOverride, conflictsOf, createClassChecked, listTimeSlots, slotSchedule, type Conflict, type NewClassInput } from '@/api/scheduling';
 import type { LevelRow, ScheduleSlot } from '@/api/types';
 import { useActive } from '@/auth/AuthProvider';
 import { Row, SectionTitle } from '@/components/ui';
 import { Picker } from '@/features/common/Picker';
 import { ConflictDialog } from '@/features/scheduling/ConflictDialog';
 import { RoomPicker } from '@/features/scheduling/RoomPicker';
+import { TeacherPicker } from '@/features/scheduling/TeacherPicker';
 import { isoDate, isIsoDate } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
 import { levelLabel } from '@/lib/levels';
@@ -40,7 +41,6 @@ export default function ClassForm({ intake, initialLevel, initialStart, initialT
   const { centreId, role } = useActive();
   const scheduleRight = useRight('schedule');
   const levels = useAsync(() => listLevels(centreId!), [centreId], !!centreId && !fixedLevel);
-  const teachers = useAsync(() => listTeachers(centreId!), [centreId], !!centreId);
   // German levels A1–C2 are always offered: add missing ones once (older centres), then reload
   const ensured = useRef(false);
   useEffect(() => {
@@ -84,7 +84,8 @@ export default function ClassForm({ intake, initialLevel, initialStart, initialT
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const saving = useRef(false);
-  const [conflicts, setConflicts] = useState<Conflict[] | null>(null);
+  const [conflicts, setConflicts] = useState<{ list: Conflict[]; can: boolean } | null>(null);
+  const [teacherBusy, setTeacherBusy] = useState(false);
   const slot = (timeSlots.data ?? []).find((s) => s.id === f.time_slot_id);
   const manual = !slot;
   // two times on the same day that overlap (or the same time twice) are one booking too many
@@ -122,7 +123,7 @@ export default function ClassForm({ intake, initialLevel, initialStart, initialT
         )
       : await createClassChecked(centreId!, input(), reason);
     const c = conflictsOf(r);
-    if (c) return setConflicts(c);
+    if (c) return setConflicts({ list: c, can: canOverride(r) });
     setConflicts(null);
     if (!('id' in r) || !r.id) throw new Error(t('common.error'));
     onSaved(r.id);
@@ -193,25 +194,6 @@ export default function ClassForm({ intake, initialLevel, initialStart, initialT
           />
         </Row>
       ) : null}
-      {centreId ? (
-        <RoomPicker
-          centreId={centreId}
-          schedule={slot ? slotSchedule(slot) : slots}
-          start={isIsoDate(f.start_date) ? f.start_date : null}
-          end={isIsoDate(f.end_date) ? f.end_date : null}
-          expected={f.capacity && Number.isInteger(Number(f.capacity)) ? Number(f.capacity) : null}
-          value={f.room_id}
-          onChange={(v) => setF((x) => ({ ...x, room_id: v }))}
-          canManage={role === 'owner' || role === 'front_desk'}
-        />
-      ) : null}
-      <Picker
-        testID="class-teacher"
-        label={t('classes.teacher')}
-        value={f.teacher_id}
-        onChange={(v) => setF((x) => ({ ...x, teacher_id: v }))}
-        options={(teachers.data ?? []).map((p) => ({ value: p.id, label: p.full_name }))}
-      />
       <Row>
         <DateInput
           style={{ flex: 1 }}
@@ -284,13 +266,38 @@ export default function ClassForm({ intake, initialLevel, initialStart, initialT
           </Button>
         </>
       )}
+      <SectionTitle>{t('teachers.room_and_teacher')}</SectionTitle>
+      {centreId ? (
+        <RoomPicker
+          centreId={centreId}
+          schedule={slot ? slotSchedule(slot) : slots}
+          start={isIsoDate(f.start_date) ? f.start_date : null}
+          end={isIsoDate(f.end_date) ? f.end_date : null}
+          expected={f.capacity && Number.isInteger(Number(f.capacity)) ? Number(f.capacity) : null}
+          value={f.room_id}
+          onChange={(v) => setF((x) => ({ ...x, room_id: v }))}
+          canManage={role === 'owner' || role === 'front_desk'}
+        />
+      ) : null}
+      {centreId ? (
+        <TeacherPicker
+          centreId={centreId}
+          schedule={slot ? slotSchedule(slot) : slots}
+          start={isIsoDate(f.start_date) ? f.start_date : null}
+          end={isIsoDate(f.end_date) ? f.end_date : null}
+          value={f.teacher_id}
+          onChange={(v) => setF((x) => ({ ...x, teacher_id: v }))}
+          onBlocked={setTeacherBusy}
+          optional
+        />
+      ) : null}
       {error ? <HelperText type="error">{error}</HelperText> : null}
       <Row>
         <Button
           mode="contained"
           testID="class-save"
           loading={busy}
-          disabled={!valid || busy}
+          disabled={!valid || busy || (!!f.teacher_id && teacherBusy)}
           onPress={async () => {
             if (saving.current) return;
             saving.current = true;
@@ -310,7 +317,7 @@ export default function ClassForm({ intake, initialLevel, initialStart, initialT
         </Button>
         {onCancel && <Button disabled={busy} testID="intake-cancel" onPress={onCancel}>{t('common.cancel')}</Button>}
       </Row>
-      <ConflictDialog conflicts={conflicts} onCancel={() => setConflicts(null)} onOverride={save} />
+      <ConflictDialog conflicts={conflicts?.list ?? null} canOverride={conflicts?.can} onCancel={() => setConflicts(null)} onOverride={save} />
     </>
   );
 }

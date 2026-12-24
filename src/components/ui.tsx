@@ -65,7 +65,7 @@ const TONES = {
   none: { fg: palette.brand, bg: palette.brandSoft },
 };
 
-export function StatCard({ label, value, icon, tone, testID }: { label: string; value: string | number; icon?: string; tone?: 'good' | 'bad' | 'warn'; testID?: string }) {
+export function StatCard({ label, value, icon, tone, testID, hint }: { label: string; value: string | number; icon?: string; tone?: 'good' | 'bad' | 'warn'; testID?: string; /** second line: comparison or share */ hint?: string }) {
   const c = TONES[tone ?? 'none'];
   return (
     <View style={[styles.stat, shadow]} testID={testID}>
@@ -87,6 +87,11 @@ export function StatCard({ label, value, icon, tone, testID }: { label: string; 
       <Text variant="bodySmall" numberOfLines={2} style={styles.statLabel}>
         {label}
       </Text>
+      {hint ? (
+        <Text variant="bodySmall" numberOfLines={2} style={{ color: palette.muted }}>
+          {hint}
+        </Text>
+      ) : null}
     </View>
   );
 }

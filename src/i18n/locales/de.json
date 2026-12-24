@@ -1220,7 +1220,6 @@
     "confirm_person": "Person bestätigen",
     "assign_class": "Klasse zuweisen",
     "no_assignable_classes": "Keine Klasse zur Zuweisung verfügbar.",
-    "replace_teacher": "Für kommende Unterrichtstermine wird {{name}} ersetzt.",
     "contacts_mismatch": "Telefonnummer und E-Mail gehören zu unterschiedlichen Personen.",
     "contact_confirmation_required": "Prüfe zuerst das bestehende Profil.",
     "title": "Personal",
@@ -1364,7 +1363,12 @@
       "cancelled_n_other": "{{count}} abgesagt",
       "open_n_one": "{{count}} ohne Vertretung",
       "open_n_other": "{{count}} ohne Vertretung"
-    }
+    },
+    "name_differs_title": "Kontakt gehört einer anderen Person",
+    "name_differs_body": "Du hast „{{typed}}“ eingegeben, dieser Kontakt gehört aber zu {{name}}. Es wurde nichts gespeichert.",
+    "change_contact": "Kontakt ändern",
+    "it_is_person": "Es ist {{name}}",
+    "name_differs_error": "Dieser Kontakt gehört zu einer Person mit anderem Namen. Prüfe Name und Kontakt."
   },
   "languages": {
     "de": "Deutsch",
@@ -2478,7 +2482,10 @@
     "override": "Trotzdem speichern",
     "open_settings": "Einstellungen öffnen",
     "change_teacher": "Lehrkraft wechseln",
-    "substitute_hint": "Tipp: Lehrkraft behalten und nur diese Tage einer Vertretung geben (Knopf „Vertretung“ in der Klasse)."
+    "substitute_hint": "Tipp: Lehrkraft behalten und nur diese Tage einer Vertretung geben (Knopf „Vertretung“ in der Klasse).",
+    "conflict_blocked": "Eine Doppelbelegung lässt sich nicht speichern. Wähle andere Zeiten, einen anderen Raum oder eine andere Lehrkraft.",
+    "conflict_owner": "Diese Ausnahme kann nur die Leitung zulassen.",
+    "conflict_change": "Auswahl ändern"
   },
   "textbooks": {
     "title": "Lehrbücher und Lösungen",
@@ -2803,12 +2810,14 @@
     "payroll_outdated": "Stunden oder Sätze haben sich seit dem Entwurf geändert. Bitte zuerst neu berechnen.",
     "payroll_overlap": "Dieser Zeitraum ist schon ganz oder teilweise abgeschlossen.",
     "payroll_paid": "Diese Abrechnung ist abgeschlossen oder schon bezahlt.",
-    "enrolment_inactive": "Diese Einschreibung ist nicht mehr aktiv."
+    "enrolment_inactive": "Diese Einschreibung ist nicht mehr aktiv.",
+    "too_long": "Der Text ist zu lang."
   },
   "ui": {
     "group_messages": "Nachrichten",
     "group_teaching": "Unterricht",
-    "group_admin": "Verwaltung"
+    "group_admin": "Verwaltung",
+    "centre_profile": "Zentrumsprofil und Branding"
   },
   "learner": {
     "title": "Lernende(r)",
@@ -2840,7 +2849,10 @@
     "saved_one": "{{count}} Termin aktualisiert.",
     "saved_other": "{{count}} Termine aktualisiert.",
     "teacher": "Vertretung",
-    "title": "Vertretung für Termine"
+    "title": "Vertretung für Termine",
+    "sessions_zero": "Keine kommenden Termine im Zeitraum",
+    "sessions_one": "{{count}} Termin",
+    "sessions_other": "{{count}} Termine"
   },
   "teacher_reports": {
     "hint": "Kursende: Kommentar ergänzen, danach unterschreibt die Leitung.",
@@ -3279,106 +3291,6 @@
     "change": "Foto ändern",
     "remove": "Entfernen"
   },
-  "employment": {
-    "title": "Stelle und Gehalt",
-    "job_title": "Stelle",
-    "job_title_ph": "z. B. Deutschlehrer/in, Sekretariat",
-    "start_date": "Eintrittsdatum",
-    "end_date": "Enddatum (optional)",
-    "work_time_label": "Arbeitszeit",
-    "work_time": {
-      "full_time": "Vollzeit",
-      "part_time": "Teilzeit",
-      "flexible": "Flexibel"
-    },
-    "work_time_hint": {
-      "full_time": "Feste Zeiten, etwa 40 Std. pro Woche.",
-      "part_time": "Weniger Stunden, feste Tage oder Zeiten.",
-      "flexible": "Nach Stundenplan und Bedarf des Zentrums, ohne festen Umfang."
-    },
-    "weekly_hours": "Stunden pro Woche",
-    "weekly_hours_optional": "Stunden pro Woche (optional)",
-    "hours_week": "{{hours}} Std. / Woche",
-    "pay_label": "Vergütung",
-    "pay": {
-      "monthly": "Monatsgehalt",
-      "hourly": "Pro Unterrichtsstunde"
-    },
-    "hourly_rate": "Stundensatz",
-    "monthly_salary": "Monatsgehalt brutto",
-    "hourly_hint": "Bezahlt nach gehaltenen Unterrichtsstunden (in der Gehaltsabrechnung berechnet).",
-    "monthly_hint": "Fester Betrag pro Monat, anteilig bei Eintritt oder Austritt im Monat.",
-    "notes": "Interne Notizen",
-    "not_set": "Gehalt noch nicht eingetragen",
-    "since": "seit {{date}}",
-    "per_month": "{{amount}} / Monat",
-    "per_hour": "{{amount}} / Std.",
-    "practice_rate": "Satz Übungsstunden",
-    "invalid": {
-      "weekly_hours": "Stunden pro Woche: zwischen 1 und 80.",
-      "salary": "Gehalt: ganzer Betrag in FCFA.",
-      "rate": "Satz: ganzer Betrag in FCFA.",
-      "start_date": "Ungültiges Eintrittsdatum (TT-MM-JJJJ).",
-      "end_date": "Enddatum ungültig oder vor dem Eintritt."
-    }
-  },
-  "contracts": {
-    "title": "Verträge",
-    "template": "Vertragsvorlage",
-    "generate": "Vertrag erstellen",
-    "none": "Noch kein Vertrag.",
-    "mine": "Meine Verträge",
-    "signed_on": "Unterschrieben am {{date}}",
-    "draft_from": "Entwurf vom {{date}}",
-    "status": {
-      "draft": "Entwurf",
-      "signed": "Unterschrieben"
-    },
-    "not_saved": "Noch nicht gespeichert",
-    "edit_hint": "Der Standardvertrag wurde mit den Daten der Person ausgefüllt. Ändern Sie den Text nach Bedarf und speichern Sie.",
-    "contract_title": "Titel",
-    "text": "Vertragstext",
-    "save_draft": "Speichern",
-    "pdf": "PDF zum Drucken",
-    "reset": "Neu aus der Vorlage",
-    "reset_confirm": "Text durch die Vorlage ersetzen?",
-    "saved": "Vertrag gespeichert.",
-    "signed_done": "Vertrag als unterschrieben markiert. Er kann nicht mehr geändert werden.",
-    "sign_title": "Unterschrift",
-    "sign_hint": "PDF drucken, unterschreiben lassen, dann als unterschrieben markieren. Ein unterschriebener Vertrag ist schreibgeschützt und die Person sieht ihn in ihrem Profil.",
-    "signed_date": "Datum der Unterschrift",
-    "mark_signed": "Als unterschrieben markieren",
-    "sign_confirm": "Bestätigen: unterschrieben",
-    "delete": "Entwurf löschen",
-    "delete_confirm": "Wirklich löschen?",
-    "tpl_default": "Standardvorlage",
-    "tpl_own": "Vorlage des Zentrums",
-    "tpl_hint": "Jeder neue Vertrag beginnt mit diesem Text. Felder in {{ }} werden mit den Daten der Person gefüllt.",
-    "placeholders": "Automatische Felder",
-    "placeholders_hint": "Tippen Sie auf ein Feld, um es an der Cursorposition einzufügen.",
-    "ph": {
-      "employee_name": "Name Mitarbeiter/in",
-      "job_title": "Stelle",
-      "role": "Rolle",
-      "start_date": "Eintrittsdatum",
-      "end_date": "Enddatum",
-      "work_time": "Arbeitszeit",
-      "weekly_hours": "Std. / Woche",
-      "pay": "Vergütung",
-      "centre_name": "Name des Zentrums",
-      "centre_city": "Stadt",
-      "centre_address": "Adresse",
-      "centre_phone": "Telefon Zentrum",
-      "owner_name": "Leitung",
-      "employee_phone": "Telefon Mitarbeiter/in",
-      "employee_email": "E-Mail Mitarbeiter/in",
-      "today": "Heutiges Datum"
-    },
-    "tpl_saved": "Vorlage gespeichert.",
-    "tpl_reset": "Zurück zur Standardvorlage",
-    "tpl_reset_confirm": "Bestätigen: Standardvorlage",
-    "tpl_reset_done": "Die Standardvorlage wird wieder verwendet."
-  },
   "filters": {
     "title": "Filter",
     "reset": "Filter zurücksetzen",
@@ -3488,7 +3400,8 @@
     "known_use": "Ja, diese Person",
     "duplicates": "Doppelte Kontakte",
     "duplicates_hint": "Diese Nummern oder E-Mails stehen bei mehreren Personen. Bitte korrigieren, damit Anmeldung und Nachrichten die richtige Person erreichen.",
-    "no_duplicates": "Keine doppelten Kontakte"
+    "no_duplicates": "Keine doppelten Kontakte",
+    "other_name": "Eingegeben wurde „{{typed}}“. Mit „Ja“ bekommt {{name}} den Zugang, der Name bleibt unverändert."
   },
   "support": {
     "title": "Support",

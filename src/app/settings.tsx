@@ -116,6 +116,9 @@ export default function SettingsScreen() {
   return (
     <Screen testID="settings-screen">
       <Stack.Screen options={{ headerShown: true, title: t('settings.title') }} />
+      <Button mode="outlined" icon="domain" testID="open-centre-profile" onPress={() => router.push('/centre-profile')}>
+        {t('ui.centre_profile')}
+      </Button>
       {role === 'owner' ? (
         <Button mode="outlined" icon="auto-fix" testID="open-setup" onPress={() => router.push('/setup')}>
           {t('setup.open')}

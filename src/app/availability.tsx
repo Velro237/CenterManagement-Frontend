@@ -17,13 +17,11 @@ import {
 } from '@/api/planning';
 import { useActive } from '@/auth/AuthProvider';
 import { AsyncView, EmptyState, Row, Screen, SectionTitle } from '@/components/ui';
-import { Picker } from '@/features/common/Picker';
+import { AddWindowButton, WindowsEditor } from '@/features/planning/WindowsEditor';
 import { errorText } from '@/lib/errors';
 import { formatDate, isoDate, parseDateInput } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
 import { DateInput } from '@/components/DateInput';
-
-const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7];
 
 /** Busy course slots grouped per course and time: "A1 Batch 1 Mon/Tue/Wed 08:00–10:30". */
 function busyGroups(busy: MyAvailability['busy']) {
@@ -142,7 +140,6 @@ function WeeklyHours({
   const [rows, setRows] = useState<Window[]>(data.windows);
   const [msg, setMsg] = useState<{ type: 'error' | 'info'; text: string } | null>(savedNote ? { type: 'info', text: savedNote } : null);
   const [busy, setBusy] = useState(false);
-  const set = (i: number, patch: Partial<Window>) => setRows((r) => r.map((x, j) => (j === i ? { ...x, ...patch } : x)));
   const save = async () => {
     const err = checkWindows(rows);
     if (err) return setMsg({ type: 'error', text: t(err) });
@@ -162,20 +159,7 @@ function WeeklyHours({
       <Card.Title title={t('planning.weekly_hours')} />
       <Card.Content style={{ gap: 6 }}>
         <Text variant="bodySmall">{t('planning.weekly_hint')}</Text>
-        {rows.map((w, i) => (
-          <Row key={i} style={{ alignItems: 'center', flexWrap: 'wrap' }}>
-            <Picker
-              testID={`win-day-${i}`}
-              label={t('classes.weekday')}
-              value={String(w.weekday)}
-              onChange={(v) => set(i, { weekday: Number(v) })}
-              options={WEEKDAYS.map((d) => ({ value: String(d), label: t(`planning.wd_${d}`) }))}
-            />
-            <TextInput dense mode="outlined" label={t('planning.start')} value={w.start} onChangeText={(v) => set(i, { start: v })} style={{ width: 90 }} testID={`win-start-${i}`} />
-            <TextInput dense mode="outlined" label={t('planning.end')} value={w.end} onChangeText={(v) => set(i, { end: v })} style={{ width: 90 }} testID={`win-end-${i}`} />
-            <IconButton icon="close" testID={`win-remove-${i}`} onPress={() => setRows((r) => r.filter((_, j) => j !== i))} />
-          </Row>
-        ))}
+        <WindowsEditor value={rows} onChange={setRows} />
         {data.busy.length ? (
           <Text variant="bodySmall">
             {t('planning.busy_with', {
@@ -192,16 +176,7 @@ function WeeklyHours({
         ) : null}
       </Card.Content>
       <Card.Actions>
-        <Button
-          icon="plus"
-          testID="win-add"
-          onPress={() => {
-            const last = rows[rows.length - 1];
-            setRows((r) => [...r, { weekday: last ? Math.min(last.weekday + 1, 7) : 1, start: last?.start ?? '08:00', end: last?.end ?? '17:00' }]);
-          }}
-        >
-          {t('planning.add_window')}
-        </Button>
+        <AddWindowButton value={rows} onChange={setRows} />
         <Button mode="contained" testID="hours-save" loading={busy} disabled={busy} onPress={save}>
           {t('planning.save_hours')}
         </Button>

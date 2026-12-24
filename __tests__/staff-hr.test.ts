@@ -20,6 +20,13 @@ describe('staff area', () => {
     expect(() => employmentPayload({ ...base, start_date: '31-12' }, 'teacher')).toThrow('start_date');
     expect(() => employmentPayload({ ...base, end_date: '2026-11-01' }, 'teacher')).toThrow('end_date');
   });
+  it('a fixed-term contract needs its end, concrete hours are checked', () => {
+    expect(() => employmentPayload({ ...base, contract_type: 'fixed_term' }, 'teacher')).toThrow('end_date_required');
+    expect(employmentPayload({ ...base, contract_type: 'fixed_term', end_date: '2027-06-30' }, 'front_desk')).toMatchObject({ contract_type: 'fixed_term', end_date: '2027-06-30' });
+    const hours = [{ weekday: 1, start: '08:00', end: '12:00' }];
+    expect(employmentPayload({ ...base, contract_type: 'permanent', work_hours: hours }, 'front_desk')).toMatchObject({ contract_type: 'permanent', work_hours: hours });
+    expect(() => employmentPayload({ ...base, work_hours: [...hours, { weekday: 1, start: '11:00', end: '13:00' }] }, 'front_desk')).toThrow('work_hours');
+  });
   it('builds the public picture URL', () => {
     expect(avatarUrl(null)).toBeNull();
     expect(avatarUrl('abc/x y.jpg')).toMatch(/\/storage\/v1\/object\/public\/avatars\/abc\/x%20y\.jpg$/);
