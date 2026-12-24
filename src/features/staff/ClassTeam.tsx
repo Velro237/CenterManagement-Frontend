@@ -5,10 +5,10 @@ import { Button, Dialog, HelperText, Portal, Text } from 'react-native-paper';
 
 import { assignClassTeacher, canOverride, classTeam, type Conflict, conflictsOf } from '@/api/scheduling';
 import type { ClassRow } from '@/api/types';
-import { useActive } from '@/auth/AuthProvider';
 import { Panel, StatusChip } from '@/components/ui';
 import { ConflictDialog } from '@/features/scheduling/ConflictDialog';
 import { TeacherPicker } from '@/features/scheduling/TeacherPicker';
+import { useRight } from '@/features/staff/useRights';
 import { errorText } from '@/lib/errors';
 import { formatDate } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
@@ -17,11 +17,10 @@ import { palette, spacing } from '@/theme';
 /** Who teaches this course: exactly one class teacher, and apart from that tutors and substitutes. */
 export function ClassTeamPanel({ cls, version, onChanged }: { cls: ClassRow; /** changes when a substitution or the schedule was saved */ version?: unknown; onChanged: () => void }) {
   const { t } = useTranslation();
-  const { role } = useActive();
   const state = useAsync(() => classTeam(cls.id), [cls.id, cls.teacher_id, version]);
   const [open, setOpen] = useState(false);
   const team = state.data;
-  const canAssign = role === 'owner' && cls.status !== 'finished';
+  const canAssign = useRight('teachers') && cls.status !== 'finished';
   const line = (key: string, name: string, kind: 'main' | 'tutor' | 'substitute', detail?: string) => (
     <View key={key} style={styles.row} testID={`team-${kind}-${key}`}>
       <View style={styles.name}>

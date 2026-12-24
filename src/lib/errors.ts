@@ -41,8 +41,6 @@ const GENERIC: [RegExp, string][] = [
   [/^register the person as a student first$/i, 'errors.intake_student_first'],
   [/^request already closed$/i, 'errors.intake_done'],
   [/^course has ended$/i, 'errors.intake_ended'],
-  [/^owner only: (classes|teachers)$/i, 'errors.owner_classes'],
-  [/^owner only: prices$/i, 'errors.forbidden'],
   [/^exam not held yet$/i, 'errors.exam_not_held'],
   [/^exam_room_busy/i, 'errors.exam_room_busy'],
   [/^exam before course start$/i, 'errors.exam_before_start'],

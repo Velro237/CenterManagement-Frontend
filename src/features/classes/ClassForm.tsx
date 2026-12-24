@@ -10,6 +10,7 @@ import { useActive } from '@/auth/AuthProvider';
 import { Row, SectionTitle } from '@/components/ui';
 import { Picker } from '@/features/common/Picker';
 import { ConflictDialog } from '@/features/scheduling/ConflictDialog';
+import { useRight } from '@/features/staff/useRights';
 import { RoomPicker } from '@/features/scheduling/RoomPicker';
 import { TeacherPicker } from '@/features/scheduling/TeacherPicker';
 import { isoDate, isIsoDate } from '@/lib/format';
@@ -38,18 +39,21 @@ type Props = {
 export default function ClassForm({ intake, initialLevel, initialStart, initialTime, initialEndTime, initialRoom, initialTeacher, fixedLevel, onSaved, onCancel }: Props) {
   const { t } = useTranslation();
   const { centreId, role } = useActive();
+  const canCreate = useRight('classes');
+  const canAssign = useRight('teachers');
+  const canPrice = useRight('prices');
   const levels = useAsync(() => listLevels(centreId!), [centreId], !!centreId && !fixedLevel);
   // German levels A1–C2 are always offered: add missing ones once (older centres), then reload
   const ensured = useRef(false);
   useEffect(() => {
-    if (!centreId || !levels.data || ensured.current || role !== 'owner') return;
+    if (!centreId || !levels.data || ensured.current || !canCreate) return;
     const have = new Set(levels.data.filter((l) => l.language === 'de').map((l) => l.level_key));
     if (CEFR_KEYS.every((k) => have.has(k))) return;
     ensured.current = true;
     void ensureCefrLevels(centreId)
       .then((n) => (n > 0 ? levels.reload() : undefined))
       .catch(() => undefined);
-  }, [centreId, levels, role]);
+  }, [centreId, levels, canCreate]);
   const timeSlots = useAsync(() => listTimeSlots(centreId!), [centreId], !!centreId);
   const startDate = initialStart && isIsoDate(initialStart) ? initialStart : isoDate();
   const [f, setF] = useState({
@@ -63,7 +67,7 @@ export default function ClassForm({ intake, initialLevel, initialStart, initialT
     start_date: startDate,
     end_date: intake ? '' : new Date(Date.parse(startDate + 'T00:00:00Z') + 84 * 86400000).toISOString().slice(0, 10),
   });
-  // price of the cohort: the central level price until the owner changes it (a new level starts again from its central price)
+  // price of the cohort: the central level price until it is changed (a new level starts again from its central price)
   const [price, setPrice] = useState<{ level: string; course: string; book: string }>({ level: '', course: '', book: '' });
   const pickedLevel = fixedLevel ?? (levels.data ?? []).find((l) => l.id === f.level_id);
   const shownPrice =
@@ -71,7 +75,7 @@ export default function ClassForm({ intake, initialLevel, initialStart, initialT
       ? { level: pickedLevel.id, course: String(pickedLevel.price_course), book: String(pickedLevel.price_book) }
       : price;
   const ownPrice =
-    role === 'owner' && pickedLevel && shownPrice.course !== '' && shownPrice.book !== ''
+    canPrice && pickedLevel && shownPrice.course !== '' && shownPrice.book !== ''
       ? { price_course: Number(shownPrice.course), price_book: Number(shownPrice.book) }
       : {};
   const [slots, setSlots] = useState<ScheduleSlot[]>(() => [{
@@ -89,7 +93,7 @@ export default function ClassForm({ intake, initialLevel, initialStart, initialT
   // two times on the same day that overlap (or the same time twice) are one booking too many
   const overlap = slots.some((a, i) => slots.some((b, j) => j > i && a.weekday === b.weekday && a.start < b.end && b.start < a.end));
   const valid =
-    centreId && pickedLevel && role === 'owner' &&
+    centreId && pickedLevel && canCreate &&
     (intake || f.name.trim()) &&
     isIsoDate(f.start_date) &&
     (intake && !f.end_date ? true : isIsoDate(f.end_date) && f.end_date >= f.start_date) &&
@@ -99,7 +103,7 @@ export default function ClassForm({ intake, initialLevel, initialStart, initialT
   const input = (): NewClassInput => ({
     level_id: f.level_id,
     name: f.name,
-    teacher_id: f.teacher_id || undefined,
+    teacher_id: (canAssign && f.teacher_id) || undefined,
     start_date: f.start_date,
     end_date: f.end_date,
     room_id: f.room_id || undefined,
@@ -155,7 +159,7 @@ export default function ClassForm({ intake, initialLevel, initialStart, initialT
           level={pickedLevel}
           course={shownPrice.course}
           book={shownPrice.book}
-          editable={role === 'owner'}
+          editable={canPrice}
           onChange={(v) => setPrice({ level: pickedLevel.id, ...v })}
         />
       ) : null}
@@ -277,7 +281,7 @@ export default function ClassForm({ intake, initialLevel, initialStart, initialT
           canManage={role === 'owner'}
         />
       ) : null}
-      {centreId ? (
+      {centreId && canAssign ? (
         <TeacherPicker
           centreId={centreId}
           schedule={slot ? slotSchedule(slot) : slots}

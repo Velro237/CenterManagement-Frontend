@@ -27,6 +27,7 @@ const centre = seedId('centre:1');
 const cls = seedId('class:1:A1');
 const desk = `memberships?centre_id=eq.${centre}&profile_id=eq.${seedId('profile:frontdesk1')}&role=eq.front_desk`;
 let examId = '';
+const released = `E2E Freigabe ${Date.now()}`;
 
 // Plan an exam, enter results from the exam day on, repeat only the failed module, pass at the second attempt.
 test('owner: exam from planning to the passed retake', async ({ page }) => {
@@ -107,10 +108,10 @@ test('owner: average rule and repeating the whole exam', async ({ page }) => {
   await expect(page.getByTestId('passrule-saved')).toBeVisible();
 });
 
-test('front desk: no course planning, no teachers, results only with the right', async ({ page }) => {
+test('front desk: courses, teachers, prices and results only with the release of the owner', async ({ page }) => {
   const [{ permissions }] = (await adminRest(`${desk}&select=permissions`)) as { permissions: Record<string, boolean> }[];
   try {
-    await adminRest(desk, { method: 'PATCH', body: { permissions: { ...permissions, schedule: false, grades: false } } });
+    await adminRest(desk, { method: 'PATCH', body: { permissions: { ...permissions, schedule: false, grades: false, classes: false, teachers: false, prices: false } } });
     await loginEmail(page, 'frontdesk1@demo.cm');
     await page.goto('/class/new');
     await expect(page.getByTestId('class-new-denied')).toBeVisible();
@@ -125,21 +126,63 @@ test('front desk: no course planning, no teachers, results only with the right',
     await shot(page, '09-frontdesk-nur-ansicht');
     await page.goto(`/class/${cls}`);
     await expect(page.getByTestId('class-status')).toBeVisible();
-    for (const id of ['open-grade-sheet', 'change-schedule', 'open-substitute']) await expect(page.getByTestId(id)).toHaveCount(0);
+    for (const id of ['open-grade-sheet', 'change-schedule', 'open-substitute', 'change-teacher']) await expect(page.getByTestId(id)).toHaveCount(0);
 
-    // with both rights: exam dates and results, still no courses and no teachers
+    // with both rights: exam dates and results, still no courses, teachers and prices
     await adminRest(desk, { method: 'PATCH', body: { permissions: { ...permissions, schedule: true, grades: true } } });
     await page.goto(`/class/${cls}`);
     await expect(page.getByTestId('open-grade-sheet')).toBeVisible();
     await expect(page.getByTestId('change-schedule')).toBeVisible();
     await expect(page.getByTestId('open-substitute')).toHaveCount(0);
+    await expect(page.getByTestId('class-price-edit')).toHaveCount(0);
     await page.goto('/class/new');
     await expect(page.getByTestId('class-new-denied')).toBeVisible();
     await page.goto(`/centre-exam/${examId}`);
     await expect(page.getByTestId('exam-save')).toBeVisible();
     await expect(page.getByTestId('exam-edit')).toBeVisible();
+    await logout(page);
+
+    // the owner releases courses, teachers and prices with the switches of the person
+    const [{ id: member }] = (await adminRest(`${desk}&select=id`)) as { id: string }[];
+    await loginEmail(page, 'owner1@demo.cm');
+    await page.goto(`/staff-member/${member}`);
+    await page.getByTestId(`staff-rights-toggle-${member}`).click();
+    for (const r of ['classes', 'teachers', 'prices']) {
+      const sw = page.getByTestId(`staff-right-${r}-${member}`);
+      await sw.click();
+      await expect.poll(async () => ((await adminRest(`${desk}&select=permissions`)) as { permissions: Record<string, boolean> }[])[0].permissions[r]).toBe(true);
+    }
+    await page.getByTestId(`staff-right-classes-${member}`).scrollIntoViewIfNeeded();
+    await shot(page, '11-leitung-gibt-frei');
+    await logout(page);
+
+    // now the front desk works like the owner there
+    await loginEmail(page, 'frontdesk1@demo.cm');
+    await page.goto(`/class/${cls}`);
+    await expect(page.getByTestId('open-substitute')).toBeVisible();
+    await expect(page.getByTestId('change-teacher')).toBeVisible();
+    await expect(page.getByTestId('class-price-edit')).toBeVisible();
+    await page.goto('/level-prices');
+    await expect(page.locator('[data-testid^="level-price-save-"]').first()).toBeVisible();
+    await page.goto('/class/new');
+    await page.getByTestId('class-level').click();
+    await page.locator('[data-testid^="class-level-opt-"]').first().click();
+    await page.getByTestId('class-name').fill(released);
+    // the times first: the teacher list shows who is free then
+    await page.locator('input[value="08:00"]').fill('21:00');
+    await page.locator('input[value="10:00"]').fill('22:00');
+    await page.getByTestId('class-teacher').click();
+    await page.getByTestId(/^class-teacher-opt-[0-9a-f-]{36}$/).first().click();
+    await page.getByTestId('class-name').scrollIntoViewIfNeeded();
+    await shot(page, '12-frontdesk-legt-klasse-an');
+    await page.getByTestId('class-save').click();
+    await expect(page.getByTestId('class-detail')).toBeVisible();
+    const made = (await adminRest(`classes?name=eq.${encodeURIComponent(released)}&select=teacher_id`)) as { teacher_id: string | null }[];
+    expect(made).toHaveLength(1);
+    expect(made[0].teacher_id).toBeTruthy();
   } finally {
     await adminRest(desk, { method: 'PATCH', body: { permissions } });
+    await adminRest(`classes?name=eq.${encodeURIComponent(released)}`, { method: 'PATCH', body: { deleted_at: new Date().toISOString() } });
   }
   await logout(page);
 });

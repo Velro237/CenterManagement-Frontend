@@ -6,6 +6,7 @@ import { Button, Card, HelperText, Text, TextInput } from 'react-native-paper';
 import { levelPrices, setLevelPrices, type LevelPrice } from '@/api/prices';
 import { useActive } from '@/auth/AuthProvider';
 import { AsyncView, Row, Screen, SectionTitle } from '@/components/ui';
+import { useRight } from '@/features/staff/useRights';
 import { errorText } from '@/lib/errors';
 import { formatXAF } from '@/lib/format';
 import { levelLabel } from '@/lib/levels';
@@ -71,12 +72,12 @@ function LevelPriceRow({ level, editable, onSaved }: { level: LevelPrice; editab
   );
 }
 
-/** Central fixed price per level (A1–C2 and other languages). Owner edits, front desk reads. */
+/** Central fixed price per level (A1–C2 and other languages). Owner and released front desk edit, the others read. */
 export default function LevelPricesScreen() {
   const { t } = useTranslation();
-  const { centreId, role } = useActive();
+  const { centreId } = useActive();
   const state = useAsync(() => levelPrices(centreId!), [centreId], !!centreId);
-  const editable = role === 'owner';
+  const editable = useRight('prices');
   return (
     <Screen testID="level-prices-screen" refreshing={state.loading} onRefresh={state.reload}>
       <Stack.Screen options={{ headerShown: true, title: t('prices.open') }} />

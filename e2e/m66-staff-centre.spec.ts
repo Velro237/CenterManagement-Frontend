@@ -57,6 +57,8 @@ test('changing the class teacher: busy people cannot be chosen, the team shows o
     }
   };
   await clean();
+  const [free] = await adminRest('profiles', { method: 'POST', prefer: 'return=representation', body: { full_name: 'Prof. E2E Libre', phone: `+2376${String(Date.now()).slice(-8)}` } });
+  await adminRest('memberships', { method: 'POST', body: { profile_id: free.id, centre_id: A, role: 'teacher', status: 'active' } });
   const [a1] = await adminRest(`classes?id=eq.${seedId('class:A:A1')}&select=teacher_id,schedule`);
   const [cls] = await adminRest('classes', {
     method: 'POST', prefer: 'return=representation',
@@ -72,11 +74,12 @@ test('changing the class teacher: busy people cannot be chosen, the team shows o
     await expect(busy).toContainText('Occupé : A1 Batch 1');
     await expect(busy).toContainText('Horaires de travail');
     await expect(busy).toHaveAttribute('aria-disabled', 'true');
-    await page.locator('[data-testid^="new-teacher-opt-"]', { hasText: '✓' }).first().click();
+    await page.getByTestId(`new-teacher-opt-${free.id}`).click();
     await page.getByTestId('change-teacher-save').click();
     await expect(page.getByTestId('class-team').locator('[data-testid^="team-main-"]')).toHaveCount(1);
   } finally {
     await clean();
+    await adminRest(`memberships?profile_id=eq.${free.id}`, { method: 'PATCH', body: { deleted_at: new Date().toISOString() }, prefer: 'return=minimal' });
   }
 });
 

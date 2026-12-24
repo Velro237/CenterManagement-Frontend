@@ -14,6 +14,7 @@ import { CourseStatusChip } from '@/features/classes/CourseStatusChip';
 import { AvatarPicker } from '@/features/profile/AvatarPicker';
 import { EmploymentForm, type EmploymentFields, employmentFields } from '@/features/staff/EmploymentForm';
 import { slotsText } from '@/features/scheduling/ConflictDialog';
+import { useRight } from '@/features/staff/useRights';
 import { AssignTeacher } from '@/features/staff/AssignTeacher';
 import { PersonalDataPanel } from '@/features/staff/PersonalData';
 import { StaffActions } from '@/features/staff/StaffActions';
@@ -200,7 +201,8 @@ function EmploymentPanel({ d, onSaved }: { d: StaffDetail; onSaved: () => void }
 
 function StaffFile({ d, reload }: { d: StaffDetail; reload: () => void }) {
   const { t } = useTranslation();
-  const { centreId, membership, role } = useActive();
+  const { centreId, membership } = useActive();
+  const canAssign = useRight('teachers');
   const { organisations } = useAuth();
   const payrollOn = useFeature('payroll');
   const canManageOwners = !membership?.organisation_id || organisations.some((o) => o.id === membership.organisation_id);
@@ -298,7 +300,7 @@ function StaffFile({ d, reload }: { d: StaffDetail; reload: () => void }) {
       {d.role === 'teacher' || d.role === 'tutor' || d.absences?.length ? <AbsencesPanel d={{ ...d, absences: d.absences ?? [] }} /> : null}
 
       {d.classes.length || d.role === 'teacher' || d.role === 'tutor' ? (
-        <Panel title={t('staff.classes', { count: d.classes.length })} icon="google-classroom" testID="staff-classes" right={role === 'owner' && centreId && d.role === 'teacher' && d.status === 'active' ? <AssignTeacher centreId={centreId} teacherId={d.profile_id} onSaved={reload} /> : undefined}>
+        <Panel title={t('staff.classes', { count: d.classes.length })} icon="google-classroom" testID="staff-classes" right={canAssign && centreId && d.role === 'teacher' && d.status === 'active' ? <AssignTeacher centreId={centreId} teacherId={d.profile_id} onSaved={reload} /> : undefined}>
           {d.classes.length === 0 ? (
             <Text variant="bodySmall" style={styles.muted}>
               {t('staff.no_classes')}

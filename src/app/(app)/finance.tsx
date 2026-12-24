@@ -34,7 +34,7 @@ import type { Job } from "@/lib/offlineQueue";
 import { openUrl } from "@/lib/open";
 import { useAsync, useReloadOnReturn } from "@/lib/useAsync";
 import { FinanceNav } from "@/features/finance/FinanceNav";
-import { useRightStatus } from "@/features/staff/useRights";
+import { useRight, useRightStatus } from "@/features/staff/useRights";
 import { usePages } from "@/lib/usePages";
 import { palette, spacing } from "@/theme";
 
@@ -46,6 +46,7 @@ export default function FinanceTab() {
   const isOwner = role === "owner";
   const seeFinanceState = useRightStatus("finance");
   const seeFinance = seeFinanceState === true;
+  const canPrice = useRight("prices");
   const hasPayroll = useFeature("payroll");
   const [view, setView] = useState<"overdue" | "payments" | "summary">(
     isOwner ? "summary" : "overdue",
@@ -187,7 +188,7 @@ export default function FinanceTab() {
           {
             title: t("fin.group_rules"),
             links: [
-              ...(isOwner || seeFinance
+              ...(isOwner || seeFinance || canPrice
                 ? [{ title: t("prices.open"), icon: "tag-multiple-outline", href: "/level-prices" as const, testID: "open-level-prices" }]
                 : []),
               ...(isOwner

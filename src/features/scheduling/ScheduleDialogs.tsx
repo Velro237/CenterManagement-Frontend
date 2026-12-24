@@ -4,9 +4,9 @@ import { Button, Dialog, HelperText, Portal, TextInput } from 'react-native-pape
 
 import { canOverride, conflictsOf, listRooms, listTimeSlots, moveSession, saveClassSchedule, slotSchedule, type Conflict, type ScheduleResult } from '@/api/scheduling';
 import type { ClassRow } from '@/api/types';
-import { useActive } from '@/auth/AuthProvider';
 import { Row } from '@/components/ui';
 import { Picker } from '@/features/common/Picker';
+import { useRight } from '@/features/staff/useRights';
 import { useAsync } from '@/lib/useAsync';
 import { ConflictDialog } from './ConflictDialog';
 import { RoomPicker } from './RoomPicker';
@@ -61,8 +61,10 @@ export function ClassScheduleDialog({
 }) {
   const { t } = useTranslation();
   const slots = useAsync(() => listTimeSlots(cls.centre_id), [cls.centre_id], visible && useSlots);
-  const { role } = useActive();
   const [blocked, setBlocked] = useState(false);
+  // each part of the dialog has its own release
+  const canSchedule = useRight('schedule');
+  const canAssign = useRight('teachers');
   const [room, setRoom] = useState(cls.room_id ?? '');
   const [slot, setSlot] = useState(cls.time_slot_id ?? '');
   const [teacher, setTeacher] = useState(cls.teacher_id ?? '');
@@ -74,7 +76,7 @@ export function ClassScheduleDialog({
       <Dialog visible={visible} onDismiss={onDismiss} style={{ maxWidth: 520, width: '92%', alignSelf: 'center' }} testID="schedule-dialog">
         <Dialog.Title>{t('sched.change_title')}</Dialog.Title>
         <Dialog.Content style={{ gap: 8 }}>
-          {visible ? (
+          {visible && canSchedule ? (
             <RoomPicker
               testID="schedule-room"
               centreId={cls.centre_id}
@@ -86,7 +88,7 @@ export function ClassScheduleDialog({
               onChange={setRoom}
             />
           ) : null}
-          {useSlots && slots.data?.length ? (
+          {canSchedule && useSlots && slots.data?.length ? (
             <Picker
               testID="schedule-slot"
               label={t('sched.slot')}
@@ -98,8 +100,7 @@ export function ClassScheduleDialog({
               ]}
             />
           ) : null}
-          {/* assigning teachers is up to the owner; the front desk only changes times and rooms */}
-          {visible && role === 'owner' ? (
+          {visible && canAssign ? (
             <TeacherPicker
               testID="schedule-teacher"
               centreId={cls.centre_id}
