@@ -11,13 +11,20 @@ import { errorText } from '@/lib/errors';
 import { useAsync } from '@/lib/useAsync';
 import { palette, spacing } from '@/theme';
 
-function TemplateEditor({ centreId, tpl, onSaved }: { centreId: string; tpl: ContractTemplate; onSaved: () => void }) {
+type Message = { ok: boolean; text: string } | null;
+
+function TemplateEditor({ centreId, tpl, msg, setMsg, onSaved }: {
+  centreId: string;
+  tpl: ContractTemplate;
+  msg: Message;
+  setMsg: (m: Message) => void;
+  onSaved: () => void;
+}) {
   const { t } = useTranslation();
   const [title, setTitle] = useState(tpl.title);
   const [body, setBody] = useState(tpl.body);
   const [sel, setSel] = useState<{ start: number; end: number }>({ start: tpl.body.length, end: tpl.body.length });
   const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
   const changed = title !== tpl.title || body !== tpl.body;
 
@@ -97,11 +104,13 @@ function TemplateEditor({ centreId, tpl, onSaved }: { centreId: string; tpl: Con
 export default function ContractTemplateScreen() {
   const { t } = useTranslation();
   const { centreId } = useActive();
+  // kept here: the editor is mounted anew with the saved text, the confirmation has to survive that
+  const [msg, setMsg] = useState<Message>(null);
   const state = useAsync(() => getContractTemplate(centreId!), [centreId], !!centreId);
   return (
     <Screen testID="contract-template-screen">
       <Stack.Screen options={{ headerShown: true, title: t('contracts.template') }} />
-      <AsyncView state={state}>{(tpl) => <TemplateEditor key={`${tpl.updated_at}-${tpl.is_default}`} centreId={centreId!} tpl={tpl} onSaved={() => void state.reload()} />}</AsyncView>
+      <AsyncView state={state}>{(tpl) => <TemplateEditor key={`${tpl.updated_at}-${tpl.is_default}`} centreId={centreId!} tpl={tpl} msg={msg} setMsg={setMsg} onSaved={() => void state.reload()} />}</AsyncView>
     </Screen>
   );
 }
