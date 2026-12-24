@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import React from 'react';
 
+import { retakeCandidates, retakeModules, type ExamStudent } from '@/api/centreExams';
 import { formatModuleMax, formatPass, incompleteRows, lowModules } from '@/api/teacher';
 import { ExamResultsEditor } from '@/features/teacher/ExamResultsEditor';
 import { GradingPanel } from '@/features/teacher/GradingPanel';
@@ -26,6 +27,12 @@ describe('GradingPanel', () => {
   });
 });
 
+const student = (id: string, full_name: string, more: Partial<ExamStudent> = {}): ExamStudent => ({
+  student_id: id, full_name, enrolment_status: 'active', modules: ['lesen', 'horen', 'schreiben', 'sprechen'], attempt: 1, scores: null, has_result: false,
+  passed: null, carried: [], failed_modules: [], next: null, next_exam_id: null, ...more,
+});
+const max25 = { lesen: 25, horen: 25, schreiben: 25, sprechen: 25 };
+
 describe('module flags', () => {
   it('flags modules under 60 %', () => {
     expect(lowModules({ lesen: 20, horen: 14, schreiben: 15, sprechen: null }, 25)).toEqual(['horen']);
@@ -34,7 +41,7 @@ describe('module flags', () => {
 
   it('ExamResultsEditor shows a <60% flag while typing and saves complete rows only', async () => {
     const onSave = jest.fn().mockResolvedValue(undefined);
-    await renderWithProviders(<ExamResultsEditor students={[{ id: 'a', full_name: 'Amina' }, { id: 'b', full_name: 'Boris' }]} initial={{}} maxPerModule={25} onSave={onSave} />);
+    await renderWithProviders(<ExamResultsEditor students={[student('a', 'Amina'), student('b', 'Boris')]} moduleMax={max25} moduleMin={60} onSave={onSave} />);
     await fireEvent.changeText(screen.getByTestId('exam-a-lesen'), '20');
     await fireEvent.changeText(screen.getByTestId('exam-a-schreiben'), '12');
     expect(screen.getByTestId('exam-incomplete')).toHaveTextContent(/Amina/);
@@ -53,7 +60,7 @@ describe('module flags', () => {
   it('ExamResultsEditor uses the maximum of each module (telc)', async () => {
     const onSave = jest.fn().mockResolvedValue(undefined);
     await renderWithProviders(
-      <ExamResultsEditor students={[{ id: 'a', full_name: 'Amina' }]} initial={{}} maxPerModule={105} format="telc" moduleMax={{ lesen: 105, horen: 75, schreiben: 45, sprechen: 75 }} onSave={onSave} />,
+      <ExamResultsEditor students={[student('a', 'Amina')]} format="telc" moduleMax={{ lesen: 105, horen: 75, schreiben: 45, sprechen: 75 }} onSave={onSave} />,
     );
     expect(screen.getByTestId('exam-head-lesen')).toHaveTextContent(/Sprachbausteine.*105/);
     await fireEvent.changeText(screen.getByTestId('exam-a-lesen'), '90');
@@ -62,6 +69,40 @@ describe('module flags', () => {
     await fireEvent.changeText(screen.getByTestId('exam-a-sprechen'), '60');
     expect(screen.getByTestId('exam-invalid')).toHaveTextContent(/Schreiben/);
     expect(screen.getByTestId('exam-save')).toBeDisabled();
+  });
+});
+
+describe('retakes', () => {
+  const failed = student('a', 'Amina', { attempt: 2, modules: ['schreiben'], scores: { lesen: 20, horen: 18, sprechen: 19 } });
+
+  it('asks only for the open module and shows the points carried over', async () => {
+    const onSave = jest.fn().mockResolvedValue(undefined);
+    await renderWithProviders(<ExamResultsEditor students={[failed]} moduleMax={max25} moduleMin={60} onSave={onSave} />);
+    expect(screen.queryByTestId('exam-a-lesen')).toBeNull();
+    expect(screen.getByTestId('exam-carried-a-lesen')).toHaveTextContent(/20/);
+    await fireEvent.changeText(screen.getByTestId('exam-a-schreiben'), '16');
+    await fireEvent.press(screen.getByTestId('exam-save'));
+    await waitFor(() => expect(onSave).toHaveBeenCalledWith([{ student_id: 'a', schreiben: 16 }]));
+  });
+
+  it('shows results without entry when the right is missing, and closes a result with a later attempt', async () => {
+    const done = student('b', 'Boris', { scores: { lesen: 20, horen: 20, schreiben: 5, sprechen: 20 }, has_result: true, passed: false, failed_modules: ['schreiben'], next: 'planned' });
+    const view = await renderWithProviders(<ExamResultsEditor readOnly students={[failed]} moduleMax={max25} onSave={jest.fn()} />);
+    expect(screen.queryByTestId('exam-save')).toBeNull();
+    expect(screen.getByTestId('exam-a-schreiben')).toBeDisabled();
+    await view.unmount();
+    await renderWithProviders(<ExamResultsEditor students={[done]} moduleMax={max25} onSave={jest.fn()} />);
+    expect(screen.getByTestId('exam-b-schreiben')).toBeDisabled();
+  });
+
+  it('offers a retake to failed and absent students with the right modules', () => {
+    const f = student('a', 'A', { next: 'retake', failed_modules: ['horen'] });
+    const m = student('b', 'B', { next: 'missed' });
+    expect(retakeCandidates([f, m, student('c', 'C', { next: 'no_retake_left' })]).map((s) => s.student_id)).toEqual(['a', 'b']);
+    const all = ['lesen', 'horen', 'schreiben', 'sprechen'] as const;
+    expect(retakeModules(f, 'failed_modules', all)).toEqual(['horen']);
+    expect(retakeModules(f, 'whole_exam', all)).toHaveLength(4);
+    expect(retakeModules(m, 'failed_modules', all)).toHaveLength(4);
   });
 });
 

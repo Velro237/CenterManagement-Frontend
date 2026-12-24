@@ -43,7 +43,7 @@ export async function getStudentIdentity(centreId: string, studentId: string): P
 
 export async function getStudentEnrolments(centreId: string, studentId: string) {
   return unwrap(await supabase.from('enrolments')
-    .select('id, status, enrolled_at, class:classes(id, name, level:levels(code, language, level_key))')
+    .select('id, status, enrolled_at, class:classes(id, name, start_date, end_date, level:levels(code, language, level_key))')
     .eq('student_id', studentId).eq('centre_id', centreId).is('deleted_at', null).order('enrolled_at', { ascending: false }));
 }
 

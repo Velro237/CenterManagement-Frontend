@@ -1,17 +1,19 @@
 import { Stack } from 'expo-router';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Card, Checkbox, HelperText, List, SegmentedButtons, Switch, Text, TextInput } from 'react-native-paper';
+import { StyleSheet } from 'react-native';
+import { Button, Card, Checkbox, HelperText, List, RadioButton, SegmentedButtons, Text, TextInput } from 'react-native-paper';
 
+import type { RetakeScope } from '@/api/centreExams';
 import { centrePassRule, setGradingScale, setPassRule, type CentrePassRule } from '@/api/grades';
 import { EXAM_FORMATS, formatModuleMax, type ExamFormat } from '@/api/teacher';
 import { useActive } from '@/auth/AuthProvider';
-import { AsyncView, Row, Screen, SectionTitle } from '@/components/ui';
+import { AsyncView, Screen, SectionTitle } from '@/components/ui';
 import { ruleText } from '@/features/results/ruleText';
 import { errorText } from '@/lib/errors';
 import { useAsync } from '@/lib/useAsync';
 
-/** Owner: when does a student pass a level? Overall average and (optionally) a minimum in each of the four modules. */
+/** Owner: when does a student pass a level (every module or the average), and what is repeated after a failed exam? */
 export default function PassRuleScreen() {
   const { t } = useTranslation();
   const { centreId } = useActive();
@@ -36,6 +38,8 @@ function Editor({ data, centreId, onSaved }: { data: CentrePassRule; centreId: s
   const [mark, setMark] = useState(String(data.pass_mark));
   const [useModules, setUseModules] = useState(data.module_min_pct > 0);
   const [min, setMin] = useState(String(data.module_min_pct > 0 ? data.module_min_pct : 60));
+  const [scope, setScope] = useState<RetakeScope>(data.retake_scope);
+  const [retakes, setRetakes] = useState(String(data.max_retakes));
   const [applyPlans, setApplyPlans] = useState(false);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
@@ -44,7 +48,10 @@ function Editor({ data, centreId, onSaved }: { data: CentrePassRule; centreId: s
   const minN = useModules ? Number(min) : 0;
   const markOk = Number.isInteger(markN) && markN >= 1 && markN <= 100;
   const minOk = !useModules || (Number.isInteger(minN) && minN >= 1 && minN <= 100);
-  const changed = markN !== data.pass_mark || minN !== data.module_min_pct || applyPlans;
+  const retakesN = Number(retakes);
+  const retakesOk = retakes !== '' && Number.isInteger(retakesN) && retakesN >= 0 && retakesN <= 10;
+  const ruleChanged = markN !== data.pass_mark || minN !== data.module_min_pct;
+  const changed = ruleChanged || scope !== data.retake_scope || retakesN !== data.max_retakes || applyPlans;
   const differing = data.plans.filter((p) => p.pass_mark !== markN || p.module_min_pct !== minN);
 
   return (
@@ -52,6 +59,14 @@ function Editor({ data, centreId, onSaved }: { data: CentrePassRule; centreId: s
       <Text variant="bodyMedium">{t('passrule.intro')}</Text>
       <Card mode="outlined">
         <Card.Content style={{ gap: 8 }}>
+          <RadioButton.Group value={useModules ? 'modules' : 'average'} onValueChange={(v) => data.can_edit && setUseModules(v === 'modules')}>
+            {(['modules', 'average'] as const).map((v) => (
+              <React.Fragment key={v}>
+                <RadioButton.Item mode="android" position="leading" labelStyle={styles.radio} label={t(`passrule.mode_${v}`)} value={v} disabled={!data.can_edit} testID={`passrule-mode-${v}`} />
+                <HelperText type="info">{t(`passrule.mode_${v}_hint`)}</HelperText>
+              </React.Fragment>
+            ))}
+          </RadioButton.Group>
           <TextInput
             mode="outlined"
             keyboardType="number-pad"
@@ -64,10 +79,6 @@ function Editor({ data, centreId, onSaved }: { data: CentrePassRule; centreId: s
             testID="passrule-mark"
           />
           <HelperText type={markOk ? 'info' : 'error'}>{markOk ? t('passrule.pass_mark_hint') : t('passrule.range')}</HelperText>
-          <Row style={{ alignItems: 'center', justifyContent: 'space-between' }}>
-            <Text style={{ flex: 1 }}>{t('passrule.use_modules')}</Text>
-            <Switch value={useModules} onValueChange={setUseModules} disabled={!data.can_edit} testID="passrule-use-modules" />
-          </Row>
           {useModules ? (
             <>
               <TextInput
@@ -100,6 +111,32 @@ function Editor({ data, centreId, onSaved }: { data: CentrePassRule; centreId: s
         </Card>
       ) : null}
 
+      <SectionTitle>{t('passrule.retake_title')}</SectionTitle>
+      <Card mode="outlined">
+        <Card.Content style={{ gap: 8 }}>
+          <RadioButton.Group value={scope} onValueChange={(v) => data.can_edit && setScope(v as RetakeScope)}>
+            {(['failed_modules', 'whole_exam'] as const).map((v) => (
+              <React.Fragment key={v}>
+                <RadioButton.Item mode="android" position="leading" labelStyle={styles.radio} label={t(`passrule.scope_${v}`)} value={v} disabled={!data.can_edit} testID={`passrule-scope-${v}`} />
+                <HelperText type="info">{t(`exams.scope_hint.${v}`)}</HelperText>
+              </React.Fragment>
+            ))}
+          </RadioButton.Group>
+          <TextInput
+            mode="outlined"
+            keyboardType="number-pad"
+            label={t('passrule.max_retakes')}
+            value={retakes}
+            onChangeText={(v) => setRetakes(v.replace(/\D/g, ''))}
+            editable={data.can_edit}
+            error={!retakesOk}
+            testID="passrule-max-retakes"
+          />
+          <HelperText type={retakesOk ? 'info' : 'error'}>{t(retakesOk ? 'passrule.max_retakes_hint' : 'passrule.max_retakes_range')}</HelperText>
+          <HelperText type="info">{t('passrule.certificate_hint')}</HelperText>
+        </Card.Content>
+      </Card>
+
       {data.plans_enabled && data.plans.length ? (
         <>
           <SectionTitle>{t('passrule.plans_title')}</SectionTitle>
@@ -128,14 +165,14 @@ function Editor({ data, centreId, onSaved }: { data: CentrePassRule; centreId: s
         <Button
           mode="contained"
           icon="content-save"
-          disabled={!markOk || !minOk || !changed || busy}
+          disabled={!markOk || !minOk || !retakesOk || !changed || busy}
           loading={busy}
           testID="passrule-save"
           onPress={async () => {
             setBusy(true);
             setError(null);
             try {
-              await setPassRule(centreId, markN, minN, applyPlans);
+              await setPassRule(centreId, { passMark: markN, moduleMin: minN, retakeScope: scope, maxRetakes: retakesN }, applyPlans);
               setMsg(t('passrule.saved'));
               onSaved();
             } catch (e) {
@@ -236,3 +273,7 @@ function ScaleEditor({ data, centreId, onSaved }: { data: CentrePassRule; centre
     </>
   );
 }
+
+const styles = StyleSheet.create({
+  radio: { textAlign: 'left', fontWeight: '700' },
+});

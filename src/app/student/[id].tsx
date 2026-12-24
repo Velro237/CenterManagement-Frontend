@@ -14,6 +14,7 @@ import { DocumentsSection } from '@/features/students/DocumentsSection';
 import type { FileTab } from '@/features/students/StudentFile';
 import { useStudentStrings } from '@/i18n/student';
 import { formatDate } from '@/lib/format';
+import { enrolmentPhase } from '@/lib/filters';
 import { levelLabel } from '@/lib/levels';
 import { useAsync, useReloadOnReturn } from '@/lib/useAsync';
 import { palette, spacing } from '@/theme';
@@ -72,7 +73,7 @@ function StudentDetail({ id, centreId, initialTab, staff }: { id: string; centre
                   <List.Item
                     key={e.id}
                     title={`${levelLabel(t, e.class?.level)} · ${e.class?.name ?? ''}`}
-                    description={`${t(`students.enrolment_status.${e.status}`, { defaultValue: e.status })} · ${formatDate(e.enrolled_at)}`}
+                    description={`${t(`students.enrolment_status.${enrolmentPhase(e.status, e.class?.start_date, e.class?.end_date)}`, { defaultValue: e.status })} · ${formatDate(e.enrolled_at)}`}
                     left={(p) => <List.Icon {...p} icon="google-classroom" />}
                     onPress={() => e.class && router.push(`/class/${e.class.id}`)}
                   />

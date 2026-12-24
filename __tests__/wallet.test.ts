@@ -1,6 +1,9 @@
 import fr from '@/i18n/locales/fr.json';
 import en from '@/i18n/locales/en.json';
 import de from '@/i18n/locales/de.json';
+import frOffice from '@/i18n/locales/office/fr.json';
+import enOffice from '@/i18n/locales/office/en.json';
+import deOffice from '@/i18n/locales/office/de.json';
 import { payoutErrorKey, payoutFee, validatePayout } from '@/api/wallet';
 import { guessOperator, isCmMobile } from '@/features/wallet/PayoutDialog';
 import { maskPhone } from '@/app/wallet';
@@ -39,10 +42,11 @@ describe('payouts', () => {
   it('every wallet, payfees and payroll key exists in FR, EN and DE', () => {
     const flat = (o: Record<string, unknown>, p = ''): string[] =>
       Object.entries(o).flatMap(([k, v]) => (v && typeof v === 'object' ? flat(v as Record<string, unknown>, `${p}${k}.`) : [`${p}${k}`]));
+    const all = [{ ...fr, ...frOffice }, { ...en, ...enOffice }, { ...de, ...deOffice }] as unknown as Record<string, Record<string, unknown>>[];
     for (const ns of ['wallet', 'payfees', 'payroll'] as const) {
-      const keys = flat((fr as Record<string, Record<string, unknown>>)[ns]).sort();
-      expect(flat((en as Record<string, Record<string, unknown>>)[ns]).sort()).toEqual(keys);
-      expect(flat((de as Record<string, Record<string, unknown>>)[ns]).sort()).toEqual(keys);
+      const keys = flat(all[0][ns]).sort();
+      expect(flat(all[1][ns]).sort()).toEqual(keys);
+      expect(flat(all[2][ns]).sort()).toEqual(keys);
     }
   });
 });

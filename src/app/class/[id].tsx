@@ -20,10 +20,12 @@ import { SubstituteDialog } from '@/features/scheduling/SubstituteDialog';
 import { PassRuleDialog } from '@/features/results/PassRuleDialog';
 import { ruleText } from '@/features/results/ruleText';
 import { useRight } from '@/features/staff/useRights';
+import { CourseStatusChip } from '@/features/classes/CourseStatusChip';
 import { AsyncView, EmptyState, Row, Screen } from '@/components/ui';
 import { formatDate, formatDateTime, formatTime, formatXAF, isoDate } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
 import { levelLabel, withLevel } from '@/lib/levels';
+import { enrolmentPhase } from '@/lib/filters';
 import { errorText } from '@/lib/errors';
 
 export default function ClassDetailScreen() {
@@ -43,6 +45,8 @@ export default function ClassDetailScreen() {
   const isStaff = role === 'owner' || role === 'front_desk';
   const scheduleRight = useRight('schedule');
   const canSchedule = isStaff && scheduleRight;
+  // teachers, substitutes and tutors are assigned by the owner / branch manager only
+  const canAssign = role === 'owner';
   const canTeach = role === 'teacher' || role === 'owner';
   const gradeRight = useRight('grades');
   const canGrade = canTeach || (role === 'front_desk' && gradeRight);
@@ -88,6 +92,8 @@ export default function ClassDetailScreen() {
           <Card mode="outlined">
             <Card.Title
               title={withLevel(levelLabel(t, c.level), c.name)}
+              right={() => <CourseStatusChip start={c.start_date} end={c.end_date} testID="class-status" />}
+              rightStyle={{ marginRight: 12 }}
               subtitle={`${c.teacher?.full_name ?? '–'} · ${c.room ?? ''} · ${formatSchedule(c.schedule)}`}
             />
             <Card.Content>
@@ -141,7 +147,7 @@ export default function ClassDetailScreen() {
                   {t('sched.change_title')}
                 </Button>
               ) : null}
-              {canSchedule ? (
+              {canAssign ? (
                 <Button icon="account-clock" testID="open-substitute" onPress={() => setSubOpen(true)}>
                   {t('substitute.button')}
                 </Button>
@@ -169,9 +175,9 @@ export default function ClassDetailScreen() {
         <ClassTeamPanel cls={cls.data} version={teamVersion} onChanged={() => { void cls.reload(); void sessions.reload(); }} />
       ) : null}
       {isStaff && cls.data ? <ClassPriceCard key={`${cls.data.price_course}-${cls.data.price_book}`} cls={cls.data} canEdit={role === 'owner'} onSaved={cls.reload} /> : null}
-      {id && useTutors && (isStaff || canTeach) ? <TutorsSection classId={id} canAssign={isStaff} onChanged={() => { setTeamVersion((n) => n + 1); void sessions.reload(); }} /> : null}
+      {id && useTutors && (isStaff || canTeach) ? <TutorsSection classId={id} canAssign={canAssign} onChanged={() => { setTeamVersion((n) => n + 1); void sessions.reload(); }} /> : null}
       {id && useReps && (isStaff || role === 'teacher') ? <ClassRepsSection classId={id} /> : null}
-      {id && assessOn && (isStaff || canTeach || role === 'tutor') ? <AssessmentsSection classId={id} canManage={canGrade} /> : null}
+      {id && assessOn && (isStaff || canTeach || role === 'tutor') ? <AssessmentsSection classId={id} canManage={canSchedule || canTeach} /> : null}
       <SegmentedButtons
         value={view}
         onValueChange={(v) => setView(v as typeof view)}
@@ -186,7 +192,7 @@ export default function ClassDetailScreen() {
           {(rows) => (
             <>
               {rows.length === 0 ? <EmptyState title={t('sessions.none')} /> : null}
-              {(isStaff || canTeach) && rows.length === 0 ? (
+              {(canSchedule || canTeach) && rows.length === 0 ? (
                 <Button
                   mode="outlined"
                   icon="calendar-sync"
@@ -274,7 +280,7 @@ export default function ClassDetailScreen() {
                   description={(() => {
                     const pc = pass.data?.find((x) => x.enrolment_id === e.id);
                     return [
-                      t(`enrolment.status.${e.status}`),
+                      t(`students.enrolment_status.${enrolmentPhase(e.status, cls.data?.start_date, cls.data?.end_date)}`),
                       pc && !pc.no_grades ? passSummary(pc, moduleShort) : null,
                       pc && e.status !== 'passed' && !pc.no_grades ? (pc.ok ? t('pass.ok_short') : t('pass.not_ok_short')) : null,
                     ]
@@ -293,7 +299,7 @@ export default function ClassDetailScreen() {
                     );
                   }}
                   right={() =>
-                    isStaff || canTeach ? (
+                    canGrade ? (
                       <Button
                         compact
                         icon={e.status === 'passed' ? 'undo' : 'check'}
@@ -394,7 +400,7 @@ export default function ClassDetailScreen() {
           }}
         />
       ) : null}
-      {cls.data && canSchedule ? (
+      {cls.data && canAssign ? (
         <SubstituteDialog
           classId={cls.data.id}
           visible={subOpen}

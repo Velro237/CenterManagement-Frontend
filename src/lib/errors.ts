@@ -41,6 +41,21 @@ const GENERIC: [RegExp, string][] = [
   [/^register the person as a student first$/i, 'errors.intake_student_first'],
   [/^request already closed$/i, 'errors.intake_done'],
   [/^course has ended$/i, 'errors.intake_ended'],
+  [/^owner only: (classes|teachers)$/i, 'errors.owner_classes'],
+  [/^owner only: prices$/i, 'errors.forbidden'],
+  [/^exam not held yet$/i, 'errors.exam_not_held'],
+  [/^exam_room_busy/i, 'errors.exam_room_busy'],
+  [/^exam before course start$/i, 'errors.exam_before_start'],
+  [/^exam has results$/i, 'errors.exam_has_results'],
+  [/^end must be after start$/i, 'errors.end_after_start'],
+  [/^retake before the exam$/i, 'errors.retake_before'],
+  [/^retake already planned/i, 'errors.retake_planned'],
+  [/^no retake left/i, 'errors.retake_none_left'],
+  [/^already passed/i, 'errors.already_passed'],
+  [/^no student for this retake$/i, 'errors.retake_no_student'],
+  [/^student not in this (retake|course)$/i, 'errors.exam_not_candidate'],
+  [/^later attempt planned/i, 'errors.exam_later_attempt'],
+  [/^certificate_not_eligible/i, 'errors.certificate_not_eligible'],
   [/^pass_rule/i, 'errors.pass_rule'],
   [/^language \S+ still has levels$/i, 'errors.language_in_use'],
   [/^language \S+ is not taught by this centre$/i, 'errors.language_not_offered'],
@@ -102,5 +117,6 @@ export function errorText(t: TFunction, e: unknown): string {
   const admin = adminErrorKey(msg);
   if (admin) return t(admin);
   const key = errorKey(msg);
-  return key ? t(key) : msg;
+  // messages such as "exam_room_busy: Final" name what is concerned after the colon
+  return key ? t(key, { detail: msg.split(': ').slice(1).join(': ') }) : msg;
 }

@@ -191,7 +191,11 @@ export interface CentreExamRow {
   level_key?: string | null;
   date: string;
   start_time: string | null;
+  end_time?: string | null;
+  room_id?: string | null;
   room: string | null;
+  /** first exam of the chain when this is a retake */
+  retake_of?: string | null;
   max_points_per_module: number;
   /** goethe (standard) / telc / osd; filled from the centre settings when left out */
   format?: ExamFormat | null;
@@ -200,6 +204,7 @@ export interface CentreExamRow {
   class?: { name: string } | null;
 }
 
+export const EXAM_TYPES = ['partial', 'end_of_level', 'mock', 'placement'] as const;
 export const EXAM_MODULES = ['lesen', 'horen', 'schreiben', 'sprechen'] as const;
 export type ExamModule = (typeof EXAM_MODULES)[number];
 export type ModuleMax = Record<ExamModule, number>;
@@ -243,50 +248,26 @@ export async function listCentreExams(centreId: string): Promise<CentreExamRow[]
   return unwrap(await supabase.from('centre_exams').select('*, class:classes(name)').eq('centre_id', centreId).order('date', { ascending: false })) as unknown as CentreExamRow[];
 }
 
-export async function createCentreExam(e: Omit<CentreExamRow, 'id' | 'class' | 'max_points_per_module'> & { max_points_per_module?: number }) {
-  return unwrap(await supabase.from('centre_exams').insert(e as never).select('id').single()) as { id: string };
-}
-
-export interface ExamResultFlags {
-  id: string;
-  student_id: string;
-  lesen: number | null;
-  horen: number | null;
-  schreiben: number | null;
-  sprechen: number | null;
-  total: number;
-  total_pct: number | null;
-  passed: boolean | null;
-  low_modules: string[];
-  max_points_per_module: number;
-  module_max?: ModuleMax | null;
-}
-
-export async function getExamWithResults(examId: string) {
-  const exam = unwrap(await supabase.from('centre_exams').select('*, class:classes(name)').eq('id', examId).single()) as unknown as CentreExamRow;
-  const [results, enr] = await Promise.all([
-    supabase.from('exam_results_flags').select('id, student_id, lesen, horen, schreiben, sprechen, total, total_pct, passed, low_modules, max_points_per_module, module_max').eq('centre_exam_id', examId),
-    exam.class_id ? supabase.from('enrolments').select('student:profiles(id, full_name)').eq('class_id', exam.class_id) : Promise.resolve({ data: [], error: null }),
-  ]);
-  const res = unwrap(results) as unknown as ExamResultFlags[];
-  const students = (unwrap(enr) as unknown as { student: { id: string; full_name: string } }[]).map((e) => e.student).sort((a, b) => a.full_name.localeCompare(b.full_name));
-  return { exam, results: res, students };
-}
-
-export async function saveExamResults(examId: string, rows: { student_id: string; lesen: number | null; horen: number | null; schreiben: number | null; sprechen: number | null }[]) {
+export async function saveExamResults(examId: string, rows: ({ student_id: string } & Partial<Record<ExamModule, number | null>>)[]) {
   return unwrap(await supabase.rpc('save_exam_results', { p_exam: examId, p_rows: rows as never })) as number;
 }
 
-/** Client-side mirror of the <60 % flags of exam_results_flags (live while typing); max per module or one for all. */
-export function lowModules(r: { lesen: number | null; horen: number | null; schreiben: number | null; sprechen: number | null }, max: number | ModuleMax, threshold = 60): string[] {
+/** Modules below the minimum of the pass rule (live while typing); max per module or one for all. */
+export function lowModules(r: Partial<ScoreRow>, max: number | ModuleMax, threshold = 60): ExamModule[] {
   const mx = (m: ExamModule) => (typeof max === 'number' ? max : max[m]);
   return EXAM_MODULES.filter((m) => r[m] != null && mx(m) > 0 && (100 * (r[m] as number)) / mx(m) < threshold);
 }
 
-/** Students whose row has one to three scores (all four or none may be saved). */
-export function incompleteRows<T extends { student_id: string } & Partial<ScoreRow>>(rows: T[]): string[] {
-  return rows.filter((r) => {
-    const n = EXAM_MODULES.filter((m) => r[m] != null).length;
-    return n > 0 && n < 4;
-  }).map((r) => r.student_id);
+/** Students whose row is only partly filled (all modules to sit or none may be saved); a retake can have fewer than four modules. */
+export function incompleteRows(
+  rows: ({ student_id: string } & Partial<ScoreRow>)[],
+  modulesOf: (studentId: string) => readonly ExamModule[] = () => EXAM_MODULES,
+): string[] {
+  return rows
+    .filter((r) => {
+      const mods = modulesOf(r.student_id);
+      const filled = mods.filter((m) => r[m] != null).length;
+      return filled > 0 && filled < mods.length;
+    })
+    .map((r) => r.student_id);
 }

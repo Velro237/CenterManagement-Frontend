@@ -16,7 +16,6 @@ import { isoDate, isIsoDate } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
 import { levelLabel } from '@/lib/levels';
 import { errorText } from '@/lib/errors';
-import { useRight } from '@/features/staff/useRights';
 import { DateInput } from '@/components/DateInput';
 import { CohortPriceFields } from './CohortPrice';
 
@@ -39,12 +38,11 @@ type Props = {
 export default function ClassForm({ intake, initialLevel, initialStart, initialTime, initialEndTime, initialRoom, initialTeacher, fixedLevel, onSaved, onCancel }: Props) {
   const { t } = useTranslation();
   const { centreId, role } = useActive();
-  const scheduleRight = useRight('schedule');
   const levels = useAsync(() => listLevels(centreId!), [centreId], !!centreId && !fixedLevel);
   // German levels A1–C2 are always offered: add missing ones once (older centres), then reload
   const ensured = useRef(false);
   useEffect(() => {
-    if (!centreId || !levels.data || ensured.current || (role !== 'owner' && role !== 'front_desk')) return;
+    if (!centreId || !levels.data || ensured.current || role !== 'owner') return;
     const have = new Set(levels.data.filter((l) => l.language === 'de').map((l) => l.level_key));
     if (CEFR_KEYS.every((k) => have.has(k))) return;
     ensured.current = true;
@@ -91,7 +89,7 @@ export default function ClassForm({ intake, initialLevel, initialStart, initialT
   // two times on the same day that overlap (or the same time twice) are one booking too many
   const overlap = slots.some((a, i) => slots.some((b, j) => j > i && a.weekday === b.weekday && a.start < b.end && b.start < a.end));
   const valid =
-    centreId && pickedLevel && (intake ? role === 'owner' : role === 'owner' || (role === 'front_desk' && scheduleRight)) &&
+    centreId && pickedLevel && role === 'owner' &&
     (intake || f.name.trim()) &&
     isIsoDate(f.start_date) &&
     (intake && !f.end_date ? true : isIsoDate(f.end_date) && f.end_date >= f.start_date) &&
@@ -276,7 +274,7 @@ export default function ClassForm({ intake, initialLevel, initialStart, initialT
           expected={f.capacity && Number.isInteger(Number(f.capacity)) ? Number(f.capacity) : null}
           value={f.room_id}
           onChange={(v) => setF((x) => ({ ...x, room_id: v }))}
-          canManage={role === 'owner' || role === 'front_desk'}
+          canManage={role === 'owner'}
         />
       ) : null}
       {centreId ? (

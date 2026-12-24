@@ -1,6 +1,7 @@
 /** Grade sheet per course (four modules per exam) and the centre pass rule set by the owner. */
 import { supabase } from '@/lib/supabase';
 import { unwrap } from '@/lib/useAsync';
+import type { RetakeScope } from './centreExams';
 import type { ExamFormat } from './teacher';
 import { MODULES, type ModuleKey, type PassCheck } from './teaching';
 
@@ -121,6 +122,9 @@ export interface CentrePassRule {
   pass_mark: number;
   /** 0 = no minimum per module */
   module_min_pct: number;
+  /** what a student repeats after a failed exam */
+  retake_scope: RetakeScope;
+  max_retakes: number;
   /** points per module for new exams (default 60) */
   grade_scale: number;
   exam_format: ExamFormat;
@@ -131,9 +135,21 @@ export interface CentrePassRule {
 export async function centrePassRule(centreId: string): Promise<CentrePassRule> {
   return unwrap(await supabase.rpc('centre_pass_rule', { p_centre: centreId })) as unknown as CentrePassRule;
 }
-export async function setPassRule(centreId: string, passMark: number, moduleMin: number, applyToPlans = false): Promise<CentrePassRule> {
+/** moduleMin 0 = average rule (no minimum per module) */
+export async function setPassRule(
+  centreId: string,
+  rule: { passMark: number; moduleMin: number; retakeScope: RetakeScope; maxRetakes: number },
+  applyToPlans = false,
+): Promise<CentrePassRule> {
   return unwrap(
-    await supabase.rpc('set_pass_rule', { p_centre: centreId, p_pass_mark: passMark, p_module_min: moduleMin, p_apply_to_plans: applyToPlans }),
+    await supabase.rpc('set_pass_rule', {
+      p_centre: centreId,
+      p_pass_mark: rule.passMark,
+      p_module_min: rule.moduleMin,
+      p_apply_to_plans: applyToPlans,
+      p_retake_scope: rule.retakeScope,
+      p_max_retakes: rule.maxRetakes,
+    }),
   ) as unknown as CentrePassRule;
 }
 

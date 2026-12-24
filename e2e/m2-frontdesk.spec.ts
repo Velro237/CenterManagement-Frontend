@@ -52,6 +52,7 @@ test('owner sees the dashboard and overdue list with WhatsApp reminders', async 
   await expect(page.getByTestId('stat-income')).toBeVisible();
   await expect(page.getByTestId('stat-income')).toContainText('FCFA');
   await page.getByTestId('tab-finance').click();
+  await page.getByTestId('finance-overdue').click(); // the owner starts with the overview
   await expect(page.getByTestId('overdue-row').first()).toBeVisible();
   const href = await page.getByTestId('whatsapp-remind').first().isVisible();
   expect(href).toBe(true);

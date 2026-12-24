@@ -40,6 +40,8 @@ test('grading scale by the owner, partial exam results by the teacher', async ({
   await page.getByTestId(`exam-class-opt-${cls.id}`).click();
   await page.getByTestId('exam-type-partial').click();
   await expect(page.getByTestId('exam-max')).toHaveValue('60');
+  // results can only be entered from the exam day on
+  await page.getByTestId('exam-date').fill(new Date().toLocaleDateString('fr-FR').replaceAll('/', '-'));
   await page.getByTestId('exam-create').click();
   await expect(page.getByTestId('exam-results-editor')).toBeVisible();
   await expect(page.getByTestId('exam-head-lesen')).toContainText('/60');

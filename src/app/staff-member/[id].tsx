@@ -10,6 +10,7 @@ import { payslipPdf } from '@/api/polish';
 import { absenceCover, employmentPayload, getStaffDetail, setStaffEmployment, type StaffDetail, type StaffSession } from '@/api/staff';
 import { useActive, useAuth, useFeature } from '@/auth/AuthProvider';
 import { AsyncView, Panel, Screen, StatCard, StatGrid, StatusChip } from '@/components/ui';
+import { CourseStatusChip } from '@/features/classes/CourseStatusChip';
 import { AvatarPicker } from '@/features/profile/AvatarPicker';
 import { EmploymentForm, type EmploymentFields, employmentFields } from '@/features/staff/EmploymentForm';
 import { slotsText } from '@/features/scheduling/ConflictDialog';
@@ -310,7 +311,7 @@ function StaffFile({ d, reload }: { d: StaffDetail; reload: () => void }) {
                 title={c.name}
                 description={`${t(`staff.as_role.${c.as_role}`)} · ${t('staff.students_count', { count: c.students })} · ${formatDate(c.start_date)} → ${formatDate(c.end_date)}${c.room ? ` · ${c.room}` : ''}`}
                 left={(p) => <List.Icon {...p} icon="google-classroom" />}
-                right={() => <StatusChip label={t(`staff.class_status.${c.status}`, { defaultValue: c.status })} color={c.status === 'active' ? palette.success : palette.muted} />}
+                right={() => <CourseStatusChip start={c.start_date} end={c.end_date} />}
                 onPress={() => router.push(`/class/${c.id}`)}
               />
             ))
