@@ -54,7 +54,7 @@ test('A: rooms and teachers that are taken cannot be chosen; outside the agreed 
     expect(logged[0].reason).toBe('Cours intensif');
   } finally {
     await cleanup();
-    await adminRest(`memberships?profile_id=eq.${prof.id}`, { method: 'PATCH', body: { status: 'suspended' }, prefer: 'return=minimal' });
+    await adminRest(`memberships?profile_id=eq.${prof.id}`, { method: 'PATCH', body: { deleted_at: new Date().toISOString() }, prefer: 'return=minimal' });
   }
 });
 
