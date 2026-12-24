@@ -1,8 +1,8 @@
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
-import { Button, Card, Chip, HelperText, List, Switch, Text, TextInput } from 'react-native-paper';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { Button, Card, Chip, HelperText, Icon, List, Switch, Text, TextInput } from 'react-native-paper';
 
 import {
   type AdminPlan,
@@ -25,11 +25,15 @@ import {
   TERM_COLORS,
   termState,
 } from '@/api/plans';
-import { AsyncView, Row, Screen, SectionTitle, StatusChip } from '@/components/ui';
+import { MODULE_KEYS } from '@/api/centreConfig';
+import { ChipFilter, countActive, FilterBar, TabChips } from '@/components/filters';
+import { AsyncView, Panel, Row, Screen, StatusChip } from '@/components/ui';
 import { Picker } from '@/features/common/Picker';
 import { useAction } from '@/features/platform/useAction';
 import { formatDate, formatXAF, isIsoDate } from '@/lib/format';
+import { matchesSearch } from '@/lib/filters';
 import { useAsync } from '@/lib/useAsync';
+import { palette } from '@/theme';
 import { DateInput } from '@/components/DateInput';
 
 
@@ -49,14 +53,72 @@ function FeatureChips({ value, onToggle, prefix }: { value: FeatureMap; onToggle
 type LimitForm = Record<PlanLimit, string>;
 const limitForm = (l: LimitMap | null | undefined): LimitForm => Object.fromEntries(LIMIT_KEYS.map((k) => [k, l?.[k] != null ? String(l[k]) : ''])) as LimitForm;
 
-/** Edit an existing plan, or create one when `p` is null. */
-function PlanCard({ p, others, onSaved }: { p: AdminPlan | null; others: AdminPlan[]; onSaved: () => void }) {
+/** on → off → left as it is; shown with words, not only with a symbol. */
+function TriChips<K extends string>({ keys, value, label, onChange, testID }: { keys: readonly K[]; value: Partial<Record<K, boolean>>; label: (k: K) => string; onChange: (v: Partial<Record<K, boolean>>) => void; testID: string }) {
+  const { t } = useTranslation();
+  const cycle = (k: K) => {
+    const n = { ...value };
+    if (n[k] === undefined) n[k] = true;
+    else if (n[k]) n[k] = false;
+    else delete n[k];
+    onChange(n);
+  };
+  return (
+    <View style={styles.wrap}>
+      {keys.map((k) => {
+        const v = value[k];
+        return (
+          <Chip key={k} compact mode={v === undefined ? 'outlined' : 'flat'} icon={v === true ? 'plus-circle' : v === false ? 'minus-circle' : 'circle-outline'} onPress={() => cycle(k)} testID={`${testID}-${k}`}>
+            {v === undefined ? label(k) : `${label(k)}: ${t(v ? 'modules.on' : 'modules.off')}`}
+          </Chip>
+        );
+      })}
+    </View>
+  );
+}
+
+/** All plans side by side: price, limits, functions, modules. A tap on the name edits the plan. */
+function PlanTable({ rows, selected, onSelect }: { rows: AdminPlan[]; selected: string | null; onSelect: (id: string) => void }) {
+  const { t } = useTranslation();
+  const mark = (v: boolean | undefined) => (v === undefined ? <Text style={styles.muted}>–</Text> : <Icon source={v ? 'check' : 'close'} size={18} color={v ? palette.success : palette.muted} />);
+  const line = (label: string, cell: (p: AdminPlan) => React.ReactNode) => (
+    <View key={label} style={styles.tr}>
+      <Text variant="bodySmall" style={styles.th}>{label}</Text>
+      {rows.map((p) => <View key={p.id} style={styles.td}>{cell(p)}</View>)}
+    </View>
+  );
+  const head = (label: string) => <Text variant="labelSmall" style={styles.group}>{label}</Text>;
+  return (
+    <Panel title={t('plan.compare')} icon="table-large" testID="plan-table">
+      <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+        <View>
+          {line('', (p) => (
+            <Button compact mode={selected === p.id ? 'contained' : 'text'} onPress={() => onSelect(p.id)} testID={`plan-select-${p.code}`}>{p.name}</Button>
+          ))}
+          {line(t('plan.price_month'), (p) => <Text>{p.price_month ? formatXAF(p.price_month) : t('plan.free')}</Text>)}
+          {line(t('platform.centres'), (p) => <Text>{p.centres}</Text>)}
+          {line(t('common.status'), (p) => <Text variant="bodySmall">{p.is_default ? t('plan.default_short') : t(p.active ? 'plan.active' : 'modules.off')}</Text>)}
+          {head(t('plan.limits'))}
+          {LIMIT_KEYS.map((k) => line(t(`plan.usage.${k}`), (p) => <Text>{p.limits[k] ?? '∞'}</Text>))}
+          {head(t('plan.features'))}
+          {FEATURE_KEYS.map((k) => line(t(`plan.feature.${k}`), (p) => mark(p.features[k] === true)))}
+          {head(t('modules.title'))}
+          {MODULE_KEYS.map((k) => line(t(`modules.key.${k}`), (p) => mark(p.modules?.[k])))}
+        </View>
+      </ScrollView>
+      <Text variant="bodySmall" style={styles.muted}>{t('plan.table_hint')}</Text>
+    </Panel>
+  );
+}
+
+/** Edit an existing plan, or create one when `p` is null (`from` = the plan it is copied from). */
+function PlanCard({ p, from, others, onSaved }: { p: AdminPlan | null; from?: AdminPlan; others: AdminPlan[]; onSaved: () => void }) {
   const { t } = useTranslation();
   const a = useAction();
   const key = p?.code ?? 'new';
-  const blank = { code: '', name: '', description: '', price: '0', features: {} as FeatureMap, limits: limitForm(null), active: true, is_default: false };
+  const blank = { code: '', name: '', description: from?.description ?? '', price: String(from?.price_month ?? 0), features: { ...from?.features } as FeatureMap, limits: limitForm(from?.limits), modules: { ...from?.modules }, active: true, is_default: false };
   const init = p
-    ? { code: p.code, name: p.name, description: p.description ?? '', price: String(p.price_month), features: { ...p.features }, limits: limitForm(p.limits), active: p.active, is_default: p.is_default }
+    ? { code: p.code, name: p.name, description: p.description ?? '', price: String(p.price_month), features: { ...p.features }, limits: limitForm(p.limits), modules: { ...p.modules }, active: p.active, is_default: p.is_default }
     : blank;
   const [f, setF] = useState(init);
   const [saved, setSaved] = useState(false);
@@ -74,6 +136,7 @@ function PlanCard({ p, others, onSaved }: { p: AdminPlan | null; others: AdminPl
           price_month: Number(f.price.trim()),
           features: Object.fromEntries(enabledFeatures(f.features).map((k) => [k, true])),
           limits: parseLimits(f.limits),
+          modules: f.modules,
           active: f.active,
           is_default: f.is_default && !p?.is_default ? true : undefined,
         }),
@@ -124,6 +187,8 @@ function PlanCard({ p, others, onSaved }: { p: AdminPlan | null; others: AdminPl
           ))}
         </Row>
         {!limitsOk ? <HelperText type="error">{t('platform.errors.limits')}</HelperText> : null}
+        <Text variant="bodySmall">{t('plan.modules_hint')}</Text>
+        <TriChips keys={MODULE_KEYS} value={f.modules} label={(k) => t(`modules.key.${k}`)} onChange={(modules) => setF((x) => ({ ...x, modules: modules as Record<string, boolean> }))} testID={`plan-${key}-m`} />
         <Row>
           <Text variant="bodyMedium">{t('plan.active')}</Text>
           <Switch value={f.active} disabled={f.is_default} onValueChange={(v) => setF((x) => ({ ...x, active: v }))} testID={`plan-${key}-active`} />
@@ -181,33 +246,29 @@ function CentrePlanCard({ c, plans, open, onToggle, onSaved }: { c: Subscription
   const [msg, setMsg] = useState<string | null>(null);
   const term = termState(c.days_left);
   const plan = plans.find((p) => p.id === planId);
-  const cycle = (k: PlanFeature) =>
-    setOv((x) => {
-      const n = { ...x };
-      if (n[k] === undefined) n[k] = true;
-      else if (n[k] === true) n[k] = false;
-      else delete n[k];
-      return n;
-    });
   const amount = pay.amount.trim() || (plan ? String(plan.price_month * (Number(pay.months) || 0)) : '');
   const payValid = !!planId && /^\d+$/.test(pay.months) && Number(pay.months) >= 1 && Number(pay.months) <= 36 && /^\d+$/.test(amount);
   return (
     <Card mode="outlined" testID={`sub-${c.centre_id}`}>
       <Card.Title
         title={c.name}
-        subtitle={`${c.city} · ${c.plan?.name ?? '–'}${c.effective_plan !== c.plan?.code ? ` → ${c.effective_plan}` : ''}`}
+        subtitle={`${c.city} · ${plans.find((p) => p.code === c.effective_plan)?.name ?? c.plan?.name ?? '–'}`}
         right={() => (
-          <View style={styles.chip}>
+          <Row style={styles.chip}>
             <StatusChip
               label={term === 'open' ? t('plan.open_ended') : term === 'expired' ? t('plan.expired') : t('plan.days_left', { count: c.days_left ?? 0 })}
               color={TERM_COLORS[term]}
             />
-          </View>
+            <Button compact onPress={onToggle} icon={open ? 'chevron-up' : 'pencil'} testID={`sub-open-${c.centre_id}`}>
+              {open ? t('common.close') : t('plan.manage')}
+            </Button>
+          </Row>
         )}
       />
       <Card.Content style={styles.gap}>
         <Text variant="bodySmall">
           {c.plan_until ? t('plan.until', { date: formatDate(c.plan_until) }) : t('plan.open_ended')}
+          {Object.keys(c.feature_overrides ?? {}).length ? ` · ${t('plan.exceptions', { count: Object.keys(c.feature_overrides).length })}` : ''}
           {c.last_payment ? ` · ${t('plan.last_payment', { amount: formatXAF(c.last_payment.amount), date: formatDate(c.last_payment.created_at) })}` : ''}
         </Text>
         {open ? (
@@ -216,18 +277,10 @@ function CentrePlanCard({ c, plans, open, onToggle, onSaved }: { c: Subscription
             <Picker testID={`sub-plan-${c.centre_id}`} label={t('plan.plan')} value={planId} onChange={setPlanId} options={plans.map((p) => ({ value: p.id, label: `${p.name} · ${formatXAF(p.price_month)}` }))} />
             <DateInput mode="outlined" dense label={t('plan.until_label')} value={until} onChangeText={setUntil} testID={`sub-until-${c.centre_id}`} />
             <Text variant="bodySmall">{t('plan.overrides_hint')}</Text>
-            <View style={styles.wrap}>
-              {FEATURE_KEYS.map((k) => (
-                <Chip
-                  key={k}
-                  icon={ov[k] === true ? 'plus-circle' : ov[k] === false ? 'minus-circle' : 'circle-outline'}
-                  onPress={() => cycle(k)}
-                  testID={`sub-ov-${c.centre_id}-${k}`}
-                >
-                  {t(`plan.feature.${k}`)}
-                </Chip>
-              ))}
-            </View>
+            <TriChips keys={FEATURE_KEYS} value={ov} label={(k) => t(`plan.feature.${k}`)} onChange={setOv} testID={`sub-ov-${c.centre_id}`} />
+            <Button icon="tune" compact style={styles.start} onPress={() => router.push({ pathname: '/platform/centre/[id]', params: { id: c.centre_id, tab: 'plan' } })} testID={`sub-limits-${c.centre_id}`}>
+              {t('plan.limits_modules')}
+            </Button>
             <Button
               mode="contained-tonal"
               icon="content-save"
@@ -283,11 +336,6 @@ function CentrePlanCard({ c, plans, open, onToggle, onSaved }: { c: Subscription
           </>
         ) : null}
       </Card.Content>
-      <Card.Actions>
-        <Button onPress={onToggle} icon={open ? 'chevron-up' : 'pencil'} testID={`sub-open-${c.centre_id}`}>
-          {open ? t('common.close') : t('plan.manage')}
-        </Button>
-      </Card.Actions>
     </Card>
   );
 }
@@ -300,6 +348,11 @@ export default function PlatformPlansScreen() {
   const subs = useAsync(() => adminSubscriptions(), []);
   const [open, setOpen] = useState<string | null>(centre ?? null);
   const [tab, setTab] = useState<'centres' | 'plans'>('centres');
+  const [q, setQ] = useState('');
+  const [term, setTerm] = useState<ReturnType<typeof termState> | null>(null);
+  const [planCode, setPlanCode] = useState<string | null>(null);
+  // the plan in the editor: an id, 'new', or 'copy:<id>'
+  const [edit, setEdit] = useState<string | null>(null);
   const reload = () => {
     plans.reload();
     subs.reload();
@@ -319,39 +372,58 @@ export default function PlatformPlansScreen() {
           </Card>
         )}
       </AsyncView>
-      <Row>
-        <Chip selected={tab === 'centres'} onPress={() => setTab('centres')} testID="plans-tab-centres">
-          {t('plan.tab_centres')}
-        </Chip>
-        <Chip selected={tab === 'plans'} onPress={() => setTab('plans')} testID="plans-tab-plans">
-          {t('plan.tab_plans')}
-        </Chip>
-      </Row>
+      <TabChips testID="plans-tab" value={tab} onChange={setTab} tabs={[{ value: 'centres', label: t('plan.tab_centres') }, { value: 'plans', label: t('plan.tab_plans') }]} />
       {tab === 'plans' ? (
         <AsyncView state={plans}>
-          {(rows) => (
-            <>
-              {rows.map((p) => (
-                <PlanCard key={`${p.id}:${p.updated_at}`} p={p} others={rows.filter((o) => o.id !== p.id && o.active)} onSaved={reload} />
-              ))}
-              <SectionTitle>{t('plan.new')}</SectionTitle>
-              <PlanCard p={null} others={[]} onSaved={reload} />
-            </>
-          )}
+          {(rows) => {
+            const p = rows.find((x) => x.id === edit);
+            const from = rows.find((x) => `copy:${x.id}` === edit);
+            const saved = () => { if (edit === 'new' || from) setEdit(null); reload(); };
+            return (
+              <>
+                <PlanTable rows={rows} selected={edit} onSelect={(id) => setEdit((x) => (x === id ? null : id))} />
+                <Row>
+                  <Button mode="contained-tonal" icon="plus" onPress={() => setEdit('new')} testID="plan-new-open">{t('plan.new')}</Button>
+                  {p ? <Button mode="outlined" icon="content-copy" onPress={() => setEdit(`copy:${p.id}`)} testID="plan-duplicate">{t('plan.duplicate', { name: p.name })}</Button> : null}
+                </Row>
+                {p ? <PlanCard key={`${p.id}:${p.updated_at}`} p={p} others={rows.filter((o) => o.id !== p.id && o.active)} onSaved={saved} /> : null}
+                {edit === 'new' || from ? <PlanCard key={edit} p={null} from={from} others={[]} onSaved={saved} /> : null}
+              </>
+            );
+          }}
         </AsyncView>
       ) : (
         <AsyncView state={subs}>
-          {(s) => (
-            <>
-              {s.centres.map((c) => (
-                <CentrePlanCard key={c.centre_id} c={c} plans={plans.data ?? []} open={open === c.centre_id} onToggle={() => setOpen((o) => (o === c.centre_id ? null : c.centre_id))} onSaved={reload} />
-              ))}
-            </>
-          )}
+          {(s) => {
+            const list = s.centres.filter((c) => matchesSearch(q, c.name, c.city) && (!term || termState(c.days_left) === term) && (!planCode || c.effective_plan === planCode));
+            return (
+              <>
+                <FilterBar testID="subs-filter" search={q} onSearch={setQ} active={countActive(term, planCode)} onReset={() => { setTerm(null); setPlanCode(null); }} resultText={t('platform.centres_found', { count: list.length, total: s.centres.length })}>
+                  <ChipFilter label={t('plan.term')} value={term} onChange={setTerm} options={(['expired', 'soon', 'ok', 'open'] as const).map((v) => ({ value: v, label: t(`plan.term_state.${v}`), count: s.centres.filter((c) => termState(c.days_left) === v).length }))} testID="subs-term" />
+                  <ChipFilter label={t('plan.plan')} value={planCode} onChange={setPlanCode} options={(plans.data ?? []).map((p) => ({ value: p.code, label: p.name }))} testID="subs-plan" />
+                </FilterBar>
+                {list.map((c) => (
+                  <CentrePlanCard key={c.centre_id} c={c} plans={plans.data ?? []} open={open === c.centre_id} onToggle={() => setOpen((o) => (o === c.centre_id ? null : c.centre_id))} onSaved={reload} />
+                ))}
+              </>
+            );
+          }}
         </AsyncView>
       )}
     </Screen>
   );
 }
 
-const styles = StyleSheet.create({ flex: { flex: 1 }, gap: { gap: 8 }, wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 }, chip: { marginRight: 12 }, limit: { flex: 1, minWidth: 120 } });
+const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  gap: { gap: 8 },
+  start: { alignSelf: 'flex-start' },
+  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  chip: { marginRight: 12 },
+  limit: { flex: 1, minWidth: 120 },
+  muted: { color: palette.muted },
+  tr: { flexDirection: 'row', alignItems: 'center', minHeight: 32, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: palette.line },
+  th: { width: 220, color: palette.muted },
+  td: { width: 130, alignItems: 'center' },
+  group: { marginTop: 10, marginBottom: 2, color: palette.brand, textTransform: 'uppercase', letterSpacing: 0.5 },
+});

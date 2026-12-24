@@ -2,7 +2,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
-import { Button, Card, Checkbox, HelperText, IconButton, List, Text, TextInput } from 'react-native-paper';
+import { Button, Card, HelperText, List, Text } from 'react-native-paper';
 
 import {
   branchAlerts,
@@ -13,83 +13,60 @@ import {
   type PersonInput,
   personValid,
   removeBranchManager,
+  responsiblePreview,
   setBranchManager,
 } from '@/api/orgs';
 import { useAuth } from '@/auth/AuthProvider';
 import { AsyncView, Panel, Row, Screen, SectionTitle, StatCard, StatGrid, StatusChip } from '@/components/ui';
 import { AlertList, BranchTrends, CompareTable, MethodSplit } from '@/features/org/BranchCompare';
 import { NetworkShareCard } from '@/features/gaps/NetworkShareCard';
+import { NewBranchCard } from '@/features/org/NewBranchCard';
+import { Picker } from '@/features/common/Picker';
+import { ConfirmButton, EditPersonButton, EMPTY_PERSON, PersonFields, useKnownPeople } from '@/features/platform/people';
 import { useAction } from '@/features/platform/useAction';
 import { formatXAF } from '@/lib/format';
 import { useAsync } from '@/lib/useAsync';
 import { palette } from '@/theme';
 
-function ManagerForm({ centreId, onSaved }: { centreId: string; onSaved: () => void }) {
+function ManagerForm({ centreId, managers, onSaved, onCancel }: { centreId: string; managers: BranchKpis['managers']; onSaved: () => void; onCancel: () => void }) {
   const { t } = useTranslation();
-  const [f, setF] = useState<PersonInput>({
-    full_name: '',
-    phone: '',
-    email: '',
-  });
-  const [replace, setReplace] = useState(false);
+  const [f, setF] = useState<PersonInput>(EMPTY_PERSON);
+  const [replaces, setReplaces] = useState<string | null>(null);
   const a = useAction();
+  const known = useKnownPeople((p) => responsiblePreview(centreId, p));
   return (
     <>
-      <TextInput
-        mode="outlined"
-        dense
-        label={t('common.name')}
-        value={f.full_name}
-        onChangeText={(v) => setF((x) => ({ ...x, full_name: v }))}
-        testID={`mgr-name-${centreId}`}
-      />
+      <PersonFields value={f} onChange={setF} testID={`mgr-${centreId}`} />
+      {managers.length ? (
+        <Picker
+          testID={`mgr-replaces-${centreId}`}
+          label={t('people.replaces')}
+          value={replaces ?? 'none'}
+          onChange={(v) => setReplaces(v === 'none' ? null : v)}
+          options={[{ value: 'none', label: t('people.replaces_none') }, ...managers.map((m) => ({ value: m.membership_id, label: m.name }))]}
+        />
+      ) : null}
+      {a.error ? <HelperText type="error" testID={`mgr-error-${centreId}`}>{a.error}</HelperText> : null}
       <Row>
-        <TextInput
-          style={styles.flex}
-          mode="outlined"
-          dense
-          label={t('common.phone')}
-          value={f.phone}
-          onChangeText={(v) => setF((x) => ({ ...x, phone: v }))}
-          keyboardType="phone-pad"
-          testID={`mgr-phone-${centreId}`}
-        />
-        <TextInput
-          style={styles.flex}
-          mode="outlined"
-          dense
-          label={t('common.email')}
-          value={f.email}
-          onChangeText={(v) => setF((x) => ({ ...x, email: v }))}
-          autoCapitalize="none"
-          testID={`mgr-email-${centreId}`}
-        />
+        <Button onPress={onCancel}>{t('common.cancel')}</Button>
+        <Button
+          mode="contained-tonal"
+          icon="account-tie"
+          disabled={a.busy || !personValid(f)}
+          loading={a.busy}
+          testID={`mgr-save-${centreId}`}
+          onPress={async () => {
+            const id = await a.run(async () => {
+              const ids = await known.ask([f]);
+              return ids ? setBranchManager(centreId, f, { replaces, confirmed: ids[0] }) : null;
+            });
+            if (id) onSaved();
+          }}
+        >
+          {t(replaces ? 'people.replace' : 'org.add_manager')}
+        </Button>
       </Row>
-      <Checkbox.Item
-        label={t('org.replace_managers')}
-        status={replace ? 'checked' : 'unchecked'}
-        onPress={() => setReplace(!replace)}
-        testID={`mgr-replace-${centreId}`}
-      />
-      {a.error ? <HelperText type="error">{a.error}</HelperText> : null}
-      <Button
-        mode="contained-tonal"
-        icon="account-tie"
-        disabled={a.busy || !personValid(f)}
-        loading={a.busy}
-        testID={`mgr-save-${centreId}`}
-        onPress={() =>
-          void a
-            .run(() => setBranchManager(centreId, f, replace))
-            .then((id) => {
-              if (!id) return;
-              setF({ full_name: '', phone: '', email: '' });
-              onSaved();
-            })
-        }
-      >
-        {t('org.add_manager')}
-      </Button>
+      {known.dialog}
     </>
   );
 }
@@ -114,7 +91,6 @@ function useOpenBranch() {
 function ManagersCard({ b, onSaved }: { b: BranchKpis; onSaved: () => void }) {
   const { t } = useTranslation();
   const [adding, setAdding] = useState(false);
-  const a = useAction();
   const ob = useOpenBranch();
   return (
     <Card mode="outlined" testID={`managers-${b.id}`} style={styles.managerCard}>
@@ -132,21 +108,22 @@ function ManagersCard({ b, onSaved }: { b: BranchKpis; onSaved: () => void }) {
             description={[m.phone, m.email, m.has_account ? null : t('staff.no_account')].filter(Boolean).join(' · ')}
             left={(p) => <List.Icon {...p} icon="account-tie" />}
             testID={`manager-${m.membership_id}`}
-            right={() =>
-              b.managers.length > 1 ? (
-                <IconButton
-                  icon="account-remove"
-                  onPress={() => void a.run(() => removeBranchManager(m.membership_id)).then(onSaved)}
-                  testID={`manager-remove-${m.membership_id}`}
-                />
-              ) : null
-            }
+            right={() => (
+              <Row>
+                <StatusChip label={t(`people.kind.${m.kind ?? 'manager'}`)} color={m.kind === 'owner' ? palette.brand : palette.info} />
+                {m.profile_id ? <EditPersonButton person={{ ...m, profile_id: m.profile_id }} centreId={b.id} onSaved={onSaved} testID={`manager-edit-${m.membership_id}`} /> : null}
+                {b.managers.length > 1 ? (
+                  <ConfirmButton danger icon="account-remove" label={t('people.remove')} text={t('people.remove_text', { name: m.name, centre: b.name })} onConfirm={async () => { await removeBranchManager(m.membership_id); onSaved(); }} testID={`manager-remove-${m.membership_id}`} />
+                ) : null}
+              </Row>
+            )}
           />
         ))}
-        {a.error ? <HelperText type="error">{a.error}</HelperText> : null}
         {adding ? (
           <ManagerForm
             centreId={b.id}
+            managers={b.managers}
+            onCancel={() => setAdding(false)}
             onSaved={() => {
               setAdding(false);
               onSaved();
@@ -237,6 +214,7 @@ export default function OrgOverviewScreen() {
                   <ManagersCard key={b.id} b={b} onSaved={state.reload} />
                 ))}
               </View>
+              <NewBranchCard onCreated={() => void state.reload()} />
               {o.branches.length > 1 ? <NetworkShareCard orgId={id!} branches={o.branches.map((b) => ({ id: b.id, name: b.name }))} /> : null}
             </>
           );
@@ -247,7 +225,6 @@ export default function OrgOverviewScreen() {
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1 },
   gap: { gap: 8 },
   intro: { color: palette.muted },
   managers: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },

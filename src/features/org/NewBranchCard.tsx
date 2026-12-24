@@ -4,19 +4,20 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { Button, Card, HelperText, Text, TextInput } from 'react-native-paper';
 
-import { centreBranchRight, type NewBranch, newBranchValid, ownerCreateBranch } from '@/api/orgs';
+import { centreBranchRight, type NewBranch, newBranchValid, ownerCreateBranch, responsiblePreview } from '@/api/orgs';
 import { useActive, useAuth } from '@/auth/AuthProvider';
+import { EMPTY_PERSON, PersonFields, useKnownPeople } from '@/features/platform/people';
 import { useAction } from '@/features/platform/useAction';
 import { useAsync } from '@/lib/useAsync';
 
 const EMPTY: NewBranch = {
   name: '',
   city: '',
-  manager: { full_name: '', phone: '', email: '' },
+  manager: EMPTY_PERSON,
 };
 
 /** Owner home: open a new branch, once the platform has switched it on for the centre. */
-export function NewBranchCard() {
+export function NewBranchCard({ onCreated }: { onCreated?: () => void } = {}) {
   const { t } = useTranslation();
   const { centreId } = useActive();
   const { refresh } = useAuth();
@@ -24,9 +25,8 @@ export function NewBranchCard() {
   const [open, setOpen] = useState(false);
   const [f, setF] = useState<NewBranch>(EMPTY);
   const a = useAction();
+  const known = useKnownPeople((p) => responsiblePreview(centreId!, p));
   if (!right.data?.can_create) return null;
-  const m = f.manager!;
-  const setM = (k: 'full_name' | 'phone' | 'email', v: string) => setF((x) => ({ ...x, manager: { ...x.manager!, [k]: v } }));
   return (
     <Card mode="outlined" testID="new-branch">
       <Card.Title title={t('org.new_branch.title')} subtitle={t('org.new_branch.hint')} subtitleNumberOfLines={3} />
@@ -53,36 +53,7 @@ export function NewBranchCard() {
             />
           </View>
           <Text variant="labelLarge">{t('org.new_branch.manager')}</Text>
-          <TextInput
-            mode="outlined"
-            dense
-            label={t('common.name')}
-            value={m.full_name}
-            onChangeText={(v) => setM('full_name', v)}
-            testID="new-branch-mgr-name"
-          />
-          <View style={styles.row}>
-            <TextInput
-              style={styles.flex}
-              mode="outlined"
-              dense
-              keyboardType="phone-pad"
-              label={t('common.phone')}
-              value={m.phone}
-              onChangeText={(v) => setM('phone', v)}
-              testID="new-branch-mgr-phone"
-            />
-            <TextInput
-              style={styles.flex}
-              mode="outlined"
-              dense
-              autoCapitalize="none"
-              label={t('common.email')}
-              value={m.email}
-              onChangeText={(v) => setM('email', v)}
-              testID="new-branch-mgr-email"
-            />
-          </View>
+          <PersonFields value={f.manager!} onChange={(manager) => setF((x) => ({ ...x, manager }))} testID="new-branch-mgr" />
           <HelperText type="info">{t('org.new_branch.copy_hint')}</HelperText>
           {a.error ? <HelperText type="error">{a.error}</HelperText> : null}
         </Card.Content>
@@ -99,13 +70,17 @@ export function NewBranchCard() {
               testID="new-branch-save"
               onPress={() =>
                 void a
-                  .run(() => ownerCreateBranch(centreId!, f))
+                  .run(async () => {
+                    const ids = await known.ask([f.manager]);
+                    return ids ? ownerCreateBranch(centreId!, f, ids[0]) : null;
+                  })
                   .then(async (r) => {
                     if (!r) return;
                     setOpen(false);
                     setF(EMPTY);
                     await refresh();
-                    router.push(`/org/${r.organisation_id}`);
+                    if (onCreated) onCreated();
+                    else router.push(`/org/${r.organisation_id}`);
                   })
               }
             >
@@ -118,6 +93,7 @@ export function NewBranchCard() {
           </Button>
         )}
       </Card.Actions>
+      {known.dialog}
     </Card>
   );
 }

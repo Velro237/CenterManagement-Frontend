@@ -14,8 +14,10 @@ import { ErrorView, Screen, Loading } from '@/components/ui';
 import { LanguageMenu } from '@/features/common/LanguagePicker';
 import { OfflineBanner } from '@/features/common/OfflineBanner';
 import { AccountMenu } from '@/features/profile/AccountMenu';
+import { isPlatformRole } from '@/navigation/roles';
 import { SideNav, WIDE_MIN } from '@/navigation/SideNav';
 import { hasLegacyJobs, OfflineContext, useSessionQueue, useOfflineQueue, useOfflineSync } from '@/lib/offline';
+import { usePlatformStrings } from '@/i18n/platform';
 import { useAsync } from '@/lib/useAsync';
 import { registerForPush } from '@/lib/push';
 import { theme } from '@/theme';
@@ -59,8 +61,9 @@ function AuthGate() {
   const { width } = useWindowDimensions();
   const segments = useSegments() as string[];
   const first = segments[0];
+  const texts = usePlatformStrings(isPlatformRole(active?.role));
   // the password page signs in from its link: it must stay mounted while the new user's context loads
-  if (!ready && first !== 'set-password') return <Loading />;
+  if ((!ready || !texts) && first !== 'set-password') return <Loading />;
   if (!session && first !== undefined && !PUBLIC_ROUTES.has(first)) return <Redirect href="/login" />;
   // a login made with a start password: the person chooses their own password before anything else
   if (session?.user.user_metadata?.must_change_password === true && first !== 'set-password') return <Redirect href="/set-password" />;
@@ -68,7 +71,9 @@ function AuthGate() {
     return <Screen><ErrorView error={contextError} onRetry={refresh} /><Button onPress={() => void signOut()}>{t('auth.sign_out')}</Button></Screen>;
   }
   if (session && !active && first && first !== '(app)' && first !== 'onboarding' && !PUBLIC_ROUTES.has(first)) return <Redirect href="/home" />;
-  if (active?.centre_status === 'suspended' && active.role !== 'super_admin' && first && first !== '(app)' && !PUBLIC_ROUTES.has(first)) return <Redirect href="/home" />;
+  if (active && first === 'platform' && !isPlatformRole(active.role)) return <Redirect href="/home" />;
+  // a suspended centre still reaches the support
+  if (active?.centre_status === 'suspended' && !isPlatformRole(active.role) && first && first !== '(app)' && first !== 'support' && !PUBLIC_ROUTES.has(first)) return <Redirect href="/home" />;
   const signedInScreen = !!session && !!active && first !== undefined && !PUBLIC_ROUTES.has(first);
   const stack = <Stack screenOptions={{ headerShown: false, headerRight: signedInScreen ? () => <HeaderAccount /> : undefined }} />;
   // wide screen, screen outside the tabs (they bring their own side bar): keep the side bar on the left.

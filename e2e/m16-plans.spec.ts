@@ -30,8 +30,7 @@ test('owner of a Standard centre sees the plan, its limits and locked features',
 
 test('super admin blocks a feature for one centre and records a payment', async ({ page }) => {
   await loginEmail(page, 'admin@demo.cm');
-  await page.goto('/admin');
-  await page.getByTestId('platform-plans-open').click();
+  await page.getByTestId('tab-plans').click();
   await expect(page.getByTestId('sub-totals')).toBeVisible();
   await page.getByTestId(`sub-open-${C3}`).click();
   // ○ → + → −: import blocked although Standard includes it
@@ -55,6 +54,7 @@ test('super admin creates a plan with all limits, renames it and deletes it', as
   await loginEmail(page, 'admin@demo.cm');
   await page.goto('/platform/plans');
   await page.getByTestId('plans-tab-plans').click();
+  await page.getByTestId('plan-new-open').click();
   await page.getByTestId('plan-new-code').fill(code);
   await page.getByTestId('plan-new-name').fill('E2E Tarif');
   await page.getByTestId('plan-new-price').fill('5000');
@@ -64,6 +64,7 @@ test('super admin creates a plan with all limits, renames it and deletes it', as
   await page.getByTestId('plan-new-max_teachers').fill('3');
   await page.getByTestId('plan-new-max_classes').fill('6');
   await page.getByTestId('plan-new-save').click();
+  await page.getByTestId(`plan-select-${code}`).click();
   await expect(page.getByTestId(`plan-${code}`)).toBeVisible();
   const [row] = await adminRest(`plans?code=eq.${code}&select=limits,features`);
   expect(row.limits).toEqual({ max_students: 40, max_staff: 4, max_teachers: 3, max_classes: 6 });

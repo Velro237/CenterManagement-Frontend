@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { adminRest, loginEmail, logout, seedId } from './helpers';
+import { adminRest, confirmKnown, loginEmail, logout, seedId } from './helpers';
 
 const CENTRE1 = seedId('centre:1');
 const CENTRE3 = seedId('centre:3');
@@ -26,9 +26,11 @@ test('super admin sees platform KPIs, creates a centre and sets commission', asy
   await page.getByTestId('owner-name').fill('Owner E2E');
   await page.getByTestId('owner-email').fill('owner.e2e@demo.cm');
   await page.getByTestId('centre-save').click();
+  await confirmKnown(page);
   await expect(page.getByTestId('centre-admin-screen')).toBeVisible();
   await expect(page.getByText('Owner E2E')).toBeVisible();
 
+  await page.getByTestId('centre-tab-plan').click();
   await page.getByTestId('centre-share').fill('700');
   await page.getByTestId('max-students').fill('150');
   await page.getByTestId('save-commission').click();
@@ -36,6 +38,7 @@ test('super admin sees platform KPIs, creates a centre and sets commission', asy
     .poll(async () => (await adminRest(`centres?name=eq.${encodeURIComponent(NEW_CENTRE)}&deleted_at=is.null&select=commission_settings,limits`))[0])
     .toMatchObject({ commission_settings: { centre_share: 700 }, limits: { max_students: 150 } });
 
+  await page.getByTestId('centre-tab-support').click();
   await page.getByTestId('support-reason').fill('Test E2E support');
   await page.getByTestId('open-support').click();
   await expect(page.getByTestId('detail-students')).toBeVisible();

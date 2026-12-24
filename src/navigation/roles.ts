@@ -1,4 +1,4 @@
-export type Role = 'super_admin' | 'owner' | 'front_desk' | 'teacher' | 'tutor' | 'student' | 'parent' | 'director_viewer';
+export type Role = 'super_admin' | 'platform_staff' | 'owner' | 'front_desk' | 'teacher' | 'tutor' | 'student' | 'parent' | 'director_viewer';
 
 /** Every tab route under src/app/(app)/. */
 export const ALL_TABS = ['home', 'students', 'finance', 'classes', 'grading', 'learn', 'exercises', 'exams', 'staff', 'admin', 'more'] as const;
@@ -10,6 +10,7 @@ export type TabKey = (typeof ALL_TABS)[number];
  */
 export const TABS_BY_ROLE: Record<Role, TabKey[]> = {
   super_admin: ['home', 'admin', 'exams', 'more'],
+  platform_staff: ['home', 'admin', 'more'],
   owner: ['home', 'students', 'finance', 'classes', 'exams', 'staff', 'more'],
   front_desk: ['home', 'students', 'finance', 'classes', 'exams', 'more'],
   teacher: ['home', 'classes', 'grading', 'exams', 'more'],
@@ -27,6 +28,11 @@ export const TAB_MODULE: Partial<Record<TabKey, string>> = { learn: 'student_app
  * so there these entries stay under "More" (the route still opens from there).
  */
 export const SIDEBAR_ONLY_TABS: readonly TabKey[] = ['staff'];
+
+/** Super admin or a colleague of the platform with selected areas. */
+export function isPlatformRole(role: Role | null | undefined): boolean {
+  return role === 'super_admin' || role === 'platform_staff';
+}
 
 export function tabsForRole(role: Role | null | undefined, modules?: string[] | null, wide = true): TabKey[] {
   if (!role) return [];

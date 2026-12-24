@@ -86,7 +86,8 @@
     "parent": "Parent",
     "tutor": "Tutor",
     "director_viewer": "Remote director (read-only)",
-    "director_viewer_short": "Remote director"
+    "director_viewer_short": "Remote director",
+    "platform_staff": "Platform staff"
   },
   "tabs": {
     "home": "Home",
@@ -699,46 +700,7 @@
     "teacher_grades": "Teacher grades"
   },
   "admin": {
-    "sources": "Exam date sources",
-    "fetch_all": "Fetch now",
-    "fetch": "Fetch",
-    "no_url": "No URL",
-    "pending": "Changes to review",
-    "no_pending": "No pending changes",
-    "approve": "Approve",
-    "reject": "Reject",
-    "approve_all": "Approve all ({{count}})",
-    "reject_all": "Reject all",
-    "manual_entry": "Manual entry",
-    "source_url": "Announcement link (optional)",
-    "status": {
-      "ok": "OK",
-      "error": "Error",
-      "empty": "Empty",
-      "never": "Never"
-    },
-    "change": {
-      "new": "New",
-      "changed": "Changed",
-      "removed": "Removed"
-    },
-    "field": {
-      "exam_date": "Exam date",
-      "registration_start": "Registration opens",
-      "registration_end": "Registration closes",
-      "venue": "Venue",
-      "fee": "Fee",
-      "currency": "Currency",
-      "city": "City",
-      "level": "Level"
-    },
-    "errors": {
-      "city": "City is required",
-      "date": "Use the DD-MM-YYYY format",
-      "reg_order": "Registration closes before it opens",
-      "reg_after_exam": "Registration closes after the exam",
-      "fee": "Invalid fee"
-    }
+    "manual_entry": "Manual entry"
   },
   "notif": {
     "title": "Notifications",
@@ -806,7 +768,9 @@
     "intake_request": "{{student}} asks for a seat: {{class_name}} (starts {{start_date}})",
     "intake_seat": "Your seat is confirmed: {{class_name}} ({{level}}), starts {{start_date}}",
     "intake_seat_free": "A seat is free in {{class_name}} ({{waiting}} waiting)",
-    "promotion_due": "{{student}} passed ({{class_name}}): to enrol in {{next_level}}"
+    "promotion_due": "{{student}} passed ({{class_name}}): to enrol in {{next_level}}",
+    "support_new": "Support · {{centre_name}}: {{subject}}",
+    "support_reply": "Support answered: {{subject}}"
   },
   "writing": {
     "overall": "AI score: {{score}}/20",
@@ -1226,87 +1190,12 @@
     },
     "no_class": "Open the leaderboard from a class."
   },
-  "health": {
-    "title": "System health",
-    "fetch_errors": "Sources failing",
-    "pending_changes": "Changes to review",
-    "payments_failed": "Failed payments (7 d)",
-    "payments_pending": "Payments stuck > 1 h",
-    "ai_today": "AI cost today",
-    "ai_30d": "AI cost 30 d",
-    "review_changes": "Review changes",
-    "sources": "Exam date sources",
-    "never": "never",
-    "ai_by_centre": "AI by centre (30 d)",
-    "platform": "Platform",
-    "calls": "{{count}} call(s)",
-    "events": "Open alerts",
-    "none": "All clear",
-    "resolve": "Mark resolved",
-    "cron": "Scheduled jobs"
-  },
   "platform": {
-    "overview": "Platform",
-    "centres": "Centres",
     "centre": "Centre",
-    "new_centre": "New centre",
-    "users": "Users",
-    "broadcast": "Message to centres",
-    "exam_sources": "Exam sources",
-    "search_centres": "Search centre, city or owner",
-    "no_centres": "No centres",
-    "no_owner": "No owner",
-    "centres_active": "Active centres",
-    "centres_suspended": "Suspended centres",
-    "students": "Students",
-    "staff": "Staff",
-    "classes": "Active classes",
-    "income_month": "Centre income (month)",
-    "commission_month": "Platform commission (month)",
-    "commission_by_month": "Platform commission per month",
-    "active_passes": "Active passes",
-    "ai_30d": "AI cost 30 days",
-    "open_events": "Open system events",
-    "centre_line": "{{students}} students · {{staff}} staff · {{classes}} classes · income {{income}} · commission {{commission}}",
-    "last_login": "Last sign-in",
-    "max_students": "Max. students",
-    "max_staff": "Max. staff",
     "status": {
       "active": "Active",
       "suspended": "Suspended"
     },
-    "city": "City",
-    "address": "Address",
-    "first_owner": "First owner",
-    "owner_hint": "Phone or email is required. Then tap “Create login” at the owner and pass the sign-in details on.",
-    "master_data": "Details",
-    "commission_limits": "Commission & limits",
-    "pass_price": "Level pass price (XAF)",
-    "centre_share": "Centre share (XAF)",
-    "platform_share": "Platform share: {{amount}}",
-    "suspend_reason": "Reason (required to suspend)",
-    "suspend": "Suspend centre",
-    "reactivate": "Reactivate centre",
-    "owners": "Owners",
-    "add_owner": "Add owner",
-    "replace_owner": "Replace owner",
-    "replace_owners": "Remove current owners",
-    "support_view": "Support access",
-    "support_hint": "Centre KPIs and staff. The reason is stored in the audit log.",
-    "support_reason": "Reason (e.g. ticket number)",
-    "open_support": "Open support access",
-    "search_users": "Name, email or phone (min. 3 characters)",
-    "no_users": "No results",
-    "msg_title": "Title",
-    "msg_body": "Message",
-    "audience": {
-      "owners": "Owners",
-      "staff": "Staff",
-      "all": "Everyone"
-    },
-    "only_centres": "Only these centres (empty = all)",
-    "send": "Send",
-    "sent": "Sent to {{count}} people",
     "locked_title": "{{centre}} is suspended",
     "locked_hint": "Access was suspended by the platform. Please contact support.",
     "errors": {
@@ -1319,9 +1208,7 @@
       "email": "Invalid email",
       "limit": "Centre limit reached",
       "query": "Enter at least 3 characters"
-    },
-    "languages": "Languages taught",
-    "languages_hint": "Levels, registration and the student app follow these languages."
+    }
   },
   "staff": {
     "teaching_history": "This class already has recorded lessons. Use a substitute for upcoming sessions.",
@@ -1494,7 +1381,6 @@
   },
   "books": {
     "title": "Book",
-    "platform_title": "Books",
     "my_books": "My books",
     "n_pages_one": "{{count}} page",
     "n_pages_other": "{{count}} pages",
@@ -1502,8 +1388,6 @@
     "n_exercises_other": "{{count}} exercises",
     "n_tracks_one": "{{count}} audio",
     "n_tracks_other": "{{count}} audios",
-    "n_centres_one": "{{count}} centre",
-    "n_centres_other": "{{count}} centres",
     "track": "Audio",
     "page_short": "p.",
     "page": "Page",
@@ -1515,70 +1399,19 @@
     "no_pages": "No pages yet",
     "none_for_class": "No book is enabled for this level yet.",
     "page_no_exercises": "No digital exercises on this page.",
-    "new_book": "New book",
-    "new_book_hint": "Create the book, enter pages and exercises, then publish and assign it to centres.",
     "book_title": "Title",
     "publisher": "Publisher",
-    "all_books": "All books",
     "none": "No books yet",
-    "status": {
-      "draft": "Draft",
-      "published": "Published",
-      "archived": "Archived"
-    },
-    "status_hint": "Only published books are visible to centres and students.",
-    "subtitle": "Subtitle",
-    "edition": "Edition",
-    "description": "Description",
-    "centres": "Centres",
-    "centres_hint": "Assign the book to a level of a centre. Students with the level pass get it automatically. * = other level",
-    "centre_level": "Centre · level",
-    "assign": "Assign",
-    "media": "Audio & images",
-    "media_hint": "Recordings and images of the book (file, track, page).",
-    "pick_file": "Choose file",
-    "track_no": "Track",
-    "track_title": "Title",
-    "upload": "Upload",
     "import_hint": "Whole chapters at once: {\"pages\": [{\"page_no\": 10, \"title\": \"…\", \"body\": {\"blocks\": […]}, \"exercises\": [{\"exercise_no\": \"1\", \"body\": {\"questions\": […]}, \"answers\": {…}}]}]}",
-    "import_error": {
-      "json": "Invalid JSON",
-      "pages": "\"pages\" missing",
-      "page_no": "Every page needs a page_no ≥ 1"
-    },
-    "import_preview": "{{pages}} pages, {{exercises}} exercises found",
-    "import_done": "Imported: {{pages}} pages, {{exercises}} exercises ({{keys}} with answers)",
-    "import_run": "Import",
-    "pages": "Pages",
-    "edit_page": "Edit page",
-    "missing_keys_one": "{{count}} without answers",
-    "missing_keys_other": "{{count}} without answers",
-    "ex_no": "No.",
-    "skill": "Skill",
-    "ex_text": "Exercise text (optional)",
     "key_complete": "Answer key complete: graded automatically",
     "key_none": "No answers yet: can be saved, but no automatic grading",
     "key_partial": "Answer key incomplete: enter all or none",
-    "saved_without_key": "Saved (without answers)",
-    "ai_key": "Answers by AI",
-    "ai_key_done": "Suggested answers filled in. Please check and save.",
-    "label": "Unit / chapter",
-    "new_page": "New page",
-    "page_text": "Page content",
-    "page_text_hint": "Separate paragraphs with a blank line. \"# \" = heading, \"Name: text\" = dialogue, \"Wort = mot = word\" = vocabulary.",
-    "save_page": "Save page",
-    "ai_exercises": "Exercises from the page text (AI)",
-    "ai_exercise_done": "AI draft added as a new exercise below. Please check and save.",
-    "add_exercise": "Add exercise",
     "import": "Import (JSON)"
   },
   "org": {
     "head_short": "Head office",
-    "branches_one": "{{count}} branch",
-    "branches_other": "{{count}} branches",
     "current_branch": "current: {{name}}",
     "overview": "Network overview",
-    "replace_managers": "Replace the current branch managers",
     "add_manager": "Add branch manager",
     "income_share": "{{pct}} % of income",
     "classes_teachers": "Classes / teachers",
@@ -1587,15 +1420,7 @@
     "open_branch": "Open branch",
     "totals_one": "Total ({{count}} branch)",
     "totals_other": "Total ({{count}} branches)",
-    "branches_title": "Branches",
-    "platform_title": "Branch networks",
-    "add_branch": "Add branch",
-    "heads": "Head office",
-    "add_head": "Add head office member",
     "new": "New network",
-    "new_hint": "A network groups several centres (branches). The head office sees and manages all branches, a branch manager only their own.",
-    "create": "Create network",
-    "all": "All networks",
     "head_of_one": "Head office · {{count}} branch",
     "head_of_other": "Head office · {{count}} branches",
     "compare_all": "Compare all branches",
@@ -1631,11 +1456,6 @@
     "students_count_other": "{{count}} students",
     "legend_best": "best value",
     "legend_worst": "weakest value",
-    "right": {
-      "title": "Open branches",
-      "hint": "When on, the management of this centre can open new branches itself (no limit). The centre then becomes a network.",
-      "switch": "Owner may open branches"
-    },
     "new_branch": {
       "title": "Open a new branch",
       "hint": "The new branch takes over the plan, settings and commission of this centre. You then see all branches in the network overview.",
@@ -1773,56 +1593,27 @@
       "bank": "Bank",
       "other": "Other"
     },
-    "method_label": "Payment method",
-    "platform_title": "Plans & subscriptions",
-    "new": "New plan",
-    "new_hint": "Code: lowercase letters, digits, _",
-    "centres_count_one": "{{count}} centre",
-    "centres_count_other": "{{count}} centres",
-    "default": "Default for new centres",
     "code": "Code",
     "price_month": "Price/month (FCFA)",
-    "description": "Description",
-    "active": "Active",
-    "create": "Create",
-    "assign": "Assign plan",
-    "plan": "Plan",
-    "until_label": "Valid until (empty = no end date)",
-    "overrides_hint": "Per-centre exceptions: + unlock, − block, ○ as plan",
-    "save_assignment": "Save assignment",
-    "record_payment": "Record payment",
-    "months": "Months",
-    "amount": "Amount (FCFA)",
-    "reference": "Reference",
-    "payment_recorded": "Payment recorded, valid until {{date}}",
-    "last_payment": "last payment {{amount}} on {{date}}",
-    "manage": "Manage",
-    "manage_centre": "Plan & subscription",
-    "mrr": "Monthly: {{amount}}",
-    "received_month": "Received this month: {{amount}}",
-    "expiring_14d_one": "{{count}} ends within 14 days",
-    "expiring_14d_other": "{{count}} end within 14 days",
-    "expired_count_one": "{{count}} expired",
-    "expired_count_other": "{{count}} expired",
-    "tab_centres": "Centres",
-    "tab_plans": "Plans",
     "limit": {
       "max_students": "Max students",
       "max_staff": "Max staff (front desk + teachers)",
       "max_teachers": "Max teachers",
       "max_classes": "Max running classes"
     },
-    "limits_hint": "Limits: empty = unlimited. Staff counts front desk and teachers together.",
-    "centre_limits_hint": "Limits for this centre only. They win over the plan limits; empty = plan applies.",
-    "delete": "Delete",
-    "delete_confirm": "Really delete this plan?",
-    "delete_move_one": "{{count}} centre uses this plan. Which plan should it move to?",
-    "delete_move_other": "{{count}} centres use this plan. Which plan should they move to?",
-    "move_to": "New plan",
     "errors": {
       "in_use": "The plan is still in use. Pick a new plan for its centres.",
       "default": "The default plan cannot be deleted or deactivated.",
       "code": "This code is already taken."
+    },
+    "used_of": "{{used}} of {{limit}}",
+    "limit_near": "{{count}} place(s) left in your plan.",
+    "limit_full": "Limit reached: saving will be refused. Free a place or change the plan.",
+    "usage": {
+      "max_students": "Active students",
+      "max_staff": "Staff (desk + teachers)",
+      "max_teachers": "Teachers",
+      "max_classes": "Running classes"
     }
   },
   "fees": {
@@ -2152,8 +1943,6 @@
   "modules": {
     "title": "Modules",
     "platform_only": "Modules are switched by the platform. Contact us to change them.",
-    "platform_hint": "A switched-off module disappears from the UI and the server refuses it.",
-    "reason": "Reason (log)",
     "on": "On",
     "off": "Off",
     "key": {
@@ -2182,21 +1971,12 @@
     }
   },
   "materials": {
-    "title": "Materials pack",
     "model": {
       "student_pays": "The student buys the pass (2,500 XAF, 500 to the centre).",
       "centre_wholesale": "The centre allocates passes; the platform bills the centre monthly."
     },
-    "model_short": {
-      "student_pays": "Student pays",
-      "centre_wholesale": "Centre buys"
-    },
-    "wholesale_price": "Price per pass (XAF)",
     "allocate": "Allocate passes",
-    "allocated": "{{count}} passes allocated ({{skipped}} already active) · {{amount}}",
-    "statement": "Materials statement {{month}}",
-    "statement_line": "{{passes}} passes · due {{due}} · paid {{paid}} · balance {{balance}}",
-    "record_payment": "Record centre payment"
+    "allocated": "{{count}} passes allocated ({{skipped}} already active) · {{amount}}"
   },
   "setup": {
     "title": "Setup wizard",
@@ -3012,6 +2792,7 @@
     "due_after_level_deadline": "This due date is after the level deadline (before the course ends).",
     "target_past": "The target date has passed.",
     "schedule_overlap": "Two times on the same day overlap. Enter each time only once.",
+    "platform_right": "This right is not switched on for your platform account.",
     "reference_used": "This reference is already recorded for another payment. Check it; if one transfer covers several payments, say so in the note.",
     "online_payment_void": "An online payment cannot be cancelled here.",
     "fee_already_paid": "This amount has been paid in the meantime.",
@@ -3256,7 +3037,6 @@
   },
   "wallet": {
     "title": "Balance and withdrawals",
-    "platform_title": "Centre balances",
     "balance": "Balance",
     "month_in": "In this month",
     "month_out": "Out this month",
@@ -3333,16 +3113,7 @@
       "account_hold": "This number is not usable yet (24 h).",
       "already_paid": "Already paid.",
       "phone": "Invalid Cameroonian number (6XX XX XX XX)."
-    },
-    "owed": "Owed to centres",
-    "provider_balance": "Moala balance",
-    "check_provider": "Read Moala balance",
-    "review": "Transfers to check",
-    "no_review": "Nothing to check.",
-    "review_reason": "Finding (Moala portal)",
-    "review_paid": "Arrived",
-    "review_failed": "Not arrived (credit back)",
-    "centres": "Balance per centre"
+    }
   },
   "rooms": {
     "none": "No room (online / to be decided)",
@@ -3420,7 +3191,8 @@
     "password_changed": "Password changed.",
     "wrong_password": "The current password is wrong.",
     "access": "My access",
-    "sign_out_hint": "Sign out on this device"
+    "sign_out_hint": "Sign out on this device",
+    "sign_out_all": "Sign out on all devices"
   },
   "revenue": {
     "title": "Revenue analysis",
@@ -3679,5 +3451,91 @@
     "cohort_edit": "Change price",
     "cohort_reset": "Use central price",
     "cohort_saved": "Saved. {{count}} enrolled student(s) keep their price."
+  },
+  "people": {
+    "title": "People",
+    "responsibles": "Responsibles",
+    "responsibles_hint": "Head of network: all branches. Owner: their centre, and opens branches if switched on. Branch manager: only their branch.",
+    "kind": {
+      "owner": "Owner",
+      "manager": "Branch manager"
+    },
+    "kind_hint": {
+      "owner": "Runs the centre as their own business.",
+      "manager": "Runs this centre for the owner and cannot open branches."
+    },
+    "make_owner": "Make owner",
+    "make_owner_text": "{{name}} becomes an owner of this centre.",
+    "make_manager": "Make branch manager",
+    "make_manager_text": "{{name}} then runs the branch without being an owner.",
+    "add": "Add responsible",
+    "added": "{{name}} was added.",
+    "replace": "Replace",
+    "replace_title": "Replace {{name}}",
+    "replace_hint": "{{name}} loses access to this centre when you save. The other responsibles stay.",
+    "replaced": "{{name}} replaces {{old}}.",
+    "replaces": "Replaces",
+    "replaces_none": "Nobody (in addition)",
+    "remove": "Remove",
+    "remove_text": "{{name}} loses access to {{centre}}.",
+    "suspend_text": "{{name}} cannot open this centre while suspended.",
+    "end_sessions": "End sessions",
+    "end_sessions_text": "{{name}} is signed out on all devices. The password stays valid.",
+    "edit": "Edit contact data",
+    "edit_hint": "A number or e-mail belongs to one person. To change the sign-in name too, give a new start password afterwards.",
+    "known_title": "This person is already known",
+    "known_hint": "Is it the same person? They keep their account and get one more access.",
+    "known_use": "Yes, this person",
+    "duplicates": "Duplicate contacts",
+    "duplicates_hint": "Several people share these numbers or e-mails. Correct them so sign-in and messages reach the right person.",
+    "no_duplicates": "No duplicate contacts"
+  },
+  "support": {
+    "title": "Support",
+    "contact": "Contact support",
+    "hint": "Write to the platform team. Answers arrive here and in your notifications.",
+    "new": "New request",
+    "subject": "Subject",
+    "message": "Message",
+    "category_label": "Topic",
+    "category": {
+      "question": "Question",
+      "problem": "Problem",
+      "billing": "Plan and payment",
+      "access": "Access",
+      "request": "Wish"
+    },
+    "priority_label": "Priority",
+    "priority": {
+      "low": "Low",
+      "normal": "Normal",
+      "high": "High",
+      "urgent": "Urgent"
+    },
+    "status": {
+      "open": "Open",
+      "in_progress": "In progress",
+      "waiting": "Waiting for the centre",
+      "solved": "Solved",
+      "closed": "Closed"
+    },
+    "view": {
+      "open": "Open",
+      "mine": "Mine",
+      "waiting": "Waiting",
+      "done": "Done"
+    },
+    "search": "Number, subject, centre or person",
+    "of_centre": "Requests of the centre",
+    "mine": "My requests",
+    "none": "No requests",
+    "assignee": "Handled by",
+    "assigned": "handled by {{name}}",
+    "platform_team": "platform team",
+    "internal": "Internal note",
+    "internal_hint": "Internal note (not visible to the centre)",
+    "answer": "Answer",
+    "reopen_hint": "This request is done. A new answer of the centre opens it again.",
+    "mark_solved": "Mark as solved"
   }
 }

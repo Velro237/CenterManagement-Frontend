@@ -45,6 +45,8 @@ export interface MyPlan {
 }
 export interface AdminPlan extends PlanSummary {
   id: string;
+  /** modules switched when the plan is assigned (missing key = left as it is) */
+  modules?: Record<string, boolean>;
   is_default: boolean;
   sort: number;
   active: boolean;
@@ -75,6 +77,7 @@ export interface PlanInput {
   price_month: number;
   features: FeatureMap;
   limits: LimitMap;
+  modules?: Record<string, boolean>;
   active?: boolean;
   is_default?: boolean;
   sort?: number;

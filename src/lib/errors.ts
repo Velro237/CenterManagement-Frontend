@@ -18,6 +18,7 @@ const GENERIC: [RegExp, string][] = [
   [/^staff contact matches different people/i, 'staff.contacts_mismatch'],
   [/^staff contact already in use/i, 'errors.contact_in_use'],
   [/^staff contact confirmation required/i, 'staff.contact_confirmation_required'],
+  [/^platform_right_missing/i, 'errors.platform_right'],
   [/^right_missing/i, 'errors.right_missing'],
   [/user already registered|email.*already.*registered/i, 'errors.account_exists'],
   [/password should be at least|weak.?password/i, 'errors.weak_password'],

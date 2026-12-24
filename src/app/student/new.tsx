@@ -18,6 +18,7 @@ import { EmptyState, Loading, Panel, Screen } from '@/components/ui';
 import { courseOptions } from '@/features/intakes/PromotionPanel';
 import { Picker } from '@/features/common/Picker';
 import { useAsync } from '@/lib/useAsync';
+import { LimitNotice } from '@/features/common/LimitNotice';
 import { isoDate, isIsoDate, normalizePhone } from '@/lib/format';
 import { levelLabel } from '@/lib/levels';
 import { errorText } from '@/lib/errors';
@@ -219,6 +220,7 @@ function StudentRegistration() {
   return (
     <Screen>
       <Stack.Screen options={{ headerShown: true, title: t('students.new') }} />
+      <LimitNotice limits={['max_students']} />
       <Panel title={t('sdetails.identity')} icon="card-account-details-outline" testID="new-identity">
       <Text variant="bodySmall" style={{ color: '#64748B' }}>
         {t('sdetails.required_hint')}

@@ -12,6 +12,7 @@ import { LanguagePicker } from '@/features/common/LanguagePicker';
 import { AvatarPicker } from '@/features/profile/AvatarPicker';
 import { MyContractsCard } from '@/features/staff/MyContracts';
 import { RoleSwitcher } from '@/features/common/RoleSwitcher';
+import { isPlatformRole } from '@/navigation/roles';
 import { errorText } from '@/lib/errors';
 
 function DetailsCard() {
@@ -155,7 +156,7 @@ export default function ProfileScreen() {
       <SectionTitle>{t('profile.language')}</SectionTitle>
       <LanguagePicker persist />
       <PasswordCard />
-      {memberships.some((m) => m.role !== 'student' && m.role !== 'parent' && m.role !== 'super_admin') ? <MyContractsCard /> : null}
+      {memberships.some((m) => m.role !== 'student' && m.role !== 'parent' && !isPlatformRole(m.role)) ? <MyContractsCard /> : null}
       {memberships.length > 1 ? (
         <RoleSwitcher />
       ) : memberships.length === 1 ? (
@@ -169,6 +170,9 @@ export default function ProfileScreen() {
       ) : null}
       <Button testID="profile-sign-out" mode="outlined" icon="logout" onPress={() => void signOut()} style={{ marginTop: 8 }}>
         {t('auth.sign_out')}
+      </Button>
+      <Button testID="profile-sign-out-all" icon="logout-variant" onPress={() => void signOut(true)}>
+        {t('profile.sign_out_all')}
       </Button>
     </Screen>
   );

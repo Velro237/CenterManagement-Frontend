@@ -31,6 +31,11 @@ export async function studentTab(page: Page, tab: string) {
   await page.getByTestId(`student-tab-${tab}`).click();
 }
 
+/** Re-runs: a contact from an earlier run belongs to a person already; confirm that it is the same one. */
+export async function confirmKnown(page: Page) {
+  await page.getByTestId('known-person-yes').click({ timeout: 2500 }).catch(() => undefined);
+}
+
 export async function logout(page: Page) {
   await page.getByTestId('tab-more').click();
   await page.getByTestId('sign-out').click();

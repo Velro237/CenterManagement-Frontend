@@ -49,8 +49,7 @@ test('owner adds an English CEFR level and a Chinese HSK level', async ({ page }
 
 test('super admin enters an HSK session; the calendar filters by language', async ({ page }) => {
   await loginEmail(page, 'admin@demo.cm');
-  await page.getByTestId('tab-admin').click();
-  await page.getByTestId('platform-exams').click();
+  await page.getByTestId('tab-sources').click();
   await page.getByTestId('manual-entry').click();
   await page.getByTestId('es-provider').click();
   await page.getByTestId('es-provider-opt-hsk').click();

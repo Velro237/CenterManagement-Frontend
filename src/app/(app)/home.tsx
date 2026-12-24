@@ -13,6 +13,7 @@ import { PlatformOverview } from '@/features/platform/PlatformOverview';
 import { SystemHealth } from '@/features/polish/SystemHealth';
 import { LearnerHome } from '@/features/learner/LearnerHome';
 import { StudentHome } from '@/features/student/StudentHome';
+import { platformMay } from '@/navigation/platformAreas';
 import { TeacherHome } from '@/features/teacher/TeacherHome';
 
 export default function HomeTab() {
@@ -35,6 +36,8 @@ export default function HomeTab() {
       return <DirectorDashboard />;
     case 'super_admin':
       return <SystemHealth header={<PlatformOverview />} />;
+    case 'platform_staff':
+      return platformMay(active, 'system') ? <SystemHealth header={<PlatformOverview />} /> : <Screen testID="platform-home"><PlatformOverview /></Screen>;
     default:
       return (
         <Screen testID="home-screen">

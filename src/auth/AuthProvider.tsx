@@ -2,11 +2,15 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { Session } from '@supabase/supabase-js';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
+import { AppState } from 'react-native';
+
 import { isLanguage, PENDING_LANGUAGE_KEY, restoreLanguage, setLanguage } from '@/i18n';
 import { supabase } from '@/lib/supabase';
 import type { AppContext, Membership, OrganisationRef, Profile } from './types';
 
 const ACTIVE_KEY = 'cm.activeMembership';
+/** Coming back to the app reads roles, modules and rights again, at most this often. */
+const CONTEXT_MAX_AGE_MS = 60_000;
 
 export interface AuthState {
   ready: boolean;
@@ -18,7 +22,8 @@ export interface AuthState {
   active: Membership | null;
   setActive: (membershipId: string) => Promise<void>;
   refresh: () => Promise<void>;
-  signOut: () => Promise<void>;
+  /** signs out on this device; `everywhere` also ends the sessions on all other devices */
+  signOut: (everywhere?: boolean) => Promise<void>;
 }
 
 const AuthCtx = createContext<AuthState | null>(null);
@@ -38,6 +43,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [contextError, setContextError] = useState<Error>();
   const generation = useRef(0);
   const loadedUser = useRef<string | null>(null);
+  const loadedAt = useRef(0);
 
   const loadContext = useCallback(async () => {
     const request = ++generation.current;
@@ -47,20 +53,29 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (!current()) return;
     if (error || !data) throw new Error(error?.message ?? 'Network request failed');
     let c = data as unknown as AppContext;
+    const reload = async () => {
+      const again = await supabase.rpc('my_context');
+      if (again.error || !again.data) throw new Error(again.error?.message ?? 'Network request failed');
+      c = again.data as unknown as AppContext;
+    };
+    // the centre entered this phone or e-mail before the first sign-in: a code or link sent there proves the person
+    if (c.memberships.length === 0) {
+      const claimed = await supabase.rpc('claim_my_profile').then((r) => r.data === true, () => false);
+      if (!current()) return;
+      if (claimed) await reload();
+    }
     // a learner who signed up without a centre (e-mail confirmed later): finish the registration on the first sign-in
     if (c.memberships.length === 0) {
       // loaded on demand: keeps the sign-up code out of the start bundle
       const done = await import('@/api/learner').then((m) => m.finishPendingSignup()).catch(() => false);
       if (!current()) return;
-      if (done) {
-        const again = await supabase.rpc('my_context');
-        if (again.error || !again.data) throw new Error(again.error?.message ?? 'Network request failed');
-        c = again.data as unknown as AppContext;
-      }
+      if (done) await reload();
     }
     const stored = await AsyncStorage.getItem(ACTIVE_KEY).catch(() => null);
     if (!current()) return;
-    setCtx(c);
+    loadedAt.current = Date.now();
+    // unchanged data keeps its identity, so a refresh in the background does not re-render the app
+    setCtx((prev) => (JSON.stringify(prev) === JSON.stringify(c) ? prev : c));
     setActiveId(pickActive(c.memberships, stored)?.id ?? null);
     setContextError(undefined);
     // a language picked on the sign-in screen wins once and is saved on the profile; otherwise the profile language applies
@@ -143,6 +158,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, [initialise]);
 
+  // rights, modules and centres may change while the app is in the background: read them again on return
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state !== 'active' || !loadedUser.current || Date.now() - loadedAt.current < CONTEXT_MAX_AGE_MS) return;
+      loadedAt.current = Date.now();
+      void loadContext().catch(() => undefined);
+    });
+    return () => sub.remove();
+  }, [loadContext]);
+
   const value = useMemo<AuthState>(
     () => ({
       ready: ready && !switching,
@@ -157,8 +182,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setActiveId(id);
       },
       refresh: contextError ? initialise : loadContext,
-      signOut: async () => {
-        await supabase.auth.signOut();
+      signOut: async (everywhere) => {
+        await supabase.auth.signOut({ scope: everywhere === true ? 'global' : 'local' });
         await AsyncStorage.removeItem(ACTIVE_KEY);
         setCtx({ profile: null, memberships: [] });
       },

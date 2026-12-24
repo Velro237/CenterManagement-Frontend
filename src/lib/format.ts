@@ -36,9 +36,11 @@ export function daysBetween(a: string | Date, b: string | Date): number {
   return Math.round(ms / 86400000);
 }
 
-/** Normalise a Cameroonian phone number to E.164 (+237...). */
+/** International form: `+` or `00` with the country code; 9 digits without either are a Cameroonian number. */
 export function normalizePhone(input: string): string {
-  const digits = input.replace(/[^0-9]/g, '');
+  const typed = input.trim();
+  const digits = typed.replace(/[^0-9]/g, '').replace(/^00/, '');
+  if (typed.startsWith('+') || typed.startsWith('00')) return `+${digits}`;
   if (digits.length === 9) return `+237${digits}`;
   return `+${digits}`;
 }

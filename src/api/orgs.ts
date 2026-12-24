@@ -1,10 +1,15 @@
+import { filled, type KnownPerson, type OwnerKind, type PersonInput } from '@/api/admin';
 import { supabase } from '@/lib/supabase';
 import { unwrap } from '@/lib/useAsync';
+
+export type { PersonInput };
 
 // E3 Filialverbund: organisations above centres (branches).
 
 export interface BranchManager {
   membership_id: string;
+  profile_id?: string;
+  kind?: OwnerKind;
   name: string;
   phone: string | null;
   email: string | null;
@@ -55,7 +60,7 @@ export type OrgTotals = Pick<
   | 'pass_rate'
 > & { branches: number };
 export interface OrgOverview {
-  organisation: { id: string; name: string };
+  organisation: { id: string; name: string; headquarters_id?: string | null };
   branches: BranchKpis[];
   totals: OrgTotals;
   heads: {
@@ -70,7 +75,8 @@ export interface AdminOrganisation {
   name: string;
   contact: { phone?: string; email?: string };
   created_at: string;
-  centres: { id: string; name: string; city: string; status: string }[];
+  headquarters_id?: string | null;
+  centres: { id: string; name: string; city: string; status: string; network?: boolean; students?: number; managers?: string[] }[];
   heads: {
     id: string;
     profile_id: string;
@@ -80,23 +86,23 @@ export interface AdminOrganisation {
     has_account: boolean;
   }[];
 }
-export interface PersonInput {
-  full_name: string;
-  phone?: string;
-  email?: string;
-}
 
 const rpc = async <T>(fn: string, args?: Record<string, unknown>): Promise<T> => unwrap(await supabase.rpc(fn as never, args as never)) as unknown as T;
 
 export const orgOverview = (orgId: string) => rpc<OrgOverview>('org_overview', { p_org: orgId });
-export const setBranchManager = (centreId: string, p: PersonInput, replace = false) =>
+/** Adds a branch manager, or puts them in the place of one (`replaces` = their membership). */
+export const setBranchManager = (centreId: string, p: PersonInput, opts: { replaces?: string | null; confirmed?: string } = {}) =>
   rpc<string>('org_set_branch_manager', {
     p_centre: centreId,
     p_full_name: p.full_name.trim(),
     p_phone: p.phone?.trim() || null,
     p_email: p.email?.trim() || null,
-    p_replace: replace,
+    p_replaces: opts.replaces ?? null,
+    p_confirmed: opts.confirmed ?? null,
   });
+/** Who in the own network has this phone or e-mail? People of other customers are refused, not shown. */
+export const responsiblePreview = (centreId: string, p: { phone?: string; email?: string }) =>
+  rpc<KnownPerson | null>('responsible_preview', { p_centre: centreId, p_phone: p.phone?.trim() || null, p_email: p.email?.trim() || null });
 export const removeBranchManager = (membershipId: string) => rpc<void>('org_remove_branch_manager', { p_membership: membershipId });
 
 export const adminOrganisations = () => rpc<AdminOrganisation[]>('admin_organisations');
@@ -106,14 +112,25 @@ export const adminSetCentreOrganisation = (centreId: string, orgId: string | nul
     p_centre: centreId,
     p_org: orgId,
   });
-export const adminAddOrgHead = (orgId: string, p: PersonInput) =>
+export const adminAddOrgHead = (orgId: string, p: PersonInput, confirmed?: string) =>
   rpc<string>('admin_add_org_head', {
     p_org: orgId,
     p_full_name: p.full_name.trim(),
     p_phone: p.phone?.trim() || null,
     p_email: p.email?.trim() || null,
+    p_confirmed: confirmed ?? null,
   });
 export const adminRemoveOrgHead = (memberId: string) => rpc<void>('admin_remove_org_head', { p_member: memberId });
+export const adminSetHeadquarters = (orgId: string, centreId: string | null) => rpc<void>('admin_set_headquarters', { p_org: orgId, p_centre: centreId });
+/** The platform opens a branch in a network; settings, plan and modules are copied from `source` (default: the headquarters). */
+export const adminCreateBranch = (orgId: string, b: NewBranch, confirmed?: string) =>
+  rpc<string>('admin_create_branch', {
+    p_org: orgId,
+    p_name: b.name.trim(),
+    p_city: b.city.trim(),
+    p_manager: b.manager?.full_name.trim() ? { ...filled(b.manager), confirmed } : null,
+    p_contact: b.contact ? filled(b.contact) : null,
+  });
 
 // ---- pure helpers ----------------------------------------------------------------------------
 
@@ -210,6 +227,7 @@ export interface BranchRight {
 export interface NewBranch {
   name: string;
   city: string;
+  contact?: { phone?: string; address?: string };
   manager?: PersonInput;
 }
 export const centreBranchRight = (centreId: string) => rpc<BranchRight>('centre_branch_right', { p_centre: centreId });
@@ -218,7 +236,7 @@ export const adminSetBranchRight = (centreId: string, enabled: boolean) =>
     p_centre: centreId,
     p_enabled: enabled,
   });
-export const ownerCreateBranch = (centreId: string, b: NewBranch) =>
+export const ownerCreateBranch = (centreId: string, b: NewBranch, confirmed?: string) =>
   rpc<{ centre_id: string; organisation_id: string }>('owner_create_branch', {
     p_centre: centreId,
     p_name: b.name.trim(),
@@ -226,6 +244,8 @@ export const ownerCreateBranch = (centreId: string, b: NewBranch) =>
     p_manager_name: b.manager?.full_name.trim() || null,
     p_manager_phone: b.manager?.phone?.trim() || null,
     p_manager_email: b.manager?.email?.trim() || null,
+    p_contact: b.contact ? filled(b.contact) : null,
+    p_confirmed: confirmed ?? null,
   });
 
 /** A new branch needs a name and a city; a manager, if named, needs a phone or an email. */
