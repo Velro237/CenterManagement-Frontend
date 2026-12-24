@@ -51,24 +51,32 @@ test('teacher: "passed" is refused below 60 % in a module; the learner page show
 
 test('owner: a substitute takes Tue/Thu; the substitute sees them in their week', async ({ page }) => {
   const [sub] = await adminRest('profiles?email=eq.teacher.a3@demo.cm&select=id');
+  // the substitute has an own course at that time: its Tue/Thu lessons are cancelled for this test, otherwise nobody could be in both
+  const own = await adminRest(`sessions?select=id,date,classes!inner(teacher_id)&classes.teacher_id=eq.${sub.id}&status=eq.scheduled&deleted_at=is.null&date=gte.${new Date().toISOString().slice(0, 10)}`);
+  const free = own.filter((r: { date: string }) => [2, 4].includes(new Date(`${r.date}T00:00:00Z`).getUTCDay())).map((r: { id: string }) => r.id);
+  const setOwn = (status: string) => (free.length ? adminRest(`sessions?id=in.(${free.join(',')})`, { method: 'PATCH', body: { status }, prefer: 'return=minimal' }) : Promise.resolve());
   try {
     await loginEmail(page, 'owner.a@demo.cm');
     await expect(page.getByTestId('owner-new-class')).toBeVisible();
     await page.goto(`/class/${B12}`);
     await page.getByTestId('open-substitute').click();
-    await page.getByTestId('sub-teacher').click();
-    await page.getByTestId(`sub-teacher-opt-${sub.id}`).click();
     await page.getByTestId('sub-day-2').click();
     await page.getByTestId('sub-day-4').click();
+    const choice = page.getByTestId(`sub-teacher-opt-${sub.id}`);
+    await page.getByTestId('sub-teacher').click();
+    await expect(choice).toContainText('Occupé');
+    await expect(choice).toHaveAttribute('aria-disabled', 'true');
+    await setOwn('cancelled');
+    await page.reload();
+    await page.getByTestId('open-substitute').click();
+    await page.getByTestId('sub-day-2').click();
+    await page.getByTestId('sub-day-4').click();
+    // the choice follows the days a moment later
+    await expect(page.getByTestId('sub-sessions')).toBeVisible();
+    await page.waitForTimeout(800);
+    await page.getByTestId('sub-teacher').click();
+    await choice.click();
     await page.getByTestId('sub-save').click();
-    // the substitute teaches another course at the same time: the conflict names the days, saving needs a reason
-    const conflict = page.getByTestId('conflict-dialog');
-    await expect(conflict.or(page.getByTestId('substitute-result')).first()).toBeVisible();
-    if (await conflict.isVisible()) {
-      await expect(conflict).toContainText(/\d{2}[-/]\d{2}[-/]\d{4} 08:00–10:30/);
-      await page.getByTestId('conflict-reason').fill('E2E remplacement');
-      await page.getByTestId('conflict-override').click();
-    }
     await expect(page.getByTestId('substitute-result')).toContainText(/séances? mises? à jour/);
     const rows = await adminRest(`sessions?class_id=eq.${B12}&substitute_id=eq.${sub.id}&select=date`);
     expect(rows.length).toBeGreaterThan(0);
@@ -86,6 +94,7 @@ test('owner: a substitute takes Tue/Thu; the substitute sees them in their week'
     }
     await expect(page.locator('[data-testid^="tw-sub-"]').first()).toContainText('Remplacement de');
   } finally {
+    await setOwn('scheduled');
     await adminRest(`sessions?class_id=eq.${B12}&substitute_id=not.is.null`, { method: 'PATCH', body: { substitute_id: null }, prefer: 'return=minimal' });
   }
 });

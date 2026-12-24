@@ -22,7 +22,7 @@ import { LimitNotice } from '@/features/common/LimitNotice';
 import { isoDate, isIsoDate, normalizePhone } from '@/lib/format';
 import { levelLabel } from '@/lib/levels';
 import { errorText } from '@/lib/errors';
-import { useRightStatus } from '@/features/staff/useRights';
+import { useRight, useRightStatus } from '@/features/staff/useRights';
 import { DateInput } from '@/components/DateInput';
 
 // loaded on demand: keeps the first download small
@@ -38,6 +38,7 @@ function StudentRegistration() {
   const { t } = useTranslation();
   const strings = useStudentStrings();
   const { centreId, role } = useActive();
+  const canPlan = useRight('classes');
   const studentRight = useRightStatus('students');
   const allowed = (role === 'owner' || role === 'front_desk') && studentRight;
   // level first, then a rentrée, a running course (late entry) or the waiting list of the level
@@ -198,7 +199,7 @@ function StudentRegistration() {
     );
   }
   if (!strings) return <Loading />;
-  if (planning && role === 'owner' && centreId && selectedLevel) {
+  if (planning && canPlan && centreId && selectedLevel) {
     return (
       <Screen key="planner" testID="registration-intake-planner">
         <Stack.Screen options={{ headerShown: true, title: t('intake.plan_title'), headerBackVisible: false }} />
@@ -284,7 +285,7 @@ function StudentRegistration() {
             label={t('reg.course')}
             value={choice}
             onChange={set('class_id')}
-            action={role === 'owner' && selectedLevel && !busy && !done ? {
+            action={canPlan && selectedLevel && !busy && !done ? {
               label: t('reg.create_intake'), icon: 'calendar-plus', testID: 'registration-add-intake',
               onPress: () => setPlanning(true),
             } : undefined}

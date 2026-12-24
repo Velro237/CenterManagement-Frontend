@@ -146,7 +146,10 @@ export interface ClassResults {
   pass_mark?: number;
   retake_rule?: RetakeRule | null;
   max_retakes?: number | null;
+  /** retake or repeat (right "grades") */
   can_decide?: boolean;
+  /** enrol in the next level (right "students") */
+  can_promote?: boolean;
   students?: ResultRow[];
 }
 export interface MyAssessments {

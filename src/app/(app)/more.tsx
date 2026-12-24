@@ -178,6 +178,9 @@ export default function MoreTab() {
       ) : null}
       </ListCard>
       <ListCard title={t('ui.group_admin')}>
+      {active && ['owner', 'front_desk', 'director_viewer'].includes(active.role) ? (
+        <MenuItem testID="more-centre-profile" title={t('ui.centre_profile')} icon="domain" onPress={() => router.push('/centre-profile')} />
+      ) : null}
       {active?.role === 'owner' || active?.role === 'front_desk' ? (
         <MenuItem
           testID="more-data"

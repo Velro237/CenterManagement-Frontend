@@ -76,7 +76,7 @@ export default function StaffNewScreen() {
     setEmp((e) => ({ ...emptyEmployment(r), ...e, pay_type: r === 'teacher' || r === 'tutor' ? e.pay_type : 'monthly' }));
   };
 
-  const save = async (confirmedProfile?: string) => {
+  const save = async (confirmed?: StaffContact) => {
     if (!centreId || busy) return;
     setError(null);
     setEmpError(null);
@@ -92,14 +92,14 @@ export default function StaffNewScreen() {
     }
     setBusy(true);
     try {
-      if (!confirmedProfile) {
-        const match = await staffContactPreview(centreId, f.phone, f.email);
+      if (!confirmed) {
+        const match = await staffContactPreview(centreId, f.phone, f.email, f.full_name);
         if (match) {
           setMatchingPerson(match);
           return;
         }
       }
-      const staff = await addStaff(centreId, { ...f, role }, payload, confirmedProfile);
+      const staff = await addStaff(centreId, { ...f, full_name: confirmed?.full_name ?? f.full_name, role }, payload, confirmed?.id);
       const person = { name: staff.full_name, phone: staff.phone };
       setCreated({ id: staff.id, name: person.name });
       if (staff.has_account) {
@@ -139,17 +139,29 @@ export default function StaffNewScreen() {
       <AccessResultDialog name={access?.name ?? ''} phone={access?.phone} access={access?.a ?? null} onClose={() => setAccess(null)} />
       <Portal>
         <Dialog visible={!!matchingPerson} onDismiss={() => setMatchingPerson(null)} style={{ width: '92%', maxWidth: 480, alignSelf: 'center' }}>
-          <Dialog.Title>{t('staff.contact_match_title')}</Dialog.Title>
-          {matchingPerson && <Dialog.Content>
-            <Text>{t('staff.contact_match_body', { name: matchingPerson.full_name })}</Text>
+          <Dialog.Title>{t(matchingPerson?.same_name === false ? 'staff.name_differs_title' : 'staff.contact_match_title')}</Dialog.Title>
+          {matchingPerson && <Dialog.Content style={{ gap: 8 }}>
+            <Text testID="staff-match-text">
+              {matchingPerson.same_name === false
+                ? t('staff.name_differs_body', { typed: f.full_name.trim(), name: matchingPerson.full_name })
+                : t('staff.contact_match_body', { name: matchingPerson.full_name })}
+            </Text>
+            <View>
+              <Text style={{ fontWeight: '700' }}>{matchingPerson.full_name}</Text>
+              <Text variant="bodySmall">{[matchingPerson.phone, matchingPerson.email].filter(Boolean).join(' · ')}</Text>
+              {matchingPerson.roles?.length ? <Text variant="bodySmall">{matchingPerson.roles.map((r) => t(`roles.${r}`)).join(', ')}</Text> : null}
+            </View>
           </Dialog.Content>}
-          <Dialog.Actions>
-            <Button onPress={() => setMatchingPerson(null)}>{t('common.cancel')}</Button>
-            <Button mode="contained" testID="staff-confirm-person" onPress={() => {
-              const profile = matchingPerson?.id;
+          {/* another name: changing the contact is the normal way out, the known person only on purpose and under the own name */}
+          <Dialog.Actions style={{ flexWrap: 'wrap' }}>
+            <Button mode={matchingPerson?.same_name === false ? 'contained' : 'text'} testID="staff-change-contact" onPress={() => setMatchingPerson(null)}>
+              {t(matchingPerson?.same_name === false ? 'staff.change_contact' : 'common.cancel')}
+            </Button>
+            <Button mode={matchingPerson?.same_name === false ? 'text' : 'contained'} testID="staff-confirm-person" onPress={() => {
+              const person = matchingPerson;
               setMatchingPerson(null);
-              if (profile) void save(profile);
-            }}>{t('staff.confirm_person')}</Button>
+              if (person) void save(person);
+            }}>{matchingPerson?.same_name === false ? t('staff.it_is_person', { name: matchingPerson.full_name }) : t('staff.confirm_person')}</Button>
           </Dialog.Actions>
         </Dialog>
       </Portal>

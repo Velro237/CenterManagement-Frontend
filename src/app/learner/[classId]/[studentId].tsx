@@ -7,6 +7,7 @@ import { Button, List, ProgressBar, Text } from 'react-native-paper';
 import { learnerStats, MODULES } from '@/api/teaching';
 import { AsyncView, Hero, ListCard, Panel, Screen, SectionTitle, StatCard, StatGrid } from '@/components/ui';
 import { formatDate } from '@/lib/format';
+import { enrolmentPhase } from '@/lib/filters';
 import { useAsync } from '@/lib/useAsync';
 
 const tone = (v: number | null | undefined, min: number) => (v == null ? undefined : v >= min ? 'good' : v >= min - 10 ? 'warn' : 'bad');
@@ -27,7 +28,7 @@ export default function LearnerScreen() {
             <>
               <Hero
                 title={d.student.full_name}
-                subtitle={[d.class.name, t(`enrolment.status.${d.enrolment.status}`)].join(' · ')}
+                subtitle={[d.class.name, t(`students.enrolment_status.${enrolmentPhase(d.enrolment.status, d.class.start_date, d.class.end_date)}`)].join(' · ')}
                 name={d.student.full_name}
               />
               <View testID="learner-pass" style={{ padding: 12, borderRadius: 12, backgroundColor: p.ok ? '#E8F5E9' : p.no_grades ? '#F3F4F6' : '#FDECEA' }}>

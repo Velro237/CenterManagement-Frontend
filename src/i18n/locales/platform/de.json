@@ -267,7 +267,16 @@
     "tax_no": "Steuernummer (NIU)",
     "authorisation_no": "Zulassungs-Nr.",
     "expected_students": "Erwartete Lernende",
-    "notes": "Interne Notizen"
+    "notes": "Interne Notizen",
+    "master_data": "Stammdaten",
+    "kind": "Art",
+    "branding": "Branding und Dokumente",
+    "branding_hint": "So erscheint das Zentrum auf Quittungen, Gehaltsabrechnungen, Arbeitsverträgen und Zeugnissen. Das Logo steht auch auf Bescheinigungen.",
+    "color": "Farbe",
+    "slogan": "Slogan unter dem Namen",
+    "footer": "Fußzeile auf Dokumenten",
+    "replace_logo": "Logo ersetzen",
+    "read_only": "Nur die Leitung kann diese Daten ändern."
   },
   "modules": {
     "platform_hint": "Ein ausgeschaltetes Modul verschwindet aus der Oberfläche und der Server lehnt es ab."

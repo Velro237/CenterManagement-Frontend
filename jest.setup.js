@@ -23,6 +23,7 @@ jest.mock('expo-speech-recognition', () => ({
   // (on a copy: the French file is the very object the store holds, and tests compare the files)
   i18n.store.data.fr.translation = JSON.parse(JSON.stringify(i18n.store.data.fr.translation));
   for (const l of ['fr', 'en', 'de']) i18n.addResourceBundle(l, 'translation', require(`./src/i18n/locales/platform/${l}.json`), true, false);
+  for (const l of ['fr', 'en', 'de']) i18n.addResourceBundle(l, 'translation', require(`./src/i18n/locales/office/${l}.json`), true, false);
 }
 
 // device language under Jest: French (the app default), so tests do not depend on the machine's locale

@@ -3,13 +3,24 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { LimitNotice } from '@/features/common/LimitNotice';
-import { Screen } from '@/components/ui';
+import { EmptyState, Loading, Screen } from '@/components/ui';
 import ClassForm from '@/features/classes/ClassForm';
+import { useRightStatus } from '@/features/staff/useRights';
 
 export default function NewClassScreen() {
   const { t } = useTranslation();
   const params = useLocalSearchParams<{ intake?: string; level?: string; start?: string; time?: string; end?: string; room?: string; teacher?: string }>();
+  const allowed = useRightStatus('classes');
   const intake = params.intake === '1';
+  if (allowed === null) return <Loading />;
+  if (!allowed) {
+    return (
+      <Screen testID="class-new-denied">
+        <Stack.Screen options={{ headerShown: true, title: t('classes.new') }} />
+        <EmptyState icon="lock-outline" title={t('errors.right_missing')} />
+      </Screen>
+    );
+  }
 
   return (
     <Screen>

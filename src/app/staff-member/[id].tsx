@@ -10,9 +10,13 @@ import { payslipPdf } from '@/api/polish';
 import { absenceCover, employmentPayload, getStaffDetail, setStaffEmployment, type StaffDetail, type StaffSession } from '@/api/staff';
 import { useActive, useAuth, useFeature } from '@/auth/AuthProvider';
 import { AsyncView, Panel, Screen, StatCard, StatGrid, StatusChip } from '@/components/ui';
+import { CourseStatusChip } from '@/features/classes/CourseStatusChip';
 import { AvatarPicker } from '@/features/profile/AvatarPicker';
 import { EmploymentForm, type EmploymentFields, employmentFields } from '@/features/staff/EmploymentForm';
+import { slotsText } from '@/features/scheduling/ConflictDialog';
+import { useRight } from '@/features/staff/useRights';
 import { AssignTeacher } from '@/features/staff/AssignTeacher';
+import { PersonalDataPanel } from '@/features/staff/PersonalData';
 import { StaffActions } from '@/features/staff/StaffActions';
 import { errorText } from '@/lib/errors';
 import { formatDate, formatDateTime, formatTime, formatXAF } from '@/lib/format';
@@ -119,7 +123,7 @@ function AbsencesPanel({ d }: { d: StaffDetail }) {
 function EmploymentPanel({ d, onSaved }: { d: StaffDetail; onSaved: () => void }) {
   const { t } = useTranslation();
   const [edit, setEdit] = useState(false);
-  const [v, setV] = useState<EmploymentFields>(() => employmentFields(d.employment, d.hourly_rate, d.role));
+  const [v, setV] = useState<EmploymentFields>(() => employmentFields(d.employment, d.hourly_rate, d.role, d.work_hours ?? []));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const e = d.employment;
@@ -128,7 +132,8 @@ function EmploymentPanel({ d, onSaved }: { d: StaffDetail; onSaved: () => void }
     setError(null);
     let p;
     try {
-      p = employmentPayload(v, d.role);
+      // hours unticked: remove the stored ones
+      p = employmentPayload({ ...v, work_hours: v.work_hours ?? (d.work_hours?.length ? [] : undefined) }, d.role);
     } catch (x) {
       setError(t(`employment.invalid.${(x as Error).message}`));
       return;
@@ -151,7 +156,7 @@ function EmploymentPanel({ d, onSaved }: { d: StaffDetail; onSaved: () => void }
       testID="staff-employment"
       right={
         !edit ? (
-          <Button compact icon="pencil" onPress={() => { setV(employmentFields(d.employment, d.hourly_rate, d.role)); setEdit(true); }} testID="emp-edit">
+          <Button compact icon="pencil" onPress={() => { setV(employmentFields(d.employment, d.hourly_rate, d.role, d.work_hours ?? [])); setEdit(true); }} testID="emp-edit">
             {t('common.edit')}
           </Button>
         ) : undefined
@@ -173,12 +178,14 @@ function EmploymentPanel({ d, onSaved }: { d: StaffDetail; onSaved: () => void }
         <View style={styles.fields}>
           <Field label={t('employment.job_title')} value={e?.job_title || '—'} />
           <Field label={t('employment.start_date')} value={e?.start_date ? formatDate(e.start_date) : formatDate(d.member_since)} testID="staff-start-date" />
-          {e?.end_date ? <Field label={t('employment.end_date')} value={formatDate(e.end_date)} /> : null}
+          <Field label={t('employment.contract_type_label')} value={e?.contract_type ? t(`employment.contract_type.${e.contract_type}`) : '—'} testID="staff-contract-type" />
+          {e?.end_date ? <Field label={e.contract_type === 'permanent' ? t('employment.last_day') : t('employment.contract_end')} value={formatDate(e.end_date)} testID="staff-contract-end" /> : null}
           <Field
             label={t('employment.work_time_label')}
             value={e ? t(`employment.work_time.${e.work_time}`) + (e.weekly_hours ? ` · ${t('employment.hours_week', { hours: Number(e.weekly_hours) })}` : '') : '—'}
             testID="staff-work-time"
           />
+          {d.work_hours?.length ? <Field label={t('employment.concrete_hours')} value={slotsText(d.work_hours)} testID="staff-work-hours" /> : null}
           <Field
             label={hourly ? t('employment.hourly_rate') : t('employment.monthly_salary')}
             value={hourly ? (d.hourly_rate != null ? t('employment.per_hour', { amount: formatXAF(d.hourly_rate) }) : t('employment.not_set')) : e?.monthly_salary != null ? t('employment.per_month', { amount: formatXAF(e.monthly_salary) }) : t('employment.not_set')}
@@ -194,7 +201,8 @@ function EmploymentPanel({ d, onSaved }: { d: StaffDetail; onSaved: () => void }
 
 function StaffFile({ d, reload }: { d: StaffDetail; reload: () => void }) {
   const { t } = useTranslation();
-  const { centreId, membership, role } = useActive();
+  const { centreId, membership } = useActive();
+  const canAssign = useRight('teachers');
   const { organisations } = useAuth();
   const payrollOn = useFeature('payroll');
   const canManageOwners = !membership?.organisation_id || organisations.some((o) => o.id === membership.organisation_id);
@@ -236,7 +244,9 @@ function StaffFile({ d, reload }: { d: StaffDetail; reload: () => void }) {
         {centreId ? <StaffActions s={row} canManageOwners={canManageOwners} onChanged={reload} onRemoved={() => router.back()} /> : null}
       </Panel>
 
-      {d.role !== 'director_viewer' ? <EmploymentPanel key={d.employment?.updated_at ?? 'none'} d={d} onSaved={reload} /> : null}
+      <PersonalDataPanel d={d} onSaved={reload} />
+
+      {d.role !== 'director_viewer' ? <EmploymentPanel key={`${d.employment?.updated_at ?? 'none'}${JSON.stringify(d.work_hours)}`} d={d} onSaved={reload} /> : null}
 
       <Panel title={t('staff.activity.title')} icon="chart-timeline-variant" testID="staff-activity">
         <StatGrid>
@@ -290,7 +300,7 @@ function StaffFile({ d, reload }: { d: StaffDetail; reload: () => void }) {
       {d.role === 'teacher' || d.role === 'tutor' || d.absences?.length ? <AbsencesPanel d={{ ...d, absences: d.absences ?? [] }} /> : null}
 
       {d.classes.length || d.role === 'teacher' || d.role === 'tutor' ? (
-        <Panel title={t('staff.classes', { count: d.classes.length })} icon="google-classroom" testID="staff-classes" right={role === 'owner' && centreId && d.role === 'teacher' && d.status === 'active' ? <AssignTeacher centreId={centreId} teacherId={d.profile_id} onSaved={reload} /> : undefined}>
+        <Panel title={t('staff.classes', { count: d.classes.length })} icon="google-classroom" testID="staff-classes" right={canAssign && centreId && d.role === 'teacher' && d.status === 'active' ? <AssignTeacher centreId={centreId} teacherId={d.profile_id} onSaved={reload} /> : undefined}>
           {d.classes.length === 0 ? (
             <Text variant="bodySmall" style={styles.muted}>
               {t('staff.no_classes')}
@@ -303,7 +313,7 @@ function StaffFile({ d, reload }: { d: StaffDetail; reload: () => void }) {
                 title={c.name}
                 description={`${t(`staff.as_role.${c.as_role}`)} · ${t('staff.students_count', { count: c.students })} · ${formatDate(c.start_date)} → ${formatDate(c.end_date)}${c.room ? ` · ${c.room}` : ''}`}
                 left={(p) => <List.Icon {...p} icon="google-classroom" />}
-                right={() => <StatusChip label={t(`staff.class_status.${c.status}`, { defaultValue: c.status })} color={c.status === 'active' ? palette.success : palette.muted} />}
+                right={() => <CourseStatusChip start={c.start_date} end={c.end_date} />}
                 onPress={() => router.push(`/class/${c.id}`)}
               />
             ))

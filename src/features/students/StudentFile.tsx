@@ -18,6 +18,7 @@ import {
 } from '@/api/studentFile';
 import { Panel, StatCard, StatGrid, StatusChip } from '@/components/ui';
 import { formatDate, formatDateTime, formatTime, formatXAF, isoDate } from '@/lib/format';
+import { enrolmentPhase } from '@/lib/filters';
 import { levelLabel } from '@/lib/levels';
 import { ReceiptDownloadButton } from '@/features/finance/ReceiptDownloadButton';
 import { VoidPaymentButton } from '@/features/finance/VoidPaymentButton';
@@ -136,7 +137,7 @@ function KeyValue({ label, value, testID }: { label: string; value: React.ReactN
 const pct = (n: number | null | undefined) => (n == null ? '–' : `${Number(n).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} %`);
 
 const attendanceColor: Record<string, string> = { present: palette.success, late: palette.warning, absent: palette.danger, excused: palette.info };
-const enrolmentColor: Record<string, string> = { active: palette.brand, passed: palette.success, completed: palette.muted, failed: palette.danger, dropped: palette.muted };
+const enrolmentColor: Record<string, string> = { active: palette.brand, upcoming: palette.info, ended: palette.warning, passed: palette.success, completed: palette.muted, failed: palette.danger, dropped: palette.muted };
 
 export function courseTitle(t: TFunction, c: Pick<FileCourse, 'level_key' | 'language' | 'class'>) {
   return `${levelLabel(t, c)} · ${c.class}`;
@@ -149,6 +150,7 @@ export function CourseCard({ c, showFees, action }: { c: FileCourse; showFees: b
   const { t } = useTranslation();
   const progress = c.sessions_total > 0 ? Math.min(1, c.sessions_held / c.sessions_total) : 0;
   const state = deadlineState(c.fees, isoDate());
+  const phase = enrolmentPhase(c.status, c.start_date, c.end_date);
   return (
     <Panel testID={`course-${c.enrolment_id}`}>
       <Pressable onPress={() => router.push(`/class/${c.class_id}`)} style={styles.courseHead} accessibilityRole="link">
@@ -161,7 +163,7 @@ export function CourseCard({ c, showFees, action }: { c: FileCourse; showFees: b
             {c.room ? ` · ${c.room}` : ''} · {t('sfile.enrolled_on', { date: formatDate(c.enrolled_at) })}
           </Text>
         </View>
-        <StatusChip label={t(`students.enrolment_status.${c.status}`, { defaultValue: c.status })} color={enrolmentColor[c.status] ?? palette.muted} />
+        <StatusChip label={t(`students.enrolment_status.${phase}`, { defaultValue: c.status })} color={enrolmentColor[phase] ?? palette.muted} />
       </Pressable>
       <View style={{ gap: 4 }}>
         <Text variant="bodySmall" style={styles.muted}>

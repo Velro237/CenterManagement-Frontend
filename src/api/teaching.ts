@@ -66,6 +66,7 @@ export interface SubstituteResult {
   sessions: number;
   conflicts: Conflict[];
   saved?: boolean;
+  can_override?: boolean;
 }
 export async function setSubstitute(
   classId: string,

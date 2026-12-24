@@ -59,6 +59,13 @@ export function timingOf(start: string | null | undefined, end: string | null | 
   return 'running';
 }
 
+/** Label key of an enrolment: a running one follows the dates of its course ("active" alone does not mean that it has started). */
+export function enrolmentPhase(status: string, start: string | null | undefined, end: string | null | undefined, today = isoDate()): string {
+  if (status !== 'active') return status;
+  const timing = timingOf(start, end, today);
+  return timing === 'running' ? 'active' : timing === 'upcoming' ? 'upcoming' : 'ended';
+}
+
 /** Distinct, sorted options from rows (empty values dropped). */
 export function distinctOptions<T>(rows: T[], get: (r: T) => { value: string | null | undefined; label: string | null | undefined }): { value: string; label: string }[] {
   const m = new Map<string, string>();

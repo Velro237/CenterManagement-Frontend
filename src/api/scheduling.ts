@@ -31,11 +31,71 @@ export interface Conflict {
   end?: string;
   /** a course: the weekly slots outside the teacher's hours */
   slots?: { weekday: number; start: string; end: string }[];
+  /** the other branch of the network, when the clash is there */
+  centre?: string | null;
 }
 /** Result of a scheduling write: saved, or the conflicts that block it (nothing saved). */
-export type ScheduleResult = { conflicts: Conflict[] } | { id?: string; saved?: boolean; overridden?: boolean };
+export type ScheduleResult = { conflicts: Conflict[]; can_override?: boolean } | { id?: string; saved?: boolean; overridden?: boolean };
 export function conflictsOf(r: ScheduleResult): Conflict[] | null {
   return 'conflicts' in r && r.conflicts?.length ? r.conflicts : null;
+}
+/** May this user save anyway with a reason? Never for a double booking; otherwise the owner only (decided by the server). */
+export function canOverride(r: ScheduleResult): boolean {
+  return !('conflicts' in r) || r.can_override !== false;
+}
+
+/** Teacher choice: everybody who may teach here, free people first. */
+export interface TeacherOption {
+  id: string;
+  name: string;
+  avatar_path: string | null;
+  state: 'free' | 'unavailable' | 'busy';
+  conflicts: Conflict[];
+  /** agreed weekly hours */
+  hours: ScheduleSlot[];
+  courses?: { id: string; name: string; schedule: ScheduleSlot[]; start_date: string; end_date: string; centre: string | null }[];
+  week_minutes?: number;
+  contract_hours?: number | null;
+  /** the contract ends before the course */
+  contract_end?: string | null;
+  absences?: { from: string; to: string }[];
+}
+export async function teacherOptions(
+  centreId: string,
+  p: { classId?: string | null; schedule: ScheduleSlot[]; start?: string | null; end?: string | null },
+): Promise<TeacherOption[]> {
+  return unwrap(
+    await supabase.rpc('teacher_options', {
+      p_centre: centreId,
+      p_class: p.classId || undefined,
+      p_schedule: p.schedule as never,
+      p_start: p.start || undefined,
+      p_end: p.end || undefined,
+    }),
+  ) as unknown as TeacherOption[];
+}
+export async function substituteOptions(
+  classId: string,
+  p: { weekdays?: number[]; from?: string | null; to?: string | null },
+): Promise<{ sessions: number; teachers: TeacherOption[] }> {
+  return unwrap(
+    await supabase.rpc('substitute_options', { p_class: classId, p_weekdays: p.weekdays?.length ? p.weekdays : undefined, p_from: p.from || undefined, p_to: p.to || undefined }),
+  ) as unknown as { sessions: number; teachers: TeacherOption[] };
+}
+
+export interface TeamPerson {
+  id: string;
+  name: string;
+  avatar_path: string | null;
+}
+/** Who teaches a course, by function: one class teacher, tutors, substitutes with their period. */
+export interface ClassTeam {
+  teacher: TeamPerson | null;
+  tutors: TeamPerson[];
+  substitutes: (TeamPerson & { from: string; to: string; sessions: number })[];
+}
+export async function classTeam(classId: string): Promise<ClassTeam> {
+  return unwrap(await supabase.rpc('class_team', { p_class: classId })) as unknown as ClassTeam;
 }
 
 export async function listRooms(centreId: string): Promise<Room[]> {
@@ -145,11 +205,12 @@ export async function saveClassSchedule(
   ) as ScheduleResult;
 }
 
-export async function assignClassTeacher(classId: string, teacherId: string, previousTeacher?: string | null): Promise<ScheduleResult> {
+export async function assignClassTeacher(classId: string, teacherId: string, previousTeacher?: string | null, reason?: string): Promise<ScheduleResult> {
   return unwrap(await supabase.rpc('assign_class_teacher', {
     p_class: classId,
     p_teacher: teacherId,
     p_expected_teacher: previousTeacher ?? undefined,
+    p_reason: reason,
   })) as ScheduleResult;
 }
 
@@ -239,6 +300,16 @@ export function groupByDay(sessions: TimetableSession[]): { date: string; sessio
   const m = new Map<string, TimetableSession[]>();
   for (const s of sessions) m.set(s.date, [...(m.get(s.date) ?? []), s]);
   return [...m.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([date, rows]) => ({ date, sessions: rows }));
+}
+/** Days with the same time together: [{days:[1,2,3], start, end}], in the order of the week. */
+export function groupSlots(slots: ScheduleSlot[]): { days: number[]; start: string; end: string }[] {
+  const m = new Map<string, { days: number[]; start: string; end: string }>();
+  for (const s of [...slots].sort((a, b) => a.weekday - b.weekday || a.start.localeCompare(b.start))) {
+    const g = m.get(`${s.start}|${s.end}`) ?? { days: [], start: s.start, end: s.end };
+    if (!g.days.includes(s.weekday)) g.days.push(s.weekday);
+    m.set(`${s.start}|${s.end}`, g);
+  }
+  return [...m.values()];
 }
 /** Schedule rows of a time slot, the same shape a course stores. */
 export function slotSchedule(s: Pick<TimeSlot, 'weekdays' | 'start_time' | 'end_time'>): ScheduleSlot[] {

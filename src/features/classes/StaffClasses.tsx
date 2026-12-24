@@ -11,6 +11,7 @@ import { distinctOptions, matchesSearch, timingOf, type Timing } from '@/lib/fil
 import { formatDate } from '@/lib/format';
 import { useAsync, useReloadOnReturn } from '@/lib/useAsync';
 import { languagesOf, levelLabel, withLevel } from '@/lib/levels';
+import { CourseStatusChip } from '@/features/classes/CourseStatusChip';
 import { useRight } from '@/features/staff/useRights';
 import { LevelsEditor } from './LevelsEditor';
 import { LanguageFilter } from '@/features/common/LanguageFilter';
@@ -19,8 +20,7 @@ import { LazyIntakeBoard as IntakeBoard } from '@/features/intakes/LazyIntakeBoa
 export function StaffClasses() {
   const { t } = useTranslation();
   const { centreId, role } = useActive();
-  const scheduleRight = useRight('schedule');
-  const canSchedule = role === 'owner' || (role === 'front_desk' && scheduleRight);
+  const canCreate = useRight('classes');
   const [view, setView] = useState<'classes' | 'intakes' | 'levels'>('classes');
   const state = useAsync(() => listClasses(centreId!), [centreId], !!centreId);
   useReloadOnReturn(state.reload, useFocusEffect);
@@ -64,7 +64,7 @@ export function StaffClasses() {
       />
       {view === 'classes' ? (
         <>
-          {canSchedule ? <Button mode="contained" icon="plus" onPress={() => router.push('/class/new')} style={{ alignSelf: 'flex-start' }}>
+          {canCreate ? <Button mode="contained" icon="plus" testID="classes-new" onPress={() => router.push('/class/new')} style={{ alignSelf: 'flex-start' }}>
             {t('classes.new')}
           </Button> : null}
           <AsyncView state={state}>
@@ -102,6 +102,7 @@ export function StaffClasses() {
                       description={`${c.teacher?.full_name ?? '–'} · ${c.room ?? ''} · ${formatSchedule(c.schedule)} · ${formatDate(c.start_date)} → ${formatDate(c.end_date)} · ${t('classes.students_count', { count: c.enrolments?.[0]?.count ?? 0 })}`}
                       descriptionNumberOfLines={3}
                       left={(p) => <List.Icon {...p} icon="google-classroom" />}
+                      right={() => <CourseStatusChip start={c.start_date} end={c.end_date} />}
                       onPress={() => router.push(`/class/${c.id}`)}
                     />
                   ))}

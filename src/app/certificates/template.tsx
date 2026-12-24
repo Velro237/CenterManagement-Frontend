@@ -30,7 +30,7 @@ function Editor({ initial, centreId, initialLogo }: { initial: Template; centreI
     const a = r.assets[0];
     setBusy(true);
     try {
-      const path = await uploadFile('branding', `${centreId}/${field === 'logo' ? 'logo' : 'certificates'}`, { uri: a.uri, name: a.fileName ?? 'image.png', mimeType: a.mimeType ?? 'image/png', isImage: true });
+      const path = await uploadFile('branding', `${centreId}/${field === 'logo' ? 'logo' : 'certificates'}`, { uri: a.uri, name: a.fileName ?? 'image.png', mimeType: a.mimeType ?? 'image/png', isImage: true }, { transparent: true, width: 800 });
       if (field === 'logo') {
         // the logo belongs to the centre, not to the template: saved at once
         await setCentreLogo(centreId, path);

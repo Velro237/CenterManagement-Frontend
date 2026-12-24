@@ -267,7 +267,16 @@
     "tax_no": "Tax number",
     "authorisation_no": "Licence number",
     "expected_students": "Expected students",
-    "notes": "Internal notes"
+    "notes": "Internal notes",
+    "master_data": "Master data",
+    "kind": "Type",
+    "branding": "Branding and documents",
+    "branding_hint": "This is how the centre appears on receipts, payslips, employment contracts and reports. The logo is also on certificates.",
+    "color": "Colour",
+    "slogan": "Slogan under the name",
+    "footer": "Footer on documents",
+    "replace_logo": "Replace logo",
+    "read_only": "Only the manager can change this data."
   },
   "modules": {
     "platform_hint": "A switched-off module disappears from the UI and the server refuses it."

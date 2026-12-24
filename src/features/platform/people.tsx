@@ -30,6 +30,9 @@ export function PersonFields({ value, onChange, testID }: { value: PersonInput; 
   );
 }
 
+/** Same name regardless of case, spaces and word order (as on the server). */
+const nameKey = (s: string) => s.toLowerCase().split(/\s+/).filter(Boolean).sort().join(' ');
+
 type Preview = (p: { phone?: string; email?: string }) => Promise<KnownPerson | null>;
 
 /**
@@ -38,13 +41,13 @@ type Preview = (p: { phone?: string; email?: string }) => Promise<KnownPerson | 
  */
 export function useKnownPeople(preview: Preview = contactPreview) {
   const { t } = useTranslation();
-  const [open, setOpen] = useState<{ person: KnownPerson; answer: (yes: boolean) => void } | null>(null);
+  const [open, setOpen] = useState<{ person: KnownPerson; typed: string; answer: (yes: boolean) => void } | null>(null);
   const ask = async (people: (PersonInput | undefined)[]): Promise<(string | undefined)[] | null> => {
     const ids: (string | undefined)[] = [];
     for (const p of people) {
       const known = p && p.full_name.trim() && (p.phone?.trim() || p.email?.trim()) ? await preview(p) : null;
       if (known && !ids.includes(known.id)) {
-        const yes = await new Promise<boolean>((answer) => setOpen({ person: known, answer }));
+        const yes = await new Promise<boolean>((answer) => setOpen({ person: known, typed: p!.full_name.trim(), answer }));
         setOpen(null);
         if (!yes) return null;
       }
@@ -59,6 +62,7 @@ export function useKnownPeople(preview: Preview = contactPreview) {
         <Dialog.Title>{t('people.known_title')}</Dialog.Title>
         <Dialog.Content style={styles.gap}>
           <Text style={styles.strong}>{known?.full_name}</Text>
+          {known && nameKey(known.full_name) !== nameKey(open.typed) ? <HelperText type="error" testID="known-person-other-name">{t('people.other_name', { typed: open.typed, name: known.full_name })}</HelperText> : null}
           <Text>{known ? contactLine(t, known) : ''}</Text>
           {known?.roles?.map((r, i) => <Text key={i}>{`• ${t(`roles.${r.role}`)}${r.centre_name ? ` · ${r.centre_name}` : ''}`}</Text>)}
           <HelperText type="info">{t('people.known_hint')}</HelperText>

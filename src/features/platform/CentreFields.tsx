@@ -37,7 +37,7 @@ export function centreFormValid(f: CentreForm): boolean {
 type DetailText = Exclude<keyof CentreDetails, 'kind' | 'opened_on'>;
 
 /** Master data of a centre, grouped: identity, place, contact, registration. Only name and city are required. */
-export function CentreFields({ value, onChange, prefix }: { value: CentreForm; onChange: (f: CentreForm) => void; prefix: string }) {
+export function CentreFields({ value, onChange, prefix, own }: { value: CentreForm; onChange: (f: CentreForm) => void; prefix: string; /** the owner's own centre: without the planning figures and notes of the platform */ own?: boolean }) {
   const { t } = useTranslation();
   const detail = (k: DetailText, extra: object = {}) => (
     <TextInput key={k} style={styles.field} mode="outlined" dense label={t(`centre.${k}`)} value={value.details[k] ?? ''} onChangeText={(v) => onChange({ ...value, details: { ...value.details, [k]: v } })} testID={`${prefix}-${k}`} {...extra} />
@@ -86,9 +86,9 @@ export function CentreFields({ value, onChange, prefix }: { value: CentreForm; o
         <View style={styles.field}>
           <DateInput mode="outlined" dense label={t('centre.opened_on')} value={value.details.opened_on ?? ''} onChangeText={(v) => onChange({ ...value, details: { ...value.details, opened_on: v } })} testID={`${prefix}-opened_on`} />
         </View>
-        {detail('expected_students', { keyboardType: 'number-pad' })}
+        {own ? null : detail('expected_students', { keyboardType: 'number-pad' })}
       </View>
-      <View style={styles.row}>{detail('notes', { multiline: true })}</View>
+      {own ? null : <View style={styles.row}>{detail('notes', { multiline: true })}</View>}
     </View>
   );
 }

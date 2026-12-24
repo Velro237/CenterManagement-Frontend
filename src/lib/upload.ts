@@ -11,12 +11,12 @@ export interface PickedFile {
   file?: Blob; // web only
 }
 
-/** Compress images on device: max `width` px wide (default 1600), JPEG 70 %. */
-export async function compressImage(uri: string, width = 1600): Promise<string> {
+/** Compress images on device: max `width` px wide (default 1600), JPEG 70 %; `transparent` keeps the alpha channel (PNG). */
+export async function compressImage(uri: string, width = 1600, transparent = false): Promise<string> {
   const ctx = ImageManipulator.ImageManipulator.manipulate(uri);
   ctx.resize({ width });
   const img = await ctx.renderAsync();
-  const out = await img.saveAsync({ compress: 0.7, format: ImageManipulator.SaveFormat.JPEG });
+  const out = await img.saveAsync(transparent ? { format: ImageManipulator.SaveFormat.PNG } : { compress: 0.7, format: ImageManipulator.SaveFormat.JPEG });
   return out.uri;
 }
 
@@ -24,16 +24,19 @@ export function randomId(): string {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
-/** Upload a picked file to a private bucket; returns the storage path. */
-export async function uploadFile(bucket: string, folder: string, f: PickedFile): Promise<string> {
+/**
+ * Upload a picked file to a private bucket; returns the storage path.
+ * `transparent`: logos, signatures and stamps stay PNG, otherwise a transparent background would turn black.
+ */
+export async function uploadFile(bucket: string, folder: string, f: PickedFile, opts: { transparent?: boolean; width?: number } = {}): Promise<string> {
   let uri = f.uri;
   let mime = f.mimeType;
   let ext = (f.name.split('.').pop() || 'bin').toLowerCase();
   if (f.isImage) {
     try {
-      uri = await compressImage(uri);
-      mime = 'image/jpeg';
-      ext = 'jpg';
+      uri = await compressImage(uri, opts.width, opts.transparent);
+      mime = opts.transparent ? 'image/png' : 'image/jpeg';
+      ext = opts.transparent ? 'png' : 'jpg';
     } catch {
       /* keep original if manipulation is unavailable */
     }

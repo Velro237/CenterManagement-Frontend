@@ -195,7 +195,9 @@
       "passed": "Bestanden",
       "failed": "Nicht bestanden",
       "dropped": "Abgebrochen",
-      "transferred": "Gewechselt"
+      "transferred": "Gewechselt",
+      "upcoming": "Beginnt noch",
+      "ended": "Kurs beendet, Ergebnis offen"
     },
     "doc_download": "Herunterladen",
     "doc_download_failed": "Der Download ist fehlgeschlagen. Versuche es erneut.",
@@ -521,11 +523,10 @@
       "schreiben": "Schreiben",
       "sprechen": "Sprechen"
     },
-    "low_flag": "< 60 % in {{modules}}",
+    "low_flag": "< {{min}} % in {{modules}}",
     "passed": "Bestanden",
     "failed": "Nicht bestanden",
     "none": "Keine Prüfungen geplant.",
-    "embassy_hint": "Manche Botschaften verlangen mindestens 60 % in jedem Modul.",
     "official": "Offizielle Prüfungen",
     "calendar": "Kalender offizieller Prüfungen",
     "provider": "Anbieter",
@@ -579,14 +580,55 @@
       "telc": "telc: schriftlicher Teil (Lesen + Sprachbausteine, Hören, Schreiben) und mündlicher Teil (Sprechen) müssen jeweils die Bestehensgrenze erreichen."
     },
     "max_invalid": "Maximum pro Modul: eine Zahl von 1 bis 1000.",
-    "complete_hint": "Alle 4 Module eines Schülers eintragen oder die Zeile leer lassen, wenn er die Prüfung noch nicht geschrieben hat.",
+    "complete_hint": "Alle zu prüfenden Module eines Schülers eintragen oder die Zeile leer lassen, wenn er die Prüfung noch nicht geschrieben hat.",
     "telc_hint": "telc: schriftlicher und mündlicher Teil müssen jeweils die Bestehensgrenze erreichen.",
     "invalid_scores": "Wert außerhalb der Skala: {{list}}. Bitte korrigieren, dann speichern.",
-    "incomplete_rows": "Unvollständige Zeile: {{names}}. Alle 4 Module eintragen oder Zeile leeren.",
+    "incomplete_rows": "Unvollständige Zeile: {{names}}. Alle zu prüfenden Module eintragen oder Zeile leeren.",
     "nothing_changed": "Keine Änderungen zu speichern.",
     "not_passed": "Nicht bestanden",
     "row_bad": "Wert außerhalb der Skala",
-    "row_incomplete": "Alle 4 Module oder keines"
+    "row_incomplete": "Alle 4 Module oder keines",
+    "exam": "Prüfung",
+    "edit_exam": "Prüfung ändern",
+    "cancel_exam": "Prüfung absagen",
+    "exam_title": "Titel",
+    "exam_title_optional": "Titel (freiwillig)",
+    "time_invalid": "Uhrzeiten als HH:MM, das Ende nach dem Beginn.",
+    "no_room": "Ohne Raum",
+    "no_open_class": "Es gibt keine laufende oder geplante Klasse, für die Sie planen können.",
+    "retake": "Nachprüfung",
+    "plan_retake": "Nachprüfung planen",
+    "retake_students": "Teilnehmende",
+    "attempts": "Versuche",
+    "attempt": "{{n}}. Versuch",
+    "carried": "übernommen",
+    "not_held": "Die Prüfung findet am {{date}} statt.",
+    "not_held_hint": "Ergebnisse können ab diesem Tag eingetragen werden. Fand sie früher statt, ändern Sie zuerst das Datum.",
+    "readonly": "Nur Ansicht: Zum Eintragen braucht es das Recht „Noten eintragen“, das die Leitung vergibt.",
+    "no_students": "In dieser Klasse ist niemand eingeschrieben",
+    "no_students_hint": "Schreiben Sie zuerst Schüler in die Klasse ein, dann lassen sich Ergebnisse eintragen.",
+    "participants": "Teilnehmende ({{count}})",
+    "row_incomplete_retake": "Alle offenen Module oder keines",
+    "next": {
+      "planned": "Nachprüfung geplant",
+      "missed": "Ohne Ergebnis",
+      "no_retake_left": "Keine Nachprüfung mehr möglich",
+      "retake": "Zu wiederholen: {{modules}}"
+    },
+    "policy": {
+      "failed_modules_zero": "Keine Nachprüfung vorgesehen.",
+      "failed_modules_one": "Nachprüfung: nur nicht bestandene Module, höchstens {{count}}-mal.",
+      "failed_modules_other": "Nachprüfung: nur nicht bestandene Module, höchstens {{count}}-mal.",
+      "whole_exam_zero": "Keine Nachprüfung vorgesehen.",
+      "whole_exam_one": "Nachprüfung: die gesamte Prüfung, höchstens {{count}}-mal.",
+      "whole_exam_other": "Nachprüfung: die gesamte Prüfung, höchstens {{count}}-mal."
+    },
+    "scope_hint": {
+      "failed_modules": "Bestandene Module bleiben gültig, ihre Punkte werden übernommen.",
+      "whole_exam": "Alle vier Module werden neu geprüft, die alten Punkte zählen nicht mehr."
+    },
+    "mine": "Meine Prüfungen im Zentrum",
+    "modules_to_sit": "Module: {{modules}}"
   },
   "student": {
     "hello": "Hallo {{name}}",
@@ -936,13 +978,6 @@
     "done": "Fertig: {{count}} Karte(n) wiederholt"
   },
   "enrolment": {
-    "status": {
-      "active": "Laufend",
-      "completed": "Abgeschlossen",
-      "passed": "Bestanden",
-      "failed": "Nicht bestanden",
-      "dropped": "Abgebrochen"
-    },
     "mark_passed": "Als bestanden markieren",
     "undo": "Rückgängig"
   },
@@ -1118,53 +1153,6 @@
       "grades": "Noten CSV"
     }
   },
-  "payroll": {
-    "title": "Gehaltsabrechnung Personal",
-    "hint": "Monatsgehalt (anteilig) oder gehaltene Stunden × am Stundendatum gültiger Satz. Die Plattform rechnet, das Zentrum zahlt.",
-    "last_month": "Letzter Monat",
-    "this_month": "Dieser Monat",
-    "line": "{{sessions}} Stunde(n) · {{hours}} h",
-    "rate": "Stundensatz (FCFA)",
-    "save_rate": "Speichern",
-    "missing_rate": "Für einige Stunden fehlt ein Satz: sie zählen 0.",
-    "deduction": "Abzug / Vorschuss (FCFA)",
-    "deduction_label": "Vorschuss / Abzug",
-    "total": "Brutto gesamt: {{amount}}",
-    "create": "Berechnen (Entwurf)",
-    "finalize": "Abrechnung abschließen",
-    "created": "{{count}} Entwurf/Entwürfe",
-    "finalized": "{{count}} Abrechnung(en) abgeschlossen",
-    "entries": "Abrechnungen des Zeitraums",
-    "no_entries": "Noch keine Abrechnungen für diesen Zeitraum.",
-    "status": {
-      "draft": "Entwurf",
-      "final": "Abgeschlossen"
-    },
-    "payslip": "Lohnzettel PDF",
-    "mine": "Meine Lohnzettel",
-    "none_mine": "Noch keine abgeschlossenen Lohnzettel",
-    "net": "Netto",
-    "practice_rate": "Satz Übung ({{sessions}} Stunden, {{hours}} h)",
-    "paid": "Bezahlt am {{date}} ({{method}})",
-    "paying": "Überweisung läuft",
-    "pay_momo": "Per Mobile Money zahlen",
-    "pay_cash": "Bar bezahlt",
-    "pay_title": "Gehalt von {{name}} (Guthaben {{balance}})",
-    "method": {
-      "momo": "MTN MoMo",
-      "orange": "Orange Money",
-      "cash": "bar",
-      "bank": "Bank",
-      "other": "sonstig"
-    },
-    "line_monthly": "Monatsgehalt · {{sessions}} Stunde(n) · {{hours}} h",
-    "monthly_hint": "Festes Monatsgehalt (anteilig nach Beschäftigungstagen im Zeitraum). Änderbar in der Akte der Person.",
-    "salary_short": "Monatsgehalt",
-    "reopen": "Abrechnung wieder öffnen",
-    "reopen_reason": "Grund für das Öffnen",
-    "reopened": "{{count}} Abrechnung(en) wieder im Entwurf",
-    "early": "Der Monat ist noch nicht zu Ende: kommende Stunden sind nicht mitgezählt."
-  },
   "gami": {
     "streak_days_one": "Tag in Folge",
     "streak_days_other": "Tage in Folge",
@@ -1220,7 +1208,6 @@
     "confirm_person": "Person bestätigen",
     "assign_class": "Klasse zuweisen",
     "no_assignable_classes": "Keine Klasse zur Zuweisung verfügbar.",
-    "replace_teacher": "Für kommende Unterrichtstermine wird {{name}} ersetzt.",
     "contacts_mismatch": "Telefonnummer und E-Mail gehören zu unterschiedlichen Personen.",
     "contact_confirmation_required": "Prüfe zuerst das bestehende Profil.",
     "title": "Personal",
@@ -1252,13 +1239,13 @@
     "change_role": "Rolle ändern",
     "rights": {
       "rooms": "Räume und Zeitvorlagen verwalten",
-      "schedule": "Klassen und Unterrichtstermine planen",
+      "schedule": "Zeiten, Räume und Prüfungstermine",
       "rooms_hint": "Räume anlegen und umbenennen sowie Zeitvorlagen hinzufügen.",
-      "schedule_hint": "Unterrichtstermine planen oder verschieben und Klassenzeiten ändern.",
+      "schedule_hint": "Termine verschieben, Zeiten und Raum einer Klasse ändern, Prüfungen planen.",
       "title": "Rechte",
       "hide": "Rechte ausblenden",
-      "restricted_one": "{{count}} Recht entzogen",
-      "restricted_other": "{{count}} Rechte entzogen",
+      "restricted_one": "{{count}} Recht nicht freigegeben",
+      "restricted_other": "{{count}} Rechte nicht freigegeben",
       "invite_hint": "Schalte zusätzliche Rechte je nach Aufgaben im Personalprofil frei.",
       "payments": "Zahlungen kassieren",
       "payments_hint": "Bargeld, Mobile Money, Überweisung",
@@ -1271,7 +1258,13 @@
       "finance": "Kasse und Rückstände",
       "finance_hint": "Tageskasse sehen und abschließen, Liste der Zahlungsrückstände sehen",
       "grades": "Noten eintragen",
-      "grades_hint": "Prüfungsnoten der vier Module eintragen und ändern"
+      "grades_hint": "Noten und Prüfungsergebnisse eintragen und ändern, als bestanden markieren, über Nachprüfungen entscheiden",
+      "classes": "Klassen und Kohorten anlegen",
+      "classes_hint": "Neue Klassen und Rentrées planen, Plätze und Anmeldung ändern.",
+      "teachers": "Lehrkräfte zuweisen",
+      "teachers_hint": "Klassenlehrkraft, Vertretungen und Tutoren festlegen.",
+      "prices": "Preise ändern",
+      "prices_hint": "Preise der Niveaus und einzelner Klassen. Bereits eingeschriebene Schüler behalten ihren Preis."
     },
     "link_failed": "Person angelegt, aber die E-Mail ging nicht raus: {{error}}",
     "send_link": "Anmeldelink senden",
@@ -1338,11 +1331,6 @@
       "held": "gehalten",
       "cancelled": "ausgefallen"
     },
-    "class_status": {
-      "planned": "Geplant",
-      "active": "Läuft",
-      "finished": "Beendet"
-    },
     "absences": {
       "title": "Abwesenheiten",
       "upcoming_n_one": "{{count}} bevorstehend",
@@ -1364,7 +1352,12 @@
       "cancelled_n_other": "{{count}} abgesagt",
       "open_n_one": "{{count}} ohne Vertretung",
       "open_n_other": "{{count}} ohne Vertretung"
-    }
+    },
+    "name_differs_title": "Kontakt gehört einer anderen Person",
+    "name_differs_body": "Du hast „{{typed}}“ eingegeben, dieser Kontakt gehört aber zu {{name}}. Es wurde nichts gespeichert.",
+    "change_contact": "Kontakt ändern",
+    "it_is_person": "Es ist {{name}}",
+    "name_differs_error": "Dieser Kontakt gehört zu einer Person mit anderem Namen. Prüfe Name und Kontakt."
   },
   "languages": {
     "de": "Deutsch",
@@ -2478,7 +2471,10 @@
     "override": "Trotzdem speichern",
     "open_settings": "Einstellungen öffnen",
     "change_teacher": "Lehrkraft wechseln",
-    "substitute_hint": "Tipp: Lehrkraft behalten und nur diese Tage einer Vertretung geben (Knopf „Vertretung“ in der Klasse)."
+    "substitute_hint": "Tipp: Lehrkraft behalten und nur diese Tage einer Vertretung geben (Knopf „Vertretung“ in der Klasse).",
+    "conflict_blocked": "Eine Doppelbelegung lässt sich nicht speichern. Wähle andere Zeiten, einen anderen Raum oder eine andere Lehrkraft.",
+    "conflict_owner": "Diese Ausnahme kann nur die Leitung zulassen.",
+    "conflict_change": "Auswahl ändern"
   },
   "textbooks": {
     "title": "Lehrbücher und Lösungen",
@@ -2765,7 +2761,7 @@
     "phone": "Ungültige Nummer: 9 Ziffern (z. B. 6 99 12 34 56) oder internationales Format mit +.",
     "email": "Ungültige E-Mail-Adresse.",
     "payment_blocked": "Wegen offener Zahlung gesperrt: Zahlung begleichen oder Sperre in der Schülerakte aufheben.",
-    "right_missing": "Dieses Recht hat Ihnen die Leitung entzogen. Bitte wenden Sie sich an sie, wenn Sie es brauchen.",
+    "right_missing": "Dafür brauchen Sie die Freigabe der Leitung.",
     "network_owner": "In einem Netzwerk ernennt nur die Netzwerkleitung Filialleiter.",
     "not_yourself": "Ihren eigenen Zugang können Sie nicht ändern.",
     "pass_rule": "Bestehensregeln nicht erfüllt (Schnitt oder ein Modul unter dem Minimum).",
@@ -2803,12 +2799,27 @@
     "payroll_outdated": "Stunden oder Sätze haben sich seit dem Entwurf geändert. Bitte zuerst neu berechnen.",
     "payroll_overlap": "Dieser Zeitraum ist schon ganz oder teilweise abgeschlossen.",
     "payroll_paid": "Diese Abrechnung ist abgeschlossen oder schon bezahlt.",
-    "enrolment_inactive": "Diese Einschreibung ist nicht mehr aktiv."
+    "enrolment_inactive": "Diese Einschreibung ist nicht mehr aktiv.",
+    "too_long": "Der Text ist zu lang.",
+    "exam_not_held": "Die Prüfung hat noch nicht stattgefunden. Ergebnisse können ab dem Prüfungstag eingetragen werden.",
+    "exam_room_busy": "Der Raum ist zu dieser Zeit schon belegt ({{detail}}). Bitte andere Zeit oder anderen Raum wählen.",
+    "exam_before_start": "Das Datum liegt vor dem Kursbeginn.",
+    "exam_has_results": "Zu dieser Prüfung gibt es schon Ergebnisse oder eine Nachprüfung.",
+    "end_after_start": "Das Ende muss nach dem Beginn liegen.",
+    "retake_before": "Die Nachprüfung muss nach der Prüfung liegen.",
+    "retake_planned": "Eine Nachprüfung ist schon geplant: {{detail}}.",
+    "retake_none_left": "Die Höchstzahl der Nachprüfungen ist erreicht: {{detail}}.",
+    "already_passed": "Prüfung schon bestanden: {{detail}}.",
+    "retake_no_student": "Für diese Nachprüfung kommt niemand in Frage.",
+    "exam_not_candidate": "Diese Person nimmt an der Prüfung nicht teil.",
+    "exam_later_attempt": "Ein weiterer Versuch ist schon geplant: {{detail}}. Dieses Ergebnis lässt sich nicht mehr ändern.",
+    "certificate_not_eligible": "Kein Zertifikat: {{detail}} hat die Stufe nach der Regel des Zentrums nicht bestanden."
   },
   "ui": {
     "group_messages": "Nachrichten",
     "group_teaching": "Unterricht",
-    "group_admin": "Verwaltung"
+    "group_admin": "Verwaltung",
+    "centre_profile": "Zentrumsprofil und Branding"
   },
   "learner": {
     "title": "Lernende(r)",
@@ -2826,21 +2837,6 @@
     "not_yet": "(Noch) nicht bestanden: ein Modul oder der Schnitt liegt unter dem Minimum",
     "on_track": "Bestehensregeln erfüllt",
     "total": "Schnitt"
-  },
-  "substitute": {
-    "button": "Vertretung",
-    "by": "Vertretung: {{name}}",
-    "days": "Betroffene Tage",
-    "days_all": "Kein Tag gewählt: alle Termine im Zeitraum.",
-    "days_some": "Nur Termine an diesen Tagen.",
-    "from": "Von (optional)",
-    "to": "Bis (optional)",
-    "hint": "Eine andere Lehrkraft übernimmt einzelne Termine (z. B. Di und Do). Die Klassenlehrkraft bleibt verantwortlich. Nur künftige Termine ohne Anwesenheit ändern sich.",
-    "none": "Keine (zurück an die Klassenlehrkraft)",
-    "saved_one": "{{count}} Termin aktualisiert.",
-    "saved_other": "{{count}} Termine aktualisiert.",
-    "teacher": "Vertretung",
-    "title": "Vertretung für Termine"
   },
   "teacher_reports": {
     "hint": "Kursende: Kommentar ergänzen, danach unterschreibt die Leitung.",
@@ -2890,9 +2886,8 @@
     "title": "Bestehensregel",
     "intro": "Legen Sie fest, ab wann ein Schüler eine Stufe besteht. Die Regel gilt für Lehrkräfte und Sekretariat beim Eintragen der Noten und beim Markieren als „bestanden“.",
     "pass_mark": "Mindest-Schnitt",
-    "pass_mark_hint": "Durchschnitt aller Noten des Kurses.",
+    "pass_mark_hint": "Die Abschlussprüfung entscheidet, ohne Abschlussprüfung der Schnitt aller Noten des Kurses.",
     "range": "Ganze Zahl von 1 bis 100.",
-    "use_modules": "Zusätzlich ein Minimum in jedem Modul (Lesen, Hören, Schreiben, Sprechen)",
     "module_min": "Minimum pro Modul",
     "module_min_hint": "Jedes der vier Module braucht eine Note und mindestens diesen Wert.",
     "example_modules": "Beispiel: Schnitt 80 %, aber Sprechen {{min_minus}} → nicht bestanden.",
@@ -2903,7 +2898,18 @@
     "apply_plans_other": "Regel auch für {{count}} Stufen übernehmen",
     "forward_only": "Gilt ab jetzt. Bereits als bestanden markierte Schüler bleiben bestanden.",
     "saved": "Regel gespeichert.",
-    "owner_only": "Nur die Leitung kann die Regel ändern."
+    "owner_only": "Nur die Leitung kann die Regel ändern.",
+    "mode_modules": "Jedes Modul zählt (Standard)",
+    "mode_modules_hint": "Der Schnitt und jedes der vier Module müssen ihr Minimum erreichen.",
+    "mode_average": "Der Durchschnitt zählt",
+    "mode_average_hint": "Ein schwaches Modul kann durch die anderen ausgeglichen werden.",
+    "retake_title": "Nach dem Nichtbestehen",
+    "scope_failed_modules": "Nur nicht bestandene Module wiederholen",
+    "scope_whole_exam": "Die gesamte Prüfung wiederholen",
+    "max_retakes": "Nachprüfungen pro Schüler",
+    "max_retakes_hint": "Höchstzahl nach der ersten Prüfung. 0 = keine Nachprüfung.",
+    "max_retakes_range": "Ganze Zahl von 0 bis 10.",
+    "certificate_hint": "Ein Zertifikat gibt es nur, wenn der letzte Versuch der Abschlussprüfung bestanden ist."
   },
   "intake": {
     "views": {
@@ -2926,7 +2932,7 @@
     "starting_14d": "Start in 14 Tagen",
     "seats_free": "Freie Plätze",
     "waiting": "Wartend",
-    "owner_plans": "Rentrées plant der Inhaber oder Filialleiter. Sie melden Schüler an und führen die Warteliste.",
+    "owner_plans": "Rentrées plant die Leitung oder wer ihre Freigabe hat. Sie melden Schüler an und führen die Warteliste.",
     "no_levels": "Noch keine Niveaus. Legen Sie zuerst die Niveaus an.",
     "plan": "Planen",
     "plan_title": "Rentrée planen",
@@ -3194,49 +3200,6 @@
     "sign_out_hint": "Auf diesem Gerät abmelden",
     "sign_out_all": "Auf allen Geräten abmelden"
   },
-  "revenue": {
-    "title": "Einnahmen-Auswertung",
-    "open": "Einnahmen-Auswertung",
-    "total": "Eingenommen",
-    "mobile": "Mobile Money",
-    "collection_rate": "Einzugsquote",
-    "vs_previous": "zum Vorzeitraum ({{amount}})",
-    "split": "Bar oder Mobile Money",
-    "desk": "Am Empfang",
-    "online": "Online (App)",
-    "average": "Ø Zahlung",
-    "by_day": "Einnahmen pro Tag",
-    "by_month": "Einnahmen pro Monat",
-    "by_staff": "Nach kassierender Person",
-    "by_type": "Nach Gebührenart",
-    "by_level": "Nach Niveau",
-    "by_weekday": "Nach Wochentag",
-    "outstanding": "Noch offen, nach Alter",
-    "none": "Keine Zahlungen in diesem Zeitraum.",
-    "hover_hint": "Über einen Balken fahren oder tippen für Details.",
-    "payments_one": "{{count}} Zahlung",
-    "payments_other": "{{count}} Zahlungen",
-    "students_one": "{{count}} Schüler",
-    "students_other": "{{count}} Schüler",
-    "weekdays": "Mo,Di,Mi,Do,Fr,Sa,So",
-    "collection_hint": "Im Zeitraum fällig: {{expected}}, davon bezahlt {{paid}}.",
-    "commission": "Ohne App-Pässe (Provision des Zentrums: {{amount}}).",
-    "preset": {
-      "this_month": "Dieser Monat",
-      "last_month": "Letzter Monat",
-      "d30": "30 Tage",
-      "d90": "3 Monate",
-      "d365": "12 Monate"
-    },
-    "aging": {
-      "not_due": "Noch nicht fällig",
-      "1_30": "1–30 T",
-      "31_60": "31–60 T",
-      "61_90": "61–90 T",
-      "90_plus": "> 90 T"
-    },
-    "no_staff": "Ohne Kassierer (Import)"
-  },
   "exercises": {
     "intro_title": "Übungen der App – allgemeines Deutsch pro Niveau",
     "intro": "Eigenes Material der App: Grammatik, Wortschatz und ein Gesamttest für jedes Niveau. Das ist Selbstlernen, unabhängig von deinem Kurs: Die Ergebnisse siehst nur du. Hausaufgaben, Noten und Prüfungen deines Zentrums findest du unter Start.",
@@ -3278,106 +3241,6 @@
     "add": "Foto hinzufügen",
     "change": "Foto ändern",
     "remove": "Entfernen"
-  },
-  "employment": {
-    "title": "Stelle und Gehalt",
-    "job_title": "Stelle",
-    "job_title_ph": "z. B. Deutschlehrer/in, Sekretariat",
-    "start_date": "Eintrittsdatum",
-    "end_date": "Enddatum (optional)",
-    "work_time_label": "Arbeitszeit",
-    "work_time": {
-      "full_time": "Vollzeit",
-      "part_time": "Teilzeit",
-      "flexible": "Flexibel"
-    },
-    "work_time_hint": {
-      "full_time": "Feste Zeiten, etwa 40 Std. pro Woche.",
-      "part_time": "Weniger Stunden, feste Tage oder Zeiten.",
-      "flexible": "Nach Stundenplan und Bedarf des Zentrums, ohne festen Umfang."
-    },
-    "weekly_hours": "Stunden pro Woche",
-    "weekly_hours_optional": "Stunden pro Woche (optional)",
-    "hours_week": "{{hours}} Std. / Woche",
-    "pay_label": "Vergütung",
-    "pay": {
-      "monthly": "Monatsgehalt",
-      "hourly": "Pro Unterrichtsstunde"
-    },
-    "hourly_rate": "Stundensatz",
-    "monthly_salary": "Monatsgehalt brutto",
-    "hourly_hint": "Bezahlt nach gehaltenen Unterrichtsstunden (in der Gehaltsabrechnung berechnet).",
-    "monthly_hint": "Fester Betrag pro Monat, anteilig bei Eintritt oder Austritt im Monat.",
-    "notes": "Interne Notizen",
-    "not_set": "Gehalt noch nicht eingetragen",
-    "since": "seit {{date}}",
-    "per_month": "{{amount}} / Monat",
-    "per_hour": "{{amount}} / Std.",
-    "practice_rate": "Satz Übungsstunden",
-    "invalid": {
-      "weekly_hours": "Stunden pro Woche: zwischen 1 und 80.",
-      "salary": "Gehalt: ganzer Betrag in FCFA.",
-      "rate": "Satz: ganzer Betrag in FCFA.",
-      "start_date": "Ungültiges Eintrittsdatum (TT-MM-JJJJ).",
-      "end_date": "Enddatum ungültig oder vor dem Eintritt."
-    }
-  },
-  "contracts": {
-    "title": "Verträge",
-    "template": "Vertragsvorlage",
-    "generate": "Vertrag erstellen",
-    "none": "Noch kein Vertrag.",
-    "mine": "Meine Verträge",
-    "signed_on": "Unterschrieben am {{date}}",
-    "draft_from": "Entwurf vom {{date}}",
-    "status": {
-      "draft": "Entwurf",
-      "signed": "Unterschrieben"
-    },
-    "not_saved": "Noch nicht gespeichert",
-    "edit_hint": "Der Standardvertrag wurde mit den Daten der Person ausgefüllt. Ändern Sie den Text nach Bedarf und speichern Sie.",
-    "contract_title": "Titel",
-    "text": "Vertragstext",
-    "save_draft": "Speichern",
-    "pdf": "PDF zum Drucken",
-    "reset": "Neu aus der Vorlage",
-    "reset_confirm": "Text durch die Vorlage ersetzen?",
-    "saved": "Vertrag gespeichert.",
-    "signed_done": "Vertrag als unterschrieben markiert. Er kann nicht mehr geändert werden.",
-    "sign_title": "Unterschrift",
-    "sign_hint": "PDF drucken, unterschreiben lassen, dann als unterschrieben markieren. Ein unterschriebener Vertrag ist schreibgeschützt und die Person sieht ihn in ihrem Profil.",
-    "signed_date": "Datum der Unterschrift",
-    "mark_signed": "Als unterschrieben markieren",
-    "sign_confirm": "Bestätigen: unterschrieben",
-    "delete": "Entwurf löschen",
-    "delete_confirm": "Wirklich löschen?",
-    "tpl_default": "Standardvorlage",
-    "tpl_own": "Vorlage des Zentrums",
-    "tpl_hint": "Jeder neue Vertrag beginnt mit diesem Text. Felder in {{ }} werden mit den Daten der Person gefüllt.",
-    "placeholders": "Automatische Felder",
-    "placeholders_hint": "Tippen Sie auf ein Feld, um es an der Cursorposition einzufügen.",
-    "ph": {
-      "employee_name": "Name Mitarbeiter/in",
-      "job_title": "Stelle",
-      "role": "Rolle",
-      "start_date": "Eintrittsdatum",
-      "end_date": "Enddatum",
-      "work_time": "Arbeitszeit",
-      "weekly_hours": "Std. / Woche",
-      "pay": "Vergütung",
-      "centre_name": "Name des Zentrums",
-      "centre_city": "Stadt",
-      "centre_address": "Adresse",
-      "centre_phone": "Telefon Zentrum",
-      "owner_name": "Leitung",
-      "employee_phone": "Telefon Mitarbeiter/in",
-      "employee_email": "E-Mail Mitarbeiter/in",
-      "today": "Heutiges Datum"
-    },
-    "tpl_saved": "Vorlage gespeichert.",
-    "tpl_reset": "Zurück zur Standardvorlage",
-    "tpl_reset_confirm": "Bestätigen: Standardvorlage",
-    "tpl_reset_done": "Die Standardvorlage wird wieder verwendet."
   },
   "filters": {
     "title": "Filter",
@@ -3443,7 +3306,7 @@
     "saved": "Gespeichert, gilt für neue Einschreibungen.",
     "following": "{{count}} Kohorte(n) mit diesem Preis",
     "own": "{{count}} Kohorte(n) mit eigenem Preis",
-    "read_only": "Nur die Leitung ändert Preise.",
+    "read_only": "Preise ändert die Leitung oder wer ihre Freigabe hat.",
     "cohort_title": "Preis dieser Kohorte",
     "cohort_hint": "Zentral für {{level}}: {{price}}. Eine Änderung gilt nur für diese Kohorte.",
     "cohort_own": "Eigener Preis (zentral: {{price}})",
@@ -3488,7 +3351,8 @@
     "known_use": "Ja, diese Person",
     "duplicates": "Doppelte Kontakte",
     "duplicates_hint": "Diese Nummern oder E-Mails stehen bei mehreren Personen. Bitte korrigieren, damit Anmeldung und Nachrichten die richtige Person erreichen.",
-    "no_duplicates": "Keine doppelten Kontakte"
+    "no_duplicates": "Keine doppelten Kontakte",
+    "other_name": "Eingegeben wurde „{{typed}}“. Mit „Ja“ bekommt {{name}} den Zugang, der Name bleibt unverändert."
   },
   "support": {
     "title": "Support",
@@ -3537,5 +3401,8 @@
     "answer": "Antwort",
     "reopen_hint": "Diese Anfrage ist erledigt. Eine neue Antwort des Zentrums öffnet sie wieder.",
     "mark_solved": "Als gelöst markieren"
+  },
+  "substitute": {
+    "by": "Vertretung: {{name}}"
   }
 }

@@ -72,7 +72,7 @@ export async function listClassStudents(classId: string) {
 
 export async function listTeachers(centreId: string) {
   const rows = unwrap(
-    await supabase.from('memberships').select('profile:profiles(id, full_name)').eq('centre_id', centreId).eq('role', 'teacher'),
+    await supabase.from('memberships').select('profile:profiles(id, full_name)').eq('centre_id', centreId).eq('role', 'teacher').is('deleted_at', null),
   ) as unknown as { profile: { id: string; full_name: string } }[];
   return rows.map((r) => r.profile).filter(Boolean);
 }
