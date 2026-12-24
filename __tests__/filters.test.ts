@@ -1,7 +1,14 @@
-import { distinctOptions, fold, inPeriod, matchesSearch, periodRange, timingOf } from '@/lib/filters';
+import { distinctOptions, enrolmentPhase, fold, inPeriod, matchesSearch, periodRange, timingOf } from '@/lib/filters';
 import { isoDate, isoDateFromToday } from '@/lib/format';
 
 describe('list filters', () => {
+  it('a running enrolment follows the dates of its course', () => {
+    expect(enrolmentPhase('active', '2027-02-01', '2027-05-31', '2026-12-24')).toBe('upcoming');
+    expect(enrolmentPhase('active', '2027-02-01', '2027-05-31', '2027-02-01')).toBe('active');
+    expect(enrolmentPhase('active', '2027-02-01', '2027-05-31', '2027-06-01')).toBe('ended');
+    expect(enrolmentPhase('passed', '2027-02-01', '2027-05-31', '2026-12-24')).toBe('passed');
+  });
+
   it('searches case- and accent-insensitive across fields, every word must match', () => {
     expect(fold('Élodie  ')).toBe('elodie');
     expect(matchesSearch('', 'x')).toBe(true);

@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Card, Dialog, HelperText, Portal, Text } from 'react-native-paper';
 
-import { classResults, confirmPromotion, decideAfterFail, nextActions, type ResultRow } from '@/api/assessments';
+import { classResults, confirmPromotion, decideAfterFail, nextActions, type ClassResults, type ResultRow } from '@/api/assessments';
 import { listClasses } from '@/api/classes';
 import { useActive } from '@/auth/AuthProvider';
 import { AsyncView, EmptyState, Row, Screen, StatusChip } from '@/components/ui';
@@ -15,13 +15,17 @@ import { DateInput } from '@/components/DateInput';
 
 const pct = (v: number | null) => (v == null ? '–' : `${v} %`);
 
+/** Only what the person may do: promotion needs the right to enrol students, retake and repeat the right to grade. */
+const actionsOf = (d: ClassResults, r: ResultRow) =>
+  nextActions(r, d.retake_rule, d.max_retakes).filter((a) => (a === 'promote' ? d.can_promote : d.can_decide));
+
 /** Course results: running and final totals, at-risk flags, result; the desk confirms promotion or decides retake / repeat. */
 export default function ClassResultsScreen() {
   const { t } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { centreId } = useActive();
   const state = useAsync(() => classResults(id), [id], !!id);
-  const classes = useAsync(() => listClasses(centreId!), [centreId], !!centreId && !!state.data?.can_decide);
+  const classes = useAsync(() => listClasses(centreId!), [centreId], !!centreId && !!(state.data?.can_decide || state.data?.can_promote));
   const [dlg, setDlg] = useState<{
     row: ResultRow;
     action: 'promote' | 'retake' | 'repeat';
@@ -86,9 +90,9 @@ export default function ClassResultsScreen() {
                       </Row>
                     )}
                   />
-                  {d.can_decide && nextActions(r, d.retake_rule, d.max_retakes).length ? (
+                  {actionsOf(d, r).length ? (
                     <Card.Actions>
-                      {nextActions(r, d.retake_rule, d.max_retakes).map((a) => (
+                      {actionsOf(d, r).map((a) => (
                         <Button
                           key={a}
                           testID={`result-${a}-${r.student_id}`}

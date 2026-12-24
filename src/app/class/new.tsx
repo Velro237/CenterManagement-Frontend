@@ -2,14 +2,24 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { useActive } from '@/auth/AuthProvider';
 import { LimitNotice } from '@/features/common/LimitNotice';
-import { Screen } from '@/components/ui';
+import { EmptyState, Screen } from '@/components/ui';
 import ClassForm from '@/features/classes/ClassForm';
 
 export default function NewClassScreen() {
   const { t } = useTranslation();
   const params = useLocalSearchParams<{ intake?: string; level?: string; start?: string; time?: string; end?: string; room?: string; teacher?: string }>();
+  const { role } = useActive();
   const intake = params.intake === '1';
+  if (role !== 'owner') {
+    return (
+      <Screen testID="class-new-denied">
+        <Stack.Screen options={{ headerShown: true, title: t('classes.new') }} />
+        <EmptyState icon="lock-outline" title={t('errors.forbidden')} hint={t('errors.owner_classes')} />
+      </Screen>
+    );
+  }
 
   return (
     <Screen>

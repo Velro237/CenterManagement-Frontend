@@ -195,7 +195,9 @@
       "passed": "Réussi",
       "failed": "Échoué",
       "dropped": "Abandonné",
-      "transferred": "Transféré"
+      "transferred": "Transféré",
+      "upcoming": "À venir",
+      "ended": "Cours terminé, résultat à saisir"
     },
     "doc_download": "Télécharger",
     "doc_download_failed": "Le téléchargement a échoué. Réessayez.",
@@ -521,11 +523,10 @@
       "schreiben": "Schreiben",
       "sprechen": "Sprechen"
     },
-    "low_flag": "< 60 % en {{modules}}",
+    "low_flag": "< {{min}} % en {{modules}}",
     "passed": "Réussi",
     "failed": "Échoué",
     "none": "Aucun examen planifié.",
-    "embassy_hint": "Certaines ambassades exigent au moins 60 % dans chaque module.",
     "official": "Examens officiels",
     "calendar": "Calendrier des examens officiels",
     "provider": "Organisme",
@@ -579,14 +580,55 @@
       "telc": "telc : partie écrite (Lesen + Sprachbausteine, Hören, Schreiben) et partie orale (Sprechen) doivent chacune atteindre la note de réussite."
     },
     "max_invalid": "Maximum par module : un nombre entre 1 et 1000.",
-    "complete_hint": "Saisissez les 4 modules d'un étudiant, ou laissez sa ligne vide s'il n'a pas encore passé l'examen.",
+    "complete_hint": "Saisissez tous les modules à passer d'un étudiant, ou laissez sa ligne vide s'il n'a pas encore passé l'examen.",
     "telc_hint": "telc : la partie écrite et la partie orale doivent chacune atteindre la note de réussite.",
     "invalid_scores": "Valeur hors barème : {{list}}. Corrigez pour pouvoir enregistrer.",
-    "incomplete_rows": "Ligne incomplète : {{names}}. Saisissez les 4 modules ou videz la ligne.",
+    "incomplete_rows": "Ligne incomplète : {{names}}. Saisissez tous les modules à passer ou videz la ligne.",
     "nothing_changed": "Aucune modification à enregistrer.",
     "not_passed": "Non réussi",
     "row_bad": "Valeur hors barème",
-    "row_incomplete": "4 modules ou aucun"
+    "row_incomplete": "4 modules ou aucun",
+    "exam": "Examen",
+    "edit_exam": "Modifier l'examen",
+    "cancel_exam": "Annuler l'examen",
+    "exam_title": "Titre",
+    "exam_title_optional": "Titre (facultatif)",
+    "time_invalid": "Heures au format HH:MM, la fin après le début.",
+    "no_room": "Sans salle",
+    "no_open_class": "Aucune classe en cours ou à venir ne vous est ouverte.",
+    "retake": "Rattrapage",
+    "plan_retake": "Planifier un rattrapage",
+    "retake_students": "Étudiants concernés",
+    "attempts": "Tentatives",
+    "attempt": "Tentative {{n}}",
+    "carried": "acquis",
+    "not_held": "L'examen a lieu le {{date}}.",
+    "not_held_hint": "Les résultats se saisissent à partir de ce jour. S'il a eu lieu plus tôt, modifiez d'abord la date.",
+    "readonly": "Lecture seule : la saisie demande le droit « Saisir les notes », accordé par la direction.",
+    "no_students": "Aucun étudiant inscrit dans cette classe",
+    "no_students_hint": "Inscrivez d'abord les étudiants dans la classe, puis saisissez leurs résultats.",
+    "participants": "Participants ({{count}})",
+    "row_incomplete_retake": "Tous les modules à repasser, ou aucun",
+    "next": {
+      "planned": "Rattrapage planifié",
+      "missed": "Sans résultat",
+      "no_retake_left": "Plus de rattrapage possible",
+      "retake": "À repasser : {{modules}}"
+    },
+    "policy": {
+      "failed_modules_zero": "Aucun rattrapage prévu.",
+      "failed_modules_one": "Rattrapage : seulement les modules non réussis, {{count}} fois au plus.",
+      "failed_modules_other": "Rattrapage : seulement les modules non réussis, {{count}} fois au plus.",
+      "whole_exam_zero": "Aucun rattrapage prévu.",
+      "whole_exam_one": "Rattrapage : tout l'examen, {{count}} fois au plus.",
+      "whole_exam_other": "Rattrapage : tout l'examen, {{count}} fois au plus."
+    },
+    "scope_hint": {
+      "failed_modules": "Les modules réussis sont acquis et leurs points sont repris.",
+      "whole_exam": "Les quatre modules sont repassés, les anciens points ne comptent plus."
+    },
+    "mine": "Mes examens au centre",
+    "modules_to_sit": "Modules : {{modules}}"
   },
   "student": {
     "hello": "Bonjour {{name}}",
@@ -936,13 +978,6 @@
     "done": "Session terminée : {{count}} carte(s) révisée(s)"
   },
   "enrolment": {
-    "status": {
-      "active": "En cours",
-      "completed": "Terminé",
-      "passed": "Réussi",
-      "failed": "Échoué",
-      "dropped": "Abandon"
-    },
     "mark_passed": "Marquer réussi",
     "undo": "Annuler"
   },
@@ -1252,9 +1287,9 @@
     "change_role": "Changer de rôle",
     "rights": {
       "rooms": "Gérer les salles et créneaux types",
-      "schedule": "Planifier les classes et séances",
+      "schedule": "Horaires, salles et dates d’examen",
       "rooms_hint": "Créer et renommer les salles et ajouter des créneaux types.",
-      "schedule_hint": "Planifier et déplacer les séances et modifier les horaires des classes.",
+      "schedule_hint": "Déplacer des séances, modifier les horaires et la salle d’une classe, planifier les examens. Créer des classes, affecter des enseignants et fixer les prix reste réservé à la direction.",
       "title": "Droits",
       "hide": "Masquer les droits",
       "restricted_one": "{{count}} droit retiré",
@@ -1271,7 +1306,7 @@
       "finance": "Caisse et impayés",
       "finance_hint": "Voir la caisse du jour, la clôturer, voir la liste des impayés",
       "grades": "Saisir les notes",
-      "grades_hint": "Saisir et modifier les notes d’examen des quatre modules"
+      "grades_hint": "Saisir et modifier les notes et résultats d’examen, marquer « réussi », décider d’un rattrapage"
     },
     "link_failed": "Personne ajoutée, mais l'e-mail n'est pas parti : {{error}}",
     "send_link": "Envoyer le lien de connexion",
@@ -1337,11 +1372,6 @@
       "scheduled": "prévue",
       "held": "tenue",
       "cancelled": "annulée"
-    },
-    "class_status": {
-      "planned": "Prévue",
-      "active": "En cours",
-      "finished": "Terminée"
     },
     "absences": {
       "title": "Absences",
@@ -2803,7 +2833,21 @@
     "payroll_outdated": "Des séances ou des taux ont changé depuis le brouillon. Recalculez d'abord.",
     "payroll_overlap": "Cette période est déjà validée, en tout ou en partie.",
     "payroll_paid": "Cette fiche est validée ou déjà payée.",
-    "enrolment_inactive": "Cette inscription n'est plus active."
+    "enrolment_inactive": "Cette inscription n'est plus active.",
+    "owner_classes": "Seule la direction crée des classes, change leurs dates et affecte les enseignants, tuteurs et remplaçants.",
+    "exam_not_held": "L'examen n'a pas encore eu lieu. Les résultats se saisissent à partir du jour de l'examen.",
+    "exam_room_busy": "La salle est déjà occupée à cette heure ({{detail}}). Choisissez une autre heure ou salle.",
+    "exam_before_start": "La date est avant le début du cours.",
+    "exam_has_results": "Des résultats ou un rattrapage existent déjà pour cet examen.",
+    "end_after_start": "L'heure de fin doit suivre l'heure de début.",
+    "retake_before": "Le rattrapage doit avoir lieu après l'examen.",
+    "retake_planned": "Un rattrapage est déjà planifié : {{detail}}.",
+    "retake_none_left": "Le nombre maximal de rattrapages est atteint : {{detail}}.",
+    "already_passed": "Examen déjà réussi : {{detail}}.",
+    "retake_no_student": "Aucun étudiant ne peut passer ce rattrapage.",
+    "exam_not_candidate": "Cet étudiant ne participe pas à cet examen.",
+    "exam_later_attempt": "Une tentative suivante est déjà planifiée : {{detail}}. Ce résultat ne peut plus être modifié.",
+    "certificate_not_eligible": "Pas de certificat : {{detail}} n'a pas réussi le niveau selon la règle du centre."
   },
   "ui": {
     "group_messages": "Messages",
@@ -2890,9 +2934,8 @@
     "title": "Règle de réussite",
     "intro": "Fixez quand un élève réussit un niveau. La règle s’applique aux enseignants et au secrétariat lors de la saisie des notes et quand ils marquent « réussi ».",
     "pass_mark": "Moyenne minimale",
-    "pass_mark_hint": "Moyenne de toutes les notes du cours.",
+    "pass_mark_hint": "L'examen final décide ; sans examen final, la moyenne des notes du cours.",
     "range": "Nombre entier de 1 à 100.",
-    "use_modules": "En plus, un minimum dans chaque module (Lesen, Hören, Schreiben, Sprechen)",
     "module_min": "Minimum par module",
     "module_min_hint": "Chacun des quatre modules doit avoir une note d’au moins cette valeur.",
     "example_modules": "Exemple : moyenne 80 %, mais Sprechen {{min_minus}} → non réussi.",
@@ -2903,7 +2946,18 @@
     "apply_plans_other": "Appliquer aussi à {{count}} niveaux",
     "forward_only": "S’applique à partir de maintenant. Les élèves déjà marqués réussis le restent.",
     "saved": "Règle enregistrée.",
-    "owner_only": "Seule la direction peut modifier la règle."
+    "owner_only": "Seule la direction peut modifier la règle.",
+    "mode_modules": "Chaque module compte (standard)",
+    "mode_modules_hint": "La moyenne et chacun des quatre modules doivent atteindre leur minimum.",
+    "mode_average": "La moyenne compte",
+    "mode_average_hint": "Un module faible peut être compensé par les autres.",
+    "retake_title": "Après un échec",
+    "scope_failed_modules": "Repasser seulement les modules non réussis",
+    "scope_whole_exam": "Repasser tout l'examen",
+    "max_retakes": "Rattrapages par étudiant",
+    "max_retakes_hint": "Nombre maximal après le premier examen. 0 = aucun rattrapage.",
+    "max_retakes_range": "Nombre entier de 0 à 10.",
+    "certificate_hint": "Un certificat n'est délivré que si la dernière tentative de l'examen final est réussie."
   },
   "intake": {
     "views": {

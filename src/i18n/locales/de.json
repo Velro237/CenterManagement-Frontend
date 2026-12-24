@@ -195,7 +195,9 @@
       "passed": "Bestanden",
       "failed": "Nicht bestanden",
       "dropped": "Abgebrochen",
-      "transferred": "Gewechselt"
+      "transferred": "Gewechselt",
+      "upcoming": "Beginnt noch",
+      "ended": "Kurs beendet, Ergebnis offen"
     },
     "doc_download": "Herunterladen",
     "doc_download_failed": "Der Download ist fehlgeschlagen. Versuche es erneut.",
@@ -521,11 +523,10 @@
       "schreiben": "Schreiben",
       "sprechen": "Sprechen"
     },
-    "low_flag": "< 60 % in {{modules}}",
+    "low_flag": "< {{min}} % in {{modules}}",
     "passed": "Bestanden",
     "failed": "Nicht bestanden",
     "none": "Keine Prüfungen geplant.",
-    "embassy_hint": "Manche Botschaften verlangen mindestens 60 % in jedem Modul.",
     "official": "Offizielle Prüfungen",
     "calendar": "Kalender offizieller Prüfungen",
     "provider": "Anbieter",
@@ -579,14 +580,55 @@
       "telc": "telc: schriftlicher Teil (Lesen + Sprachbausteine, Hören, Schreiben) und mündlicher Teil (Sprechen) müssen jeweils die Bestehensgrenze erreichen."
     },
     "max_invalid": "Maximum pro Modul: eine Zahl von 1 bis 1000.",
-    "complete_hint": "Alle 4 Module eines Schülers eintragen oder die Zeile leer lassen, wenn er die Prüfung noch nicht geschrieben hat.",
+    "complete_hint": "Alle zu prüfenden Module eines Schülers eintragen oder die Zeile leer lassen, wenn er die Prüfung noch nicht geschrieben hat.",
     "telc_hint": "telc: schriftlicher und mündlicher Teil müssen jeweils die Bestehensgrenze erreichen.",
     "invalid_scores": "Wert außerhalb der Skala: {{list}}. Bitte korrigieren, dann speichern.",
-    "incomplete_rows": "Unvollständige Zeile: {{names}}. Alle 4 Module eintragen oder Zeile leeren.",
+    "incomplete_rows": "Unvollständige Zeile: {{names}}. Alle zu prüfenden Module eintragen oder Zeile leeren.",
     "nothing_changed": "Keine Änderungen zu speichern.",
     "not_passed": "Nicht bestanden",
     "row_bad": "Wert außerhalb der Skala",
-    "row_incomplete": "Alle 4 Module oder keines"
+    "row_incomplete": "Alle 4 Module oder keines",
+    "exam": "Prüfung",
+    "edit_exam": "Prüfung ändern",
+    "cancel_exam": "Prüfung absagen",
+    "exam_title": "Titel",
+    "exam_title_optional": "Titel (freiwillig)",
+    "time_invalid": "Uhrzeiten als HH:MM, das Ende nach dem Beginn.",
+    "no_room": "Ohne Raum",
+    "no_open_class": "Es gibt keine laufende oder geplante Klasse, für die Sie planen können.",
+    "retake": "Nachprüfung",
+    "plan_retake": "Nachprüfung planen",
+    "retake_students": "Teilnehmende",
+    "attempts": "Versuche",
+    "attempt": "{{n}}. Versuch",
+    "carried": "übernommen",
+    "not_held": "Die Prüfung findet am {{date}} statt.",
+    "not_held_hint": "Ergebnisse können ab diesem Tag eingetragen werden. Fand sie früher statt, ändern Sie zuerst das Datum.",
+    "readonly": "Nur Ansicht: Zum Eintragen braucht es das Recht „Noten eintragen“, das die Leitung vergibt.",
+    "no_students": "In dieser Klasse ist niemand eingeschrieben",
+    "no_students_hint": "Schreiben Sie zuerst Schüler in die Klasse ein, dann lassen sich Ergebnisse eintragen.",
+    "participants": "Teilnehmende ({{count}})",
+    "row_incomplete_retake": "Alle offenen Module oder keines",
+    "next": {
+      "planned": "Nachprüfung geplant",
+      "missed": "Ohne Ergebnis",
+      "no_retake_left": "Keine Nachprüfung mehr möglich",
+      "retake": "Zu wiederholen: {{modules}}"
+    },
+    "policy": {
+      "failed_modules_zero": "Keine Nachprüfung vorgesehen.",
+      "failed_modules_one": "Nachprüfung: nur nicht bestandene Module, höchstens {{count}}-mal.",
+      "failed_modules_other": "Nachprüfung: nur nicht bestandene Module, höchstens {{count}}-mal.",
+      "whole_exam_zero": "Keine Nachprüfung vorgesehen.",
+      "whole_exam_one": "Nachprüfung: die gesamte Prüfung, höchstens {{count}}-mal.",
+      "whole_exam_other": "Nachprüfung: die gesamte Prüfung, höchstens {{count}}-mal."
+    },
+    "scope_hint": {
+      "failed_modules": "Bestandene Module bleiben gültig, ihre Punkte werden übernommen.",
+      "whole_exam": "Alle vier Module werden neu geprüft, die alten Punkte zählen nicht mehr."
+    },
+    "mine": "Meine Prüfungen im Zentrum",
+    "modules_to_sit": "Module: {{modules}}"
   },
   "student": {
     "hello": "Hallo {{name}}",
@@ -936,13 +978,6 @@
     "done": "Fertig: {{count}} Karte(n) wiederholt"
   },
   "enrolment": {
-    "status": {
-      "active": "Laufend",
-      "completed": "Abgeschlossen",
-      "passed": "Bestanden",
-      "failed": "Nicht bestanden",
-      "dropped": "Abgebrochen"
-    },
     "mark_passed": "Als bestanden markieren",
     "undo": "Rückgängig"
   },
@@ -1252,9 +1287,9 @@
     "change_role": "Rolle ändern",
     "rights": {
       "rooms": "Räume und Zeitvorlagen verwalten",
-      "schedule": "Klassen und Unterrichtstermine planen",
+      "schedule": "Zeiten, Räume und Prüfungstermine",
       "rooms_hint": "Räume anlegen und umbenennen sowie Zeitvorlagen hinzufügen.",
-      "schedule_hint": "Unterrichtstermine planen oder verschieben und Klassenzeiten ändern.",
+      "schedule_hint": "Termine verschieben, Zeiten und Raum einer Klasse ändern, Prüfungen planen. Klassen anlegen, Lehrkräfte zuweisen und Preise festlegen bleibt der Leitung vorbehalten.",
       "title": "Rechte",
       "hide": "Rechte ausblenden",
       "restricted_one": "{{count}} Recht entzogen",
@@ -1271,7 +1306,7 @@
       "finance": "Kasse und Rückstände",
       "finance_hint": "Tageskasse sehen und abschließen, Liste der Zahlungsrückstände sehen",
       "grades": "Noten eintragen",
-      "grades_hint": "Prüfungsnoten der vier Module eintragen und ändern"
+      "grades_hint": "Noten und Prüfungsergebnisse eintragen und ändern, als bestanden markieren, über Nachprüfungen entscheiden"
     },
     "link_failed": "Person angelegt, aber die E-Mail ging nicht raus: {{error}}",
     "send_link": "Anmeldelink senden",
@@ -1337,11 +1372,6 @@
       "scheduled": "geplant",
       "held": "gehalten",
       "cancelled": "ausgefallen"
-    },
-    "class_status": {
-      "planned": "Geplant",
-      "active": "Läuft",
-      "finished": "Beendet"
     },
     "absences": {
       "title": "Abwesenheiten",
@@ -2803,7 +2833,21 @@
     "payroll_outdated": "Stunden oder Sätze haben sich seit dem Entwurf geändert. Bitte zuerst neu berechnen.",
     "payroll_overlap": "Dieser Zeitraum ist schon ganz oder teilweise abgeschlossen.",
     "payroll_paid": "Diese Abrechnung ist abgeschlossen oder schon bezahlt.",
-    "enrolment_inactive": "Diese Einschreibung ist nicht mehr aktiv."
+    "enrolment_inactive": "Diese Einschreibung ist nicht mehr aktiv.",
+    "owner_classes": "Nur die Leitung legt Klassen an, ändert deren Laufzeit und weist Lehrkräfte, Tutoren und Vertretungen zu.",
+    "exam_not_held": "Die Prüfung hat noch nicht stattgefunden. Ergebnisse können ab dem Prüfungstag eingetragen werden.",
+    "exam_room_busy": "Der Raum ist zu dieser Zeit schon belegt ({{detail}}). Bitte andere Zeit oder anderen Raum wählen.",
+    "exam_before_start": "Das Datum liegt vor dem Kursbeginn.",
+    "exam_has_results": "Zu dieser Prüfung gibt es schon Ergebnisse oder eine Nachprüfung.",
+    "end_after_start": "Das Ende muss nach dem Beginn liegen.",
+    "retake_before": "Die Nachprüfung muss nach der Prüfung liegen.",
+    "retake_planned": "Eine Nachprüfung ist schon geplant: {{detail}}.",
+    "retake_none_left": "Die Höchstzahl der Nachprüfungen ist erreicht: {{detail}}.",
+    "already_passed": "Prüfung schon bestanden: {{detail}}.",
+    "retake_no_student": "Für diese Nachprüfung kommt niemand in Frage.",
+    "exam_not_candidate": "Diese Person nimmt an der Prüfung nicht teil.",
+    "exam_later_attempt": "Ein weiterer Versuch ist schon geplant: {{detail}}. Dieses Ergebnis lässt sich nicht mehr ändern.",
+    "certificate_not_eligible": "Kein Zertifikat: {{detail}} hat die Stufe nach der Regel des Zentrums nicht bestanden."
   },
   "ui": {
     "group_messages": "Nachrichten",
@@ -2890,9 +2934,8 @@
     "title": "Bestehensregel",
     "intro": "Legen Sie fest, ab wann ein Schüler eine Stufe besteht. Die Regel gilt für Lehrkräfte und Sekretariat beim Eintragen der Noten und beim Markieren als „bestanden“.",
     "pass_mark": "Mindest-Schnitt",
-    "pass_mark_hint": "Durchschnitt aller Noten des Kurses.",
+    "pass_mark_hint": "Die Abschlussprüfung entscheidet, ohne Abschlussprüfung der Schnitt aller Noten des Kurses.",
     "range": "Ganze Zahl von 1 bis 100.",
-    "use_modules": "Zusätzlich ein Minimum in jedem Modul (Lesen, Hören, Schreiben, Sprechen)",
     "module_min": "Minimum pro Modul",
     "module_min_hint": "Jedes der vier Module braucht eine Note und mindestens diesen Wert.",
     "example_modules": "Beispiel: Schnitt 80 %, aber Sprechen {{min_minus}} → nicht bestanden.",
@@ -2903,7 +2946,18 @@
     "apply_plans_other": "Regel auch für {{count}} Stufen übernehmen",
     "forward_only": "Gilt ab jetzt. Bereits als bestanden markierte Schüler bleiben bestanden.",
     "saved": "Regel gespeichert.",
-    "owner_only": "Nur die Leitung kann die Regel ändern."
+    "owner_only": "Nur die Leitung kann die Regel ändern.",
+    "mode_modules": "Jedes Modul zählt (Standard)",
+    "mode_modules_hint": "Der Schnitt und jedes der vier Module müssen ihr Minimum erreichen.",
+    "mode_average": "Der Durchschnitt zählt",
+    "mode_average_hint": "Ein schwaches Modul kann durch die anderen ausgeglichen werden.",
+    "retake_title": "Nach dem Nichtbestehen",
+    "scope_failed_modules": "Nur nicht bestandene Module wiederholen",
+    "scope_whole_exam": "Die gesamte Prüfung wiederholen",
+    "max_retakes": "Nachprüfungen pro Schüler",
+    "max_retakes_hint": "Höchstzahl nach der ersten Prüfung. 0 = keine Nachprüfung.",
+    "max_retakes_range": "Ganze Zahl von 0 bis 10.",
+    "certificate_hint": "Ein Zertifikat gibt es nur, wenn der letzte Versuch der Abschlussprüfung bestanden ist."
   },
   "intake": {
     "views": {

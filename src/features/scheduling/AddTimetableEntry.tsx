@@ -5,6 +5,7 @@ import { Button, Dialog, HelperText, Portal, TextInput } from 'react-native-pape
 
 import { listClasses } from '@/api/classes';
 import { addPlannedSession, conflictsOf } from '@/api/scheduling';
+import { useActive } from '@/auth/AuthProvider';
 import { DateInput } from '@/components/DateInput';
 import { Row } from '@/components/ui';
 import { Picker } from '@/features/common/Picker';
@@ -30,6 +31,7 @@ export function AddTimetableEntry({ centreId, initialDate, initialTime, room, te
   onSaved: () => void;
 }) {
   const { t } = useTranslation();
+  const { role } = useActive();
   const classes = useAsync(() => listClasses(centreId), [centreId]);
   const [date, setDate] = useState(initialDate);
   const [start, setStart] = useState(initialTime);
@@ -81,10 +83,10 @@ export function AddTimetableEntry({ centreId, initialDate, initialTime, room, te
         </Dialog.Content>
         <Dialog.Actions style={{ flexWrap: 'wrap' }}>
           <Button disabled={busy} onPress={onClose}>{t('common.cancel')}</Button>
-          <Button disabled={busy || !dateValid || !timeValid} onPress={() => {
+          {role === 'owner' ? <Button disabled={busy || !dateValid || !timeValid} onPress={() => {
             onClose();
             router.push({ pathname: '/class/new', params: { start: date, time: start, end, room, teacher } });
-          }}>{t('classes.new')}</Button>
+          }}>{t('classes.new')}</Button> : null}
           <Button mode="contained" disabled={busy || !dateValid || !timeValid || !options.some((c) => c.value === classId)}
             loading={busy} onPress={save} testID="timetable-add-save">{t('common.save')}</Button>
         </Dialog.Actions>

@@ -195,7 +195,9 @@
       "passed": "Passed",
       "failed": "Failed",
       "dropped": "Dropped",
-      "transferred": "Transferred"
+      "transferred": "Transferred",
+      "upcoming": "Upcoming",
+      "ended": "Course ended, result open"
     },
     "doc_download": "Download",
     "doc_download_failed": "Download failed. Try again.",
@@ -521,11 +523,10 @@
       "schreiben": "Writing",
       "sprechen": "Speaking"
     },
-    "low_flag": "< 60% in {{modules}}",
+    "low_flag": "< {{min}}% in {{modules}}",
     "passed": "Passed",
     "failed": "Failed",
     "none": "No exams scheduled.",
-    "embassy_hint": "Some embassies require at least 60% in every module.",
     "official": "Official exams",
     "calendar": "Official exam calendar",
     "provider": "Provider",
@@ -579,14 +580,55 @@
       "telc": "telc: the written part (Lesen + Sprachbausteine, Hören, Schreiben) and the oral part (Sprechen) must each reach the pass mark."
     },
     "max_invalid": "Maximum per module: a number from 1 to 1000.",
-    "complete_hint": "Enter all 4 modules for a student, or leave the row empty if they have not taken the exam yet.",
+    "complete_hint": "Enter all modules a student has to sit, or leave the row empty if they have not taken the exam yet.",
     "telc_hint": "telc: the written part and the oral part must each reach the pass mark.",
     "invalid_scores": "Value outside the scale: {{list}}. Fix it to save.",
-    "incomplete_rows": "Incomplete row: {{names}}. Enter all 4 modules or clear the row.",
+    "incomplete_rows": "Incomplete row: {{names}}. Enter all modules to sit or clear the row.",
     "nothing_changed": "Nothing to save.",
     "not_passed": "Not passed",
     "row_bad": "Value outside the scale",
-    "row_incomplete": "All 4 modules or none"
+    "row_incomplete": "All 4 modules or none",
+    "exam": "Exam",
+    "edit_exam": "Change the exam",
+    "cancel_exam": "Cancel the exam",
+    "exam_title": "Title",
+    "exam_title_optional": "Title (optional)",
+    "time_invalid": "Times as HH:MM, the end after the start.",
+    "no_room": "No room",
+    "no_open_class": "There is no running or upcoming class you can plan for.",
+    "retake": "Retake",
+    "plan_retake": "Plan a retake",
+    "retake_students": "Students",
+    "attempts": "Attempts",
+    "attempt": "Attempt {{n}}",
+    "carried": "carried over",
+    "not_held": "The exam takes place on {{date}}.",
+    "not_held_hint": "Results can be entered from that day on. If it was held earlier, change the date first.",
+    "readonly": "View only: entering results needs the right “Enter grades”, which the management grants.",
+    "no_students": "Nobody is enrolled in this class",
+    "no_students_hint": "Enrol students in the class first, then enter their results.",
+    "participants": "Participants ({{count}})",
+    "row_incomplete_retake": "All open modules or none",
+    "next": {
+      "planned": "Retake planned",
+      "missed": "No result",
+      "no_retake_left": "No retake left",
+      "retake": "To repeat: {{modules}}"
+    },
+    "policy": {
+      "failed_modules_zero": "No retake allowed.",
+      "failed_modules_one": "Retake: only the failed modules, at most {{count}} time.",
+      "failed_modules_other": "Retake: only the failed modules, at most {{count}} times.",
+      "whole_exam_zero": "No retake allowed.",
+      "whole_exam_one": "Retake: the whole exam, at most {{count}} time.",
+      "whole_exam_other": "Retake: the whole exam, at most {{count}} times."
+    },
+    "scope_hint": {
+      "failed_modules": "Passed modules stay valid and their points are carried over.",
+      "whole_exam": "All four modules are taken again, the old points no longer count."
+    },
+    "mine": "My exams at the centre",
+    "modules_to_sit": "Modules: {{modules}}"
   },
   "student": {
     "hello": "Hello {{name}}",
@@ -936,13 +978,6 @@
     "done": "Session done: {{count}} card(s) reviewed"
   },
   "enrolment": {
-    "status": {
-      "active": "Ongoing",
-      "completed": "Completed",
-      "passed": "Passed",
-      "failed": "Failed",
-      "dropped": "Dropped"
-    },
     "mark_passed": "Mark passed",
     "undo": "Undo"
   },
@@ -1252,9 +1287,9 @@
     "change_role": "Change role",
     "rights": {
       "rooms": "Manage rooms and time templates",
-      "schedule": "Schedule classes and sessions",
+      "schedule": "Times, rooms and exam dates",
       "rooms_hint": "Create and rename rooms and add weekly time templates.",
-      "schedule_hint": "Plan or move sessions and change class schedules.",
+      "schedule_hint": "Move sessions, change times and room of a class, plan exams. Creating classes, assigning teachers and setting prices stays with the management.",
       "title": "Rights",
       "hide": "Hide rights",
       "restricted_one": "{{count}} right removed",
@@ -1271,7 +1306,7 @@
       "finance": "Till and overdue list",
       "finance_hint": "See and close today's till, see the overdue list",
       "grades": "Enter grades",
-      "grades_hint": "Enter and change exam grades of the four modules"
+      "grades_hint": "Enter and change grades and exam results, mark as passed, decide on retakes"
     },
     "link_failed": "Person added, but the e-mail was not sent: {{error}}",
     "send_link": "Send sign-in link",
@@ -1337,11 +1372,6 @@
       "scheduled": "scheduled",
       "held": "held",
       "cancelled": "cancelled"
-    },
-    "class_status": {
-      "planned": "Planned",
-      "active": "Running",
-      "finished": "Finished"
     },
     "absences": {
       "title": "Absences",
@@ -2803,7 +2833,21 @@
     "payroll_outdated": "Lessons or rates changed since the draft. Calculate again first.",
     "payroll_overlap": "This period is already final, in full or in part.",
     "payroll_paid": "This entry is final or already paid.",
-    "enrolment_inactive": "This enrolment is no longer active."
+    "enrolment_inactive": "This enrolment is no longer active.",
+    "owner_classes": "Only the management creates classes, changes their dates and assigns teachers, tutors and substitutes.",
+    "exam_not_held": "The exam has not taken place yet. Results can be entered from the exam day on.",
+    "exam_room_busy": "The room is already taken at that time ({{detail}}). Choose another time or room.",
+    "exam_before_start": "The date is before the start of the course.",
+    "exam_has_results": "This exam already has results or a retake.",
+    "end_after_start": "The end must be after the start.",
+    "retake_before": "The retake must take place after the exam.",
+    "retake_planned": "A retake is already planned: {{detail}}.",
+    "retake_none_left": "The maximum number of retakes is reached: {{detail}}.",
+    "already_passed": "Exam already passed: {{detail}}.",
+    "retake_no_student": "No student can take this retake.",
+    "exam_not_candidate": "This student does not take part in this exam.",
+    "exam_later_attempt": "A later attempt is already planned: {{detail}}. This result can no longer be changed.",
+    "certificate_not_eligible": "No certificate: {{detail}} has not passed the level under the centre rule."
   },
   "ui": {
     "group_messages": "Messages",
@@ -2890,9 +2934,8 @@
     "title": "Pass rule",
     "intro": "Decide when a student passes a level. The rule applies to teachers and the front desk when they enter grades and mark students as “passed”.",
     "pass_mark": "Minimum average",
-    "pass_mark_hint": "Average of all grades of the course.",
+    "pass_mark_hint": "The final exam decides; without a final exam, the average of all grades of the course.",
     "range": "Whole number from 1 to 100.",
-    "use_modules": "Also require a minimum in each module (Lesen, Hören, Schreiben, Sprechen)",
     "module_min": "Minimum per module",
     "module_min_hint": "Each of the four modules needs a grade of at least this value.",
     "example_modules": "Example: average 80 %, but Sprechen {{min_minus}} → not passed.",
@@ -2903,7 +2946,18 @@
     "apply_plans_other": "Also apply to {{count}} levels",
     "forward_only": "Applies from now on. Students already marked as passed stay passed.",
     "saved": "Rule saved.",
-    "owner_only": "Only the management can change the rule."
+    "owner_only": "Only the management can change the rule.",
+    "mode_modules": "Every module counts (standard)",
+    "mode_modules_hint": "The average and each of the four modules must reach their minimum.",
+    "mode_average": "The average counts",
+    "mode_average_hint": "A weak module can be made up for by the others.",
+    "retake_title": "After a failed exam",
+    "scope_failed_modules": "Repeat only the failed modules",
+    "scope_whole_exam": "Repeat the whole exam",
+    "max_retakes": "Retakes per student",
+    "max_retakes_hint": "Maximum after the first exam. 0 = no retake.",
+    "max_retakes_range": "Whole number from 0 to 10.",
+    "certificate_hint": "A certificate is only issued when the latest attempt of the final exam is passed."
   },
   "intake": {
     "views": {
