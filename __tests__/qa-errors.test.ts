@@ -9,7 +9,7 @@ const t = i18n.t.bind(i18n);
 
 describe('server errors are shown in the UI language', () => {
   it('explains exam and right errors and names what is concerned', () => {
-    expect(errorKey('owner only: teachers')).toBe('errors.owner_classes');
+    expect(errorKey('right_missing: teachers')).toBe('errors.right_missing');
     expect(errorKey('exam not held yet')).toBe('errors.exam_not_held');
     expect(errorText(t, new Error('exam_room_busy: Examen final'))).toContain('Examen final');
     expect(errorText(t, new Error('no retake left: Amina'))).toContain('Amina');

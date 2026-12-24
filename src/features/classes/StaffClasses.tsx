@@ -12,6 +12,7 @@ import { formatDate } from '@/lib/format';
 import { useAsync, useReloadOnReturn } from '@/lib/useAsync';
 import { languagesOf, levelLabel, withLevel } from '@/lib/levels';
 import { CourseStatusChip } from '@/features/classes/CourseStatusChip';
+import { useRight } from '@/features/staff/useRights';
 import { LevelsEditor } from './LevelsEditor';
 import { LanguageFilter } from '@/features/common/LanguageFilter';
 import { LazyIntakeBoard as IntakeBoard } from '@/features/intakes/LazyIntakeBoard';
@@ -19,6 +20,7 @@ import { LazyIntakeBoard as IntakeBoard } from '@/features/intakes/LazyIntakeBoa
 export function StaffClasses() {
   const { t } = useTranslation();
   const { centreId, role } = useActive();
+  const canCreate = useRight('classes');
   const [view, setView] = useState<'classes' | 'intakes' | 'levels'>('classes');
   const state = useAsync(() => listClasses(centreId!), [centreId], !!centreId);
   useReloadOnReturn(state.reload, useFocusEffect);
@@ -62,7 +64,7 @@ export function StaffClasses() {
       />
       {view === 'classes' ? (
         <>
-          {role === 'owner' ? <Button mode="contained" icon="plus" onPress={() => router.push('/class/new')} style={{ alignSelf: 'flex-start' }}>
+          {canCreate ? <Button mode="contained" icon="plus" testID="classes-new" onPress={() => router.push('/class/new')} style={{ alignSelf: 'flex-start' }}>
             {t('classes.new')}
           </Button> : null}
           <AsyncView state={state}>

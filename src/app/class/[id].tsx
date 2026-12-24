@@ -44,8 +44,9 @@ export default function ClassDetailScreen() {
   const isStaff = role === 'owner' || role === 'front_desk';
   const scheduleRight = useRight('schedule');
   const canSchedule = isStaff && scheduleRight;
-  // teachers, substitutes and tutors are assigned by the owner / branch manager only
-  const canAssign = role === 'owner';
+  // owner, or front desk with the matching release
+  const canAssign = useRight('teachers');
+  const canPrice = useRight('prices');
   const canTeach = role === 'teacher' || role === 'owner';
   const gradeRight = useRight('grades');
   const canGrade = canTeach || (role === 'front_desk' && gradeRight);
@@ -140,7 +141,7 @@ export default function ClassDetailScreen() {
                   {t('planning.open_plan')}
                 </Button>
               ) : null}
-              {canSchedule ? (
+              {canSchedule || canAssign ? (
                 <Button icon="calendar-edit" testID="change-schedule" onPress={() => setSchedOpen(true)}>
                   {t('sched.change_title')}
                 </Button>
@@ -169,7 +170,7 @@ export default function ClassDetailScreen() {
           </Card>
         )}
       </AsyncView>
-      {isStaff && cls.data ? <ClassPriceCard key={`${cls.data.price_course}-${cls.data.price_book}`} cls={cls.data} canEdit={role === 'owner'} onSaved={cls.reload} /> : null}
+      {isStaff && cls.data ? <ClassPriceCard key={`${cls.data.price_course}-${cls.data.price_book}`} cls={cls.data} canEdit={canPrice} onSaved={cls.reload} /> : null}
       {id && useTutors && (isStaff || canTeach) ? <TutorsSection classId={id} canAssign={canAssign} onChanged={() => void sessions.reload()} /> : null}
       {id && useReps && (isStaff || role === 'teacher') ? <ClassRepsSection classId={id} /> : null}
       {id && assessOn && (isStaff || canTeach || role === 'tutor') ? <AssessmentsSection classId={id} canManage={canSchedule || canTeach} /> : null}

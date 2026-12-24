@@ -168,7 +168,7 @@ export interface StaffRow {
   } | null;
   hourly_rate?: number | null;
 }
-export const STAFF_RIGHTS = ['payments', 'fees', 'students', 'delete', 'finance', 'grades', 'rooms', 'schedule'] as const;
+export const STAFF_RIGHTS = ['payments', 'fees', 'students', 'delete', 'finance', 'grades', 'rooms', 'schedule', 'classes', 'teachers', 'prices'] as const;
 export type StaffRight = (typeof STAFF_RIGHTS)[number];
 export type StaffRights = Record<StaffRight, boolean>;
 /** roles the owner can invite: staff roles plus a co-manager (owner) outside a network */
